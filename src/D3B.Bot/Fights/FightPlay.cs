@@ -215,8 +215,8 @@ public static class FightPlay
     /// <param name="risky">Whether the AI judged the fight too risky: then no price is raised, and none is played for once pressed, the fight's safety first.</param>
     /// <param name="fighterId">The fighter whose turn it is, the character or a summon it controls.</param>
     /// <param name="achievements">Tells whether the profile plays for an achievement, by its challenge; for none, when not given.</param>
-    /// <param name="pressed">Whether the achievements no longer hold at any price, nor any price is raised: the fight stands still, or the character is low.</param>
-    /// <param name="chosen">The challenges the profile lists, which <see cref="ChallengePlay.Chosen"/> plays for alone; none, when not given.</param>
+    /// <param name="pressed">Whether the achievements and the challenges listed no longer hold at any price, nor any price is raised: the fight stands still, or the character is low.</param>
+    /// <param name="chosen">The challenges the profile lists, which <see cref="ChallengePlay.Chosen"/> plays for alone, at any price; none, when not given.</param>
     /// <returns>The challenges and what each asks of the turn.</returns>
     internal static ImmutableArray<(int Id, TurnChallenge Challenge)> ChallengesOf(FightState fight, ChallengeCatalog catalog, ChallengePlay play, bool risky, long fighterId, Func<int, bool>? achievements = null, bool pressed = false, IReadOnlyList<int>? chosen = null)
     {
@@ -243,7 +243,8 @@ public static class FightPlay
             }
             else if (!(risky && pressed) && (play is ChallengePlay.Chosen ? FightChallenges.IsChosen(catalog, challenge.Id, chosen ?? []) : (int)turn.Difficulty < (int)play))
             {
-                played.Add((challenge.Id, turn.Nearing(fightLeft), false));
+                // The owner's choice (D640): one the profile lists is held at any price, as an achievement, until the character is pressed.
+                played.Add((challenge.Id, play is ChallengePlay.Chosen && !pressed ? turn.KeptThisTurn() : turn.Nearing(fightLeft), false));
             }
         }
 

@@ -1,4 +1,4 @@
-# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D639)
+# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D640)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The easy challenges it
 extends are [D466](d466-fights-challenges-easy.md), the dungeons' own challenges came with [D632](d632-class-effects.md).
@@ -99,3 +99,13 @@ challenges than the easy ones.*
   enemies' life left 96 then 107 of 111, for 0.6 % less gained a turn. In the risky fights' turns, 87 of 94 kept at the plain price.
 - **Left as it is**: Statue, 11 of 21, and Zombie, 22 of 29. Lost as the fight begins, for standing still far from the enemies costs
   more than their bonus pays. Intouchable and Doume are lost on the enemies' turns, which no plan holds. Nothing of this was seen in game.
+
+## D640: The challenges a profile lists are held at any price
+
+*2026-12-28, chosen by the owner of this copy. Replaces the price D638 gave them.*
+
+- **How.** `FightPlay.ChallengesOf` gives those of `ChallengePlay.Chosen` no price (`TurnChallenge.KeptThisTurn`), a fight judged risky or
+  not, as it does a boss's achievements in a fight that is not. Pressed, the character under 40 % of its life or three of its turns in a
+  row taking no life from the enemies, they are weighed as the levels' are, and in a risky fight not played for (D639).
+- **What it costs**: slower fights, Statue and Zombie above all, which hold the character far from the enemies as a fight begins.
+  Tested apart, not seen in game.

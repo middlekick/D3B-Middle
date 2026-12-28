@@ -399,7 +399,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   profile's level takes (`ChallengePlay`, `ChallengeDifficulty`) and a boss's achievements it asks for (`BotActivity.PlaysAchievement`),
   at once or one after the other (`FightPlay.ChallengesOf`, `FightPlay.PlanAsync`, `TurnChallenge.Also`), with who struck and killed
   and where the turn's enemies died (`FightState.Strikes`, `KillerIds`, `TurnKills`). Since D638, a profile may list its challenges itself (`ChallengePlay.Chosen`,
-  `BotActivity.ChosenChallenges`, `FightChallenges.IsChosen`). Since D639, a risky fight plays for them too until the character is low,
+  `BotActivity.ChosenChallenges`, `FightChallenges.IsChosen`), held at any price since D640. Since D639, a risky fight plays for them too until the character is low,
   the price rises as the enemies' life falls (`TurnChallenge.Nearing`), and a challenge a plan left is weighed again until the server says it lost.
 - **The bot fights** (D198, D202, D235, D244), in `D3B.Bot.Fights`: `FightPilot`, one per bot, made by `Bots`, waits for
   a fight not over that the AI plays (`BotActor.Fights`): every fight under the host's `Fights:Alone`

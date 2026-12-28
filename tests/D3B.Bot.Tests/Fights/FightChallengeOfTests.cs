@@ -196,6 +196,16 @@ public sealed class FightChallengeOfTests
         Assert.Empty(Chosen());
         Assert.Equal([Barbarian], Chosen(Barbarian));
         Assert.Equal([Zombie, Duel, BossZombie], Chosen(Duel, Zombie));
+
+        // Held at any price (D640), in a risky fight too, until the character is low or the fight stands still.
+        double Price(bool risky, bool pressed)
+        {
+            return FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, risky, Self, pressed: pressed, chosen: [Barbarian])[0].Challenge.MostLoss;
+        }
+
+        Assert.Equal(double.PositiveInfinity, Price(risky: false, pressed: false));
+        Assert.Equal(double.PositiveInfinity, Price(risky: true, pressed: false));
+        Assert.Equal(0.375, Price(risky: false, pressed: true), 6);
         Assert.Empty(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, true, Self, pressed: true, chosen: [Zombie]));
 
         // What a profile offers: the fights' own the AI knows, neither a boss's version nor an achievement.
