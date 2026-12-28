@@ -6,6 +6,7 @@ using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Characters;
 using D3B.Bot.Activities;
+using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
@@ -482,7 +483,7 @@ internal sealed partial class BotViewModel : ObservableObject
             HarvestingModule.ActivityId => GameGlyph.Harvest,
             FightingModule.ActivityId => GameGlyph.Fight,
             ZaapsModule.ActivityId => GameGlyph.Zaap,
-            TransfersModule.ActivityId => GameGlyph.Bank,
+            TransfersModule.ActivityId or AuctionsModule.ActivityId => GameGlyph.Bank,
             _ => GameGlyph.Success,
         };
     }

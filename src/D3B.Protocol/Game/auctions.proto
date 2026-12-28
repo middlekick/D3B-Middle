@@ -1,0 +1,83 @@
+// The auction house: its element used, it opens to buy; an NPC's action turns it to sell, where the character asks an item's
+// lowest prices, one a lot size, and puts lots of its stacks on sale. Measured on the owner's own visits of 2026-12-28,
+// client 3.8.4.9 (D642): 210 sales asked, 205 made.
+syntax = "proto3";
+
+package d3b.game;
+
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// What an auction house takes, sent as it opens and as it turns to sell.
+message AuctionHouse {
+  option (d3b.readable.partial) = true;
+
+  // The highest level of the items it takes from the character: 60 then 200 in the captures.
+  int32 max_level = 2;
+
+  // The types of items it takes, by their ids in the client's tables.
+  repeated int32 item_type_ids = 3;
+
+  // The actor its NPC's actions name: -1, no NPC standing there.
+  int32 npc_actor_id = 5;
+
+  // The sizes of the lots it sells, ascending: 1, 10, 100 and 1000.
+  repeated int32 lot_sizes = 9;
+}
+
+// An auction house opened, to buy: its element was used.
+message AuctionHouseOpenedEvent {
+  AuctionHouse house = 1;
+}
+
+// The auction house turned to sell: the answer to NpcActionRequest's action 5, right after ExchangeLeaveEvent ended the
+// buying. It also lists the character's lots on sale, which no step reads yet.
+message AuctionSaleOpenedEvent {
+  option (d3b.readable.partial) = true;
+
+  AuctionHouse house = 1;
+}
+
+// Asks what an item sells at, the auction house turned to sell.
+message AuctionPricesRequest {
+  int32 item_id = 1;
+}
+
+// What an item sells at.
+message AuctionPricesEvent {
+  int32 item_id = 1;
+
+  // The game's average price of one object.
+  int64 average_price = 2;
+
+  LowestPrices lowest = 3;
+
+  message LowestPrices {
+    option (d3b.readable.partial) = true;
+
+    // The lowest price of a whole lot, for each of the house's lot sizes in their order; 0 for a size nobody sells.
+    repeated int64 prices = 2;
+  }
+}
+
+// Puts a lot of a stack of the inventory on sale. The server answers 20 ms later with the kamas less the tax,
+// AuctionLotAddedEvent, the stack changed or deleted, then the weight. When the character has as many lots as the house
+// lets it, no lot is added and text 67 of the error kind says so.
+message AuctionSellRequest {
+  // The inventory's stack.
+  int32 uid = 1;
+
+  // The lot's size, one of the house's.
+  int32 quantity = 2;
+
+  // The price of the whole lot.
+  int64 price = 3;
+}
+
+// A lot of the character's went on sale.
+message AuctionLotAddedEvent {
+  option (d3b.readable.partial) = true;
+
+  int64 price = 3;
+}

@@ -1,3 +1,4 @@
+using D3B.Bot.Auctions;
 using D3B.Bot.Data;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
@@ -96,10 +97,18 @@ public sealed class DefaultModulesTests
     }
 
     [Fact]
+    public void TheAuctionsModuleBuildsAfterTheDungeonsModule()
+    {
+        var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true }).AddModules(new DefaultModules());
+
+        Assert.IsType<AuctionsModule>(bot.Modules[10]);
+    }
+
+    [Fact]
     public void TheDataModuleCanBeDisabledWithTheModulesRequiringIt()
     {
         var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true })
-            .AddModules(new DefaultModules(), group => group.Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
+            .AddModules(new DefaultModules(), group => group.Disable<AuctionsModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
 
         Assert.False(bot.HasModule<DataModule>());
     }

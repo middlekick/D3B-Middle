@@ -10,6 +10,7 @@ using D3B.Data.Breeds;
 using D3B.Data.Challenges;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
+using D3B.Data.Hints;
 using D3B.Data.Icons;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
@@ -44,7 +45,7 @@ namespace D3B.Bot.Tests.Runtime;
 /// leaves it straight across. On <see cref="MapId"/>, the server lists the door and a tree, <see cref="TreeElementId"/>,
 /// as the bank of Astrub's map and a map near it list them in the captures. The pack's bank stands in front of
 /// <see cref="MapId"/>; its banker, <see cref="BankerNpcId"/>, stands in <see cref="InsideMapId"/> beside an NPC who is
-/// none, and the other inside holds no NPC. A character teleports from the three maps outside; <see cref="EastMapId"/>
+/// none, and the other inside holds no NPC; the world map marks both auction houses there. A character teleports from the three maps outside; <see cref="EastMapId"/>
 /// holds a zaap, as Astrub's does, and so do <see cref="NorthMapId"/> and <see cref="MapId"/>; the atlas lists them, an unactivated one in
 /// <see cref="InsideMapId"/> and one on <see cref="AwayZaapMapId"/>, which the graph does not hold; <see cref="HavenBagMapId"/>, which the pack lacks, is a haven bag. Every map is of
 /// <see cref="SubAreaId"/>, which lists <see cref="Ash"/>, which the tree's skill gathers, and <see cref="Chestnut"/>,
@@ -419,6 +420,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
             writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
+            writer.Add(HintCatalog.EntryName, new HintCatalog(new Hint[] { new(1, 2, 226, 1, InsideMapId, 1, 0, 0, 0), new(2, 2, 228, 1, InsideMapId, 1, 0, 0, 0) }, Array.Empty<HintCategory>(), new IconTable(2, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(IconCatalog.EntryName, new IconCatalog(
                 new IconTable(IconSize, new[] { AshIconId, ChestnutIconId }, Disc(0x8B, 0xC3, 0x4A).Concat(Disc(0x9C, 0x5B, 0x2E)).ToArray()),
                 new IconTable(IconSize, new[] { LumberjackIconId }, Disc(0x3B, 0x82, 0xF6)),

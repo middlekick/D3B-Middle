@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Vente en hôtel de vente</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Quoi</value>
+  </data>
+  <data name="Houses" xml:space="preserve">
+    <value>Quoi vendre</value>
+  </data>
+  <data name="HouseResources" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="HouseConsumables" xml:space="preserve">
+    <value>Consommables</value>
+  </data>
+  <data name="HousesHelp" xml:space="preserve">
+    <value>Tout ce que les sacs contiennent dans les catégories choisies est vendu, ressources diverses comprises. Pour ne vendre que certains types, décoche tout ici et choisis-les en dessous.</value>
+  </data>
+  <data name="Types" xml:space="preserve">
+    <value>Types à vendre</value>
+  </data>
+  <data name="TypesHelp" xml:space="preserve">
+    <value>Les objets de ces types sont vendus aussi, par exemple les ressources diverses, les bois ou les minerais.</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Objets à vendre</value>
+  </data>
+  <data name="ItemsHelp" xml:space="preserve">
+    <value>Ces objets sont vendus aussi.</value>
+  </data>
+  <data name="ExcludedTypes" xml:space="preserve">
+    <value>Types jamais vendus</value>
+  </data>
+  <data name="ExcludedTypesHelp" xml:space="preserve">
+    <value>Les objets de ces types restent dans les sacs, quoi que tu aies choisi : les clefs de donjon au départ.</value>
+  </data>
+  <data name="ExcludedItems" xml:space="preserve">
+    <value>Objets jamais vendus</value>
+  </data>
+  <data name="ExcludedItemsHelp" xml:space="preserve">
+    <value>Ces objets restent dans les sacs, par exemple le pain que tes profils mangent.</value>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Garder de chaque objet</value>
+  </data>
+  <data name="KeepHelp" xml:space="preserve">
+    <value>Combien de chaque objet restent dans les sacs.</value>
+  </data>
+  <data name="RuleSomething" xml:space="preserve">
+    <value>Choisis au moins une catégorie, un type ou un objet à vendre.</value>
+  </data>
+  <data name="SectionPrices" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="LeastPrice" xml:space="preserve">
+    <value>Prix minimum, en part du prix moyen</value>
+  </data>
+  <data name="LeastPriceHelp" xml:space="preserve">
+    <value>Chaque lot est vendu au prix le plus bas affiché pour sa taille. Sous cette part du prix moyen du jeu, il reste dans les sacs : quelqu’un a peut-être mis un prix absurde.</value>
+  </data>
+  <data name="SmallestLot" xml:space="preserve">
+    <value>Plus petit lot</value>
+  </data>
+  <data name="LotOne" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="LotTen" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="LotHundred" xml:space="preserve">
+    <value>100</value>
+  </data>
+  <data name="LotThousand" xml:space="preserve">
+    <value>1 000</value>
+  </data>
+  <data name="SmallestLotHelp" xml:space="preserve">
+    <value>Les plus gros lots partent d’abord, puis de plus petits jusqu’à cette taille. Le nombre de lots en vente est limité : choisir 10 évite que les objets à l’unité remplissent l’hôtel de vente.</value>
+  </data>
+  <data name="SectionOptions" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="DryRun" xml:space="preserve">
+    <value>Simulation</value>
+  </data>
+  <data name="DryRunHelp" xml:space="preserve">
+    <value>Lit seulement les prix et dit ce qui serait vendu, sans rien vendre.</value>
+  </data>
+  <data name="UseZaaps" xml:space="preserve">
+    <value>Prendre les zaaps</value>
+  </data>
+  <data name="UseZaapsHelp" xml:space="preserve">
+    <value>Les trajets vers les hôtels de vente peuvent passer par un zaap.</value>
+  </data>
+  <data name="DoingResources" xml:space="preserve">
+    <value>Vend les ressources : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="DoingConsumables" xml:space="preserve">
+    <value>Vend les consommables : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="DoingOver" xml:space="preserve">
+    <value>Vente finie : {0} lots mis en vente pour {1} kamas</value>
+  </data>
+  <data name="DoingDryRun" xml:space="preserve">
+    <value>Simulation : {0} lots seraient mis en vente pour {1} kamas</value>
+  </data>
+  <data name="CountItem" xml:space="preserve">
+    <value>{0} : {1} lots, {2} kamas</value>
+  </data>
+  <data name="WarningNoPrice" xml:space="preserve">
+    <value>{0} : personne n’en vend dans une taille de lot possible</value>
+  </data>
+  <data name="WarningAbnormalPrice" xml:space="preserve">
+    <value>{0} : le prix le plus bas est trop loin du prix moyen</value>
+  </data>
+  <data name="WarningNotTaken" xml:space="preserve">
+    <value>{0} : l’hôtel de vente ne le prend pas, à cause de son type ou de son niveau</value>
+  </data>
+  <data name="WarningRefused" xml:space="preserve">
+    <value>{0} : le serveur a refusé la vente</value>
+  </data>
+  <data name="WarningHouseFull" xml:space="preserve">
+    <value>{0} : plus de place pour un autre lot</value>
+  </data>
+  <data name="FailNoHouse" xml:space="preserve">
+    <value>Aucun hôtel de vente n’est accessible.</value>
+  </data>
+  <data name="FailNotOpened" xml:space="preserve">
+    <value>L’hôtel de vente n’a pas pu être ouvert en mode vente, même après de nouveaux essais.</value>
+  </data>
+  <data name="FailClosed" xml:space="preserve">
+    <value>L’hôtel de vente s’est fermé pendant la vente, trois fois.</value>
+  </data>
+  <data name="FailStuckMapUnknown" xml:space="preserve">
+    <value>La carte du perso est toujours inconnue après deux minutes.</value>
+  </data>
+  <data name="FailStuckUsing" xml:space="preserve">
+    <value>Toujours en train d'utiliser un élément après deux minutes, même remis en ordre.</value>
+  </data>
+  <data name="FailStuckInDialog" xml:space="preserve">
+    <value>Toujours dans un dialogue ou un échange après deux minutes, même remis en ordre.</value>
+  </data>
+  <data name="FailStuckWalking" xml:space="preserve">
+    <value>Toujours en train de marcher après deux minutes, même remis en ordre.</value>
+  </data>
+</root>

@@ -28,6 +28,7 @@ public static class ReadableProtocol
         AccountsReflection.Descriptor,
         FriendsReflection.Descriptor,
         GameReflection.Descriptor,
+        AuctionsReflection.Descriptor,
         AuthenticationReflection.Descriptor,
         CharactersReflection.Descriptor,
         ContextReflection.Descriptor,

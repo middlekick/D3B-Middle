@@ -200,3 +200,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The pins of 3.8.4.9 checked against the client's code, and the app's 1.6.0 (D630, D631)](d630-d631-release-1-6-0.md): 2 decisions, 4 KB.
 - [The effects classes build their turns on (D632)](d632-class-effects.md): 1 decision, 4 KB.
 - [Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D641)](d633-d636-dungeons-challenges.md): 9 decisions, 11 KB.
+- [Selling in the auction houses (D642)](d642-auction-house.md): 1 decision, 3 KB.

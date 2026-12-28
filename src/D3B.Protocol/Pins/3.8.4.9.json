@@ -30,6 +30,38 @@
       "obfuscated": "cppw"
     },
     {
+      "readable": "d3b.game.AuctionHouse",
+      "obfuscated": "csng"
+    },
+    {
+      "readable": "d3b.game.AuctionHouseOpenedEvent",
+      "obfuscated": "csnq"
+    },
+    {
+      "readable": "d3b.game.AuctionLotAddedEvent",
+      "obfuscated": "csmh"
+    },
+    {
+      "readable": "d3b.game.AuctionPricesEvent",
+      "obfuscated": "csqj"
+    },
+    {
+      "readable": "d3b.game.AuctionPricesEvent.LowestPrices",
+      "obfuscated": "csqj.csqh"
+    },
+    {
+      "readable": "d3b.game.AuctionPricesRequest",
+      "obfuscated": "csqw"
+    },
+    {
+      "readable": "d3b.game.AuctionSaleOpenedEvent",
+      "obfuscated": "csoj"
+    },
+    {
+      "readable": "d3b.game.AuctionSellRequest",
+      "obfuscated": "csmy"
+    },
+    {
       "readable": "d3b.game.AuthenticationAcceptedEvent",
       "obfuscated": "ctbd"
     },

@@ -1763,3 +1763,22 @@ field; the first is never set), the stack taken in part as it now is (`StorageOb
 | The pods hold only part | Stacks taken whole, the asked order's first ones in 43 lists of 52, then of one more stack what fits, a new stack in the bags; text 266 last |
 | The inventory can take none | Text 267 of the error kind, saying the transfer is impossible, nothing moved (4 times) |
 | A bank request 0.18 to 0.25 s after the last | Text 268 of the error kind, asking to wait a number of seconds, its one parameter, nothing moved (39 times); none refused at 0.25 s or more after the last, 568 sent 0.55 s or more after it |
+
+## The auction house, sold in
+
+Measured on 2026-12-28 for D642: the owner's own visits of the day, client 3.8.4.9, mapping 32, one connection above all: 210 sales
+asked. Read by scratch probes printing ids, sizes, counts and ratios.
+
+- **The houses** are elements of the maps the world map's hints mark: graphic 226 the resources', 227 the equipment's, 228 the
+  consumables'. Their interactives are 313, 314 and 315, each used with skill 355.
+- **Opening.** The use opens the house to buy (`AuctionHouseOpenedEvent`): the types it takes, 68 for the resources and 38 for the
+  consumables, the highest level it takes, 60 for the character under level 100 and 200 at it, and the lot sizes, 1, 10, 100 and 1,000.
+- **Turning to sell.** `NpcActionRequest`, action 5 on actor -1; 20 ms later, in one millisecond, `ExchangeLeaveEvent` then
+  `AuctionSaleOpenedEvent`. The client that asked sends no leaving of its own; one D3B asks for is not measured.
+- **Prices.** `AuctionPricesRequest` for an item; the average price of one object, and the lowest price of a whole lot by size, 0 for a
+  size nobody sells.
+- **Selling.** `AuctionSellRequest`: the stack, the size, the lot's price. 20 ms later the kamas less the tax, 2 % of the price,
+  `AuctionLotAddedEvent`, the stack changed or deleted, then the weight. A lot stays 28 days. A house holding as many of the
+  character's lots as it lets, 200, adds none and says text 67 of the error kind, 5 times.
+- **The lowest price against the average**, 96 items: the middle one 0.86 for lots of 1, 0.96 for 10, 0.98 for 100 and 1.05 for
+  1,000; the least 0.19, the most 3.4.

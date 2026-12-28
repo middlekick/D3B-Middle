@@ -1,0 +1,39 @@
+namespace D3B.Bot.Auctions;
+
+/// <summary>The sale's settings: what to sell, what never to, and at which prices (D642).</summary>
+/// <remarks>An item is sold when its house, its type or the item itself is chosen, and neither its type nor itself is excluded.</remarks>
+public sealed class SellSettings
+{
+    /// <summary>The type of the dungeons' keys, in the client's tables.</summary>
+    public const int KeyType = 84;
+
+    /// <summary>Gets or sets the houses whose every item is sold.</summary>
+    public IReadOnlyList<AuctionHouseKind> Houses { get; set; } = [AuctionHouseKind.Resources, AuctionHouseKind.Consumables];
+
+    /// <summary>Gets or sets the types of items sold, by their ids.</summary>
+    public IReadOnlyList<int> Types { get; set; } = [];
+
+    /// <summary>Gets or sets the items sold, by their ids.</summary>
+    public IReadOnlyList<int> Items { get; set; } = [];
+
+    /// <summary>Gets or sets the types of items never sold, whatever chose them: the dungeons' keys unless the profile says otherwise.</summary>
+    public IReadOnlyList<int> ExcludedTypes { get; set; } = [KeyType];
+
+    /// <summary>Gets or sets the items never sold, whatever chose them.</summary>
+    public IReadOnlyList<int> ExcludedItems { get; set; } = [];
+
+    /// <summary>Gets or sets how many of each item stay in the bags.</summary>
+    public int Keep { get; set; }
+
+    /// <summary>Gets or sets the smallest lot put on sale, so that single objects do not fill the house.</summary>
+    public AuctionLotSize SmallestLot { get; set; } = AuctionLotSize.One;
+
+    /// <summary>Gets or sets the least a lot is sold at, in percent of what its objects are worth at the game's average price.</summary>
+    public int LeastPrice { get; set; } = 50;
+
+    /// <summary>Gets or sets whether the sale only reads the prices and says what it would sell.</summary>
+    public bool DryRun { get; set; }
+
+    /// <summary>Gets or sets whether the journeys to the houses may teleport to a zaap.</summary>
+    public bool UseZaaps { get; set; } = true;
+}

@@ -142,6 +142,7 @@ public static class CharacterEvents
                 Storage = null,
                 ZaapDialog = null,
                 Exchange = null,
+                Auction = null,
                 HavenBagOwnerId = null,
                 IsWalkHeld = false,
             },
@@ -207,7 +208,9 @@ public static class CharacterEvents
             StorageObjectRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.Remove(removed.Uid) } },
             StorageObjectsRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.RemoveRange(removed.Uids) } },
             StorageKamasUpdateEvent kamas when state.Storage is { } storage => state with { Storage = storage with { Kamas = kamas.Kamas } },
-            ExchangeLeaveEvent => state with { Storage = null, Exchange = null },
+            AuctionHouseOpenedEvent { House: { } house } => state with { Auction = Opened(house, isSelling: false) },
+            AuctionSaleOpenedEvent { House: { } house } => state with { Auction = Opened(house, isSelling: true) },
+            ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Auction = null },
             ExchangeRequestedEvent { Type: ExchangeType.Player } asked when asked.SourceId == self || asked.TargetId == self => state with
             {
                 Exchange = new PlayerExchange(asked.SourceId, asked.TargetId),
@@ -374,6 +377,11 @@ public static class CharacterEvents
     private static InventoryItem Stack(InventoryObject item)
     {
         return new InventoryItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity, item.Position);
+    }
+
+    private static OpenAuctionHouse Opened(AuctionHouse house, bool isSelling)
+    {
+        return new OpenAuctionHouse(house.NpcActorId, house.MaxLevel, [.. house.ItemTypeIds], [.. house.LotSizes], isSelling);
     }
 
     private static ImmutableSortedDictionary<int, StorageItem> Stored(IEnumerable<InventoryObject> objects)

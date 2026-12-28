@@ -1306,3 +1306,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D639](decisions/d633-d636-dungeons-challenges.md#d639-a-challenge-is-held-to-the-fights-end-in-a-risky-fight-too-and-nomade-minds-the-tackles) A challenge is held to the fight's end, in a risky fight too, and Nomade minds the tackles (2026-12-28)
 - [D640](decisions/d633-d636-dungeons-challenges.md#d640-the-challenges-a-profile-lists-are-held-at-any-price) The challenges a profile lists are held at any price (2026-12-28)
 - [D641](decisions/d633-d636-dungeons-challenges.md#d641-the-enemies-one-cast-kills-die-from-the-nearest-to-its-cell-and-one-it-nearly-kills-counts-as-one-that-may-die) The enemies one cast kills die from the nearest to its cell, and one it nearly kills counts as one that may die (2026-12-28)
+
+## Selling in the auction houses (D642)
+
+- [D642](decisions/d642-auction-house.md#d642-an-activity-sells-what-the-bags-hold-in-the-auction-houses-each-lot-at-the-lowest-price-shown-for-its-size) An activity sells what the bags hold in the auction houses, each lot at the lowest price shown for its size (2026-12-28)

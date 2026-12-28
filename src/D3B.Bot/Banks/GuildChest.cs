@@ -96,11 +96,23 @@ public static class GuildChest
     /// <param name="useZaaps">Whether the journey may teleport to a zaap; else the character walks (D405, D436).</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How the journey ended: <see cref="BankOutcome.Done"/> once a chest stands on the character's map.</returns>
-    public static async Task<BankOutcome> GoToGuildChestAsync(this BotContext context, IReadOnlySet<long> chests, bool useZaaps, CancellationToken cancellationToken)
+    public static Task<BankOutcome> GoToGuildChestAsync(this BotContext context, IReadOnlySet<long> chests, bool useZaaps, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(chests);
 
+        return context.GoToElementAsync(chests, state => TryFindChest(state, out _), useZaaps, cancellationToken);
+    }
+
+    /// <summary>Goes where an element stands: the nearest of the maps given, or the character's map when it stands there.</summary>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="maps">The maps it stands on, from the pack.</param>
+    /// <param name="isThere">Tells whether it stands on the character's map.</param>
+    /// <param name="useZaaps">Whether the journey may teleport to a zaap.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>How the journey ended: <see cref="BankOutcome.Done"/> once the element stands on the character's map.</returns>
+    internal static async Task<BankOutcome> GoToElementAsync(this BotContext context, IReadOnlySet<long> maps, Func<CharacterState, bool> isThere, bool useZaaps, CancellationToken cancellationToken)
+    {
         for (var journeys = 0; ; journeys++)
         {
             var state = context.State;
@@ -108,13 +120,13 @@ public static class GuildChest
             if (state.MapId is not { } mapId || state.Cell is null || state.IsBusy)
                 return journeys is 0 ? BankOutcome.Busy : BankOutcome.NotTravelled;
 
-            if (TryFindChest(state, out _))
+            if (isThere(state))
                 return BankOutcome.Done;
 
-            if (chests.Count is 0 || chests.Contains(mapId) || journeys >= MostJourneys)
-                return chests.Count is 0 || chests.Contains(mapId) ? BankOutcome.NoBank : BankOutcome.NotTravelled;
+            if (maps.Count is 0 || maps.Contains(mapId) || journeys >= MostJourneys)
+                return maps.Count is 0 || maps.Contains(mapId) ? BankOutcome.NoBank : BankOutcome.NotTravelled;
 
-            switch (await context.TravelAsync(chests, null, useZaaps, cancellationToken).ConfigureAwait(false))
+            switch (await context.TravelAsync(maps, null, useZaaps, cancellationToken).ConfigureAwait(false))
             {
                 case TravelOutcome.Arrived:
                     break;

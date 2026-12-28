@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Venta en el mercadillo</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Qué</value>
+  </data>
+  <data name="Houses" xml:space="preserve">
+    <value>Qué vender</value>
+  </data>
+  <data name="HouseResources" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="HouseConsumables" xml:space="preserve">
+    <value>Consumibles</value>
+  </data>
+  <data name="HousesHelp" xml:space="preserve">
+    <value>Se vende todo lo que las bolsas contienen de las categorías elegidas, recursos diversos incluidos. Para vender solo algunos tipos, no elijas nada aquí y nómbralos debajo.</value>
+  </data>
+  <data name="Types" xml:space="preserve">
+    <value>Tipos a vender</value>
+  </data>
+  <data name="TypesHelp" xml:space="preserve">
+    <value>También se venden los objetos de estos tipos, como los recursos diversos, las maderas o los minerales.</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Objetos a vender</value>
+  </data>
+  <data name="ItemsHelp" xml:space="preserve">
+    <value>Estos objetos también se venden.</value>
+  </data>
+  <data name="ExcludedTypes" xml:space="preserve">
+    <value>Tipos nunca vendidos</value>
+  </data>
+  <data name="ExcludedTypesHelp" xml:space="preserve">
+    <value>Los objetos de estos tipos se quedan en las bolsas, elijas lo que elijas: las llaves de mazmorra al principio.</value>
+  </data>
+  <data name="ExcludedItems" xml:space="preserve">
+    <value>Objetos nunca vendidos</value>
+  </data>
+  <data name="ExcludedItemsHelp" xml:space="preserve">
+    <value>Estos objetos se quedan en las bolsas, como el pan que comen tus perfiles.</value>
+  </data>
+  <data name="Keep" xml:space="preserve">
+    <value>Conservar de cada objeto</value>
+  </data>
+  <data name="KeepHelp" xml:space="preserve">
+    <value>Cuántos de cada objeto se quedan en las bolsas.</value>
+  </data>
+  <data name="RuleSomething" xml:space="preserve">
+    <value>Elige al menos una categoría, un tipo o un objeto a vender.</value>
+  </data>
+  <data name="SectionPrices" xml:space="preserve">
+    <value>Precios</value>
+  </data>
+  <data name="LeastPrice" xml:space="preserve">
+    <value>Precio mínimo, sobre el precio medio</value>
+  </data>
+  <data name="LeastPriceHelp" xml:space="preserve">
+    <value>Cada lote se vende al precio más bajo mostrado para su tamaño. Por debajo de esta parte del precio medio del juego, se queda en las bolsas: alguien puede haber puesto un precio absurdo.</value>
+  </data>
+  <data name="SmallestLot" xml:space="preserve">
+    <value>Lote más pequeño</value>
+  </data>
+  <data name="LotOne" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="LotTen" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="LotHundred" xml:space="preserve">
+    <value>100</value>
+  </data>
+  <data name="LotThousand" xml:space="preserve">
+    <value>1000</value>
+  </data>
+  <data name="SmallestLotHelp" xml:space="preserve">
+    <value>Los lotes más grandes van primero, luego los más pequeños hasta este tamaño. El número de lotes en venta es limitado: elegir 10 evita que los objetos sueltos llenen el mercadillo.</value>
+  </data>
+  <data name="SectionOptions" xml:space="preserve">
+    <value>Opciones</value>
+  </data>
+  <data name="DryRun" xml:space="preserve">
+    <value>Simulación</value>
+  </data>
+  <data name="DryRunHelp" xml:space="preserve">
+    <value>Solo lee los precios y dice lo que se vendería, sin vender nada.</value>
+  </data>
+  <data name="UseZaaps" xml:space="preserve">
+    <value>Usar zaaps</value>
+  </data>
+  <data name="UseZaapsHelp" xml:space="preserve">
+    <value>Los trayectos a los mercadillos pueden pasar por un zaap.</value>
+  </data>
+  <data name="DoingResources" xml:space="preserve">
+    <value>Vende los recursos: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="DoingConsumables" xml:space="preserve">
+    <value>Vende los consumibles: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="DoingOver" xml:space="preserve">
+    <value>Venta terminada: {0} lotes en venta por {1} kamas</value>
+  </data>
+  <data name="DoingDryRun" xml:space="preserve">
+    <value>Simulación: {0} lotes se pondrían en venta por {1} kamas</value>
+  </data>
+  <data name="CountItem" xml:space="preserve">
+    <value>{0}: {1} lotes, {2} kamas</value>
+  </data>
+  <data name="WarningNoPrice" xml:space="preserve">
+    <value>{0}: nadie lo vende en un tamaño de lote posible</value>
+  </data>
+  <data name="WarningAbnormalPrice" xml:space="preserve">
+    <value>{0}: el precio más bajo está demasiado lejos del medio</value>
+  </data>
+  <data name="WarningNotTaken" xml:space="preserve">
+    <value>{0}: el mercadillo no lo acepta, por su tipo o su nivel</value>
+  </data>
+  <data name="WarningRefused" xml:space="preserve">
+    <value>{0}: el servidor rechazó la venta</value>
+  </data>
+  <data name="WarningHouseFull" xml:space="preserve">
+    <value>{0}: no queda sitio para otro lote</value>
+  </data>
+  <data name="FailNoHouse" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo.</value>
+  </data>
+  <data name="FailNotOpened" xml:space="preserve">
+    <value>El mercadillo no se pudo abrir para vender, ni tras nuevos intentos.</value>
+  </data>
+  <data name="FailClosed" xml:space="preserve">
+    <value>El mercadillo se cerró durante la venta, tres veces.</value>
+  </data>
+  <data name="FailStuckMapUnknown" xml:space="preserve">
+    <value>El mapa del personaje sigue siendo desconocido tras dos minutos.</value>
+  </data>
+  <data name="FailStuckUsing" xml:space="preserve">
+    <value>Sigue usando un elemento tras dos minutos, incluso tras volver a ponerlo en orden.</value>
+  </data>
+  <data name="FailStuckInDialog" xml:space="preserve">
+    <value>Sigue en un diálogo o un intercambio tras dos minutos, incluso tras volver a ponerlo en orden.</value>
+  </data>
+  <data name="FailStuckWalking" xml:space="preserve">
+    <value>Sigue caminando tras dos minutos, incluso tras volver a ponerlo en orden.</value>
+  </data>
+</root>

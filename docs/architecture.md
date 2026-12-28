@@ -590,6 +590,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   takes whole, weighed so that the pods hold them all, then a stack at a time what it takes in part; a list the pods cut ends the
   opening's takes, one the bank refuses goes a stack at a time (D580). In the chest, a stack at a time. `TransferBags` also keeps, for each character and each way, the items the destination refused for good (`NotExchangeable`, `TypeRefused`), by their ids in the tables, which a run begins with given up (D572). Openings climb the recovery ladder (D518); a missing right, a place out of reach or a
   character too loaded ends it, final. Its report counts the objects moved and each item, and warns of each item given up.
+- **The sale** (D642), in `D3B.Bot.Auctions`, registered by `AuctionsModule` after the dungeons': `SellActivity`, "Sell in the
+  auction houses", with `SellSettings`, the items chosen as the transfer's (`TransferFilter`). A step goes to a house
+  (`GoToElementAsync`, the guild chest's journey), opens it to sell, sells and leaves (`AuctionHouses`): the resources' house, then the
+  consumables', each only when the bags hold something for it. `CharacterState.Auction` (`OpenAuctionHouse`) holds what the open house
+  takes. As it turns to sell, `BotActor.WithholdsLeaving` keeps the client's own leaving from the server. Its report counts the lots
+  and kamas of each item and warns of each left unsold, with its `UnsoldReason`.
 - **The maps' graphics** (D138), in `D3B.Bot.Interactives`: `GraphicSkills`, one per host, holds what the server said the
   elements of each graphic offer, every skill seen, none for an element that offers none; `GraphicLearner`, an observer of
   the game connections registered by the bots module, teaches it from every map's information any bot receives, by the

@@ -168,6 +168,7 @@ public sealed class CharacterEventsTests
               "Storage": null,
               "ZaapDialog": null,
               "Exchange": null,
+              "Auction": null,
               "IsInDialog": false,
               "KnownZaaps": [
                 120062979,

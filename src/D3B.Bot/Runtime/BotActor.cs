@@ -39,7 +39,8 @@ namespace D3B.Bot.Runtime;
 /// </para>
 /// <para>
 /// While the AI plays the character's fight, the turns' ends the client sends by itself in its inactive state never reach
-/// the server, the owner's choice (D367): the AI's turn goes on. The player's own still do, and pause the bot.
+/// the server, the owner's choice (D367): the AI's turn goes on. The player's own still do, and pause the bot. Neither do
+/// the client's requests to leave while a behavior swaps one exchange for another (D642).
 /// </para>
 /// </remarks>
 public sealed class BotActor : IAsyncDisposable, IRequestWithholder
@@ -62,6 +63,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     private readonly Lazy<BankDirectory> _banks;
     private readonly Func<BotDelays> _delays;
     private readonly Task _loop;
+
+    // Set by the behavior, read from the client's read loop.
+    private volatile bool _withholdsLeaving;
 
     // Only the loop reads and writes these.
     private GameSession? _session;
@@ -136,7 +140,16 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Gets whether the AI plays the character's fights now: the host's switch, or its activity's own fights as its profile says; out of an activity, the fights are the player's (D235, D244).</summary>
     public bool Fights => _fightsAlone || _activity is { IsOver: false, Activity.FightsItsFights: true };
 
-    bool IRequestWithholder.IsWithholding => _acting && !_paused && Fights && _state.Fight is { Phase: FightPhase.Fighting };
+    /// <summary>Gets or sets whether the client's requests to leave go nowhere: those it sends by itself as the bot has the server swap one exchange for another (D642).</summary>
+    internal bool WithholdsLeaving
+    {
+        get => _withholdsLeaving;
+        set => _withholdsLeaving = value;
+    }
+
+    private bool PlaysAFight => _acting && !_paused && Fights && _state.Fight is { Phase: FightPhase.Fighting };
+
+    bool IRequestWithholder.IsWithholding => WithholdsLeaving || PlaysAFight;
 
     /// <summary>Gets the activity the bot runs, or ran last, if any.</summary>
     public ActivityRun? Activity => _activity;
@@ -381,7 +394,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     {
         // Measured (D366): the client ended 21 of the AI's turns by itself, before its first request or after an action it
         // showed. The player's own end is not marked so, and goes on to pause the bot (D66).
-        return request is FightTurnFinishRequest { Automatic: true } && ((IRequestWithholder)this).IsWithholding;
+        return (request is FightTurnFinishRequest { Automatic: true } && PlaysAFight) || (request is DialogLeaveRequest && WithholdsLeaving);
     }
 
     /// <summary>Waits until the loop handled everything posted before, so that a test reads the state they made.</summary>
@@ -587,7 +600,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
             Volatile.Write(ref _placedAt, Time.GetUtcNow().UtcTicks);
 
         // A request to leave changes nothing of the state, so this is the dialog the client sent it in.
-        if (side is RelayDirection.FromClient && _behavior is { } behavior && PlayerActions.Starts(state, message))
+        if (side is RelayDirection.FromClient && _behavior is { } behavior && PlayerActions.Starts(state, message) && !(message is DialogLeaveRequest && WithholdsLeaving))
         {
             // The player's first request pauses the bot; those that come with it, such as a walk after its cancelling, add nothing.
             // A bot the app paused stays so: the player's hand on it says nothing more (D601).
