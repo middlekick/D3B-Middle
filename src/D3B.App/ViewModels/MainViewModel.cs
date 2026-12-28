@@ -515,7 +515,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Routes.OpenRoute(id);
     }
 
-    /// <summary>Opens an asset in its tab: a profile or a route today, the other kinds once their editors come (D306).</summary>
+    /// <summary>Opens an asset in its tab: a profile or a route today, the other kinds once their editors come (D306). An activity's given behavior has nothing to edit: it starts a new profile of it (D637).</summary>
     /// <param name="id">The asset's id.</param>
     public void OpenAsset(string id)
     {
@@ -525,6 +525,8 @@ internal sealed partial class MainViewModel : ObservableObject
             OpenRoute(id);
         else if (_host.Services?.GetService<AssetLibrary>()?.Find(id) is ZoneAsset)
             OpenZone(id);
+        else if (_host.Services?.GetService<AssetLibrary>()?.Find(id) is BehaviorAsset { IsGiven: true })
+            Profiles.NewPlaying(id);
         else if (_host.Services?.GetService<AssetLibrary>()?.Find(id) is BehaviorAsset)
             OpenSequence(id);
         else

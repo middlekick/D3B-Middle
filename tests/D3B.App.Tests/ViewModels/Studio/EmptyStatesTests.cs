@@ -4,6 +4,7 @@ using D3B.App.ViewModels;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.Bot.Hosting;
+using D3B.Studio.Behaviors;
 
 namespace D3B.App.Tests.ViewModels.Studio;
 
@@ -77,6 +78,26 @@ public sealed class EmptyStatesTests : IAsyncDisposable
         main.Assets.NewProfileCommand.Execute(null);
 
         Assert.IsType<NewProfileViewModel>(main.Dialogs.Current);
+    }
+
+    [Fact]
+    public async Task OpeningAnActivitysGivenBehaviorStartsAProfileOfIt()
+    {
+        await _store.OpenedAsync();
+
+        var main = new MainViewModel(await TestHosts.RunningAsync(_store.Host), _localizer);
+
+        main.Refresh();
+        main.OpenAsset(GivenAssets.BehaviorOf(TestStore.StrollId));
+
+        var dialog = Assert.IsType<NewProfileViewModel>(main.Dialogs.Current);
+
+        Assert.Equal((true, TestStore.StrollId), (dialog.PlaysActivity, dialog.Activity?.Definition?.Id));
+
+        dialog.Name = "Walks";
+        dialog.CreateCommand.Execute(null);
+
+        Assert.Equal("Walks", main.Profiles.Editing?.EditName);
     }
 
     [Fact]

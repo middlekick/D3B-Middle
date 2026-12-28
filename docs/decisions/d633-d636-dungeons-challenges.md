@@ -1,4 +1,4 @@
-# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D636)
+# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D637)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The easy challenges it
 extends are [D466](d466-fights-challenges-easy.md), the dungeons' own challenges came with [D632](d632-class-effects.md).
@@ -55,3 +55,13 @@ challenges than the easy ones.*
 - **Measured** on the 87 turns of two captures where the bot had cast air, planned again: 28 dealt over a tenth less than the same
   search without the air spells before, 11 after; 39 no longer cast air. The tenth itself is chosen, not measured, and no other
   class was replayed.
+
+## D637: Opening an activity's given behavior starts a profile of it
+
+*2026-12-28, reported by the owner of this copy: no way found to make a profile of the dungeons.*
+
+- **What it was.** The dungeons have no preset, so that the Library shows them among what D3B gives as a behavior alone. Opening it
+  said that its editor comes later with the canvas, though a given behavior has nothing to edit: it is played through a profile.
+- **How.** `MainViewModel.OpenAsset`, which the Library, the search and the home go through, opens the new profile's dialog with
+  that activity chosen (`ProfilesViewModel.NewPlaying`). The dialog, its list of activities and the dungeons' settings are unchanged.
+- **Refused**: a preset for the dungeons. It would list none, and a profile without a dungeon does not start.

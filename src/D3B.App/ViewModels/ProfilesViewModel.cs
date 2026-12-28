@@ -450,6 +450,23 @@ internal sealed partial class ProfilesViewModel : ObservableObject
         Dialogs.Show(new NewProfileViewModel(this, null));
     }
 
+    /// <summary>Asks the name of a new profile, the activity a given behavior plays already chosen (D637).</summary>
+    /// <param name="behaviorId">The given behavior's id.</param>
+    public void NewPlaying(string behaviorId)
+    {
+        ArgumentNullException.ThrowIfNull(behaviorId);
+
+        if (!IsAvailable)
+            return;
+
+        _newFolder = "";
+
+        var dialog = new NewProfileViewModel(this, null);
+
+        dialog.Activity = Activities.FirstOrDefault(choice => choice.Definition is { } activity && GivenAssets.BehaviorOf(activity.Id) == behaviorId) ?? dialog.Activity;
+        Dialogs.Show(dialog);
+    }
+
     [RelayCommand]
     private void New()
     {
