@@ -1,4 +1,4 @@
-# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D640)
+# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D641)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The easy challenges it
 extends are [D466](d466-fights-challenges-easy.md), the dungeons' own challenges came with [D632](d632-class-effects.md).
@@ -109,3 +109,20 @@ challenges than the easy ones.*
   row taking no life from the enemies, they are weighed as the levels' are, and in a risky fight not played for (D639).
 - **What it costs**: slower fights, Statue and Zombie above all, which hold the character far from the enemies as a fight begins.
   Tested apart, not seen in game.
+
+## D641: The enemies one cast kills die from the nearest to its cell, and one it nearly kills counts as one that may die
+
+*2026-12-28, found on the owner's twenty dungeons of the day: Premier, Dernier and Tueur à gages lost by casts judged to keep them.
+Replaces D497's reading that a cast killing the target with others is allowed, as the server may kill it first or last.*
+
+- **Measured** on the day's six captures. Of the enemies one cast killed, summons left out, the nearest to its cell died first, 51
+  pairs of 51, and as near, clockwise from the north-east, 32 of 32. It explains the 8 results of Premier a cast killing
+  enemies gave, 2 won and 6 lost. The server says a challenge is lost before it says who died.
+- An enemy the AI saw left with under a tenth of what the cast took from it died 16 times of 72; left with more, never, of 2,342. The AI
+  reckons a blow's mean, the roll and the critical hit do the rest.
+- **How.** `TurnChallenge.Cast` takes the cell cast on and puts the deaths in that order (`ReachOf`): Premier's target dies
+  first, Dernier's last, Cruel's and Ordonné's by their levels. An enemy left within the margin (`RollMargin`) must be allowed to die
+  too, for every challenge of the kills.
+- **Measured** on the 152 starts of a turn with one of the five running, the plans judged by the rule above: 122 then 136 kept, for the same gain.
+- **Left as it is**: an enemy foreseen dead that lives, 71 of 743; the deaths of a push, a poison or a bomb, taken in the same
+  order. No result of Cruel or Ordonné with two deaths backs their order. Not seen in game.

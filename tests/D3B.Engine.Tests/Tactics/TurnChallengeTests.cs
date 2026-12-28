@@ -249,7 +249,7 @@ public sealed class TurnChallengeTests
         Assert.True(saver.AllowsCast(fight, Spell));
         Assert.False(saver.AllowsCast(cast, Spell));
         Assert.True(saver.AllowsCast(cast, Spell + 1));
-        Assert.Null(saver.Cast(cast, cast, [], Spell));
+        Assert.Null(saver.Cast(cast, cast, [], Spell, Off(0, 0)));
     }
 
     [Fact]

@@ -217,6 +217,10 @@ public sealed record TurnChallenge
 
     private static TurnChallenge Hard { get; } = new() { Difficulty = ChallengeDifficulty.Hard };
 
+    // The share of what a cast takes from an enemy that its roll may add (D641): of the 72 left with less, 16 died, and none of the
+    // 2,342 left with more.
+    private const double RollMargin = 0.1;
+
     // The most a turn's gain a raised price takes, so that a turn always goes on: chosen, not measured.
     private const double MostRaised = 0.9;
 
@@ -397,20 +401,22 @@ public sealed record TurnChallenge
     /// <param name="after">The fight once the cast is imagined.</param>
     /// <param name="elements">The elements the cast strikes in.</param>
     /// <param name="spellId">The spell cast, <see cref="WeaponBlows.SpellId"/> for the weapon's blow.</param>
+    /// <param name="cell">The cell the spell is cast on, which the enemies it kills at once die from the nearest to (D641).</param>
     /// <returns>The challenge after the cast; null when broken, or when one kept with it is.</returns>
-    public TurnChallenge? Cast(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements, int spellId)
+    /// <remarks>An enemy the cast leaves so little life that its roll may kill it breaks the challenge when its death would.</remarks>
+    public TurnChallenge? Cast(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements, int spellId, int cell)
     {
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
         ArgumentNullException.ThrowIfNull(elements);
 
         if (Also is null)
-            return CastAlone(before, after, elements, spellId);
+            return CastAlone(before, after, elements, spellId, cell);
 
-        return Also.Cast(before, after, elements, spellId) is { } also && CastAlone(before, after, elements, spellId) is { } alone ? alone with { Also = also } : null;
+        return Also.Cast(before, after, elements, spellId, cell) is { } also && CastAlone(before, after, elements, spellId, cell) is { } alone ? alone with { Also = also } : null;
     }
 
-    private TurnChallenge? CastAlone(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements, int spellId)
+    private TurnChallenge? CastAlone(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements, int spellId, int cell)
     {
         // The free search is watched, never held (D497): a cast it makes that the challenge refuses breaks it here.
         if ((EachActionOnceAFight && before.History.LastRounds.ContainsKey(spellId)) || ForbiddenSpells.Contains(spellId))
@@ -418,6 +424,7 @@ public sealed record TurnChallenge
 
         var killed = new List<Combatant>();
         var struck = new List<Combatant>();
+        var spared = new List<Combatant>();
 
         foreach (var enemy in Enemies(before))
         {
@@ -428,9 +435,12 @@ public sealed record TurnChallenge
 
             if (now is not { IsAlive: true } || now.Life < enemy.Life)
                 struck.Add(enemy);
+
+            if (now is { IsAlive: true } && now.Life < RollMargin * (enemy.Life - now.Life))
+                spared.Add(enemy);
         }
 
-        if (!KillsAllowed(before, killed, elements, spellId) || !StrikesAllowed(before, struck) || (NoHealOnAllies && HealsAnAlly(before, after)) || (HurtsNoAlly && HurtsAnAlly(before, after)))
+        if (!KillsAllowed(before, killed, elements, spellId, cell) || (spared.Count > 0 && !KillsAllowed(before, [.. killed, .. spared], elements, spellId, cell)) || !StrikesAllowed(before, struck) || (NoHealOnAllies && HealsAnAlly(before, after)) || (HurtsNoAlly && HurtsAnAlly(before, after)))
             return null;
 
         if (TurnKills is not TurnKills.Free && killed.Exists(enemy => !enemy.IsSummon))
@@ -525,26 +535,25 @@ public sealed record TurnChallenge
         return cell is Combatant.NoCell ? null : Enemies(fight).Where(enemy => enemy.Cell is not Combatant.NoCell).MinBy(enemy => MapGeometry.Distance(cell, enemy.Cell));
     }
 
-    private bool KillsAllowed(ImaginedFight before, List<Combatant> killed, IReadOnlyCollection<EffectElement> elements, int spellId)
+    private bool KillsAllowed(ImaginedFight before, List<Combatant> killed, IReadOnlyCollection<EffectElement> elements, int spellId, int cell)
     {
         if (killed.Count is 0)
             return true;
 
         // The enemies' summons are left out, as Bubble leaves them, the kills' order asking of the fight's own enemies.
-        killed = killed.FindAll(enemy => enemy.SummonerId is null);
+        killed = [.. killed.Where(enemy => enemy.SummonerId is null).OrderBy(enemy => ReachOf(cell, enemy.Cell))];
 
         if (killed.Count is 0)
             return true;
 
-        // The enemies a cast kills at once are killed in an order the server chooses: each is allowed when some order is.
         var survivors = Enemies(before).Where(enemy => enemy.SummonerId is null && !killed.Exists(dead => dead.Id == enemy.Id)).ToList();
 
         switch (Kills)
         {
             case ChallengeKills.LowestLevelFirst:
-                return survivors.Count is 0 || killed.Max(enemy => enemy.Level) <= survivors.Min(enemy => enemy.Level);
+                return Ascends(killed.Concat(survivors.OrderBy(enemy => enemy.Level).Take(1)).Select(enemy => enemy.Level));
             case ChallengeKills.HighestLevelFirst:
-                return survivors.Count is 0 || killed.Min(enemy => enemy.Level) >= survivors.Max(enemy => enemy.Level);
+                return Ascends(killed.Concat(survivors.OrderByDescending(enemy => enemy.Level).Take(1)).Select(enemy => -enemy.Level));
             case ChallengeKills.BesideAnObstacle:
                 return killed.TrueForAll(enemy => enemy.Cell is not Combatant.NoCell && BesideAnObstacle(before.Map, enemy.Cell));
             case ChallengeKills.BeforeAnAlly:
@@ -570,10 +579,38 @@ public sealed record TurnChallenge
 
         return Kills switch
         {
-            ChallengeKills.TargetFirst => killed.Exists(enemy => enemy.Id == target),
-            ChallengeKills.TargetLast => !killed.Exists(enemy => enemy.Id == target) || survivors.Count is 0,
+            ChallengeKills.TargetFirst => killed[0].Id == target,
+            ChallengeKills.TargetLast => !killed.Exists(enemy => enemy.Id == target) || (survivors.Count is 0 && killed[^1].Id == target),
             _ => true,
         };
+    }
+
+    private static bool Ascends(IEnumerable<int> values)
+    {
+        var last = int.MinValue;
+
+        foreach (var value in values)
+        {
+            if (value < last)
+                return false;
+
+            last = value;
+        }
+
+        return true;
+    }
+
+    // Measured (D641): the enemies a cast kills at once die from the nearest to its cell, 51 pairs of 51, and as near
+    // clockwise from the north-east, 32 of 32.
+    private static (int Distance, double Turn) ReachOf(int from, int cell)
+    {
+        if (from is Combatant.NoCell || cell is Combatant.NoCell)
+            return (int.MaxValue, 0);
+
+        var (a, b) = (MapGeometry.PointOf(from), MapGeometry.PointOf(cell));
+        var turn = Math.Atan2(b.X - a.X, b.Y - a.Y);
+
+        return (MapGeometry.Distance(from, cell), turn < 0 ? turn + (2 * Math.PI) : turn);
     }
 
     private static IEnumerable<Combatant> Allies(ImaginedFight fight)

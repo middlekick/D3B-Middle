@@ -401,6 +401,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   and where the turn's enemies died (`FightState.Strikes`, `KillerIds`, `TurnKills`). Since D638, a profile may list its challenges itself (`ChallengePlay.Chosen`,
   `BotActivity.ChosenChallenges`, `FightChallenges.IsChosen`), held at any price since D640. Since D639, a risky fight plays for them too until the character is low,
   the price rises as the enemies' life falls (`TurnChallenge.Nearing`), and a challenge a plan left is weighed again until the server says it lost.
+  Since D641, the enemies a cast kills at once die from the nearest to its cell, and one it nearly kills may die (`TurnChallenge.Cast`).
 - **The bot fights** (D198, D202, D235, D244), in `D3B.Bot.Fights`: `FightPilot`, one per bot, made by `Bots`, waits for
   a fight not over that the AI plays (`BotActor.Fights`): every fight under the host's `Fights:Alone`
   (`BotActor.FightsAlone`), else the running activity's own as its profile says (`BotActivity.FightsItsFights`); out of an
