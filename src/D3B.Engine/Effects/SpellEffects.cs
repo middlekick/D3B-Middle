@@ -28,6 +28,7 @@ public sealed class SpellEffects
 {
     private const string AtOnce = "I";
     private const string OnDamage = "D";
+    private const int ReceivedHealShare = 1159;
 
     // Zones this large reach the whole map: their damage does not decrease (D195).
     private const int MaxDecreasingSize = 50;
@@ -65,10 +66,10 @@ public sealed class SpellEffects
         _blows = blows;
     }
 
-    private static (int Base, int Damage) Boosts(Combatant caster, int spellId)
+    private static (int Base, int Damage, int Heal) Boosts(Combatant caster, int spellId)
     {
         // A spell's buffs on its caster raise its base damage, before the characteristics, and its damage after (D195).
-        int baseBonus = 0, damage = 0;
+        int baseBonus = 0, damage = 0, heal = 0;
 
         foreach (var modifier in caster.Modifiers)
         {
@@ -79,12 +80,14 @@ public sealed class SpellEffects
                 baseBonus += modifier.Value;
             else if (modifier.Kind is SpellModifierKind.Damage)
                 damage += modifier.Value;
+            else if (modifier.Kind is SpellModifierKind.BaseHeal)
+                heal += modifier.Value;
         }
 
-        return (baseBonus, damage);
+        return (baseBonus, damage, heal);
     }
 
-    private static LifeRange Value(in SpellEffect effect, EffectKind kind, EffectElement element, Combatant caster, Combatant target, int away, bool critical, int baseBonus, int damageBonus, int? weaponBonus)
+    private static LifeRange Value(in SpellEffect effect, EffectKind kind, EffectElement element, Combatant caster, Combatant target, int away, bool critical, int baseBonus, int damageBonus, int healBonus, int? weaponBonus)
     {
         var roll = EffectFormulas.Roll(effect);
 
@@ -100,7 +103,11 @@ public sealed class SpellEffects
                 }
 
             case EffectKind.Heal:
-                return EffectFormulas.Decreased(EffectFormulas.Healed(roll, caster, element), effect.Zone, away);
+                return Cared(EffectFormulas.Decreased(EffectFormulas.Healed(roll + new LifeRange(healBonus, healBonus), caster, element), effect.Zone, away), target);
+            case EffectKind.CasterLifeDamage:
+                return EffectFormulas.Received(new LifeRange(caster.Life * roll.Min / 100, caster.Life * roll.Max / 100), caster, target, element, melee: false);
+            case EffectKind.LifeTransfer:
+                return new LifeRange(caster.Life * roll.Min / 100, caster.Life * roll.Max / 100);
             case EffectKind.PercentHeal:
                 return new LifeRange(target.MaxLife * roll.Min / 100, target.MaxLife * roll.Max / 100);
             case EffectKind.LifeShield:
@@ -110,6 +117,18 @@ public sealed class SpellEffects
             default:
                 return roll;
         }
+    }
+
+    private static LifeRange Cared(LifeRange heal, Combatant target)
+    {
+        // The share of each heal a fighter receives, a buff waiting for it (1159): a Marteau Brasillant's 80 in a hundred.
+        foreach (var held in target.Buffs)
+        {
+            if (held.EffectId is ReceivedHealShare)
+                heal = new LifeRange(heal.Min * held.Value / 100, heal.Max * held.Value / 100);
+        }
+
+        return heal;
     }
 
     /// <summary>Gets what each effect of a cast is foreseen to do to each fighter it reaches.</summary>
@@ -149,7 +168,7 @@ public sealed class SpellEffects
         ArgumentNullException.ThrowIfNull(foreseen);
 
         var effects = critical && level.CriticalEffectCount > 0 ? _spells.CriticalEffectsOf(level) : _spells.EffectsOf(level);
-        var (baseBonus, damageBonus) = Boosts(caster, level.SpellId);
+        var (baseBonus, damageBonus, healBonus) = Boosts(caster, level.SpellId);
 
         // A weapon's blow deals a weapon's damage, its critical hit adding the weapon's bonus (D220).
         int? weaponBonus = WeaponBlows.IsBlow(level) ? _blows?.CriticalBonusOf(level) ?? 0 : null;
@@ -195,14 +214,20 @@ public sealed class SpellEffects
             for (var index = 0; index < reached.Count; index++)
             {
                 var (target, selected) = reached[index];
-                var value = Value(effect, action.Kind, element, caster, target, steps[index], critical, baseBonus, damageBonus, weaponBonus);
+                var value = Value(effect, action.Kind, element, caster, target, steps[index], critical, baseBonus, damageBonus, healBonus, weaponBonus);
 
                 if (through is { Bonus: > 0 } way && action.Kind is EffectKind.Damage or EffectKind.Steal or EffectKind.Heal)
                     value = new LifeRange(value.Min * (100 + way.Bonus) / 100, value.Max * (100 + way.Bonus) / 100);
 
-                var grade = action.Kind is EffectKind.CastSpell ? Math.Max(1, effect.DiceSide) : 0;
+                var grade = action.Kind switch
+                {
+                    EffectKind.CastSpell or EffectKind.Replace => Math.Max(1, effect.DiceSide),
+                    EffectKind.CounterRaised or EffectKind.CounterLowered => effect.Value,
+                    _ => 0,
+                };
 
-                foreseen.Add(new ForeseenEffect(target.Id, effect.EffectId, action, element, value, selected is CriterionAnswer.True, effect.Random > 0, immediate, effect.Duration, grade));
+
+                foreseen.Add(new ForeseenEffect(target.Id, effect.EffectId, action, element, value, selected is CriterionAnswer.True, effect.Random > 0, immediate, effect.Duration, grade, _rules.MaskOf(effect).AsksOnlyAChangeOfPlaces));
             }
         }
 

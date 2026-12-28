@@ -128,6 +128,12 @@ public sealed class DungeonActivity : BotActivity
     public override bool BanksByTeleport => _banking.UseZaapsOf(false, _settings.UseZaaps);
 
     /// <inheritdoc/>
+    public override ChallengeReward ChallengeReward => _settings.ChallengeReward;
+
+    /// <inheritdoc/>
+    public override ChallengePlay Challenges => _settings.Challenges;
+
+    /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
 
     private int? Inside

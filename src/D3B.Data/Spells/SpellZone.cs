@@ -27,7 +27,7 @@ public readonly struct SpellZone
     /// <summary>Gets how many steps at most damage decreases: 4 on most zones.</summary>
     public sbyte MaxDamageDecreaseApplyCount { get; init; }
 
-    /// <summary>Gets whether the zone stops at the first fighter it meets.</summary>
+    /// <summary>Gets whether a line from the caster stops at the cell cast on.</summary>
     public bool StopsAtTarget { get; init; }
 
     /// <summary>Gets the direction the zone is forced in, from 0 to 7, or -1 for none.</summary>

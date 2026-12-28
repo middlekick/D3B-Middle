@@ -112,4 +112,37 @@ public enum EffectKind
 
     /// <summary>The caster's glyphs set by the spell the effect names, on the cell cast on, triggered: 1026 (<see cref="Fights.Glyphs"/>).</summary>
     TriggerGlyphs,
+
+    /// <summary>The caster teleported to the other side of the fighter reached, as far from it: 1104, a Xélor's Téléportation.</summary>
+    CasterMirrored,
+
+    /// <summary>The fighter reached teleported to the other side of the caster: 1105, a Xélor's Frappe.</summary>
+    MirroredByCaster,
+
+    /// <summary>The fighter reached teleported to the other side of the cell cast on: 1106, a Xélor's Engrenage.</summary>
+    MirroredByCell,
+
+    /// <summary>A characteristic taken from the target and given to the caster: 77, 84, 266, 268, 269, 271 and 320.</summary>
+    CharacteristicStolen,
+
+    /// <summary>The target killed and a summon brought on its cell: 405 and 2796, a Sadida's dolls out of its trees.</summary>
+    Replace,
+
+    /// <summary>Damage of a share of the caster's life, in percent: 85 to 89.</summary>
+    CasterLifeDamage,
+
+    /// <summary>A share of the caster's life, in percent, taken from it and given to the target: 90.</summary>
+    LifeTransfer,
+
+    /// <summary>A halo given or disabled, by its id: 403 and 404 (<see cref="Fights.Halos"/>).</summary>
+    Halo,
+
+    /// <summary>A counter raised: 4071.</summary>
+    CounterRaised,
+
+    /// <summary>A counter lowered: 4072.</summary>
+    CounterLowered,
+
+    /// <summary>A counter set back to its first value: 4073.</summary>
+    CounterReset,
 }

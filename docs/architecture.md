@@ -1417,7 +1417,8 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     quarters from its forced direction towards the cast's, as the client's code does (D608), never kept by `ZoneCells` and
     aimed by `FightTactics` at the cells a fighter's cell less each pair lands on. `TargetMask`: an effect's mask parsed once, answering on three values whether it selects a fighter; `C` names the
     caster wherever it stands, `c` in the zone only (D226); `R` asks a cast through a portal and `r` a cast through none,
-    which every cast tells (D468); `K` names the fighter the caster carries, or throws as the throw's own effects land (D474); `CasterAllows` reads the conditions on the caster alone, which an effect on a free cell, such as a summon, asks (D489).
+    which every cast tells (D468); `K` names the fighter the caster carries, or throws as the throw's own effects land (D474); `CasterAllows` reads the conditions on the caster alone, which an effect on a free cell, such as a summon, asks (D489);
+    `ICH`, `HCH` and `Ct` ask of the caster's halo, its bearer and its size (`Halos`, D632), and `T` of the fighters the cast had change places.
   - `CastRules`, built once per pack: whether a fighter may cast a level on a cell, the refusal named (`CastRefusal`)
     in the order the checks run, from its `CastHistory`, the level as the caster's spell modifiers change it
     (`SpellModifier`, `CastRules.Modified`); the cells it may cast on; the fighters each effect reaches. The level's

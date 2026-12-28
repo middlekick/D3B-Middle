@@ -6,7 +6,7 @@ namespace D3B.Engine.Fights;
 /// <remarks>
 /// A search foresees thousands of casts a turn, from a few cells onto a few cells (D200): a zone's cells depend on its shape,
 /// sizes and forced direction, the caster's cell and the cell cast on, and not on the map, but for a zone keeping to the line
-/// of sight, one stopping at a fighter, or one listing its cells or coordinates (custom, relative), whose key would ignore
+/// of sight, or one listing its cells or coordinates (custom, relative), whose key would ignore
 /// the list, which are never kept. Each thread keeps its own, at most
 /// <see cref="Capacity"/> zones, all let go of once full.
 /// </remarks>
@@ -28,10 +28,10 @@ public static class ZoneCells
     /// <returns>The cells of the map the zone covers.</returns>
     public static CellSet Of(in SpellZone zone, ReadOnlySpan<int> listed, FightMap map, in CellSet fighters, int caster, int centre)
     {
-        if (caster < 0 || centre < 0 || zone.OnlyInLineOfSight || zone.Shape is SpellZoneShape.Custom or SpellZoneShape.Relative || (zone.Shape is SpellZoneShape.LineFromCaster && zone.StopsAtTarget))
+        if (caster < 0 || centre < 0 || zone.OnlyInLineOfSight || zone.Shape is SpellZoneShape.Custom or SpellZoneShape.Relative)
             return SpellZones.Cells(zone, listed, map, fighters, caster, centre);
 
-        var key = (long)zone.Shape | ((long)zone.Size << 8) | ((long)zone.MinSize << 16) | ((long)(byte)zone.ForcedDirection << 24) | ((long)caster << 32) | ((long)centre << 48);
+        var key = (long)zone.Shape | ((long)zone.Size << 8) | ((long)zone.MinSize << 16) | ((long)(byte)zone.ForcedDirection << 24) | ((long)caster << 32) | (zone.StopsAtTarget ? 1L << 47 : 0) | ((long)centre << 48);
         var kept = _kept ??= [];
 
         if (kept.TryGetValue(key, out var cells))

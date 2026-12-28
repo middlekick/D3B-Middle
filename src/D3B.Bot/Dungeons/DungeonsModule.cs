@@ -1,4 +1,5 @@
 using D3B.Bot.Activities;
+using D3B.Bot.Fighting;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
@@ -34,6 +35,10 @@ public sealed class DungeonsModule : IModule
 
         settings.Section(DungeonTexts.Text("SectionCare"));
         settings.Number(s => s.LifeShare, DungeonTexts.Text("LifeShare"), 10, 100).Percent().Help(DungeonTexts.Text("LifeShareHelp"));
+        settings.Choice(s => s.ChallengeReward, FightTexts.Text("ChallengeReward"), reward => FightTexts.Text($"ChallengeReward{reward}"))
+            .Help(FightTexts.Text("ChallengeRewardHelp"));
+        settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}"))
+            .Help(FightTexts.Text("ChallengesHelp"));
         settings.Flag(s => s.Mule, DungeonTexts.Text("Mule")).Help(DungeonTexts.Text("MuleHelp"));
         settings.Flag(s => s.UseZaaps, DungeonTexts.Text("UseZaaps")).Help(DungeonTexts.Text("UseZaapsHelp")).Advanced();
         settings.Flag(s => s.RestartAfterFailure, DungeonTexts.Text("RestartAfterFailure")).Help(DungeonTexts.Text("RestartAfterFailureHelp")).Advanced();

@@ -556,7 +556,7 @@ grade; setting, removing and disabling a state (950 to 952) the state. Masks, cr
 as `SpellZones` reads them (D187); the client's code names a class for 14 of them, its methods obfuscated: `P` 86,233, `C`
 13,386, `a` 6,975, `X` 5,936, `;` 3,955, the others fewer. `param1` is the size and `param2` the least size, as the
 code's getters read them. Damage decreases 10% a step on 123,695 zones, over 4 steps at most on 124,027; the zone stops
-at a target on 274, is forced in a direction on 236, takes in the carried on 86,548, keeps to the line of sight on 268.
+at the cell cast on (D632) on 274, is forced in a direction on 236, takes in the carried on 86,548, keeps to the line of sight on 268.
 12,717 effects' zones list cells, up to 161, 19,823 in all in the pack: a custom zone's, 3,955, cells of a map by their
 ids, 1 to 559; a whole map's, 8,758, one number, 1. `LineFromCaster` sets `param1` to 0 to 5 and `param2` to 0 to 63,
 1 and 63 on 160 of its 322: the first and the count of its cells from the caster, the other way round. A fork of size 1

@@ -784,6 +784,15 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public void ADungeonsFightsPlayForTheChallengesItsProfileAsks()
+    {
+        var none = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], Challenges = ChallengePlay.None, ChallengeReward = ChallengeReward.Experience }, _play.Tables);
+
+        Assert.Equal((ChallengePlay.Easy, ChallengeReward.Drop), (Activity(TestPlay.DungeonId).Challenges, Activity(TestPlay.DungeonId).ChallengeReward));
+        Assert.Equal((ChallengePlay.None, ChallengeReward.Experience), (none.Challenges, none.ChallengeReward));
+    }
+
+    [Fact]
     public void FullOutsideTheCharacterBanksItsLootButTheKeysAndInsideItNeverBanks()
     {
         var activity = Activity(TestPlay.DungeonId);

@@ -78,12 +78,12 @@ public sealed class SpellZonesTests
     }
 
     [Fact]
-    public void ALineFromTheCasterStopsAtTheFirstFighterWhenItSaysSo()
+    public void ALineFromTheCasterStopsAtTheCellCastOnWhenItSaysSo()
     {
         var zone = Zone(SpellZoneShape.LineFromCaster, 1, 4);
 
         Assert.Equal(CellSet.Of(Off(1, 0), Off(2, 0), Off(3, 0), Off(4, 0)), Cells(zone));
-        Assert.Equal(CellSet.Of(Off(1, 0), Off(2, 0)), Cells(zone with { StopsAtTarget = true }, fighters: CellSet.Of(Off(2, 0), Off(3, 0))));
+        Assert.Equal(CellSet.Of(Off(1, 0), Off(2, 0)), Cells(zone with { StopsAtTarget = true }, fighters: CellSet.Of(Off(1, 0), Off(3, 0))));
     }
 
     [Fact]

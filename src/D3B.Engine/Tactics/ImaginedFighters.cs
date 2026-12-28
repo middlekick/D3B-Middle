@@ -11,7 +11,7 @@ internal static class ImaginedFighters
     {
         // What a critical hit changes by its numbers: the rest, a push or a state, is the normal cast's.
         return kind is EffectKind.Damage or EffectKind.FixedDamage or EffectKind.Steal or EffectKind.Heal or EffectKind.FixedHeal or EffectKind.PercentHeal
-            or EffectKind.Shield or EffectKind.LifeShield or EffectKind.LevelShield or EffectKind.Boost or EffectKind.Deboost;
+            or EffectKind.CasterLifeDamage or EffectKind.LifeTransfer or EffectKind.CharacteristicStolen or EffectKind.Shield or EffectKind.LifeShield or EffectKind.LevelShield or EffectKind.Boost or EffectKind.Deboost;
     }
 
     public static int IndexOf(List<Combatant> fighters, long id)

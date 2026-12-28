@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using D3B.Engine.Criteria;
 
@@ -28,6 +29,9 @@ namespace D3B.Engine.Fights;
 /// Audace's damage, its push on a straight cast only (D468).</description></item>
 /// <item><term><c>K</c></term><description>The fighter the caster carries, or throws as the throw's own effects land: a Pandawa's throws heal an ally thrown and strike an enemy
 /// thrown so, as the references read it (D474).</description></item>
+/// <item><term><c>ICH</c>, <c>ich</c>; <c>HCH</c>, <c>hch</c></term><description>In one of the caster's halos, or in none; bearing one,
+/// or none: a halo's id, or several in braces, whose commas part no token (<see cref="Halos"/>).</description></item>
+/// <item><term><c>Ct</c></term><description>A counter, by the spell that counts, equal to a number, other than it (<c>!</c>), under or over it.</description></item>
 /// </list>
 /// <para>
 /// A caster's condition on its kind, such as <c>*h,*m</c>, asks one of them. What the fight's state does not tell, such as
@@ -42,6 +46,9 @@ public sealed class TargetMask
     private const string Kinds = "aAgcChHlLmMjJiIsSdD";
     private const string Conditions = "EeFfBbZzVvPpQqRrK";
     private const string Alternatives = "FfBbZz";
+    private const string Comparisons = "=!<>";
+    private const string CounterPrefix = "Ct";
+    private const int HaloPrefix = 3;
 
     private readonly Token[] _kinds;
     private readonly Token[][] _groups;
@@ -58,6 +65,13 @@ public sealed class TargetMask
     /// </remarks>
     public bool NamesTheCaster { get; }
 
+    /// <summary>Gets whether all the mask asks that the fight's state does not tell is that the cast had the fighter change places with another, <c>T</c>.</summary>
+    /// <remarks>
+    /// The references read <c>T</c> so: a Xélor's spells cast Téléfrag on the fighters of mask <c>a,A,T</c> right after the
+    /// teleport, whose own effect alone tells which they are.
+    /// </remarks>
+    public bool AsksOnlyAChangeOfPlaces { get; }
+
     private TargetMask(string text, Token[] tokens)
     {
         Text = text;
@@ -70,6 +84,10 @@ public sealed class TargetMask
             .Select(group => group.Select(pair => pair.Token).ToArray())];
         _includesUnknown = tokens.Any(token => token.Kind is TokenKind.UnknownKind);
         NamesTheCaster = _kinds.Any(token => token.Letter is 'C');
+
+        var untold = tokens.Where(token => token.Kind is TokenKind.Untold or TokenKind.UnknownKind).ToList();
+
+        AsksOnlyAChangeOfPlaces = untold.Count > 0 && untold.TrueForAll(token => token.Text is "T");
     }
 
     /// <summary>Reads a mask.</summary>
@@ -81,8 +99,24 @@ public sealed class TargetMask
 
         var tokens = new List<Token>();
 
-        foreach (var part in text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            tokens.Add(Read(part));
+        var start = 0;
+        var inBraces = false;
+
+        for (var index = 0; index <= text.Length; index++)
+        {
+            if (index < text.Length)
+            {
+                inBraces = text[index] is '{' || (inBraces && text[index] is not '}');
+
+                if (inBraces || text[index] is not ',')
+                    continue;
+            }
+
+            if (text[start..index].Trim() is { Length: > 0 } part)
+                tokens.Add(Read(part));
+
+            start = index + 1;
+        }
 
         return new TargetMask(text, [.. tokens]);
     }
@@ -105,9 +139,70 @@ public sealed class TargetMask
         if (bare && Kinds.Contains(letter, StringComparison.Ordinal))
             return new Token(onCaster ? TokenKind.CasterKind : TokenKind.Kind, onCaster, letter, 0);
 
+        if (ReadCounter(body, onCaster) is { } counter)
+            return counter;
+
+        if (ReadHalo(body, onCaster) is { } halo)
+            return halo;
+
         // A condition the fight's state does not tell yet answers unknown; a token of none of the references' kinds, such as
         // those Dofus 3 added, may include fighters, so that a mask of it alone is unknown too.
-        return new Token(IsUntold(body) || onCaster ? TokenKind.Untold : TokenKind.UnknownKind, onCaster, letter, 0);
+        return new Token(IsUntold(body) || onCaster ? TokenKind.Untold : TokenKind.UnknownKind, onCaster, letter, 0) { Text = body };
+    }
+
+    private static Token? ReadCounter(string body, bool onCaster)
+    {
+        if (!body.StartsWith(CounterPrefix, StringComparison.Ordinal) || body.AsSpan().IndexOfAny(Comparisons) is not (> 0 and var at)
+            || !int.TryParse(body.AsSpan(CounterPrefix.Length, at - CounterPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var counter)
+            || !int.TryParse(body.AsSpan(at + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var value))
+        {
+            return null;
+        }
+
+        return new Token(TokenKind.Counter, onCaster, body[at], value) { Ids = [counter] };
+    }
+
+    private static Token? ReadHalo(string body, bool onCaster)
+    {
+        if (body.Length <= HaloPrefix || body[..HaloPrefix] is not ("ICH" or "ich" or "HCH" or "hch"))
+            return null;
+
+        var ids = ImmutableArray.CreateBuilder<int>();
+
+        foreach (var id in body[HaloPrefix..].Trim('{', '}').Split(','))
+        {
+            if (!int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var halo))
+                return null;
+
+            ids.Add(halo);
+        }
+
+        return new Token(TokenKind.Halo, onCaster, body[0], 0) { Ids = ids.ToImmutable() };
+    }
+
+    private static CriterionAnswer Counted(Token token, Combatant fighter)
+    {
+        // The halo's size alone is followed: the server tells no other counter's changes.
+        if (token.Ids[0] is not Halos.Size || Halos.SizeOf(fighter) is not { } count)
+            return CriterionAnswer.Unknown;
+
+        return Of(token.Letter switch
+        {
+            '=' => count == token.Value,
+            '!' => count != token.Value,
+            '<' => count < token.Value,
+            _ => count > token.Value,
+        });
+    }
+
+    private static CriterionAnswer Haloed(Token token, Combatant caster, Combatant fighter, IReadOnlyCollection<Combatant> fighters)
+    {
+        var answer = token.Letter is 'I' or 'i' ? Halos.Covers(caster, fighter, fighters, token.Ids) : Of(Halos.Bears(fighter, caster.Id, token.Ids));
+
+        if (answer is CriterionAnswer.Unknown || char.IsUpper(token.Letter))
+            return answer;
+
+        return Of(answer is CriterionAnswer.False);
     }
 
     private static bool IsUntold(string body)
@@ -199,6 +294,12 @@ public sealed class TargetMask
             return Of(token.Letter is 'c' or 'C' or 'a' or 'A' or 'g' || IsKind(token.Letter, caster));
 
         var fighter = token.OnCaster ? caster : target;
+
+        if (token.Kind is TokenKind.Counter)
+            return Counted(token, fighter);
+
+        if (token.Kind is TokenKind.Halo)
+            return Haloed(token, caster, fighter, fighters);
 
         return token.Letter switch
         {
@@ -324,9 +425,16 @@ public sealed class TargetMask
         Kind,
         CasterKind,
         Condition,
+        Counter,
+        Halo,
         Untold,
         UnknownKind,
     }
 
-    private readonly record struct Token(TokenKind Kind, bool OnCaster, char Letter, int Value);
+    private readonly record struct Token(TokenKind Kind, bool OnCaster, char Letter, int Value)
+    {
+        public ImmutableArray<int> Ids { get; init; } = [];
+
+        public string Text { get; init; } = string.Empty;
+    }
 }

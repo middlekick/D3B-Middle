@@ -442,6 +442,11 @@ internal sealed class CastBench
                     Tally.Count($"critical hits by the caster's characteristic 18: {Math.Sign(combatant.Characteristic(CriticalHits)),2}, the level's chance summed", level.CriticalHitProbability);
                     Tally.Count($"critical hits by the caster's characteristic 18: {Math.Sign(combatant.Characteristic(CriticalHits)),2}, the characteristic summed", combatant.Characteristic(CriticalHits));
                 }
+
+                // A cast the server names no cell for, a fighter out of sight's, tells no zone.
+                if (action.Cast.CellId < 0)
+                    break;
+
                 open.Add(new Cast
                 {
                     Caster = combatant,

@@ -496,6 +496,9 @@ public sealed class Imagination
         if (chance > 0)
             _effects.Foresee(map, fighters, caster, level, cell, true, foreseen, whole: only is not null, through);
 
+        var before = fighters.ToArray();
+        HashSet<long>? switched = null;
+
         for (var index = 0; index < foreseen.Count; index++)
         {
             var effect = foreseen[index];
@@ -504,17 +507,118 @@ public sealed class Imagination
             if ((critical && !InLife(effect.Action.Kind)) || (only is { } struck && effect.TargetId != struck))
                 continue;
 
+            if (effect.OnAChangeOfPlaces)
+            {
+                if (switched?.Contains(effect.TargetId) is not true)
+                    continue;
+
+                effect = effect with { IsCertain = true };
+            }
+
+            // Read from the pack: a Chœur Cristallin casts the spell raising its base damage by the fighters in the halo, deals
+            // its damage, then dispels it, so that a blow counts what its cast gave its caster before it. Whom the effects
+            // reach is asked before the cast: a Glas' counting states, each asking the one the effect before took off, would
+            // count none otherwise.
+            if (InLife(effect.Action.Kind) && Raised(before[casterIndex], fighters[casterIndex]) is { } raised)
+            {
+                before[casterIndex] = raised;
+                foreseen.Clear();
+                _effects.Foresee(map, before, raised, level, cell, false, foreseen, whole: only is not null, through);
+
+                if (chance > 0)
+                    _effects.Foresee(map, before, raised, level, cell, true, foreseen, whole: only is not null, through);
+
+                effect = foreseen[index] with { IsCertain = effect.IsCertain };
+            }
+
             if (effect.Action.Kind is EffectKind.CastSpell)
                 CastBy(map, fighters, casterIndex, effect, cell, buffs, ref kept, marks, depth);
             else if (effect.Action.Kind is EffectKind.Detonate)
                 Detonate(map, fighters, effect, buffs, ref kept, marks, depth);
             else if (effect.Action.Kind is EffectKind.TriggerRunes or EffectKind.TriggerGlyphs)
                 Triggered(map, fighters, casterIndex, level, effect, cell, buffs, ref kept, marks, depth);
+            else if (effect.Action.Kind is EffectKind.CasterMirrored or EffectKind.MirroredByCaster or EffectKind.MirroredByCell)
+                Mirrored(map, fighters, casterIndex, effect, cell, switched ??= []);
+            else if (effect.Action.Kind is EffectKind.Replace)
+                Replaced(map, fighters, casterIndex, effect, buffs, ref kept, marks, depth);
             else
                 Apply(map, fighters, casterIndex, effect, cell, critical ? chance : InLife(effect.Action.Kind) ? 1 - chance : 1, level, buffs, ref kept, marks, through?.Exit);
         }
 
         foreseen.Clear();
+    }
+
+    private static Combatant? Raised(Combatant before, Combatant now)
+    {
+        // Only what raises a blow or a heal, the shield left out: the rest of the caster stays as it stood before the cast.
+        if (!now.IsAlive || (before.Modifiers == now.Modifiers && ReferenceEquals(before.Characteristics, now.Characteristics)))
+            return null;
+
+        return before with { Modifiers = now.Modifiers, Characteristics = now.Characteristics };
+    }
+
+    private void Mirrored(FightMap map, List<Combatant> fighters, int casterIndex, in ForeseenEffect effect, int cell, HashSet<long> switched)
+    {
+        // Read from the pack's texts and the references (D3), no capture holding one yet: a fighter teleported to the other
+        // side of a cell changes places with the one it finds there, which a Xélor's Téléfrag then marks; onto a cell it
+        // cannot stand on, it stays. Of two fighters facing each other over the cell, the first to move takes the other along.
+        var index = IndexOf(fighters, effect.TargetId);
+
+        if (!effect.IsImmediate || !effect.IsCertain || effect.IsRandom || index < 0)
+            return;
+
+        var target = fighters[index];
+        var caster = fighters[casterIndex];
+        var (moved, around) = effect.Action.Kind switch
+        {
+            EffectKind.CasterMirrored => (casterIndex, target.Cell),
+            EffectKind.MirroredByCaster => (index, caster.Cell),
+            _ => (index, cell),
+        };
+        var from = fighters[moved].Cell;
+
+        if (from is Combatant.NoCell || around is Combatant.NoCell || from == around || switched.Contains(fighters[moved].Id) || !_rules.CanBePushed(fighters[moved]))
+            return;
+
+        var (at, middle) = (MapGeometry.PointOf(from), MapGeometry.PointOf(around));
+
+        if (!MapGeometry.TryGetCell(new MapPoint((2 * middle.X) - at.X, (2 * middle.Y) - at.Y), out var to) || !map.IsWalkable(to))
+            return;
+
+        var other = fighters.FindIndex(fighter => fighter.IsAlive && fighter.Cell == to);
+
+        if (other >= 0)
+        {
+            if (!_rules.CanBePushed(fighters[other]) || (fighters[other].MonsterId is not null && (fighters[other].MonsterProperties & MonsterProperties.CanSwitchPos) is 0))
+                return;
+
+            fighters[other] = fighters[other] with { Cell = from };
+            switched.Add(fighters[other].Id);
+            switched.Add(fighters[moved].Id);
+        }
+
+        fighters[moved] = fighters[moved] with { Cell = to };
+    }
+
+    private void Replaced(FightMap map, List<Combatant> fighters, int casterIndex, in ForeseenEffect effect, List<ImaginedBuff> buffs, ref ImmutableArray<ImaginedBuff> kept, Ground marks, int depth)
+    {
+        // As the pack's text says it: the target dies and the summon comes on its cell, a Sadida's tree becoming a doll.
+        var index = IndexOf(fighters, effect.TargetId);
+
+        if (!effect.IsImmediate || !effect.IsCertain || effect.IsRandom || index < 0 || fighters[index].Cell is Combatant.NoCell)
+            return;
+
+        var cell = fighters[index].Cell;
+
+        fighters[index] = fighters[index] with { Life = 0, IsAlive = false, Cell = Combatant.NoCell };
+
+        if (Summoned(fighters, fighters[casterIndex], effect.Value.Min, effect.Grade, cell) is not ({ } summoned, var starting))
+            return;
+
+        fighters.Add(summoned);
+
+        if (starting is not MonsterGrade.NoStartingSpell && depth < MostCastDepth && _spells.TryGetLevel(starting, out var start))
+            Effects(map, fighters, fighters.Count - 1, start, cell, 0, buffs, ref kept, marks, depth + 1);
     }
 
     private void CastBy(FightMap map, List<Combatant> fighters, int casterIndex, in ForeseenEffect effect, int cell, List<ImaginedBuff> buffs, ref ImmutableArray<ImaginedBuff> kept, Ground marks, int depth)
@@ -708,6 +812,32 @@ public sealed class Imagination
             case EffectKind.Steal:
                 fighters[index] = Hurt(target, value);
                 fighters[casterIndex] = Healed(fighters[casterIndex], value / 2);
+                break;
+            case EffectKind.CasterLifeDamage:
+                fighters[index] = Hurt(target, value);
+                break;
+
+            // The share is taken for each fighter it is given to, as no capture tells whether the server takes it once.
+            case EffectKind.LifeTransfer when index != casterIndex && fighters[casterIndex].Life > value:
+                fighters[casterIndex] = fighters[casterIndex] with { Life = fighters[casterIndex].Life - value };
+                fighters[index] = Healed(target, value);
+                break;
+            case EffectKind.CharacteristicStolen when index != casterIndex:
+                fighters[index] = Changed(target, effect.Action.Characteristic, -value);
+                Lasting(buffs, fighters[casterIndex], target, effect, effect.Action.Characteristic, -value, level.SpellId);
+                fighters[casterIndex] = Changed(fighters[casterIndex], effect.Action.Characteristic, value);
+                Lasting(buffs, fighters[casterIndex], fighters[casterIndex], effect, effect.Action.Characteristic, value, level.SpellId);
+                break;
+            case EffectKind.Halo when effect.IsCertain && !effect.IsRandom:
+                fighters[index] = Held(target, level, effect, effect.Value.Min, fighters[casterIndex].Id);
+                break;
+            case EffectKind.CounterRaised or EffectKind.CounterLowered or EffectKind.CounterReset when effect.IsCertain && !effect.IsRandom && effect.Value.Min is Halos.Size:
+                fighters[index] = Halos.Resized(target, effect.Action.Kind switch
+                {
+                    EffectKind.CounterRaised => effect.Grade,
+                    EffectKind.CounterLowered => -effect.Grade,
+                    _ => null,
+                });
                 break;
             case EffectKind.Heal or EffectKind.FixedHeal or EffectKind.PercentHeal:
                 fighters[index] = Healed(target, value);
@@ -1003,7 +1133,7 @@ public sealed class Imagination
                 fighters[casterIndex] = fighters[casterIndex] with { Cell = cell };
             else if (kind is EffectKind.PushToCell)
                 PushedTo(map, fighters, casterIndex, cell, marks);
-            else if (kind is EffectKind.Summon && Summoned(fighters, fighters[casterIndex], effect, cell) is ({ } summoned, var starting))
+            else if (kind is EffectKind.Summon && Summoned(fighters, fighters[casterIndex], effect.DiceNum, effect.DiceSide, cell) is ({ } summoned, var starting))
             {
                 fighters.Add(summoned);
 
@@ -1046,12 +1176,10 @@ public sealed class Imagination
         }
     }
 
-    private (Combatant? Summon, int StartingLevelId) Summoned(List<Combatant> fighters, Combatant caster, in SpellEffect effect, int cell)
+    private (Combatant? Summon, int StartingLevelId) Summoned(List<Combatant> fighters, Combatant caster, int monsterId, int gradeOf, int cell)
     {
         // Measured (D195): a summon's monster and grade are the effect's dice; its characteristics, its summoner's share (9f2).
-        var monsterId = effect.DiceNum;
-
-        if (!_monsters.TryGetMonster(monsterId, out var monster) || !_monsters.TryGetGrade(monsterId, Math.Clamp(effect.DiceSide, 1, Math.Max(1, (int)monster.GradeCount)), out var grade))
+        if (!_monsters.TryGetMonster(monsterId, out var monster) || !_monsters.TryGetGrade(monsterId, Math.Clamp(gradeOf, 1, Math.Max(1, (int)monster.GradeCount)), out var grade))
             return (null, MonsterGrade.NoStartingSpell);
 
         return (Summons.Of(caster, monster, grade, FirstImaginedSummon - fighters.Count, cell), grade.StartingSpellLevelId);

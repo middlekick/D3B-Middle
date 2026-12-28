@@ -21,7 +21,9 @@ namespace D3B.Engine.Fights;
 /// <item><term>DiagonalCross, DiagonalCrossWithoutCenter, Star</term><description>Along both diagonals, likewise; the axes and the diagonals.</description></item>
 /// <item><term>Line, DiagonalLine</term><description>From the cell on, away from the caster, between the sizes.</description></item>
 /// <item><term>LineFromCaster</term><description>From the caster's cell towards the cell cast on, from <c>param1</c> on for <c>param2</c> cells, stopping
-/// at the first fighter when the zone says so.</description></item>
+/// at the cell cast on when the zone says so. Measured on the captures of 28 December 2026, a Bellaphone's Foulée Rubiconde: the 69
+/// enemies hit stood between the caster and the cell cast on, and none of the 126 past it was, which a stop at the first
+/// fighter had foreseen.</description></item>
 /// <item><term>PerpendicularLine, DiagonalPerpendicularLine</term><description>Across the direction, on both sides, up to the size.</description></item>
 /// <item><term>Cone, HalfCircle, Boomerang, Fork</term><description>Widening away from the caster; two arms back towards it; two arms away; three
 /// arms away, a row past the size, each row a step of its decrease.</description></item>
@@ -56,7 +58,7 @@ public static class SpellZones
     /// <param name="zone">The zone.</param>
     /// <param name="listed">The cells it lists, for a <see cref="SpellZoneShape.Custom"/> zone: <see cref="SpellCatalog.CellsOf"/>.</param>
     /// <param name="map">The fight's map.</param>
-    /// <param name="fighters">The cells fighters stand on, where a zone may stop or a line of sight be blocked.</param>
+    /// <param name="fighters">The cells fighters stand on, where a line of sight is blocked.</param>
     /// <param name="caster">The caster's cell.</param>
     /// <param name="centre">The cell cast on.</param>
     /// <returns>The cells of the map the zone covers.</returns>
@@ -107,10 +109,12 @@ public static class SpellZones
                 Star(ref cells, origin, least, size, axes: true, diagonals: true);
                 break;
             case SpellZoneShape.Line or SpellZoneShape.DiagonalLine:
-                Ray(ref cells, origin, straight, least, size, fighters, stop: false);
+                Ray(ref cells, origin, straight, least, size);
                 break;
             case SpellZoneShape.LineFromCaster:
-                Ray(ref cells, from, straight, size, size + Math.Max(least, 1) - 1, fighters, zone.StopsAtTarget);
+                var last = size + Math.Max(least, 1) - 1;
+
+                Ray(ref cells, from, straight, size, zone.StopsAtTarget ? Math.Min(last, Math.Max(Math.Abs(origin.X - from.X), Math.Abs(origin.Y - from.Y))) : last);
                 break;
             case SpellZoneShape.PerpendicularLine:
                 Across(ref cells, origin, axis, least, size);
@@ -291,7 +295,7 @@ public static class SpellZones
         }
     }
 
-    private static void Ray(ref CellSet cells, MapPoint origin, (int X, int Y) direction, int first, int last, in CellSet fighters, bool stop)
+    private static void Ray(ref CellSet cells, MapPoint origin, (int X, int Y) direction, int first, int last)
     {
         for (var r = Math.Max(first, 0); r <= last && r < MapData.CellCount; r++)
         {
@@ -299,9 +303,6 @@ public static class SpellZones
                 return;
 
             cells.Add(cell);
-
-            if (stop && r > 0 && fighters.Contains(cell))
-                return;
         }
     }
 

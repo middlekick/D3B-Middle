@@ -1290,3 +1290,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D630](decisions/d630-d631-release-1-6-0.md#d630-two-pins-carried-since-3825-named-the-wrong-message-a-member-following-is-autofollowactivatedevent-the-proposals-request-challengereadyrequest) Two pins carried since 3.8.2.5 named the wrong message: a member following is `AutoFollowActivatedEvent`, the proposals' request `ChallengeReadyRequest` (2026-12-15)
 - [D631](decisions/d630-d631-release-1-6-0.md#d631-the-apps-release-after-153-is-160-on-mains-stable-line-playing-client-3849-its-files-published-first) The app's release after 1.5.3 is 1.6.0, on `main`'s stable line, playing client 3.8.4.9, its files published first (2026-12-15)
+
+## The effects classes build their turns on (D632)
+
+- [D632](decisions/d632-class-effects.md#d632-the-ai-imagines-halos-mirrored-teleports-thefts-dolls-and-shares-of-life-a-casts-own-boosts-before-its-blow-and-a-line-that-stops-at-the-cell-cast-on) The AI imagines halos, mirrored teleports, thefts, dolls and shares of life, a cast's own boosts before its blow, and a line that stops at the cell cast on (2026-12-28)

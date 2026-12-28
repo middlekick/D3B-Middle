@@ -1,3 +1,5 @@
+using D3B.Bot.Fights;
+
 namespace D3B.Bot.Dungeons;
 
 /// <summary>The dungeon activity's settings: which dungeons, and how the character goes there (D520, D524).</summary>
@@ -21,6 +23,12 @@ public sealed class DungeonSettings
     /// <summary>Gets or sets whether the character keeps the equipment it carries and does not wear through every banking, whatever goes to the bank: amulets to shields, weapons, pets and mounts, Dofus and trophies (D592).</summary>
     /// <remarks>On by default, the owner's choice; a profile stored before reads it on. At a master's group's bank, its followers keep theirs too.</remarks>
     public bool KeepEquipment { get; set; } = true;
+
+    /// <summary>Gets or sets what the challenges of each fight give, set during the placement; the drops unless the profile says otherwise, as the hunt's (D438).</summary>
+    public ChallengeReward ChallengeReward { get; set; } = ChallengeReward.Drop;
+
+    /// <summary>Gets or sets which challenges the AI plays for; the easy ones unless the profile says otherwise, as the hunt's (D466, D632).</summary>
+    public ChallengePlay Challenges { get; set; } = ChallengePlay.Easy;
 
     /// <summary>Gets or sets whether the character fights as a mule: placed, ready, each turn ended at once (D579).</summary>
     public bool Mule { get; set; }

@@ -20,6 +20,10 @@ public static class FightCombatants
     private const int Lock = 79;
     private const int MultiplyReceivedDamage = 1163;
     private const int ReduceReceivedDamage = 105;
+    private const int MultiplyReceivedHeals = 1159;
+    private const int GivesHalo = 403;
+    private const int DisablesHalo = 404;
+    private const int StartsCounter = 4070;
 
     /// <summary>Gets every fighter of a fight as the engine sees it.</summary>
     /// <param name="fight">The fight's state.</param>
@@ -68,7 +72,7 @@ public static class FightCombatants
             CarrierId = fighter.CarrierId,
             States = fighter.States,
             Modifiers = fighter.Modifiers,
-            Buffs = [.. fighter.Buffs.Where(buff => buff.Kind is FightBuffKind.Boost or FightBuffKind.State or FightBuffKind.SpellModifier || buff.ActionId is MultiplyReceivedDamage or ReduceReceivedDamage).Select(Held)],
+            Buffs = [.. fighter.Buffs.Where(buff => buff.Kind is FightBuffKind.Boost or FightBuffKind.State or FightBuffKind.SpellModifier || buff.ActionId is MultiplyReceivedDamage or ReduceReceivedDamage or MultiplyReceivedHeals or GivesHalo or DisablesHalo or StartsCounter).Select(Held)],
             ReceivedDamageShares = [.. fighter.Buffs.Where(buff => buff.ActionId is MultiplyReceivedDamage).Select(buff => buff.Value)],
 
             // Measured on the captures of 3.7.14.18: a monster's buff of 105 names its points by its parameter, the effect's value.

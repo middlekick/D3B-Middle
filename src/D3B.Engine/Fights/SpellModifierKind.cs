@@ -71,4 +71,7 @@ public enum SpellModifierKind
 
     /// <summary>The least range set: effect 2906, measured twice (D193).</summary>
     MinRangeSet = 2906,
+
+    /// <summary>Its base heal raised, before its caster's characteristics: 2935.</summary>
+    BaseHeal = 2935,
 }

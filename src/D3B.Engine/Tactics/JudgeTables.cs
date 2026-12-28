@@ -341,6 +341,9 @@ internal sealed class JudgeTables
     {
         var total = 0.0;
 
+        // These blows are of turns to come, wherever the fighters stand by then: a halo's mask cannot tell yet (Halos).
+        var elsewhere = target with { Cell = Combatant.NoCell };
+
         foreach (var effect in effects)
         {
             var action = actions.Of(effect.EffectId);
@@ -348,7 +351,7 @@ internal sealed class JudgeTables
             if (action.Kind is not (EffectKind.Damage or EffectKind.Steal or EffectKind.FixedDamage) || (effect.Properties & SpellEffectProperties.ForClientOnly) is not 0)
                 continue;
 
-            var selected = rules.MaskOf(effect).Selects(caster, target, pair);
+            var selected = rules.MaskOf(effect).Selects(caster, elsewhere, pair);
 
             if (selected is CriterionAnswer.False)
                 continue;
