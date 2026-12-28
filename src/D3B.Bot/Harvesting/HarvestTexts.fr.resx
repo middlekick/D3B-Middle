@@ -522,7 +522,7 @@
     <value>Challenges</value>
   </data>
   <data name="ChallengesHelp" xml:space="preserve">
-    <value>Les challenges que l'IA tente de réussir. Faciles : ceux qui ne demandent que des choses sur son propre tour (ses PM, ses sorts, la case où il finit). Elle en abandonne un quand le combat est jugé risqué, ou quand le tenir lui coûterait plus que ce que rapporte son bonus ; en groupe, c'est le choix du meneur qui compte. Intermédiaires ajoute ceux qui dépendent de l'endroit où l'ennemi meurt ou de ce qu'ont fait les alliés (Duel, Conquérant…) ; Difficiles ajoute les plus exigeants (Barbare, Blitzkrieg, Doume, Économe…). Les challenges d'un même combat sont joués ensemble quand ils sont compatibles.</value>
+    <value>Les challenges que l'IA tente de réussir. Faciles : ceux qui ne demandent que des choses sur son propre tour (ses PM, ses sorts, la case où il finit). Elle en abandonne un quand le combat est jugé risqué, ou quand le tenir lui coûterait plus que ce que rapporte son bonus ; en groupe, c'est le choix du meneur qui compte. Intermédiaires ajoute ceux qui dépendent de l'endroit où l'ennemi meurt ou de ce qu'ont fait les alliés (Duel, Conquérant…) ; Difficiles ajoute les plus exigeants (Barbare, Blitzkrieg, Doume, Économe…). Les challenges d'un même combat sont joués ensemble quand ils sont compatibles. Choisir ne joue que ceux que tu listes.</value>
   </data>
   <data name="ChallengesNone" xml:space="preserve">
     <value>Aucun</value>
@@ -535,6 +535,15 @@
   </data>
   <data name="ChallengesHard" xml:space="preserve">
     <value>Difficiles</value>
+  </data>
+  <data name="ChallengesChosen" xml:space="preserve">
+    <value>Choisir</value>
+  </data>
+  <data name="ChosenChallenges" xml:space="preserve">
+    <value>Challenges à jouer</value>
+  </data>
+  <data name="ChosenChallengesHelp" xml:space="preserve">
+    <value>L'IA ne joue que ceux de cette liste, faciles ou non. Elle en abandonne quand même un si le combat est jugé risqué ou s'il coûte plus que son bonus ne rapporte. La liste ne propose que les challenges que l'IA sait jouer.</value>
   </data>
   <data name="AiFights" xml:space="preserve">
     <value>L'IA combat</value>

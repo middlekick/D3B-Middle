@@ -75,6 +75,10 @@ public abstract class BotActivity
     /// <remarks>None by default: the AI plays as before.</remarks>
     public virtual ChallengePlay Challenges => ChallengePlay.None;
 
+    /// <summary>Gets the challenges the profile lists, by their ids in the client's table, which <see cref="ChallengePlay.Chosen"/> plays for alone (D638).</summary>
+    /// <remarks>None by default.</remarks>
+    public virtual IReadOnlyList<int> ChosenChallenges => [];
+
     /// <summary>Gets whether the AI plays for an achievement of a dungeon's boss in the fights it plays (D633).</summary>
     /// <param name="challengeId">The achievement's challenge, by its id in the client's table.</param>
     /// <returns>Whether it does; no by default.</returns>

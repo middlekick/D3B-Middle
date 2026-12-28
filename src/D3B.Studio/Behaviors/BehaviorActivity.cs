@@ -92,6 +92,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override ChallengePlay Challenges => _visit?.Current?.Challenges ?? ChallengePlay.None;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<int> ChosenChallenges => _visit?.Current?.ChosenChallenges ?? [];
+
+    /// <inheritdoc/>
     public override bool IgnoresSummons => _visit?.Current?.IgnoresSummons ?? false;
 
     /// <inheritdoc/>

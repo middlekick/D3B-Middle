@@ -10,6 +10,59 @@ public static class FightChallenges
     // Barbare: its criterion, Ma=1, says only that the server judges it, as for every boss's own challenge.
     private const int Barbarian = 9;
 
+    // The client's category of the fights' own challenges, those a boss's version repeats left out.
+    private const int FightsOwn = 1;
+
+    /// <summary>Gets the fights' own challenges the AI knows how to keep, which a profile may choose among (D638).</summary>
+    /// <param name="catalog">The client's challenges.</param>
+    /// <returns>The challenges.</returns>
+    public static IReadOnlyList<Challenge> Choosable(ChallengeCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        return [.. catalog.Challenges.ToArray().Where(challenge => challenge.CategoryId is FightsOwn && DifficultyOf(catalog, challenge.Id) is not null)];
+    }
+
+    /// <summary>Gets how much a challenge asks of the fighter playing.</summary>
+    /// <param name="catalog">The client's challenges.</param>
+    /// <param name="challengeId">The challenge.</param>
+    /// <returns>Its level; null when the AI does not play for it.</returns>
+    public static ChallengeDifficulty? DifficultyOf(ChallengeCatalog catalog, int challengeId)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        return TurnChallenge.Of(CriterionOf(catalog, challengeId), 0)?.Difficulty;
+    }
+
+    /// <summary>Tells whether a fight's challenge is one a profile chose: the same, or a dungeon's version of it, under an id of its own.</summary>
+    /// <param name="catalog">The client's challenges.</param>
+    /// <param name="challengeId">The fight's challenge.</param>
+    /// <param name="chosen">The challenges the profile chose.</param>
+    /// <returns>Whether it is.</returns>
+    public static bool IsChosen(ChallengeCatalog catalog, int challengeId, IReadOnlyList<int> chosen)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(chosen);
+
+        return chosen.Contains(challengeId) || (AsksOf(catalog, challengeId) is { } asks && chosen.Any(id => AsksOf(catalog, id) == asks));
+    }
+
+    private static string? CriterionOf(ChallengeCatalog catalog, int challengeId)
+    {
+        return challengeId is Barbarian ? TurnChallenge.ByTheWeapon : catalog.CompletionOf(challengeId);
+    }
+
+    // Premier and Dernier name the boss in a dungeon, "CK#5684,1", and leave the target to the server elsewhere, "CK~1".
+    private static string? AsksOf(ChallengeCatalog catalog, int challengeId)
+    {
+        return CriterionOf(catalog, challengeId) switch
+        {
+            { } first when first.StartsWith("CK#", StringComparison.Ordinal) => "CK~1",
+            { } last when last.StartsWith("Ck#", StringComparison.Ordinal) => "Ck~1",
+            var asks => asks,
+        };
+    }
+
     /// <summary>Gets what a challenge asks of a fighter's turn, its target and what the fight bound it to filled in.</summary>
     /// <param name="fight">The fight, as the bot knows it.</param>
     /// <param name="challenge">The challenge.</param>
@@ -27,7 +80,7 @@ public static class FightChallenges
         ArgumentNullException.ThrowIfNull(challenge);
         ArgumentNullException.ThrowIfNull(catalog);
 
-        if (TurnChallenge.Of(challenge.Id is Barbarian ? TurnChallenge.ByTheWeapon : catalog.CompletionOf(challenge.Id), challenge.Bonus) is not { } turn)
+        if (TurnChallenge.Of(CriterionOf(catalog, challenge.Id), challenge.Bonus) is not { } turn)
             return null;
 
         var living = challenge.Targets.Where(target => fight.Fighters.GetValueOrDefault(target.FighterId) is not { IsAlive: false }).ToList();

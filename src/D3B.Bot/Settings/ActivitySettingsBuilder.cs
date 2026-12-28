@@ -303,6 +303,15 @@ public sealed class ActivitySettingsBuilder<TSettings>
         return Add(property, SettingKind.Dungeon, true, name);
     }
 
+    /// <summary>Declares several of the fights' challenges the AI knows how to keep, each once (D638).</summary>
+    /// <param name="property">The property, such as <c>s =&gt; s.ChosenChallenges</c>.</param>
+    /// <param name="name">The setting's name, as the app shows it.</param>
+    /// <returns>The setting's builder.</returns>
+    public SettingBuilder<TSettings> Challenges(Expression<Func<TSettings, IReadOnlyList<int>>> property, LocalizedText name)
+    {
+        return Add(property, SettingKind.Challenge, true, name);
+    }
+
     /// <summary>Declares items of the game, each once, with an amount each between 1 and a most, such as a fight's goals (D623).</summary>
     /// <param name="property">The property, such as <c>s =&gt; s.Goals</c>.</param>
     /// <param name="name">The setting's name, as the app shows it.</param>

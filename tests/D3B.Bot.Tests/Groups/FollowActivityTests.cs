@@ -50,6 +50,7 @@ public sealed class FollowActivityTests
         Assert.Equal(ChallengeReward.Drop, follow.ChallengeReward);
         Assert.Equal(ChallengePlay.Easy, follow.Challenges);
         Assert.True(follow.IgnoresSummons && follow.PlaysAchievement(118));
+        Assert.Equal([1], follow.ChosenChallenges);
 
         leading.Stop();
         await leading.Completion;
@@ -57,6 +58,7 @@ public sealed class FollowActivityTests
         Assert.Equal(ChallengeReward.Client, follow.ChallengeReward);
         Assert.Equal(ChallengePlay.None, follow.Challenges);
         Assert.False(follow.IgnoresSummons || follow.PlaysAchievement(118));
+        Assert.Empty(follow.ChosenChallenges);
     }
 
     [Fact]

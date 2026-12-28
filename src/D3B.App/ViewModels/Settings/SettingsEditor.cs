@@ -497,10 +497,11 @@ internal sealed partial class SettingsEditor : ObservableObject
 
     private string? DetailOf(SettingKind kind, GameReference reference)
     {
-        // A resource of any profession says whose it is, its level beside; a family of monsters where they come from.
+        // A resource of any profession says whose it is, its level beside; a family of monsters where they come from; a challenge its level.
         return kind switch
         {
             SettingKind.Resource => SourceOf(reference.Id) ?? Names.Detail(reference),
+            SettingKind.Challenge when Game?.DifficultyOf(reference.Id) is { } difficulty => Localizer[$"ChallengeDifficulty{difficulty}"],
             SettingKind.MonsterFamily when Game is not null && Game.TryGetSuperRaceOfFamily(reference.Id, out var superRace) && superRace is not MonsterRace.NoSuperRace => GroupOption(SettingKind.Monster, superRace).Name,
             _ => Names.Detail(reference),
         };

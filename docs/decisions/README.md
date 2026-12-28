@@ -199,4 +199,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Client 3.8.4.9, the map format unchanged and the first obfuscation rename carried by a new tool (D628, D629)](d628-d629-client-3-8-4-9.md): 2 decisions, 4 KB.
 - [The pins of 3.8.4.9 checked against the client's code, and the app's 1.6.0 (D630, D631)](d630-d631-release-1-6-0.md): 2 decisions, 4 KB.
 - [The effects classes build their turns on (D632)](d632-class-effects.md): 1 decision, 4 KB.
-- [Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D637)](d633-d636-dungeons-challenges.md): 5 decisions, 5 KB.
+- [Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D638)](d633-d636-dungeons-challenges.md): 6 decisions, 6 KB.

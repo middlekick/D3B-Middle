@@ -163,6 +163,14 @@ public sealed class FollowActivity : BotActivity, IDisposable
 
     /// <inheritdoc/>
     /// <remarks>Its master's profile's, as the challenges.</remarks>
+    public override IReadOnlyList<int> ChosenChallenges
+        => CharacterKey.TryParseId(_masterId, out var master) && _bots.TryGet(master, out var leader)
+            && leader.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } && activity is not FollowActivity
+            ? activity.ChosenChallenges
+            : [];
+
+    /// <inheritdoc/>
+    /// <remarks>Its master's profile's, as the challenges.</remarks>
     public override bool IgnoresSummons
         => CharacterKey.TryParseId(_masterId, out var master) && _bots.TryGet(master, out var leader)
             && leader.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } && activity is not FollowActivity && activity.IgnoresSummons;

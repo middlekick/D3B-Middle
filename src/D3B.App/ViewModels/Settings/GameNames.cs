@@ -38,6 +38,7 @@ internal sealed class GameNames
             SettingKind.Monster => "MonsterNamed",
             SettingKind.MonsterFamily => "MonsterFamilyNamed",
             SettingKind.Dungeon => "DungeonNamed",
+            SettingKind.Challenge => "ChallengeNamed",
             _ => "ResourceNamed",
         };
 

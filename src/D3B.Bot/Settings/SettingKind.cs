@@ -68,4 +68,7 @@ public enum SettingKind
 
     /// <summary>Items of the game, each with an amount between 1 and the setting's most, such as a fight's goals (D623): always a list of <see cref="ItemAmount"/>.</summary>
     ItemAmount,
+
+    /// <summary>A challenge of the fights the AI knows how to keep, by its id in the client's table (D638).</summary>
+    Challenge,
 }

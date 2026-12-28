@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
 using D3B.Bot.Inventory;
 using D3B.Bot.Network;
@@ -146,6 +147,10 @@ public sealed class HarvestingModule : IModule
         settings.Choice(s => s.Challenges, HarvestTexts.Text("Challenges"), play => HarvestTexts.Text($"Challenges{play}"))
             .Help(HarvestTexts.Text("ChallengesHelp"))
             .VisibleWhen(s => s.AiFights);
+        settings.Challenges(s => s.ChosenChallenges, HarvestTexts.Text("ChosenChallenges"))
+            .Required()
+            .Help(HarvestTexts.Text("ChosenChallengesHelp"))
+            .VisibleWhen(s => s.AiFights && s.Challenges is ChallengePlay.Chosen);
         settings.Flag(s => s.Mule, HarvestTexts.Text("Mule")).Help(HarvestTexts.Text("MuleHelp")).VisibleWhen(s => s.AiFights);
 
         // The groups attacked on the way (D604): the AI's fights alone, so shown only while it plays them.

@@ -36,6 +36,8 @@ internal sealed class RewardActivity : BotActivity
 
     public override ChallengePlay Challenges => Play;
 
+    public override IReadOnlyList<int> ChosenChallenges => Bosses ? [1] : [];
+
     public override IReadOnlyList<int> MountRaces => Races;
 
     public override bool CapturesSouls => Souls;

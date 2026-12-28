@@ -1,12 +1,15 @@
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using D3B.Bot.Fighting;
+using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
+using D3B.Data.Challenges;
 using D3B.Data.Dungeons;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 using D3B.Data.World;
+using D3B.Engine.Tactics;
 
 namespace D3B.Bot.Settings;
 
@@ -51,6 +54,8 @@ public sealed class GameReferences
     private readonly Lazy<Dictionary<int, int>> _superRaceOfMonster;
     private readonly Lazy<IReadOnlyList<GameReference>> _monsters;
     private readonly Lazy<IReadOnlyList<GameReference>> _dungeons;
+    private readonly ChallengeCatalog? _challengeCatalog;
+    private readonly Lazy<IReadOnlyList<GameReference>> _challenges;
 
     /// <summary>Gets the professions whose skills gather a resource, <c>Base</c> last, whose resources no profession needs (D150, D165).</summary>
     public IReadOnlyList<GameReference> GatheringJobs => _gathering.Value;
@@ -68,6 +73,7 @@ public sealed class GameReferences
     /// <param name="monsters">The monsters and their races; without them, no monster is offered.</param>
     /// <param name="dungeons">The dungeons; without them, none is offered.</param>
     /// <param name="drops">Reads the monsters' drops, once a goal of a fight for items asks how its item drops (D625); without them, none is said to.</param>
+    /// <param name="challenges">The fights' challenges; without them, none is offered.</param>
     public GameReferences(
         WorldAtlas atlas,
         JobCatalog jobs,
@@ -77,7 +83,8 @@ public sealed class GameReferences
         GraphicSkills? graphics = null,
         MonsterCatalog? monsters = null,
         DungeonCatalog? dungeons = null,
-        Func<DropCatalog>? drops = null)
+        Func<DropCatalog>? drops = null,
+        ChallengeCatalog? challenges = null)
     {
         ArgumentNullException.ThrowIfNull(atlas);
         ArgumentNullException.ThrowIfNull(jobs);
@@ -88,6 +95,8 @@ public sealed class GameReferences
         _graphics = graphics;
         _monsterCatalog = monsters;
         _drops = drops;
+        _challengeCatalog = challenges;
+        _challenges = new Lazy<IReadOnlyList<GameReference>>(() => challenges is null ? [] : [.. FightChallenges.Choosable(challenges).Select(challenge => new GameReference(challenge.Id, challenge.NameId, null))]);
         _maps = new Lazy<ILookup<int, long>>(() => atlas.Positions.ToArray()
             .Where(position => graph?.Contains(position.MapId) ?? true)
             .ToLookup(position => position.SubAreaId, position => position.MapId));
@@ -221,6 +230,7 @@ public sealed class GameReferences
             (SettingKind.ItemType, _) => _types.Value,
             (SettingKind.MonsterFamily, _) => _families.Value,
             (SettingKind.Dungeon, _) => _dungeons.Value,
+            (SettingKind.Challenge, _) => _challenges.Value,
             (SettingKind.Monster, null) => _monsters.Value,
             (SettingKind.Monster, { } superRace) => [.. _monsters.Value.Where(monster => _superRaceOfMonster.Value[monster.Id] == superRace)],
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind names nothing of the game's."),
@@ -244,8 +254,17 @@ public sealed class GameReferences
             SettingKind.Monster => _superRaceOfMonster.Value.ContainsKey(id),
             SettingKind.MonsterFamily => _families.Value.Any(family => family.Id == id),
             SettingKind.Dungeon => _dungeons.Value.Any(dungeon => dungeon.Id == id),
+            SettingKind.Challenge => _challenges.Value.Any(challenge => challenge.Id == id),
             _ => false,
         };
+    }
+
+    /// <summary>Gets how much a challenge asks of the AI's turns, which the profile editor says beside its name (D638).</summary>
+    /// <param name="challengeId">The challenge.</param>
+    /// <returns>Its level; null when the AI does not play for it.</returns>
+    public ChallengeDifficulty? DifficultyOf(int challengeId)
+    {
+        return _challengeCatalog is { } challenges ? FightChallenges.DifficultyOf(challenges, challengeId) : null;
     }
 
     /// <summary>Tells how the monsters that live in the world drop an item, which the profile editor marks a fight for items' goal with (D625).</summary>

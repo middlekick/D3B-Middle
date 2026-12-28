@@ -168,6 +168,9 @@ public sealed class HarvestActivity : BotActivity
     public override ChallengePlay Challenges => _settings.Challenges;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<int> ChosenChallenges => _settings.ChosenChallenges;
+
+    /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
 
     /// <inheritdoc/>

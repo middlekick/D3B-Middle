@@ -398,7 +398,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   target the server named, read again before each plan of the turn. Since D633, a turn plays for all the fight's challenges the
   profile's level takes (`ChallengePlay`, `ChallengeDifficulty`) and a boss's achievements it asks for (`BotActivity.PlaysAchievement`),
   at once or one after the other (`FightPlay.ChallengesOf`, `FightPlay.PlanAsync`, `TurnChallenge.Also`), with who struck and killed
-  and where the turn's enemies died (`FightState.Strikes`, `KillerIds`, `TurnKills`).
+  and where the turn's enemies died (`FightState.Strikes`, `KillerIds`, `TurnKills`). Since D638, a profile may list its challenges itself (`ChallengePlay.Chosen`,
+  `BotActivity.ChosenChallenges`, `FightChallenges.IsChosen`).
 - **The bot fights** (D198, D202, D235, D244), in `D3B.Bot.Fights`: `FightPilot`, one per bot, made by `Bots`, waits for
   a fight not over that the AI plays (`BotActor.Fights`): every fight under the host's `Fights:Alone`
   (`BotActor.FightsAlone`), else the running activity's own as its profile says (`BotActivity.FightsItsFights`); out of an

@@ -15,4 +15,7 @@ public enum ChallengePlay
 
     /// <summary>All the AI knows how to keep, those that make most turns wait among them (D633).</summary>
     Hard,
+
+    /// <summary>Those the profile lists alone, whatever their level (D638).</summary>
+    Chosen,
 }

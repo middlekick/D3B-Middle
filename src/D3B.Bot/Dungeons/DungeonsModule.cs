@@ -1,5 +1,6 @@
 using D3B.Bot.Activities;
 using D3B.Bot.Fighting;
+using D3B.Bot.Fights;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
@@ -40,6 +41,10 @@ public sealed class DungeonsModule : IModule
             .Help(FightTexts.Text("ChallengeRewardHelp"));
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}"))
             .Help(FightTexts.Text("ChallengesHelp"));
+        settings.Challenges(s => s.ChosenChallenges, FightTexts.Text("ChosenChallenges"))
+            .Required()
+            .Help(FightTexts.Text("ChosenChallengesHelp"))
+            .VisibleWhen(s => s.Challenges is ChallengePlay.Chosen);
         settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
         settings.Flag(s => s.Mule, DungeonTexts.Text("Mule")).Help(DungeonTexts.Text("MuleHelp"));
         settings.Flag(s => s.UseZaaps, DungeonTexts.Text("UseZaaps")).Help(DungeonTexts.Text("UseZaapsHelp")).Advanced();

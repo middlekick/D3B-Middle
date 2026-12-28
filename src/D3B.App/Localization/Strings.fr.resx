@@ -422,6 +422,18 @@
   <data name="DungeonNamed" xml:space="preserve">
     <value>Donjon {0}</value>
   </data>
+  <data name="ChallengeNamed" xml:space="preserve">
+    <value>Challenge {0}</value>
+  </data>
+  <data name="ChallengeDifficultyEasy" xml:space="preserve">
+    <value>Facile</value>
+  </data>
+  <data name="ChallengeDifficultyMedium" xml:space="preserve">
+    <value>Intermédiaire</value>
+  </data>
+  <data name="ChallengeDifficultyHard" xml:space="preserve">
+    <value>Difficile</value>
+  </data>
   <data name="MonsterFamilyNamed" xml:space="preserve">
     <value>Famille {0}</value>
   </data>

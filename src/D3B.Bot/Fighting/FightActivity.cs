@@ -135,6 +135,9 @@ public sealed class FightActivity : BotActivity
     public override ChallengePlay Challenges => _settings.Challenges;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<int> ChosenChallenges => _settings.ChosenChallenges;
+
+    /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
 
     /// <inheritdoc/>

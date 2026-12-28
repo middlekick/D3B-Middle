@@ -180,7 +180,7 @@ public static class FightPlay
                 var playing = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true } running } ? running : null;
                 ImmutableArray<(int Id, TurnChallenge Challenge)> playedFor = playing is null || fight.Challenges.IsEmpty
                     ? []
-                    : ChallengesOf(fight, tables.Challenges, playing.Challenges, risky, left, fight.PlayingId ?? self, playing.PlaysAchievement, pressed);
+                    : ChallengesOf(fight, tables.Challenges, playing.Challenges, risky, left, fight.PlayingId ?? self, playing.PlaysAchievement, pressed, playing.ChosenChallenges);
 
                 await PlayTurnAsync(context, tactics, searches, tables, map, playing?.IgnoresSummons is true ? weights with { EnemySummons = IgnoredSummons } : weights, unanswered, playedFor, left, taming, cancellationToken).ConfigureAwait(false);
                 await context.WaitUntilAsync(next => next.Fight is not { IsOwnTurn: true }, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
@@ -218,8 +218,9 @@ public static class FightPlay
     /// <param name="fighterId">The fighter whose turn it is, the character or a summon it controls.</param>
     /// <param name="achievements">Tells whether the profile plays for an achievement, by its challenge; for none, when not given.</param>
     /// <param name="pressed">Whether the achievements no longer hold at any price: the fight stands still, or the character is low.</param>
+    /// <param name="chosen">The challenges the profile lists, which <see cref="ChallengePlay.Chosen"/> plays for alone; none, when not given.</param>
     /// <returns>The challenges and what each asks of the turn.</returns>
-    internal static ImmutableArray<(int Id, TurnChallenge Challenge)> ChallengesOf(FightState fight, ChallengeCatalog catalog, ChallengePlay play, bool risky, IReadOnlySet<int> left, long fighterId, Func<int, bool>? achievements = null, bool pressed = false)
+    internal static ImmutableArray<(int Id, TurnChallenge Challenge)> ChallengesOf(FightState fight, ChallengeCatalog catalog, ChallengePlay play, bool risky, IReadOnlySet<int> left, long fighterId, Func<int, bool>? achievements = null, bool pressed = false, IReadOnlyList<int>? chosen = null)
     {
         ArgumentNullException.ThrowIfNull(fight);
         ArgumentNullException.ThrowIfNull(catalog);
@@ -238,7 +239,7 @@ public static class FightPlay
                 if (achievements?.Invoke(challenge.Id) is true)
                     played.Add((challenge.Id, risky || pressed ? turn : turn.KeptThisTurn(), true));
             }
-            else if (!risky && (int)turn.Difficulty < (int)play)
+            else if (!risky && (play is ChallengePlay.Chosen ? FightChallenges.IsChosen(catalog, challenge.Id, chosen ?? []) : (int)turn.Difficulty < (int)play))
             {
                 played.Add((challenge.Id, turn, false));
             }

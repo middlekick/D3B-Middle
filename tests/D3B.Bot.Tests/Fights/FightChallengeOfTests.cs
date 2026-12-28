@@ -19,13 +19,14 @@ public sealed class FightChallengeOfTests
     private const int Sight = 967;
     private const int Duel = 45;
     private const int BossFirst = 118;
+    private const int BossZombie = 757;
     private const int BossStill = 119;
     private const int Boss = 799;
     private const long Self = 7;
 
     private static readonly int[] _none = [];
-    private static readonly string[] _completions = ["TM=1,0", "CK~1", "Ma=1", "SC=hc0,e,s", "SF=1", "TD>1,hc0,e1", "SO=hc0,e1,d", "CK#799,1", "SA=0", "CO=e0,m1,tk,n"];
-    private static readonly string[] _activations = ["GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0"];
+    private static readonly string[] _completions = ["TM=1,0", "CK~1", "Ma=1", "SC=hc0,e,s", "SF=1", "TD>1,hc0,e1", "SO=hc0,e1,d", "CK#799,1", "SA=0", "TM=1,0", "CO=e0,m1,tk,n"];
+    private static readonly string[] _activations = ["GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0"];
     private static readonly HashSet<int> _noneLeft = [];
 
     private static readonly ChallengeCatalog _catalog = new(
@@ -34,7 +35,7 @@ public sealed class FightChallengeOfTests
             new(Zombie, 742, 1, 1, 1, 0, 0, 0), new(First, 851_058, 3, 1, 3, 0, 0, 0), new(Barbarian, 851_059, 9, 1, 9, 0, 0, 0),
             new(Elemental, 851_060, 20, 1, 20, 0, 0, 0), new(Focus, 851_061, 31, 1, 31, 0, 0, 0),
             new(Prudent, 851_067, 40, 1, 40, 0, 0, 0), new(Duel, 851_071, 45, 1, 45, 0, 0, 0),
-            new(BossFirst, 851_072, 118, 3, 118, 0, 0, 0), new(BossStill, 851_073, 119, 3, 119, 0, 0, 0), new(Sight, 851_070, 967, 1, 967, 0, 0, 0),
+            new(BossFirst, 851_072, 118, 3, 118, 0, 0, 0), new(BossStill, 851_073, 119, 3, 119, 0, 0, 0), new(BossZombie, 742, 1, 9, 1, 0, 0, 0), new(Sight, 851_070, 967, 1, 967, 0, 0, 0),
         },
         _none,
         _completions,
@@ -162,6 +163,26 @@ public sealed class FightChallengeOfTests
         Assert.Equal([Zombie], Ids(fight, ChallengePlay.Easy));
         Assert.Equal([Zombie, Duel], Ids(fight, ChallengePlay.Medium));
         Assert.Equal([Zombie, Duel, Barbarian], Ids(fight, ChallengePlay.Hard));
+    }
+
+    [Fact]
+    public void AProfileThatChoosesPlaysForItsListAloneWhateverTheLevelAndADungeonsVersionToo()
+    {
+        var fight = Fight(Challenge(Zombie), Challenge(Duel), Challenge(Barbarian), Challenge(BossZombie), Challenge(BossFirst));
+
+        int[] Chosen(params int[] chosen)
+        {
+            return [.. FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, false, _noneLeft, Self, chosen: chosen).Select(challenge => challenge.Id)];
+        }
+
+        Assert.Empty(Chosen());
+        Assert.Equal([Barbarian], Chosen(Barbarian));
+        Assert.Equal([Zombie, Duel, BossZombie], Chosen(Duel, Zombie));
+        Assert.Empty(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, true, _noneLeft, Self, chosen: [Zombie]));
+
+        // What a profile offers: the fights' own the AI knows, neither a boss's version nor an achievement.
+        Assert.Equal([Zombie, First, Barbarian, Elemental, Focus, Prudent, Duel, Sight], FightChallenges.Choosable(_catalog).Select(challenge => challenge.Id));
+        Assert.True(FightChallenges.IsChosen(_catalog, BossFirst, [First]));
     }
 
     [Fact]

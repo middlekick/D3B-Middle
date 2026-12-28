@@ -522,7 +522,7 @@
     <value>Desafíos</value>
   </data>
   <data name="ChallengesHelp" xml:space="preserve">
-    <value>Los desafíos que la IA intenta superar. Fáciles: los que solo piden cosas de su propio turno (sus PM, sus hechizos, la celda donde termina). Abandona uno cuando el combate se considera arriesgado, o cuando mantenerlo costaría más de lo que da su bonificación; en grupo, cuenta la elección del líder. Intermedios añade los que dependen de dónde muere el enemigo o de lo que hicieron los aliados (como Duel o Conquérant); Difíciles añade los más exigentes (como Barbare, Blitzkrieg, Doume o Économe). Los retos de un mismo combate se juegan juntos cuando son compatibles.</value>
+    <value>Los desafíos que la IA intenta superar. Fáciles: los que solo piden cosas de su propio turno (sus PM, sus hechizos, la celda donde termina). Abandona uno cuando el combate se considera arriesgado, o cuando mantenerlo costaría más de lo que da su bonificación; en grupo, cuenta la elección del líder. Intermedios añade los que dependen de dónde muere el enemigo o de lo que hicieron los aliados (como Duel o Conquérant); Difíciles añade los más exigentes (como Barbare, Blitzkrieg, Doume o Économe). Los retos de un mismo combate se juegan juntos cuando son compatibles. Elegir solo juega los que tú pongas en la lista.</value>
   </data>
   <data name="ChallengesNone" xml:space="preserve">
     <value>Ninguno</value>
@@ -535,6 +535,15 @@
   </data>
   <data name="ChallengesHard" xml:space="preserve">
     <value>Difíciles</value>
+  </data>
+  <data name="ChallengesChosen" xml:space="preserve">
+    <value>Elegir</value>
+  </data>
+  <data name="ChosenChallenges" xml:space="preserve">
+    <value>Desafíos por jugar</value>
+  </data>
+  <data name="ChosenChallengesHelp" xml:space="preserve">
+    <value>La IA solo juega los de esta lista, fáciles o no. Aun así abandona uno si el combate se considera arriesgado o si cuesta más de lo que da su bonus. La lista solo ofrece los desafíos que la IA sabe jugar.</value>
   </data>
   <data name="AiFights" xml:space="preserve">
     <value>La IA combate</value>

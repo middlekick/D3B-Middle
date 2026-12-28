@@ -444,6 +444,7 @@ public sealed class BehaviorActivityTests : IAsyncDisposable
         Assert.Equal(ChallengeReward.Client, run.Activity.ChallengeReward);
         Assert.Equal(ChallengePlay.None, run.Activity.Challenges);
         Assert.False(run.Activity.IgnoresSummons || run.Activity.PlaysAchievement(118));
+        Assert.Empty(run.Activity.ChosenChallenges);
 
         await _behaviors.Play.AdvanceUntilAsync(() => run.Completion.IsCompleted, TimeSpan.FromSeconds(60));
 

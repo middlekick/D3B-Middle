@@ -1,4 +1,4 @@
-# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D637)
+# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D638)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The easy challenges it
 extends are [D466](d466-fights-challenges-easy.md), the dungeons' own challenges came with [D632](d632-class-effects.md).
@@ -65,3 +65,15 @@ challenges than the easy ones.*
 - **How.** `MainViewModel.OpenAsset`, which the Library, the search and the home go through, opens the new profile's dialog with
   that activity chosen (`ProfilesViewModel.NewPlaying`). The dialog, its list of activities and the dungeons' settings are unchanged.
 - **Refused**: a preset for the dungeons. It would list none, and a profile without a dungeon does not start.
+
+## D638: A profile may list the challenges it plays for
+
+*2026-12-28, asked by the owner of this copy: some classes keep some challenges more easily than others.*
+
+- **How.** `ChallengePlay.Chosen`, beside the levels, plays for `ChosenChallenges` alone, whatever their level; the hunt's, the
+  harvest's and the dungeons' profiles hold the list, required once chosen, and a follower takes its master's. Its price stays that of
+  the levels: a challenge is left when the fight is risky or when it costs more than its bonus pays.
+- **What is offered**: the 38 challenges of the client's category 1 the AI knows, on 3.8.4.9 (23 easy, 7 medium, 8 hard), named by
+  the client, each with its level (`FightChallenges.Choosable`, `SettingKind.Challenge`). A dungeon's version of one, category 9, goes by
+  an id of its own and the same criterion, or the boss's name for Premier and Dernier: choosing the one plays for the other.
+- **Not made**: a list proposed by class, which no measure backs yet.

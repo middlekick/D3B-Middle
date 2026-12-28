@@ -522,7 +522,7 @@
     <value>Challenges</value>
   </data>
   <data name="ChallengesHelp" xml:space="preserve">
-    <value>The challenges the AI tries to win. Easy: those that ask only of its own turn (its MP, its spells, the cell it ends on). It leaves one when the fight is judged risky, or when keeping it would cost more than its bonus pays; in a group, the leader's choice counts. Medium adds those that hang on where a kill is made or on what the allies did (such as Duel, Conquérant); hard adds the most demanding (such as Barbare, Blitzkrieg, Doume, Économe). A fight's challenges are played for together when they fit.</value>
+    <value>The challenges the AI tries to win. Easy: those that ask only of its own turn (its MP, its spells, the cell it ends on). It leaves one when the fight is judged risky, or when keeping it would cost more than its bonus pays; in a group, the leader's choice counts. Medium adds those that hang on where a kill is made or on what the allies did (such as Duel, Conquérant); hard adds the most demanding (such as Barbare, Blitzkrieg, Doume, Économe). A fight's challenges are played for together when they fit. Choose plays for those you list alone.</value>
   </data>
   <data name="ChallengesNone" xml:space="preserve">
     <value>None</value>
@@ -535,6 +535,15 @@
   </data>
   <data name="ChallengesHard" xml:space="preserve">
     <value>Hard</value>
+  </data>
+  <data name="ChallengesChosen" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="ChosenChallenges" xml:space="preserve">
+    <value>Challenges to play for</value>
+  </data>
+  <data name="ChosenChallengesHelp" xml:space="preserve">
+    <value>The AI plays for those of this list alone, easy or not. It still leaves one when the fight is judged risky or when it costs more than its bonus pays. The list offers only the challenges the AI knows how to play.</value>
   </data>
   <data name="AiFights" xml:space="preserve">
     <value>The AI fights</value>

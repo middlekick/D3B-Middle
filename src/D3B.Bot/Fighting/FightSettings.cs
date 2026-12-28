@@ -87,6 +87,9 @@ public sealed class FightSettings
     /// <summary>Gets or sets which challenges the AI plays for; the easy ones unless the profile says otherwise (D466).</summary>
     public ChallengePlay Challenges { get; set; } = ChallengePlay.Easy;
 
+    /// <summary>Gets or sets the challenges the AI plays for alone when the profile chooses them itself, by their ids in the client's table (D638).</summary>
+    public IReadOnlyList<int> ChosenChallenges { get; set; } = [];
+
     /// <summary>Gets or sets whether the AI strikes the enemies' summons only when nothing else is in reach, for faster fights (D634).</summary>
     public bool IgnoreSummons { get; set; }
 
