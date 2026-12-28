@@ -502,6 +502,7 @@ internal sealed partial class SettingsEditor : ObservableObject
         {
             SettingKind.Resource => SourceOf(reference.Id) ?? Names.Detail(reference),
             SettingKind.Challenge when Game?.DifficultyOf(reference.Id) is { } difficulty => Localizer[$"ChallengeDifficulty{difficulty}"],
+            SettingKind.Quest when Game?.AutomationOf(reference.Id) is { } automation => $"{Names.Detail(reference)} · {Localizer[$"QuestAutomation{automation}"]}",
             SettingKind.MonsterFamily when Game is not null && Game.TryGetSuperRaceOfFamily(reference.Id, out var superRace) && superRace is not MonsterRace.NoSuperRace => GroupOption(SettingKind.Monster, superRace).Name,
             _ => Names.Detail(reference),
         };

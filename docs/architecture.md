@@ -596,6 +596,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   consumables', each only when the bags hold something for it. `CharacterState.Auction` (`OpenAuctionHouse`) holds what the open house
   takes. As it turns to sell, `BotActor.WithholdsLeaving` keeps the client's own leaving from the server. Its report counts the lots
   and kamas of each item and warns of each left unsold, with its `UnsoldReason`.
+- **The quests** (D645, D646), in `D3B.Bot.Quests`, registered by `QuestsModule` after the auctions': `QuestActivity`, "Quests", with
+  `QuestSettings` and its three modes. `QuestPlanner` reads the pack's `QuestCatalog` (D643): how much of a quest the bot does, where
+  its objectives are met, the sub-areas a monster lives in. `QuestAttempt` holds what was tried for the objective under way, its hunt
+  among it, a `FightActivity`. `WantedNotice` and `AlmanaxTemple` hold what the tables lack. `CharacterState.Quests`
+  (`QuestProgress`), `FinishedQuests` and `NpcDialog.Marks` hold what the server says. Its report counts the quests done and warns of
+  each set aside.
+- **The achievements' monsters** (D644): `FightMode.Achievements` of the fight activity, `AchievementHunt` asking the server which are
+  missing, from the pack's `AchievementCatalog` and `CharacterState.FinishedAchievements`.
 - **The maps' graphics** (D138), in `D3B.Bot.Interactives`: `GraphicSkills`, one per host, holds what the server said the
   elements of each graphic offer, every skill seen, none for an element that offers none; `GraphicLearner`, an observer of
   the game connections registered by the bots module, teaches it from every map's information any bot receives, by the

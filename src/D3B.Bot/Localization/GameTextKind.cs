@@ -20,4 +20,7 @@ public enum GameTextKind
 
     /// <summary>A profession, by its id, named from the pack's texts.</summary>
     Job,
+
+    /// <summary>Whatever the game names, a quest or a monster, by the id of its name in the pack's texts (D645).</summary>
+    Named,
 }

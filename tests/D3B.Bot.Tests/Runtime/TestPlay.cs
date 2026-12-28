@@ -123,6 +123,17 @@ internal sealed class TestPlay : IAsyncDisposable
     public const uint TeleportFlag = 1 << 3;
     public const long CharacterId = 70_001;
     public const int BlowSpellId = 100;
+    public const int QuestZoneId = 21;
+    public const int ZoneQuestId = 900;
+    public const int NoticeQuestId = 901;
+    public const int OfferingQuestId = 902;
+    public const int CraftQuestId = 903;
+    public const int BringObjectiveId = 9_001;
+    public const int LastObjectiveId = 9_002;
+    public const int PreyObjectiveId = 9_011;
+    public const int JailObjectiveId = 9_012;
+    public const int OfferingObjectiveId = 9_021;
+    public const int CraftObjectiveId = 9_031;
     public const int AchievementId = 700;
     public const int AchievementCategoryId = 28;
     public const int LarvaObjectiveId = 701;
@@ -392,9 +403,31 @@ internal sealed class TestPlay : IAsyncDisposable
             new AchievementObjective[] { new() { Id = LarvaObjectiveId, MonsterId = LarvaId }, new() { Id = ArchmonsterObjectiveId, MonsterId = ArchmonsterId }, new() { Id = LevelObjectiveId } });
     }
 
+    /// <summary>A zone's quest the way's NPC starts and takes ashes for, a notice for the larva brought back to the same NPC, an offering, and a quest to craft.</summary>
     private static QuestCatalog Quests()
     {
-        return new QuestCatalog(ReadOnlyMemory<Quest>.Empty, ReadOnlyMemory<QuestObjective>.Empty, ReadOnlyMemory<QuestStart>.Empty, ReadOnlyMemory<string>.Empty, ReadOnlyMemory<QuestCategory>.Empty);
+        const int nowhere = QuestObjective.NoCoordinate;
+
+        return new QuestCatalog(
+            new Quest[]
+            {
+                new() { Id = ZoneQuestId, NameId = 54_001, CategoryId = QuestZoneId, Level = 10, FirstObjective = 0, ObjectiveCount = 2, FirstStart = 0, StartCount = 1 },
+                new() { Id = NoticeQuestId, NameId = 54_002, CategoryId = QuestCategory.Wanted, Level = 12, WantedMonsterId = LarvaId, FirstObjective = 2, ObjectiveCount = 2, FirstStart = 1 },
+                new() { Id = OfferingQuestId, NameId = 54_003, CategoryId = QuestCategory.Almanax, Level = 10, Repeats = true, FirstObjective = 4, ObjectiveCount = 1, FirstStart = 1 },
+                new() { Id = CraftQuestId, NameId = 54_004, CategoryId = QuestZoneId, Level = 10, FirstObjective = 5, ObjectiveCount = 1, FirstStart = 1, StartCount = 1 },
+            },
+            new QuestObjective[]
+            {
+                new() { Id = BringObjectiveId, StepId = 90, Kind = QuestObjectiveKind.Bring, Target = WayNpcId, Detail = Ash, Count = 5, X = nowhere, Y = nowhere },
+                new() { Id = LastObjectiveId, StepId = 91, Kind = QuestObjectiveKind.Return, Target = WayNpcId, X = nowhere, Y = nowhere },
+                new() { Id = PreyObjectiveId, StepId = 92, Kind = QuestObjectiveKind.Free, Target = 54_010, X = nowhere, Y = nowhere },
+                new() { Id = JailObjectiveId, StepId = 92, Kind = QuestObjectiveKind.Escort, Target = 54_011, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = OfferingObjectiveId, StepId = 93, Kind = QuestObjectiveKind.Bring, Target = 1_625, Detail = Ash, Count = 3, X = 4, Y = -18 },
+                new() { Id = CraftObjectiveId, StepId = 94, Kind = QuestObjectiveKind.Craft, Target = Ash, X = nowhere, Y = nowhere },
+            },
+            new QuestStart[] { new(InsideMapId, WayNpcId), new(InsideMapId, WayNpcId) },
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "" },
+            new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(QuestCategory.Almanax, 54_022) });
     }
 
     private static DungeonCatalog Dungeons()

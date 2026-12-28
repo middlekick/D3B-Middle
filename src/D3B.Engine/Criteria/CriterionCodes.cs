@@ -41,7 +41,11 @@ internal static class CriterionCodes
             "PB" => Compare(facts.SubAreaId, comparison, arguments),
             "Po" => Compare(facts.AreaId, comparison, arguments),
             "PC" => facts.Cell is { } cell ? Compare(cell, comparison, arguments) : AnyCell(comparison, arguments),
-            "HS" => InState(facts.States, comparison, arguments),
+            "HS" => Among(facts.States, comparison, arguments),
+
+            // Not among the codes known: a journey or a drop is judged without the quests (D645).
+            "Qf" => Among(facts.FinishedQuests, comparison, arguments),
+            "Qa" => Among(facts.ActiveQuests, comparison, arguments),
             _ => CriterionAnswer.Unknown,
         };
     }
@@ -85,15 +89,15 @@ internal static class CriterionCodes
         };
     }
 
-    private static CriterionAnswer InState(IReadOnlyCollection<int>? states, char comparison, IReadOnlyList<string> arguments)
+    private static CriterionAnswer Among(IReadOnlyCollection<int>? values, char comparison, IReadOnlyList<string> arguments)
     {
-        if (states is null || arguments.Count is not 1 || !TryParse(arguments[0], out var state))
+        if (values is null || arguments.Count is not 1 || !TryParse(arguments[0], out var value))
             return CriterionAnswer.Unknown;
 
         return comparison switch
         {
-            '=' => Of(states.Contains((int)state)),
-            '!' => Of(!states.Contains((int)state)),
+            '=' => Of(values.Contains((int)value)),
+            '!' => Of(!values.Contains((int)value)),
             _ => CriterionAnswer.Unknown,
         };
     }

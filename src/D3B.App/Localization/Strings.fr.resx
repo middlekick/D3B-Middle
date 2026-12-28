@@ -3863,4 +3863,13 @@
   <data name="QuestCategoryNamed" xml:space="preserve">
     <value>Quêtes {0}</value>
   </data>
+  <data name="QuestAutomationAutomatic" xml:space="preserve">
+    <value>automatique</value>
+  </data>
+  <data name="QuestAutomationPartial" xml:space="preserve">
+    <value>partielle</value>
+  </data>
+  <data name="QuestAutomationManual" xml:space="preserve">
+    <value>manuelle</value>
+  </data>
 </root>

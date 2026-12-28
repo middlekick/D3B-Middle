@@ -1782,3 +1782,19 @@ asked. Read by scratch probes printing ids, sizes, counts and ratios.
   character's lots as it lets, 200, adds none and says text 67 of the error kind, 5 times.
 - **The lowest price against the average**, 96 items: the middle one 0.86 for lots of 1, 0.96 for 10, 0.98 for 100 and 1.05 for
   1,000; the least 0.19, the most 3.4.
+
+## The quests and the achievements
+
+Measured on 2026-12-29 for D643 to D646: five of the owner's connections of 2026-12-28, client 3.8.4.9, mapping 33, 633,293 frames
+read and none left out. Read by scratch probes printing ids, counts and delays.
+
+- **On entering**, `QuestListEvent`: the quests finished, and those under way, most without their step. `QuestDetailsRequest` gives a
+  quest's step and objectives, each active or not. `AchievementListEvent`: the achievements finished.
+- **Under way.** `QuestStartedEvent`, then the client asks for the details; `QuestObjectiveMetEvent`; `QuestFinishedEvent`.
+- **An NPC's replies** carry actions, a type and ids: 34 a quest it starts, 30 objectives it meets, 31 a step it finishes. An NPC
+  refused twice in the second the character came in, and answered the third time.
+- **A wanted notice** is an element of a militia's board, used with skill 184. `WantedNoticeRequest` with the quest, then
+  `DialogLeaveRequest`; 20 ms later `QuestStartedEvent`, or an error's text. It opens about 20 levels under its monster's. The monster
+  beaten, an NPC of the jail's map finishes the step.
+- **The achievements' window** asks a category (`AchievementCategoryRequest`): each achievement with its objectives' values and
+  targets. The value of an objective met is left out. A finished achievement may show its objectives unmet.

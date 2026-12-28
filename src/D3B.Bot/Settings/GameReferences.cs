@@ -3,6 +3,7 @@ using System.Collections.Frozen;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
+using D3B.Bot.Quests;
 using D3B.Data.Achievements;
 using D3B.Data.Challenges;
 using D3B.Data.Dungeons;
@@ -61,6 +62,8 @@ public sealed class GameReferences
     private readonly Lazy<IReadOnlyList<GameReference>> _achievements;
     private readonly Lazy<IReadOnlyList<GameReference>> _quests;
     private readonly Lazy<IReadOnlyList<GameReference>> _questCategories;
+    private readonly Lazy<QuestPlanner?> _questPlanner;
+    private readonly QuestCatalog? _questCatalog;
 
     /// <summary>Gets the professions whose skills gather a resource, <c>Base</c> last, whose resources no profession needs (D150, D165).</summary>
     public IReadOnlyList<GameReference> GatheringJobs => _gathering.Value;
@@ -108,6 +111,8 @@ public sealed class GameReferences
         _challenges = new Lazy<IReadOnlyList<GameReference>>(() => challenges is null ? [] : [.. FightChallenges.Choosable(challenges).Select(challenge => new GameReference(challenge.Id, challenge.NameId, null))]);
         _achievements = new Lazy<IReadOnlyList<GameReference>>(() => achievements is null ? [] : [.. achievements.Achievements.ToArray().Select(achievement => new GameReference(achievement.Id, achievement.NameId, achievement.Level))]);
         _quests = new Lazy<IReadOnlyList<GameReference>>(() => quests is null ? [] : [.. quests.Quests.ToArray().Select(quest => new GameReference(quest.Id, quest.NameId, quest.Level))]);
+        _questCatalog = quests;
+        _questPlanner = new Lazy<QuestPlanner?>(() => quests is null ? null : new QuestPlanner(quests, atlas));
         _questCategories = new Lazy<IReadOnlyList<GameReference>>(() => quests is null ? [] : [.. quests.Categories.ToArray().Select(category => new GameReference(category.Id, category.NameId, null))]);
         _maps = new Lazy<ILookup<int, long>>(() => atlas.Positions.ToArray()
             .Where(position => graph?.Contains(position.MapId) ?? true)
@@ -283,6 +288,14 @@ public sealed class GameReferences
     public ChallengeDifficulty? DifficultyOf(int challengeId)
     {
         return _challengeCatalog is { } challenges ? FightChallenges.DifficultyOf(challenges, challengeId) : null;
+    }
+
+    /// <summary>Tells how much of a quest the bot does by itself, which the profile editor says beside its name (D645).</summary>
+    /// <param name="questId">The quest.</param>
+    /// <returns>How much; null without the quests.</returns>
+    public QuestAutomation? AutomationOf(int questId)
+    {
+        return _questCatalog is { } quests && quests.TryGetQuest(questId, out var quest) ? _questPlanner.Value?.AutomationOf(quest) : null;
     }
 
     /// <summary>Tells how the monsters that live in the world drop an item, which the profile editor marks a fight for items' goal with (D625).</summary>

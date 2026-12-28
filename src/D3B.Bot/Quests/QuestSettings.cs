@@ -1,0 +1,66 @@
+using D3B.Bot.Fights;
+using D3B.Data.Quests;
+
+namespace D3B.Bot.Quests;
+
+/// <summary>What a profile of the quests' activity chooses (D645).</summary>
+public sealed class QuestSettings
+{
+    /// <summary>Gets or sets which quests are done.</summary>
+    public QuestMode Mode { get; set; } = QuestMode.Chosen;
+
+    /// <summary>Gets or sets the categories whose quests are done, when <see cref="Mode"/> is <see cref="QuestMode.Chosen"/>.</summary>
+    public IReadOnlyList<int> Categories { get; set; } = [];
+
+    /// <summary>Gets or sets the quests done beside them, when <see cref="Mode"/> is <see cref="QuestMode.Chosen"/>.</summary>
+    public IReadOnlyList<int> Quests { get; set; } = [];
+
+    /// <summary>Gets or sets whether new quests are started, rather than only those the character has already.</summary>
+    public bool StartNew { get; set; } = true;
+
+    /// <summary>Gets or sets whether the quests done in part only are started too: the bot tries what stands where they lead.</summary>
+    public bool StartPartial { get; set; } = true;
+
+    /// <summary>Gets or sets the highest level of a quest.</summary>
+    public int MostLevel { get; set; } = 200;
+
+    /// <summary>Gets or sets how many levels above the character's a quest may be.</summary>
+    public int LevelsAbove { get; set; }
+
+    /// <summary>Gets or sets whether the items a quest asks for are taken from the bank.</summary>
+    public bool UseBank { get; set; } = true;
+
+    /// <summary>Gets or sets whether the character heals before a fight.</summary>
+    public bool Heal { get; set; } = true;
+
+    /// <summary>Gets or sets the share of its life the character heals under.</summary>
+    public int HealBelow { get; set; } = 70;
+
+    /// <summary>Gets or sets the food it eats; none, what the pack says heals.</summary>
+    public IReadOnlyList<int> Food { get; set; } = [];
+
+    /// <summary>Gets or sets the challenges the fights play for.</summary>
+    public ChallengePlay Challenges { get; set; } = ChallengePlay.Easy;
+
+    /// <summary>Gets or sets the challenges played for when <see cref="Challenges"/> is <see cref="ChallengePlay.Chosen"/> (D638).</summary>
+    public IReadOnlyList<int> ChosenChallenges { get; set; } = [];
+
+    /// <summary>Gets or sets whether the fights leave the enemies' summons for last (D634).</summary>
+    public bool IgnoreSummons { get; set; }
+
+    /// <summary>Gets or sets whether the journeys take the zaaps.</summary>
+    public bool UseZaaps { get; set; } = true;
+
+    /// <summary>Tells whether a quest is among those the profile does, its level aside.</summary>
+    /// <param name="quest">The quest.</param>
+    /// <returns>Whether it is.</returns>
+    public bool Includes(in Quest quest)
+    {
+        return Mode switch
+        {
+            QuestMode.Wanted => quest.CategoryId is QuestCategory.Wanted,
+            QuestMode.Almanax => quest.CategoryId is QuestCategory.Almanax,
+            _ => Quests.Contains(quest.Id) || Categories.Contains(quest.CategoryId),
+        };
+    }
+}

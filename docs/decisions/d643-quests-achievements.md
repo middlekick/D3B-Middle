@@ -29,3 +29,35 @@ A part of [the decisions](README.md); each decision has one line in [the index](
   how many are left: bosses, event and quest monsters.
 - **Rejected**: an activity of its own, a second copy of the hunt.
 - Tested on the fake game; the request seen once in the captures, for another category; not seen in game.
+
+## D645: An activity does quests, the wanted notices first, and sets aside with its reason what it cannot do
+
+*2026-12-29, the owner's « fait tout », after the study of the same day.*
+
+- **How.** `QuestActivity`, one activity for the three kinds of quests, since they share all but where a quest comes from. A step
+  does one thing for one objective: a journey, a talk, an element, a step of a hunt. The hunt is a `FightActivity` of its own, for
+  the one monster in the sub-areas it lives in. An objective is met when the server says so.
+- **The notices.** The client's table names no start for them. `WantedNotice` holds the 47 of the owner's tour of the five boards;
+  33 more are on boards never visited. A notice is taken as the client words it: its element used, the quest asked for, the notice
+  left. All those of a board are taken in one visit. The monster is then brought to the map its last objective names.
+- **The replies.** The marked one (D643); else one that does nothing, each once; never one that does something else, as it may cost
+  kamas or lead away.
+- **What is asked for** is taken from the bags, then the bank; nothing is bought.
+- **How much of a quest the bot does**, said by the profile editor beside its name: 214 quests automatic, 602 partial, 986 left to
+  the player, of 1,802. Partial: an objective said by a text alone, where the bot goes to its map and tries its NPCs, then its
+  elements that are neither doors nor a craft's. Left: crafts, souls, dungeons, a text without a place, a start unknown. A quest
+  the character has already is gone on with whatever its kind, as far as the bot can.
+- **It gives up**: four talks, three failed journeys, two fights lost, 45 minutes of a hunt. The reason stays on the activity's card.
+- **Starts are judged** by the level and the quests finished and under way (`Qf`, `Qa`), answered nowhere else. What the bot does not
+  know, such as an alignment, is tried last, and the game refuses.
+- **Rejected.** A module for each kind; a table of replies learnt; the map's quest markers the server sends, decoded, not needed yet.
+- Tested on the fake game; the notices' protocol measured on the owner's 47; no quest was done by the bot in game.
+
+## D646: The Almanax's offering is the one the temple's keeper offers
+
+- **How.** A mode of D645's activity. The keeper's marked reply names the day's quest: the client's calendar has movable days, and
+  the server already knows which it is. The items come from the bags or the bank, or the offering is set aside, saying how many lack.
+- **The altar.** The table gives most objectives the temple's coordinates alone, where 21 maps stand. The pack's atlas names four
+  halls to a season, each with its altar: the bot tries the season's, then the others.
+- **Not measured**: no capture holds an offering. The marks are supposed the same as the other quests', and the prayer the plain use
+  of the altar's element.

@@ -35,6 +35,12 @@ public sealed record CriterionFacts
     /// </remarks>
     public int? Cell { get; init; }
 
+    /// <summary>Gets the quests the character finished (<c>Qf</c>), given only where a quest's start is judged (D645).</summary>
+    public IReadOnlySet<int>? FinishedQuests { get; init; }
+
+    /// <summary>Gets the quests the character has under way (<c>Qa</c>), given only where a quest's start is judged (D645).</summary>
+    public IReadOnlySet<int>? ActiveQuests { get; init; }
+
     /// <summary>Gets the states a fighter is in, which a spell level's criterion asks of its caster (<c>HS</c>).</summary>
     public IReadOnlyCollection<int>? States { get; init; }
 }

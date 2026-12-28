@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Which quests</value>
+  </data>
+  <data name="SectionFights" xml:space="preserve">
+    <value>Fights and journeys</value>
+  </data>
+  <data name="Mode" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>By zone or one by one: the categories and the quests chosen below. Wanted notices: takes the notices of the militias' boards, beats their monster and brings it back. Almanax: the offering of the day.</value>
+  </data>
+  <data name="ModeChosen" xml:space="preserve">
+    <value>By zone or one by one</value>
+  </data>
+  <data name="ModeWanted" xml:space="preserve">
+    <value>Wanted notices</value>
+  </data>
+  <data name="ModeAlmanax" xml:space="preserve">
+    <value>Almanax</value>
+  </data>
+  <data name="PresetWanted" xml:space="preserve">
+    <value>Wanted notices</value>
+  </data>
+  <data name="PresetAlmanax" xml:space="preserve">
+    <value>Almanax of the day</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Zones and categories</value>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>The game files its quests by zone: every quest of those chosen is done, the lowest first.</value>
+  </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Quests one by one</value>
+  </data>
+  <data name="QuestsHelp" xml:space="preserve">
+    <value>Beside each: automatic, the bot does it all; partial, it goes where the quest leads and tries what is there; manual, it leaves it to you.</value>
+  </data>
+  <data name="RuleSomething" xml:space="preserve">
+    <value>Choose at least one category or one quest.</value>
+  </data>
+  <data name="StartNew" xml:space="preserve">
+    <value>Start new quests</value>
+  </data>
+  <data name="StartNewHelp" xml:space="preserve">
+    <value>Unticked, only the quests the character has already are gone on with.</value>
+  </data>
+  <data name="StartPartial" xml:space="preserve">
+    <value>Partial quests too</value>
+  </data>
+  <data name="StartPartialHelp" xml:space="preserve">
+    <value>Some may stop half-way, waiting for you: the bot then says what is left to do.</value>
+  </data>
+  <data name="MostLevel" xml:space="preserve">
+    <value>Highest quest level</value>
+  </data>
+  <data name="LevelsAbove" xml:space="preserve">
+    <value>Levels above the character</value>
+  </data>
+  <data name="LevelsAboveHelp" xml:space="preserve">
+    <value>0: no quest above the character's level. The notices open about 20 levels before their monster's.</value>
+  </data>
+  <data name="UseBank" xml:space="preserve">
+    <value>Take the items from the bank</value>
+  </data>
+  <data name="UseBankHelp" xml:space="preserve">
+    <value>What a quest asks for and the bags lack. Nothing is bought.</value>
+  </data>
+  <data name="UseZaaps" xml:space="preserve">
+    <value>Use the zaaps</value>
+  </data>
+  <data name="Figure" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="FigureAutomatic" xml:space="preserve">
+    <value>automatic quests</value>
+  </data>
+  <data name="FigurePartial" xml:space="preserve">
+    <value>partial quests</value>
+  </data>
+  <data name="FigureManual" xml:space="preserve">
+    <value>left to you</value>
+  </data>
+  <data name="MessageChosen" xml:space="preserve">
+    <value>The bot starts the quests whose conditions are met, does what it can and says what it sets aside.</value>
+  </data>
+  <data name="MessageWanted" xml:space="preserve">
+    <value>The bot goes round the militias' boards, takes the notices of the character's level, then hunts each monster.</value>
+  </data>
+  <data name="MessageAlmanax" xml:space="preserve">
+    <value>The bot asks the temple for the offering of the day, takes its items from the bags or the bank, prays at the season's altar and comes back.</value>
+  </data>
+  <data name="DoingStart" xml:space="preserve">
+    <value>Looks at the quests</value>
+  </data>
+  <data name="DoingTake" xml:space="preserve">
+    <value>Goes to take “{0}”</value>
+  </data>
+  <data name="DoingOffering" xml:space="preserve">
+    <value>Asks for the offering of the day</value>
+  </data>
+  <data name="DoingHunt" xml:space="preserve">
+    <value>“{0}”: hunts {1}</value>
+  </data>
+  <data name="DoingFetch" xml:space="preserve">
+    <value>“{0}”: fetches {1}</value>
+  </data>
+  <data name="DoingTalk" xml:space="preserve">
+    <value>“{0}”: goes to talk</value>
+  </data>
+  <data name="DoingGo" xml:space="preserve">
+    <value>“{0}”: explores</value>
+  </data>
+  <data name="DoingTry" xml:space="preserve">
+    <value>“{0}”: {1}</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>Goes to the bank</value>
+  </data>
+  <data name="DoingOver" xml:space="preserve">
+    <value>No quest left to do</value>
+  </data>
+  <data name="DoingNoOffering" xml:space="preserve">
+    <value>The temple offers nothing: the offering of the day is done, or cannot be</value>
+  </data>
+  <data name="NoteDone" xml:space="preserve">
+    <value>Quest finished: {0}</value>
+  </data>
+  <data name="CountDoneOne" xml:space="preserve">
+    <value>{0} quest finished</value>
+  </data>
+  <data name="CountDoneMany" xml:space="preserve">
+    <value>{0} quests finished</value>
+  </data>
+  <data name="CountAsideOne" xml:space="preserve">
+    <value>{0} set aside</value>
+  </data>
+  <data name="CountAsideMany" xml:space="preserve">
+    <value>{0} set aside</value>
+  </data>
+  <data name="AsideLost" xml:space="preserve">
+    <value>“{0}”: two fights lost</value>
+  </data>
+  <data name="AsideUnreachable" xml:space="preserve">
+    <value>“{0}”: no way leads there</value>
+  </data>
+  <data name="AsideNoNpc" xml:space="preserve">
+    <value>“{0}”: its NPC was not found</value>
+  </data>
+  <data name="AsideNotOffered" xml:space="preserve">
+    <value>“{0}”: its NPC does not offer it, a condition is missing</value>
+  </data>
+  <data name="AsideRefused" xml:space="preserve">
+    <value>“{0}”: the game refuses the notice, a condition is missing</value>
+  </data>
+  <data name="AsideUnknown" xml:space="preserve">
+    <value>“{0}”: the game does not say what is left to do</value>
+  </data>
+  <data name="AsideManual" xml:space="preserve">
+    <value>“{0}”, to do by hand: {1}</value>
+  </data>
+  <data name="AsideFree" xml:space="preserve">
+    <value>“{0}”: an objective to do by hand</value>
+  </data>
+  <data name="AsideCraft" xml:space="preserve">
+    <value>“{0}”: an item to craft by hand</value>
+  </data>
+  <data name="AsideBringSouls" xml:space="preserve">
+    <value>“{0}”: souls to bring by hand</value>
+  </data>
+  <data name="AsideNoLair" xml:space="preserve">
+    <value>“{0}”: {1} lives in no zone the bot hunts in</value>
+  </data>
+  <data name="AsideNotFound" xml:space="preserve">
+    <value>“{0}”: {1} was not found</value>
+  </data>
+  <data name="AsideMissing" xml:space="preserve">
+    <value>“{0}”: {1} {2} missing</value>
+  </data>
+  <data name="AsideNoReply" xml:space="preserve">
+    <value>“{0}”: no reply of its NPC goes on</value>
+  </data>
+  <data name="FailTemple" xml:space="preserve">
+    <value>The Almanax's temple cannot be reached.</value>
+  </data>
+  <data name="FailStillFull" xml:space="preserve">
+    <value>The character is still full once at the bank.</value>
+  </data>
+  <data name="FailStuckMapUnknown" xml:space="preserve">
+    <value>The character's map is still unknown after two minutes.</value>
+  </data>
+  <data name="FailStuckUsing" xml:space="preserve">
+    <value>Still using an element after two minutes, even once put back in order.</value>
+  </data>
+  <data name="FailStuckInDialog" xml:space="preserve">
+    <value>Still in a dialog or an exchange after two minutes, even once put back in order.</value>
+  </data>
+  <data name="FailStuckWalking" xml:space="preserve">
+    <value>Still walking after two minutes, even once put back in order.</value>
+  </data>
+</root>

@@ -53,4 +53,12 @@ public readonly record struct GameTextValue(GameTextKind Kind, long Id, string? 
     {
         return new GameTextValue(GameTextKind.Job, jobId);
     }
+
+    /// <summary>Gets whatever the game names, a quest or a monster.</summary>
+    /// <param name="nameId">The id of its name, or of a text of the pack, in the pack's texts.</param>
+    /// <returns>The value.</returns>
+    public static GameTextValue Named(int nameId)
+    {
+        return new GameTextValue(GameTextKind.Named, nameId);
+    }
 }

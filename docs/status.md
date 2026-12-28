@@ -59,6 +59,10 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The sale in the auction houses** (D642): an activity sells the bags' resources and consumables, or chosen types and items, the
   largest lots first, each at the lowest price shown for its size and never under a share of the average price; a dry run says
   what would be sold.
+- **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
+  of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason.
+- **The monsters' achievements** (D644): a mode of the fights goes where most of the monsters the achievements still ask for live, and
+  wins a challenge against each.
 - **The zaaps' discovery** (D499): an activity with no setting, "Discover the zaaps", that walks to every activated zaap
   within reach the character does not know, the nearest first, and ends once none is left, each given up named on its card.
 - **Published**: the installer and updates through Velopack (D171); the client build's pack, schema and mapping as the release
@@ -139,6 +143,9 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   path, and the guild chest's journey keeps no path as no chest.
 - The sale in the auction houses (D642): the protocol measured on the owner's own sales, the activity tested on the fake game only. To
   look at in game: the client's own leaving withheld as the house turns to sell, an object the server refuses to sell.
+- The quests and the achievements (D643 to D646): the protocol measured on the owner's captures but for the Almanax, both activities tested on the
+  fake game only. To look at in game: a notice's monster brought back, an offering from its start to its end, the halls' altars, an
+  achievement's category asked again after a win.
 - The transfer between the bank and the guild's chest (D550 to D552): measured on the owner's captures (the player's takes out of
   the bank and the chest), tested on the fake game only. First run in game on 2026-11-25, from the chest to the bank: the rounds as the pods allow, and a run stopped while carrying then a chest closed under the takes, both fixed (D563). Seen in game after the fixes at 15:50 UTC: from the chest to the bank, the bags emptied first (D564), 176,234 objects of 54 items in 68 rounds, done. To look at in game: the way from the bank to the chest, a take
   the pods cut, a tab that refuses a type, a full chest (the server's answer unknown), a rank without the right to take out.

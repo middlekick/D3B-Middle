@@ -66,6 +66,7 @@ internal sealed class GameTextFormatter
             GameTextKind.Item => Item((int)value.Id),
             GameTextKind.Job => Job((int)value.Id),
             GameTextKind.SubArea => SubArea((int)value.Id),
+            GameTextKind.Named => Text((int)value.Id) ?? _localizer.Format("ResourceNamed", value.Id),
             _ => Map(value.Id),
         };
     }

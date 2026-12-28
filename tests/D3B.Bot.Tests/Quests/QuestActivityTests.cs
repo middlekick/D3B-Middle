@@ -1,0 +1,296 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using D3B.Bot.Activities;
+using D3B.Bot.Characters;
+using D3B.Bot.Fights;
+using D3B.Bot.Journal;
+using D3B.Bot.Quests;
+using D3B.Bot.Runtime;
+using D3B.Bot.Tests.Movement;
+using D3B.Bot.Tests.Runtime;
+using D3B.Protocol.Game;
+
+namespace D3B.Bot.Tests.Quests;
+
+/// <summary>The quests' activity (D645, D646): the notice taken, the NPC's marked replies given, the items asked for, and what it cannot do set aside with its reason.</summary>
+public sealed class QuestActivityTests : IAsyncDisposable
+{
+    private const int NoticeInstanceId = 16_510;
+    private const int KeeperActorId = -20_005;
+
+    private static readonly CultureInfo _english = CultureInfo.GetCultureInfo("en");
+    private static readonly NpcActionRequest _talk = new() { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId };
+
+    private readonly TestPlay _play = new();
+
+    public ValueTask DisposeAsync()
+    {
+        return _play.DisposeAsync();
+    }
+
+    private static QuestDetailsEvent Details(int quest, int step, params int[] objectives)
+    {
+        return new QuestDetailsEvent
+        {
+            Quest = new ActiveQuest { QuestId = quest, Step = new QuestStep { StepId = step, Objectives = { objectives.Select(objective => new QuestStepObjective { ObjectiveId = objective, Active = true }) } } },
+        };
+    }
+
+    private static NpcReply Reply(int id, params (int Type, int Id)[] actions)
+    {
+        return new NpcReply { ReplyId = id, Actions = { actions.Select(action => new NpcReplyAction { Type = action.Type, Ids = { action.Id } }) } };
+    }
+
+    private static InventoryObject Ashes(int quantity)
+    {
+        return new InventoryObject { Item = new ObjectItem { Uid = 12, ItemId = TestPlay.Ash, Quantity = quantity }, Position = InventoryItem.NotWorn };
+    }
+
+    private static string Warning(QuestActivity activity)
+    {
+        return Assert.Single(activity.Report!.Warnings).Format.In(_english);
+    }
+
+    private static void Asked(TestConnection connection, int actor, params NpcReply[] replies)
+    {
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = actor });
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 1, Replies = { replies } });
+    }
+
+    private QuestActivity Activity(QuestSettings settings)
+    {
+        return new QuestActivity(settings, _play.World, _play.Tables, notices: [new WantedNotice(TestPlay.InsideMapId, TestPlay.ChestElementId, TestPlay.NoticeQuestId)]);
+    }
+
+    /// <summary>Enters the inside map, whose element is a notice, the quests under way listed.</summary>
+    private async Task<(TestConnection Connection, BotActor Bot)> InsideAsync(MapInformationEvent? information = null, params int[] active)
+    {
+        var (connection, bot) = await _play.EnterAsync(301, TestPlay.InsideMapId);
+
+        if (information is not null)
+            connection.Server(information);
+
+        connection.Server(new QuestListEvent { Active = { active.Select(quest => new ActiveQuest { QuestId = quest }) } });
+        await bot.ProcessedAsync();
+
+        return (connection, bot);
+    }
+
+    [Fact]
+    public async Task ANoticeIsTakenFromItsBoardAndSetAsideWhenNoWayLeadsToItsMonster()
+    {
+        var board = TestPlay.Information(301, TestPlay.InsideMapId);
+
+        board.InteractiveElements.Add(new InteractiveElement { ElementId = TestPlay.ChestElementId, InteractiveId = 1, OnCurrentMap = true, EnabledSkills = { new InteractiveSkill { SkillId = 184, InstanceId = NoticeInstanceId } } });
+
+        var (connection, bot) = await InsideAsync(board);
+        var activity = Activity(new QuestSettings { Mode = QuestMode.Wanted });
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = NoticeInstanceId }, await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new InteractiveUsedEvent { ActorId = TestPlay.CharacterId, ElementId = TestPlay.ChestElementId, SkillId = 184 });
+
+        Assert.Equal(new WantedNoticeRequest { QuestId = TestPlay.NoticeQuestId }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.NoticeQuestId });
+        Assert.Equal(new DialogLeaveRequest(), await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new DialogLeaveEvent());
+
+        // The client asks for the details by itself; without it, the bot does.
+        Assert.Equal(new QuestDetailsRequest { QuestId = TestPlay.NoticeQuestId }, await TestWalks.SentAsync(_play, connection, 4));
+        connection.Server(Details(TestPlay.NoticeQuestId, 92, TestPlay.PreyObjectiveId));
+
+        // The larvae live outside, where the test's world has no way: a real hunt would set off.
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Contains("was not found", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ANoticesMonsterIsAttackedAndTwoFightsLostSetItAside()
+    {
+        const int cell = 412;
+        const long group = -3;
+
+        var (connection, bot) = await _play.EnterAsync(cell);
+
+        connection.Server(new MapActorShownEvent
+        {
+            Actors =
+            {
+                new Actor
+                {
+                    Id = group,
+                    Disposition = new ActorDisposition { CellId = cell },
+                    Information = new ActorInformation { Roleplay = new RoleplayActor { MonsterGroup = new MonsterGroupActor { Monsters = new MonsterGroup { Main = new GroupMonster { MonsterId = TestPlay.LarvaId, Grade = 1, Level = 10 } } } } },
+                },
+            },
+        });
+        connection.Server(new QuestListEvent { Active = { new ActiveQuest { QuestId = TestPlay.NoticeQuestId } } });
+        connection.Server(Details(TestPlay.NoticeQuestId, 92, TestPlay.PreyObjectiveId));
+        await bot.ProcessedAsync();
+
+        var activity = Activity(new QuestSettings { Mode = QuestMode.Wanted, Heal = false });
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = group }, await connection.SentAsync(1));
+        Assert.Contains("hunts", activity.Report!.Doing.Format.In(_english), StringComparison.Ordinal);
+
+        run.Stop();
+        await run.Completion;
+
+        var lost = new FightEnd(FightOutcome.Lost, 0, 0, ImmutableSortedDictionary<int, int>.Empty);
+
+        Assert.Equal(InterruptionResponse.Resume, activity.OnFightOver(lost, InterruptionResponse.Resume));
+        Assert.Equal(InterruptionResponse.Resume, activity.OnFightOver(lost, InterruptionResponse.Resume));
+        Assert.Equal(ActivityOutcome.Done, await bot.StartActivity(activity).Completion);
+        Assert.Contains("two fights lost", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheMonsterIsBroughtBackByTheReplyThatFinishesTheStep()
+    {
+        var (connection, bot) = await InsideAsync(null, TestPlay.NoticeQuestId);
+
+        connection.Server(Details(TestPlay.NoticeQuestId, 92, TestPlay.JailObjectiveId));
+        await bot.ProcessedAsync();
+
+        var activity = Activity(new QuestSettings { Mode = QuestMode.Wanted });
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
+        Asked(connection, TestPlay.WayActorId, Reply(5), Reply(6, (NpcReplyMark.FinishesStep, 92)));
+
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 6 }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.NoticeQuestId, ObjectiveId = TestPlay.JailObjectiveId });
+        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.NoticeQuestId });
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Empty(activity.Report!.Warnings);
+        Assert.Equal("Quest finished: {0}", Assert.Single(bot.Journal.All().OfType<ActivityNoteEntry>()).Note.Format.In(_english));
+    }
+
+    [Fact]
+    public async Task AQuestIsStartedThroughTheRepliesThatDoNothingAndSetAsideOnceAnItemLacks()
+    {
+        var (connection, bot) = await InsideAsync();
+
+        connection.Server(new ObjectAddedEvent { Object = Ashes(2) });
+        _play.Bots.Ledger.Remember(TestPlay.Key.AccountId, ImmutableDictionary<int, long>.Empty.Add(TestPlay.Ash, 1), DateTimeOffset.UnixEpoch);
+        await bot.ProcessedAsync();
+
+        var activity = Activity(new QuestSettings { Categories = [TestPlay.QuestZoneId] });
+        var run = bot.StartActivity(activity);
+
+        // The reply that does something else, a journey for one, is never given.
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
+        Asked(connection, TestPlay.WayActorId, Reply(5, (12, 77)), Reply(6));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 6 }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 2, Replies = { Reply(7), Reply(8, (NpcReplyMark.StartsQuest, TestPlay.ZoneQuestId)) } });
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 8 }, await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.ZoneQuestId });
+        connection.Server(Details(TestPlay.ZoneQuestId, 90, TestPlay.BringObjectiveId));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        // Five ashes asked for, three held with the bank's; the other quest of the zone, a craft, was never started.
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(3, connection.Sent.Count);
+        Assert.Contains("missing", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AFirstRefusalOfAnNpcIsAskedAgainAndOneThatNeverOffersIsLeft()
+    {
+        var (connection, bot) = await InsideAsync();
+        var activity = Activity(new QuestSettings { Quests = [TestPlay.ZoneQuestId] });
+        var run = bot.StartActivity(activity);
+
+        for (var talk = 1; talk <= 4; talk++)
+        {
+            Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, talk));
+            connection.Server(new NpcActionErrorEvent());
+        }
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Contains("does not offer", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheOfferingOfTheDayIsTheOneTheKeeperOffersAndIsGivenFromTheBags()
+    {
+        var temple = TestPlay.Information(301, TestPlay.InsideMapId);
+
+        temple.Actors.Add(new Actor { Id = KeeperActorId, Disposition = new ActorDisposition { CellId = 330 }, Information = new ActorInformation { Roleplay = new RoleplayActor { Npc = new NpcActor { NpcId = AlmanaxTemple.KeeperNpcId } } } });
+
+        var (connection, bot) = await InsideAsync(temple);
+
+        connection.Server(new ObjectAddedEvent { Object = Ashes(3) });
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Activity(new QuestSettings { Mode = QuestMode.Almanax }));
+        var talk = new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = KeeperActorId };
+
+        Assert.Equal(talk, await TestWalks.SentAsync(_play, connection, 1));
+        Asked(connection, KeeperActorId, Reply(5, (NpcReplyMark.StartsQuest, TestPlay.ZoneQuestId)), Reply(6, (NpcReplyMark.StartsQuest, TestPlay.OfferingQuestId)));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 6 }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.OfferingQuestId });
+        connection.Server(Details(TestPlay.OfferingQuestId, 93, TestPlay.OfferingObjectiveId));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(talk, await TestWalks.SentAsync(_play, connection, 3));
+        Asked(connection, KeeperActorId, Reply(9, (NpcReplyMark.MeetsObjectives, TestPlay.OfferingObjectiveId)));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 9 }, await TestWalks.SentAsync(_play, connection, 4));
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.OfferingQuestId, ObjectiveId = TestPlay.OfferingObjectiveId });
+        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.OfferingQuestId });
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(4, connection.Sent.Count);
+    }
+
+    [Fact]
+    public void AQuestIsAsAutomaticAsItsLeastObjective()
+    {
+        var planner = new QuestPlanner(_play.Tables.Quests, _play.World.Atlas, [new WantedNotice(TestPlay.InsideMapId, TestPlay.ChestElementId, TestPlay.NoticeQuestId)]);
+
+        QuestAutomation Of(int id)
+        {
+            Assert.True(_play.Tables.Quests.TryGetQuest(id, out var quest));
+
+            return planner.AutomationOf(quest);
+        }
+
+        Assert.Equal(QuestAutomation.Automatic, Of(TestPlay.ZoneQuestId));
+        Assert.Equal(QuestAutomation.Partial, Of(TestPlay.NoticeQuestId));
+        Assert.Equal(QuestAutomation.Manual, Of(TestPlay.CraftQuestId));
+        Assert.Equal([TestPlay.SubAreaId], planner.LairsOf(TestPlay.LarvaId));
+    }
+
+    [Fact]
+    public void EachNoticeMeasuredStartsAQuestOfItsOwn()
+    {
+        Assert.Equal(47, WantedNotice.Measured.Count);
+        Assert.Equal(47, WantedNotice.Measured.Select(notice => notice.QuestId).Distinct().Count());
+        Assert.Equal(47, WantedNotice.Measured.Select(notice => (notice.MapId, notice.ElementId)).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(12, 20, 101_450_241)]
+    [InlineData(12, 21, 101_451_265)]
+    [InlineData(3, 19, 101_451_265)]
+    [InlineData(3, 20, 101_452_289)]
+    [InlineData(6, 21, 101_453_313)]
+    [InlineData(9, 22, 101_450_241)]
+    public void TheHallToPrayInIsTheSeasons(int month, int day, long hall)
+    {
+        Assert.Contains(hall, AlmanaxTemple.HallsOf(new DateTimeOffset(2026, month, day, 12, 0, 0, TimeSpan.Zero)));
+    }
+
+    [Fact]
+    public void ThePreviewCountsTheQuestsByWhatTheBotDoesOfThem()
+    {
+        var planner = new QuestPlanner(_play.Tables.Quests, _play.World.Atlas);
+        var preview = QuestsModule.Preview(new QuestSettings { Categories = [TestPlay.QuestZoneId] }, _play.Tables.Quests, planner);
+
+        Assert.Equal([1L, 0L, 1L], preview.Figures.Select(figure => figure.Value.Values[0].Id));
+    }
+}
