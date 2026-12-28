@@ -34,13 +34,16 @@ D3B injects nothing into the game and never sees your password.
 ## Install
 
 1. Install Dofus 3 with Ankama's launcher, on Windows 10 or 11.
-2. Download and run `D3B.App-win-Setup.exe` from the [latest release](https://github.com/AerafalDev/D3B/releases/latest).
-   No administrator rights are needed. If Windows SmartScreen stops it, choose *More info*, then *Run anyway*.
+2. This is D3B Middle, a private copy of [D3B](https://github.com/AerafalDev/D3B). Signed in to a GitHub account that has
+   access, download `D3B-Middle-Test6-win-x64.zip` from the
+   [releases](https://github.com/middlekick/D3B-Middle/releases).
+3. Extract the whole zip into a folder, then run `D3B.App.exe` in it. If Windows SmartScreen stops it, choose *More info*,
+   then *Run anyway*. The *Code* button's zip holds the sources only, not the app.
 
 D3B finds the game where Ankama's launcher installed it, on any drive. If it does not, choose the game's folder, the one
 that holds `Dofus.exe`, in the settings (Files, *Game folder*), then restart D3B.
 
-D3B updates itself. After an update of the game, wait for the D3B version that supports it.
+This copy does not update itself: after an update of the game, wait for a new zip that supports it.
 
 ## Getting started
 
