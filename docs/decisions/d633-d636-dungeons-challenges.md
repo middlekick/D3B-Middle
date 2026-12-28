@@ -1,0 +1,57 @@
+# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D636)
+
+A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The easy challenges it
+extends are [D466](d466-fights-challenges-easy.md), the dungeons' own challenges came with [D632](d632-class-effects.md).
+
+## D633: A profile chooses easy, medium or hard challenges, a turn keeps several at once, and a dungeon plays for its boss's achievements
+
+*2026-12-28, outside the roadmap's steps, asked by the owner of this copy: dungeons with or without the achievements, and more
+challenges than the easy ones.*
+
+- **Levels.** `ChallengePlay` gains `Medium` and `Hard`, each with those before it; `Easy` stays the default and keeps its 23.
+  Medium: Imprévisible, Duel, Partage, Chacun son monstre, Conquérant, J'en ai fait un pin's, Les petits d'abord. Hard: Économe,
+  Barbare, Blitzkrieg, Deux pour le prix d'un, Doume, Mains propres, Miroir, Intouchable. Not played: Contamination and Survivant,
+  which ask nothing a turn can choose.
+- **Barbare by its id**: its criterion, `Ma=1`, is that of every challenge the server alone judges.
+- **Several at once.** Measured on 173 fights of the owner's captures: 28 held two challenges or more, up to four, and the AI played
+  the first alone. A turn now searches a plan that keeps them all, at the price of their bonuses summed (`TurnChallenge.Together`),
+  and when that is too dear adds them one by one (`FightPlay.PlanAsync`).
+- **Achievements.** Categories 3 and 17 of the client's table. Measured on two bosses of the same captures: the server adds them by
+  itself as the fight starts, beside the fight's own, with a bonus of 0. `DungeonSettings.Achievements`, off by default, plays for
+  those whose criterion the AI reads, whatever the level, and those that name the boss (`CK#id`, `Ck#id`) or the effects never cast
+  (`Ta=0,id`). They are kept at any price, but at none once the fight is judged risky, the character is under 40 % of its life, or
+  three of its turns in a row took no life from the enemies: those two bounds are chosen, not measured. One won is not played for
+  again while the activity runs.
+- **Refused**: choosing among the challenges proposed. In 32 proposals of the captures the client answered at once by itself, and the
+  challenge added was not always the one it named.
+- **Not made**: a boss's riddles (`Ma=1`), the limits of turns and Solo, Duo or Trio, which hang on the team brought; the target of
+  Imprévisible once dead waits for the server's next.
+
+## D634: A profile may leave the enemies' summons for last
+
+*2026-12-28, asked by the owner of this copy: the AI at times spends its turns on summons, which slows a farm.*
+
+- `IgnoreSummons`, off by default, in the hunt's and the dungeons' profiles; a follower does as its master.
+- **How.** `TacticWeights.EnemySummons` weighs what an enemy's summon costs, 0.1 with the option. Its threat is still feared whole and
+  it is struck when nothing else is in reach: forbidding the blow would leave turns empty, and a summon that hits hard alive.
+- **Not measured**: the 0.1, tested on the engine's fights only.
+
+## D635: A session shows how long its fights last on average
+
+*2026-12-28, asked by the owner of this copy, on the character's tab.*
+
+- `RunFights.Average`, from the fight's context, its placement included, to its end. A fight already begun as the bot came is left
+  out, for its beginning is unknown. It is not kept with the run's record, which would need a migration of the database.
+
+## D636: A shield is worth the blows it takes, a tenth of a life point for what is left of it
+
+*2026-12-28, reported by the owner of this copy: a Bellaphone of fire, 552 intelligence and -37 agility, casting air spells.*
+
+- **What it was.** The blows were reckoned with the right characteristics, a debuff of the fight included. Of the air casts, most
+  were Zéphyr for its shield, and the judge counted a shield as life won for good: at 1,562 life of 1,567, the enemy of 507 life six
+  cells away, its 68 points beat Feu Sacré's 110 damage.
+- **How.** `FightJudge.Held`: before the reply, the shield counts for the threat it takes; after it, the blows it took are life not
+  lost and each point left counts for a tenth, so that one is still set with the AP nothing else wants.
+- **Measured** on the 87 turns of two captures where the bot had cast air, planned again: 28 dealt over a tenth less than the same
+  search without the air spells before, 11 after; 39 no longer cast air. The tenth itself is chosen, not measured, and no other
+  class was replayed.

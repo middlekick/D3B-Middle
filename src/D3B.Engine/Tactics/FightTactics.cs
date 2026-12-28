@@ -624,7 +624,7 @@ public sealed class FightTactics
                         : [.. node.Actions, TacticAction.Cast(level.SpellId, level.Id, cell)];
 
                     // A cast that breaks the challenge is no plan of a search that keeps it.
-                    var stepped = node.Challenge?.Cast(walked, cast, BlowElements(level, walked.Actor));
+                    var stepped = node.Challenge?.Cast(walked, cast, BlowElements(level, walked.Actor), level.SpellId);
 
                     if (keep && node.Challenge is not null && stepped is null)
                         continue;

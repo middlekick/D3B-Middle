@@ -927,4 +927,23 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         // English counts 1 as singular alone, as the app does.
         return [.. run.Activity.Report!.Counts.Select(count => string.Format(english, (count.Text.Count is 1 || count.Text.Many is null ? count.Text.Format : count.Text.Many).In(english), [.. count.Text.Values.Select(value => (object)value.Id)]))];
     }
+
+    [Fact]
+    public void AchievementsArePlayedForWhenAskedUntilAFightWonGaveThem()
+    {
+        // D633: a dungeon run again pays no turn for an achievement already won; a fight lost gives none.
+        var activity = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], Achievements = true, IgnoreSummons = true }, _play.Tables);
+        var won = new FightEnd(FightOutcome.Won, 0, 0, ImmutableSortedDictionary<int, int>.Empty) { ChallengesWon = [118] };
+
+        Assert.True(activity.IgnoresSummons);
+        Assert.False(Activity(TestPlay.DungeonId).IgnoresSummons);
+        Assert.False(Activity(TestPlay.DungeonId).PlaysAchievement(118));
+
+        activity.OnFightOver(won with { Outcome = FightOutcome.Lost }, InterruptionResponse.Resume);
+        Assert.True(activity.PlaysAchievement(118));
+
+        activity.OnFightOver(won, InterruptionResponse.Resume);
+        Assert.False(activity.PlaysAchievement(118));
+        Assert.True(activity.PlaysAchievement(119));
+    }
 }

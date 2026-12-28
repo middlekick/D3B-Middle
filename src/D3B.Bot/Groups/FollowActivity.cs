@@ -162,6 +162,20 @@ public sealed class FollowActivity : BotActivity, IDisposable
             : ChallengePlay.None;
 
     /// <inheritdoc/>
+    /// <remarks>Its master's profile's, as the challenges.</remarks>
+    public override bool IgnoresSummons
+        => CharacterKey.TryParseId(_masterId, out var master) && _bots.TryGet(master, out var leader)
+            && leader.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } && activity is not FollowActivity && activity.IgnoresSummons;
+
+    /// <inheritdoc/>
+    /// <remarks>Its master's profile's, as the challenges: a boss's achievement asks of every ally.</remarks>
+    public override bool PlaysAchievement(int challengeId)
+    {
+        return CharacterKey.TryParseId(_masterId, out var master) && _bots.TryGet(master, out var leader)
+            && leader.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } && activity is not FollowActivity && activity.PlaysAchievement(challengeId);
+    }
+
+    /// <inheritdoc/>
     /// <remarks>The follower's own profile's (D579), not its master's: a mule follows a master that fights.</remarks>
     public override bool FightsAsMule => _mule;
 

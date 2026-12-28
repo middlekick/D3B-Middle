@@ -75,6 +75,13 @@ public sealed record TacticWeights
     /// </remarks>
     public double AlliesStruck { get; init; } = 1;
 
+    /// <summary>Gets what an enemy's summon costs of what another enemy of its life and blows does: at 1 the AI strikes them alike.</summary>
+    /// <remarks>
+    /// The players' ask (D634): a summon dies with its summoner, so for a fast farm the blows go to the others. Its threat is
+    /// still feared whole, so that one that hits hard is still killed, and it is struck when nothing else is in reach.
+    /// </remarks>
+    public double EnemySummons { get; init; } = 1;
+
     /// <summary>Gets how much dearer the fighter playing holds its own life than an ally's: its death ends its fight.</summary>
     public double Survival { get; init; } = 2;
 }

@@ -7,6 +7,9 @@ namespace D3B.Bot.Fights;
 /// <summary>What a fight's challenge asks of a fighter's turn, with what the server and the fight said of it so far (D466, D497).</summary>
 public static class FightChallenges
 {
+    // Barbare: its criterion, Ma=1, says only that the server judges it, as for every boss's own challenge.
+    private const int Barbarian = 9;
+
     /// <summary>Gets what a challenge asks of a fighter's turn, its target and what the fight bound it to filled in.</summary>
     /// <param name="fight">The fight, as the bot knows it.</param>
     /// <param name="challenge">The challenge.</param>
@@ -24,7 +27,7 @@ public static class FightChallenges
         ArgumentNullException.ThrowIfNull(challenge);
         ArgumentNullException.ThrowIfNull(catalog);
 
-        if (TurnChallenge.Of(catalog.CompletionOf(challenge.Id), challenge.Bonus) is not { } turn)
+        if (TurnChallenge.Of(challenge.Id is Barbarian ? TurnChallenge.ByTheWeapon : catalog.CompletionOf(challenge.Id), challenge.Bonus) is not { } turn)
             return null;
 
         var living = challenge.Targets.Where(target => fight.Fighters.GetValueOrDefault(target.FighterId) is not { IsAlive: false }).ToList();
@@ -34,6 +37,19 @@ public static class FightChallenges
         var element = turn.SameElement && fight.FirstElements.TryGetValue(fighterId, out var first) ? (EffectElement)first : (EffectElement?)null;
         var focus = turn.Strikes is ChallengeStrikes.OneAtATime && fight.StruckEnemyId is { } struck && fight.Fighters.GetValueOrDefault(struck) is { IsAlive: true } ? struck : (long?)null;
 
-        return turn with { TargetId = target?.FighterId, Element = element, FocusId = focus };
+        // A boss's achievement names its monster, and the server no target.
+        var targetId = turn.TargetMonsterId is { } monster
+            ? fight.Fighters.Values.FirstOrDefault(fighter => fighter.MonsterId == monster && fighter.IsAlive && fighter.Team != fight.Team)?.Id
+            : target?.FighterId;
+
+        return turn with
+        {
+            TargetId = targetId,
+            Element = element,
+            FocusId = focus,
+            KillerIds = fight.KillerIds,
+            TakenIds = [.. fight.Strikes.Where(strike => strike.AllyId != fighterId).Select(strike => strike.EnemyId)],
+            KilledOn = turn.TurnKills is not TurnKills.Free && fight.PlayingId == fighterId ? fight.TurnKills : [],
+        };
     }
 }

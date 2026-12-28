@@ -222,13 +222,25 @@
     <value>Challenges</value>
   </data>
   <data name="ChallengesHelp" xml:space="preserve">
-    <value>The challenges the AI tries to win. Easy: those that ask only of its own turn (its MP, its spells, the cell it ends on). It leaves one when the fight is judged risky, or when keeping it would cost more than its bonus pays; in a group, the leader's choice counts.</value>
+    <value>The challenges the AI tries to win. Easy: those that ask only of its own turn (its MP, its spells, the cell it ends on). It leaves one when the fight is judged risky, or when keeping it would cost more than its bonus pays; in a group, the leader's choice counts. Medium adds those that hang on where a kill is made or on what the allies did (such as Duel, Conquérant); hard adds the most demanding (such as Barbare, Blitzkrieg, Doume, Économe). A fight's challenges are played for together when they fit.</value>
   </data>
   <data name="ChallengesNone" xml:space="preserve">
     <value>None</value>
   </data>
   <data name="ChallengesEasy" xml:space="preserve">
     <value>Easy</value>
+  </data>
+  <data name="ChallengesMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="ChallengesHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="IgnoreSummons" xml:space="preserve">
+    <value>Leave the enemies' summons</value>
+  </data>
+  <data name="IgnoreSummonsHelp" xml:space="preserve">
+    <value>The AI strikes a summon only when nothing else is in reach, or when it is dangerous: a summon dies with its summoner, so fights end sooner. Untick it for a monster that cannot be beaten while its summons live.</value>
   </data>
   <data name="AfterLostFight" xml:space="preserve">
     <value>After a lost fight</value>

@@ -11,6 +11,9 @@ public sealed class DungeonSettings
     /// <summary>Gets or sets how many runs the activity makes, a dungeon left by its exit each; 0 goes on until no dungeon of the profile can be entered (D526).</summary>
     public int Runs { get; set; }
 
+    /// <summary>Gets or sets whether the AI plays for the achievements of each boss, whatever turns they cost (D633).</summary>
+    public bool Achievements { get; set; }
+
     /// <summary>Gets or sets the share of its life, in percent, the character regenerates to before each room's fight (D525).</summary>
     public int LifeShare { get; set; } = 80;
 
@@ -29,6 +32,9 @@ public sealed class DungeonSettings
 
     /// <summary>Gets or sets which challenges the AI plays for; the easy ones unless the profile says otherwise, as the hunt's (D466, D632).</summary>
     public ChallengePlay Challenges { get; set; } = ChallengePlay.Easy;
+
+    /// <summary>Gets or sets whether the AI strikes the enemies' summons only when nothing else is in reach, for faster fights (D634).</summary>
+    public bool IgnoreSummons { get; set; }
 
     /// <summary>Gets or sets whether the character fights as a mule: placed, ready, each turn ended at once (D579).</summary>
     public bool Mule { get; set; }

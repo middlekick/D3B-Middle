@@ -104,6 +104,15 @@ public sealed record FightState
     /// <summary>Gets the enemy a fighter of the character's team struck last, or null: the one Focus holds the team to while it lives (D497).</summary>
     public long? StruckEnemyId { get; init; }
 
+    /// <summary>Gets which fighters of the character's team struck which enemies so far: what Duel asks (D633).</summary>
+    public ImmutableHashSet<(long EnemyId, long AllyId)> Strikes { get; init; } = [];
+
+    /// <summary>Gets the fighters whose blow took an enemy's last life so far: what Partage asks (D633).</summary>
+    public ImmutableHashSet<long> KillerIds { get; init; } = [];
+
+    /// <summary>Gets the cells the enemies dead since the turn began stood on, their summons left out: what Conquérant, Doume and Deux pour le prix d'un ask (D633).</summary>
+    public ImmutableArray<int> TurnKills { get; init; } = [];
+
     /// <summary>Gets how the fight ended for the character, once the server sent the results.</summary>
     public FightEnd? End { get; init; }
 }

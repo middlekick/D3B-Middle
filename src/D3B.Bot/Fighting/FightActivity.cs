@@ -135,6 +135,9 @@ public sealed class FightActivity : BotActivity
     public override ChallengePlay Challenges => _settings.Challenges;
 
     /// <inheritdoc/>
+    public override bool IgnoresSummons => _settings.IgnoreSummons;
+
+    /// <inheritdoc/>
     public override IReadOnlyList<int> MountRaces => !_settings.CaptureMounts ? [] :
         [.. new[] { (_settings.CaptureDragodindes, MountCapture.Dragodindes), (_settings.CaptureMuldos, MountCapture.Muldos), (_settings.CaptureVolkornes, MountCapture.Volkornes) }.Where(pair => pair.Item1).Select(pair => pair.Item2)];
 

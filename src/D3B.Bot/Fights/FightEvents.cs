@@ -201,7 +201,7 @@ public static class FightEvents
         // Measured live (D203): a client joining a fight under way, its connection come back, gets no fight's start: a turn says it.
         var round = turn.Round > 0 ? turn.Round : fight.Round;
         var place = fight.TurnOrder.IndexOf(turn.FighterId);
-        var turned = fight with { Phase = FightPhase.Fighting, PlayingId = turn.FighterId, Round = round, IsOwnTurn = false };
+        var turned = fight with { Phase = FightPhase.Fighting, PlayingId = turn.FighterId, Round = round, IsOwnTurn = false, TurnKills = [] };
 
         // A portal a fighter went through opens again as any turn begins (D492).
         if (turned.Marks.Values.Any(mark => mark.IsUsed))
@@ -243,7 +243,7 @@ public static class FightEvents
         return action.ActionCase switch
         {
             GameActionFightEvent.ActionOneofCase.Cast => Cast(fight, action.SourceId, action.Cast),
-            GameActionFightEvent.ActionOneofCase.Death => Changed(fight, action.Death.TargetId, Died),
+            GameActionFightEvent.ActionOneofCase.Death => Killed(fight, action.Death.TargetId),
             GameActionFightEvent.ActionOneofCase.Teleport when IsCell(action.Teleport.CellId) => Teleported(fight, action.Teleport),
             GameActionFightEvent.ActionOneofCase.Slide when IsCell(action.Slide.ToCell) => Moved(fight, action.Slide.TargetId, action.Slide.ToCell),
             GameActionFightEvent.ActionOneofCase.Carry => Changed(fight, action.Carry.TargetId, carried => carried with { Cell = null, CarrierId = action.SourceId }),
@@ -287,7 +287,25 @@ public static class FightEvents
         if (lost.Element >= 0 && !struck.FirstElements.ContainsKey(sourceId))
             struck = struck with { FirstElements = struck.FirstElements.Add(sourceId, lost.Element) };
 
-        return source.Team == fight.Team ? struck with { StruckEnemyId = lost.TargetId } : struck;
+        if (source.Team != fight.Team)
+            return struck;
+
+        return struck with
+        {
+            StruckEnemyId = lost.TargetId,
+            Strikes = struck.Strikes.Add((lost.TargetId, sourceId)),
+            KillerIds = target.IsAlive && struck.Fighters[lost.TargetId].Life is 0 ? struck.KillerIds.Add(sourceId) : struck.KillerIds,
+        };
+    }
+
+    private static FightState Killed(FightState fight, long fighterId)
+    {
+        // The cell is read before the death takes it (D633): Conquérant's turn ends on it.
+        var counted = fight.Fighters.TryGetValue(fighterId, out var fighter) && fighter is { IsAlive: true, SummonerId: null, Cell: { } cell } && fighter.Team != fight.Team
+            ? fight with { TurnKills = fight.TurnKills.Add(cell) }
+            : fight;
+
+        return Changed(counted, fighterId, Died);
     }
 
     private static GroundMark Marked(FightMark mark)
@@ -477,6 +495,12 @@ public static class FightEvents
         // the one the fight's experience reached, a level gained included.
         var level = result.Fighter.Character is { Level: > 0 } character ? character.Level : (int?)null;
 
-        return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items) { FromMapId = fight.FromMapId, HighestMonsterLevel = highest, Level = level };
+        return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items)
+        {
+            FromMapId = fight.FromMapId,
+            HighestMonsterLevel = highest,
+            Level = level,
+            ChallengesWon = [.. fight.Challenges.Where(challenge => challenge.Succeeded is true).Select(challenge => challenge.Id)],
+        };
     }
 }

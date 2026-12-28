@@ -159,10 +159,11 @@ public sealed class ActivityRun
     /// <summary>Counts a fight that ended while the activity ran, on the bot's loop, the one that writes them.</summary>
     /// <param name="end">How the fight ended for the character.</param>
     /// <param name="died">Whether the character's fighter was dead as it ended.</param>
-    internal void Count(FightEnd end, bool died)
+    /// <param name="lasted">How long it lasted, or null when the bot did not see it begin.</param>
+    internal void Count(FightEnd end, bool died, TimeSpan? lasted)
     {
         if (!IsOver)
-            Volatile.Write(ref _fights, Fights.With(end, died));
+            Volatile.Write(ref _fights, Fights.With(end, died, lasted));
     }
 
     internal void Watch()

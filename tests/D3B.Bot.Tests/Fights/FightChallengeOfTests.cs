@@ -7,7 +7,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Fights;
 
-/// <summary>The challenge a turn plays for: the fight's first easy one not yet decided nor left, never in a risky fight (D466).</summary>
+/// <summary>The challenge a turn plays for: those its profile asks for, not yet decided nor left, never in a risky fight (D466, D633).</summary>
 public sealed class FightChallengeOfTests
 {
     private const int Zombie = 1;
@@ -17,11 +17,15 @@ public sealed class FightChallengeOfTests
     private const int Focus = 31;
     private const int Prudent = 40;
     private const int Sight = 967;
+    private const int Duel = 45;
+    private const int BossFirst = 118;
+    private const int BossStill = 119;
+    private const int Boss = 799;
     private const long Self = 7;
 
     private static readonly int[] _none = [];
-    private static readonly string[] _completions = ["TM=1,0", "CK~1", "Ma=1", "SC=hc0,e,s", "SF=1", "TD>1,hc0,e1", "CO=e0,m1,tk,n"];
-    private static readonly string[] _activations = ["GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0"];
+    private static readonly string[] _completions = ["TM=1,0", "CK~1", "Ma=1", "SC=hc0,e,s", "SF=1", "TD>1,hc0,e1", "SO=hc0,e1,d", "CK#799,1", "SA=0", "CO=e0,m1,tk,n"];
+    private static readonly string[] _activations = ["GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0"];
     private static readonly HashSet<int> _noneLeft = [];
 
     private static readonly ChallengeCatalog _catalog = new(
@@ -29,7 +33,8 @@ public sealed class FightChallengeOfTests
         {
             new(Zombie, 742, 1, 1, 1, 0, 0, 0), new(First, 851_058, 3, 1, 3, 0, 0, 0), new(Barbarian, 851_059, 9, 1, 9, 0, 0, 0),
             new(Elemental, 851_060, 20, 1, 20, 0, 0, 0), new(Focus, 851_061, 31, 1, 31, 0, 0, 0),
-            new(Prudent, 851_067, 40, 1, 40, 0, 0, 0), new(Sight, 851_070, 967, 1, 967, 0, 0, 0),
+            new(Prudent, 851_067, 40, 1, 40, 0, 0, 0), new(Duel, 851_071, 45, 1, 45, 0, 0, 0),
+            new(BossFirst, 851_072, 118, 3, 118, 0, 0, 0), new(BossStill, 851_073, 119, 3, 119, 0, 0, 0), new(Sight, 851_070, 967, 1, 967, 0, 0, 0),
         },
         _none,
         _completions,
@@ -47,7 +52,9 @@ public sealed class FightChallengeOfTests
 
     private static (int Id, TurnChallenge Challenge)? Of(FightState fight, ChallengePlay play = ChallengePlay.Easy, bool risky = false, IReadOnlySet<int>? left = null)
     {
-        return FightPlay.ChallengeOf(fight, _catalog, play, risky, left ?? _noneLeft, Self);
+        var played = FightPlay.ChallengesOf(fight, _catalog, play, risky, left ?? _noneLeft, Self);
+
+        return played.IsEmpty ? null : played[0];
     }
 
     [Fact]
@@ -139,5 +146,76 @@ public sealed class FightChallengeOfTests
 
         Assert.Null(FightPlay.Refreshed(played, Fight(Challenge(First, succeeded: false)), _catalog, Self));
         Assert.Equal(played, FightPlay.Refreshed(played, Fight(), _catalog, Self));
+    }
+
+    private static int[] Ids(FightState fight, ChallengePlay play, bool risky = false, Func<int, bool>? achievements = null)
+    {
+        return [.. FightPlay.ChallengesOf(fight, _catalog, play, risky, _noneLeft, Self, achievements).Select(challenge => challenge.Id)];
+    }
+
+    [Fact]
+    public void EachLevelPlaysForItsChallengesAndTheEasierOnes()
+    {
+        var fight = Fight(Challenge(Zombie), Challenge(Duel), Challenge(Barbarian));
+
+        Assert.Empty(Ids(fight, ChallengePlay.None));
+        Assert.Equal([Zombie], Ids(fight, ChallengePlay.Easy));
+        Assert.Equal([Zombie, Duel], Ids(fight, ChallengePlay.Medium));
+        Assert.Equal([Zombie, Duel, Barbarian], Ids(fight, ChallengePlay.Hard));
+    }
+
+    [Fact]
+    public void ABosssAchievementsAreAskedForByThemselvesAndComeFirst()
+    {
+        var fight = Fight(Challenge(Zombie), Challenge(BossFirst) with { Bonus = 0 }) with
+        {
+            Fighters = ImmutableSortedDictionary<long, Fighter>.Empty.Add(-5, new Fighter { Id = -5, MonsterId = Boss, Team = FightTeam.Defender, IsAlive = true }),
+        };
+
+        Assert.Equal([Zombie], Ids(fight, ChallengePlay.Hard));
+        Assert.Equal([BossFirst, Zombie], Ids(fight, ChallengePlay.Easy, achievements: _ => true));
+        Assert.Equal([BossFirst], Ids(fight, ChallengePlay.None, achievements: _ => true));
+
+        var held = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, false, _noneLeft, Self, _ => true)).Challenge;
+        var pressed = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, false, _noneLeft, Self, _ => true, pressed: true)).Challenge;
+        var risky = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Hard, true, _noneLeft, Self, _ => true)).Challenge;
+
+        Assert.Equal((-5L, double.PositiveInfinity), (held.TargetId, held.MostLoss));
+        Assert.Equal((0, 0), (pressed.MostLoss, risky.MostLoss));
+    }
+
+    [Fact]
+    public async Task ChallengesThatDoNotGoTogetherAreKeptOneByOne()
+    {
+        // Three that are worth 100 % each: the first two together are too dear, the third fits with the first.
+        ImmutableArray<(int Id, TurnChallenge Challenge)> challenges = [(1, TurnChallenge.Of("TM=1,0", 100)!), (2, TurnChallenge.Of("SAt0", 100)!), (3, TurnChallenge.Of("CK~1", 100)!)];
+        var asked = new List<int>();
+
+        Task<TurnPlan> Search(TurnChallenge? challenge)
+        {
+            var count = 0;
+            var versatile = false;
+
+            for (var one = challenge; one is not null; one = one.Also)
+            {
+                count++;
+                versatile |= one.EachActionOnce;
+            }
+
+            asked.Add(count);
+
+            return Task.FromResult(new TurnPlan([], 10, 0, 0, TimeSpan.Zero) { KeepsChallenge = !versatile });
+        }
+
+        var (plan, kept) = await FightPlay.PlanAsync(Search, challenges);
+
+        Assert.True(plan.KeepsChallenge);
+        Assert.Equal([1, 3], kept.Select(challenge => challenge.Id));
+        Assert.Equal([3, 1, 2, 2], asked);
+
+        // One alone is searched once, as before.
+        asked.Clear();
+        Assert.Empty((await FightPlay.PlanAsync(Search, [challenges[1]])).Kept);
+        Assert.Equal([1], asked);
     }
 }

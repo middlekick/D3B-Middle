@@ -8,6 +8,7 @@ namespace D3B.Engine.Tests.Tactics;
 /// <summary>A challenge of the blows and the kills is kept or broken cast by cast (D497).</summary>
 public sealed class ChallengeCastTests
 {
+    private const int Spell = 200;
     private const long Target = -1;
     private const long Other = -2;
     private const long Third = -3;
@@ -26,6 +27,11 @@ public sealed class ChallengeCastTests
         return Fight(Enemy(Target, Off(2, 0)) with { Level = 10 }, Enemy(Other, Off(0, 2)) with { Level = 20 }, Enemy(Third, Off(-2, 0)) with { Level = 30 });
     }
 
+    private static Combatant Friend(long id, int cell)
+    {
+        return new Combatant { Id = id, Team = 0, Cell = cell, Life = 100, MaxLife = 100 };
+    }
+
     private static ImaginedFight Struck(ImaginedFight fight, long id, int loss = 10)
     {
         var fighter = fight.Find(id)!;
@@ -40,7 +46,7 @@ public sealed class ChallengeCastTests
 
     private static bool Keeps(TurnChallenge challenge, ImaginedFight before, ImaginedFight after)
     {
-        return challenge.Cast(before, after, _earth) is not null;
+        return challenge.Cast(before, after, _earth, Spell) is not null;
     }
 
     [Fact]
@@ -115,11 +121,11 @@ public sealed class ChallengeCastTests
     {
         var sight = TurnChallenge.Of("CO=e0,m1,tk,n", 100)! with { TargetId = Target };
         var fight = Fight(Enemy(Target, Off(1, 0)), Enemy(Other, Off(0, 4)), Enemy(Third, Off(-2, 0)));
-        var next = sight.Cast(fight, Killed(fight, Target), _earth);
+        var next = sight.Cast(fight, Killed(fight, Target), _earth, Spell);
 
         Assert.False(Keeps(sight, fight, Struck(fight, Third)));
         Assert.Equal(Third, next?.TargetId);
-        Assert.Null(next!.Cast(Killed(fight, Target), Struck(Killed(fight, Target), Other), _earth));
+        Assert.Null(next!.Cast(Killed(fight, Target), Struck(Killed(fight, Target), Other), _earth, Spell));
     }
 
     [Fact]
@@ -141,14 +147,14 @@ public sealed class ChallengeCastTests
     {
         var focus = TurnChallenge.Of("SF=1", 100)!;
         var fight = Fight();
-        var struck = focus.Cast(fight, Struck(fight, Target), _earth);
+        var struck = focus.Cast(fight, Struck(fight, Target), _earth, Spell);
         var dead = Killed(fight, Target);
 
         Assert.Equal(Target, struck?.FocusId);
-        Assert.Null(struck!.Cast(fight, Struck(fight, Other), _earth));
-        Assert.Null(focus.Cast(fight, Struck(Struck(fight, Target), Other), _earth));
-        Assert.Null(struck.Cast(fight, dead, _earth)?.FocusId);
-        Assert.Equal(Other, (focus with { FocusId = Target }).Cast(dead, Struck(dead, Other), _earth)?.FocusId);
+        Assert.Null(struck!.Cast(fight, Struck(fight, Other), _earth, Spell));
+        Assert.Null(focus.Cast(fight, Struck(Struck(fight, Target), Other), _earth, Spell));
+        Assert.Null(struck.Cast(fight, dead, _earth, Spell)?.FocusId);
+        Assert.Equal(Other, (focus with { FocusId = Target }).Cast(dead, Struck(dead, Other), _earth, Spell)?.FocusId);
     }
 
     [Fact]
@@ -171,11 +177,11 @@ public sealed class ChallengeCastTests
         EffectElement[] fire = [EffectElement.Fire];
         EffectElement[] both = [EffectElement.Earth, EffectElement.Fire];
 
-        Assert.Equal(EffectElement.Earth, elemental.Cast(fight, struck, _earth)?.Element);
-        Assert.Null(elemental.Cast(fight, struck, both));
-        Assert.Null((elemental with { Element = EffectElement.Earth }).Cast(fight, struck, fire));
-        Assert.NotNull((elemental with { Element = EffectElement.Earth }).Cast(fight, fight, fire));
-        Assert.NotNull((elemental with { Element = EffectElement.Neutral }).Cast(fight, struck, [EffectElement.Neutral]));
+        Assert.Equal(EffectElement.Earth, elemental.Cast(fight, struck, _earth, Spell)?.Element);
+        Assert.Null(elemental.Cast(fight, struck, both, Spell));
+        Assert.Null((elemental with { Element = EffectElement.Earth }).Cast(fight, struck, fire, Spell));
+        Assert.NotNull((elemental with { Element = EffectElement.Earth }).Cast(fight, fight, fire, Spell));
+        Assert.NotNull((elemental with { Element = EffectElement.Neutral }).Cast(fight, struck, [EffectElement.Neutral], Spell));
     }
 
     [Fact]
@@ -187,7 +193,121 @@ public sealed class ChallengeCastTests
         var self = fight.With(fight.Actor with { Life = 60 }) with { };
         var wounded = fight.With(fight.Actor with { Life = 50 });
 
-        Assert.Null(heartless.Cast(fight, healed, _earth));
-        Assert.NotNull(heartless.Cast(wounded, self, _earth));
+        Assert.Null(heartless.Cast(fight, healed, _earth, Spell));
+        Assert.NotNull(heartless.Cast(wounded, self, _earth, Spell));
+    }
+
+    [Fact]
+    public void ImprevisibleStrikesTheTargetAloneAndNoneOnceItIsDead()
+    {
+        var fight = Fight();
+        var target = TurnChallenge.Of("CC=e0,m1,gk,d", 100)!;
+        var named = target with { TargetId = Target };
+        var dead = Killed(fight, Target);
+
+        Assert.True(Keeps(target, fight, Struck(fight, Other)));
+        Assert.True(Keeps(named, fight, Struck(fight, Target)));
+        Assert.False(Keeps(named, fight, Struck(fight, Other)));
+        Assert.False(Keeps(named, dead, Struck(dead, Other)));
+    }
+
+    [Fact]
+    public void DuelLeavesAnAllysEnemyToIt()
+    {
+        var fight = Fight();
+        var duel = TurnChallenge.Of("SO=hc0,e1,d", 100)! with { TakenIds = [Target] };
+
+        Assert.False(Keeps(duel, fight, Struck(fight, Target)));
+        Assert.True(Keeps(duel, fight, Struck(fight, Other)));
+    }
+
+    [Fact]
+    public void PartageLeavesAnEnemyForEachAllyWithoutAKill()
+    {
+        var share = TurnChallenge.Of("Sk>0,1", 100)!;
+        var fight = Fight(Friend(2, Off(0, -3)), Enemy(Target, Off(2, 0)), Enemy(Other, Off(0, 2)));
+        var one = Killed(fight, Other);
+
+        Assert.True(Keeps(share, fight, one));
+        Assert.False(Keeps(share, one, Killed(one, Target)));
+        Assert.True(Keeps(share with { KillerIds = [2] }, one, Killed(one, Target)));
+    }
+
+    [Fact]
+    public void AKillHangsOnItsPlace()
+    {
+        var pin = TurnChallenge.Of("SK<2,hc0,e1,a,whb", 100)!;
+        var mirror = TurnChallenge.Of("SK=,e0,e1,a,a,sy1", 100)!;
+        var fight = Fight();
+        var walled = fight with { Map = Open(Off(3, 0)) };
+        var allied = Fight(Friend(2, Off(4, 0)), Enemy(Target, Off(2, 0)), Enemy(Other, Off(0, 2)));
+
+        Assert.False(Keeps(pin, fight, Killed(fight, Target)));
+        Assert.True(Keeps(pin, walled, Killed(walled, Target)));
+        Assert.False(Keeps(mirror, fight, Killed(fight, Target)));
+        Assert.True(Keeps(mirror, allied, Killed(allied, Target)));
+        Assert.False(Keeps(mirror, allied, Killed(allied, Other)));
+    }
+
+    [Fact]
+    public void LesPetitsDAbordKillWithTheLowestLevelAlone()
+    {
+        var small = TurnChallenge.Of("SK<,hc0,e1,a", 100)!;
+        var fight = Fight(Friend(2, Off(0, -3)) with { Level = 50 }, Enemy(Target, Off(2, 0)));
+        var low = fight.With(fight.Actor with { Level = 50 });
+        var high = fight.With(fight.Actor with { Level = 51 });
+
+        Assert.True(Keeps(small, low, Killed(low, Target)));
+        Assert.False(Keeps(small, high, Killed(high, Target)));
+        Assert.True(Keeps(small, high, Struck(high, Target)));
+    }
+
+    [Fact]
+    public void AKillHangsOnWhatDealtIt()
+    {
+        var barbarian = TurnChallenge.Of(TurnChallenge.ByTheWeapon, 100)!;
+        var clean = TurnChallenge.Of("Sd!0", 100)!;
+        var fight = Fight();
+        var dead = Killed(fight, Target);
+
+        Assert.Null(barbarian.Cast(fight, dead, _earth, Spell));
+        Assert.NotNull(barbarian.Cast(fight, dead, _earth, WeaponBlows.SpellId));
+        Assert.NotNull(barbarian.Cast(fight, Struck(fight, Target), _earth, Spell));
+        Assert.Null(clean.Cast(fight, dead, _earth, Spell));
+        Assert.NotNull(clean.Cast(fight, dead, [], Spell));
+    }
+
+    [Fact]
+    public void IntouchableAndMystiqueRefuseWhatTheyForbid()
+    {
+        var untouched = TurnChallenge.Of("SD!hc0,e-1", 100)!;
+        var mystic = TurnChallenge.Of("Tc=0,0", 0)!;
+        var fight = Fight();
+
+        Assert.False(Keeps(untouched, fight, Struck(fight, fight.ActorId)));
+        Assert.True(Keeps(untouched, fight, Struck(fight, Target)));
+        Assert.False(mystic.AllowsCast(fight, WeaponBlows.SpellId));
+        Assert.True(mystic.AllowsCast(fight, Spell));
+    }
+
+    [Fact]
+    public void ATurnsKillsAreHeldWithTheirCellsSummonsLeftOut()
+    {
+        var conqueror = TurnChallenge.Of("TD<1,hc0,k1", 100)!;
+        var fight = Fight(Enemy(Target, Off(2, 0)), Enemy(Other, Off(0, 2)) with { SummonerId = Target });
+
+        Assert.Equal([Off(2, 0)], conqueror.Cast(fight, Killed(fight, Target), _earth, Spell)?.KilledOn);
+        Assert.Empty(conqueror.Cast(fight, Killed(fight, Other), _earth, Spell)!.KilledOn);
+    }
+
+    [Fact]
+    public void ChallengesKeptTogetherBreakWithAnyOfThem()
+    {
+        var fight = Fight();
+        var both = TurnChallenge.Together([TurnChallenge.Of("CK~1", 100)! with { TargetId = Target }, TurnChallenge.Of("SO=hc0,e1,d", 100)! with { TakenIds = [Other] }]);
+
+        Assert.False(Keeps(both, fight, Killed(fight, Third)));
+        Assert.False(Keeps(both, fight, Struck(fight, Other)));
+        Assert.True(Keeps(both, fight, Killed(fight, Target)));
     }
 }

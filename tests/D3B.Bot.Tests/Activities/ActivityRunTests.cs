@@ -472,7 +472,7 @@ public sealed class ActivityRunTests : IAsyncDisposable
         Fight(connection, FightOutcome.Lost, 0, 0, dies: true);
         await bot.ProcessedAsync();
 
-        Assert.Equal(new RunFights { Won = 2, Lost = 1, Deaths = 2, Experience = 100, Kamas = 10 }, run.Fights);
+        Assert.Equal(new RunFights { Won = 2, Lost = 1, Deaths = 2, Experience = 100, Kamas = 10, Timed = 3 }, run.Fights);
 
         run.Stop();
         await run.Completion;
@@ -493,5 +493,30 @@ public sealed class ActivityRunTests : IAsyncDisposable
             Assert.True(DateTime.UtcNow < deadline, "The activity never got there.");
             await Task.Delay(5, TestContext.Current.CancellationToken);
         }
+    }
+
+    [Fact]
+    public async Task ARunKnowsHowLongItsFightsLastOnAverageAmongThoseItsBotSawBegin()
+    {
+        var (connection, bot) = await _play.EnterAsync(300);
+        var run = bot.StartActivity(new TestActivity());
+
+        Assert.Null(run.Fights.Average);
+
+        foreach (var seconds in new[] { 60, 120 })
+        {
+            connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+            connection.Server(new FightFighterShowEvent { Fighter = Self() });
+            await bot.ProcessedAsync();
+            _play.Time.Advance(TimeSpan.FromSeconds(seconds));
+            connection.Server(new FightEndEvent { Results = { Result(FightOutcome.Won, 0, 0) } });
+            connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay });
+            await bot.ProcessedAsync();
+        }
+
+        Assert.Equal((2, TimeSpan.FromSeconds(90)), (run.Fights.Timed, run.Fights.Average));
+
+        run.Stop();
+        await run.Completion;
     }
 }

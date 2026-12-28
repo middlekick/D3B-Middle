@@ -72,6 +72,9 @@ public sealed class DungeonActivity : BotActivity
     private readonly BusyWait _busy = new();
     private readonly Dictionary<int, ActivityException> _shut = [];
     private readonly HashSet<int> _beaten = [];
+
+    // The achievements won since the activity began: a dungeon run again pays no turn for them (D633).
+    private readonly HashSet<int> _achieved = [];
     private readonly HashSet<long> _won = [];
     private readonly Dictionary<int, long> _loot = [];
     private readonly Dictionary<int, int> _gains = [];
@@ -132,6 +135,9 @@ public sealed class DungeonActivity : BotActivity
 
     /// <inheritdoc/>
     public override ChallengePlay Challenges => _settings.Challenges;
+
+    /// <inheritdoc/>
+    public override bool IgnoresSummons => _settings.IgnoreSummons;
 
     /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
@@ -289,12 +295,22 @@ public sealed class DungeonActivity : BotActivity
     }
 
     /// <inheritdoc/>
+    public override bool PlaysAchievement(int challengeId)
+    {
+        return _settings.Achievements && !_achieved.Contains(challengeId);
+    }
+
+    /// <inheritdoc/>
     public override InterruptionResponse OnFightOver(FightEnd? ending, InterruptionResponse response)
     {
         if (ending is { } end)
         {
             foreach (var (item, quantity) in end.Items)
                 _loot[item] = _loot.GetValueOrDefault(item) + quantity;
+
+            // Won with the fight alone: a boss that beats the character gives none.
+            if (end.Outcome is FightOutcome.Won)
+                _achieved.UnionWith(end.ChallengesWon);
         }
 
         if (ending is { Outcome: FightOutcome.Lost })

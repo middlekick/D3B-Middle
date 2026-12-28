@@ -103,6 +103,7 @@ public sealed class FightingModule : IModule
             .Help(FightTexts.Text("ChallengeRewardHelp"));
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}"))
             .Help(FightTexts.Text("ChallengesHelp"));
+        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
         settings.Flag(s => s.Mule, FightTexts.Text("Mule")).Help(FightTexts.Text("MuleHelp"));
         settings.Choice(s => s.AfterLostFight, FightTexts.Text("AfterLostFight"), after => FightTexts.Text($"AfterLostFight{after}"))
             .Help(FightTexts.Text("AfterLostFightHelp"))

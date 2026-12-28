@@ -26,14 +26,24 @@ public sealed record RunFights
     /// <summary>Gets the kamas the fights gave the character.</summary>
     public long Kamas { get; init; }
 
+    /// <summary>Gets how long the fights lasted, from their placement to their end, of those the bot saw begin.</summary>
+    public TimeSpan Lasted { get; init; }
+
+    /// <summary>Gets how many fights the bot saw begin, <see cref="Lasted"/>'s.</summary>
+    public int Timed { get; init; }
+
+    /// <summary>Gets how long a fight lasts on average, or null before one did (D635).</summary>
+    public TimeSpan? Average => Timed > 0 ? Lasted / Timed : null;
+
     /// <summary>Gets how many fights ended won or lost.</summary>
     public int Fought => Won + Lost;
 
     /// <summary>Counts one fight more.</summary>
     /// <param name="end">How the fight ended for the character.</param>
     /// <param name="died">Whether the character's fighter was dead as it ended.</param>
+    /// <param name="lasted">How long it lasted, or null when the bot did not see it begin.</param>
     /// <returns>The fights, that one counted.</returns>
-    public RunFights With(FightEnd end, bool died)
+    public RunFights With(FightEnd end, bool died, TimeSpan? lasted = null)
     {
         ArgumentNullException.ThrowIfNull(end);
 
@@ -44,6 +54,8 @@ public sealed record RunFights
             Deaths = Deaths + (died ? 1 : 0),
             Experience = Experience + end.Experience,
             Kamas = Kamas + end.Kamas,
+            Lasted = Lasted + (lasted ?? TimeSpan.Zero),
+            Timed = Timed + (lasted is null ? 0 : 1),
         };
     }
 }

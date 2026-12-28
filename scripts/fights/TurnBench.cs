@@ -376,7 +376,7 @@ internal sealed class TurnBench
         if (plan.IsEmpty && !turn.Start.Actor.IsSummon && turn.Start.Actor.MovementPoints > 0)
             Passed(turn);
 
-        // The fight's first easy challenge neither decided nor left, as the bot plays for it.
+        // The fight's first challenge the AI knows, neither decided nor left; the bot plays for several at once (D633).
         var played = fight?.Challenges.FirstOrDefault(challenge => challenge.Succeeded is null && !_left.Contains(challenge.Id) && FightChallenges.TurnOf(fight, challenge, _tables.Challenges, turn.Start.ActorId) is not null);
 
         if (fight is null || played is null || FightChallenges.TurnOf(fight, played, _tables.Challenges, turn.Start.ActorId) is not { } easy)

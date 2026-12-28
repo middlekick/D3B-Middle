@@ -1,3 +1,6 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using D3B.Data.Spells;
 using D3B.Engine.Effects;
 using D3B.Engine.Fights;
 using D3B.Engine.Maps;
@@ -14,6 +17,12 @@ namespace D3B.Engine.Tactics;
 /// (<see cref="FightTactics.Plan"/>) only while the turn it costs stays under <see cref="MostLoss"/>.
 /// </para>
 /// <para>
+/// Then the harder ones (D633), which a profile asks for: Imprévisible, Duel, Partage, Chacun son monstre, Conquérant, J'en ai
+/// fait un pin's and Les petits d'abord; Économe, Barbare, Blitzkrieg, Deux pour le prix d'un, Doume, Mains propres, Miroir
+/// and Intouchable; and the achievements of the dungeons' bosses, whose criteria name the boss or the effects never to cast.
+/// A fight holds up to four challenges, each played for with <see cref="Also"/>.
+/// </para>
+/// <para>
 /// The movement points used are those the fighter began its turn with, as the knowledge gives them, less those it holds: a
 /// fighter that gained or lost some through a spell is judged on what it holds, and Nomade's partial escape, a walk away from
 /// an enemy that takes more than its cells, is not foreseen.
@@ -21,11 +30,39 @@ namespace D3B.Engine.Tactics;
 /// </remarks>
 public sealed record TurnChallenge
 {
+    /// <summary>The criterion of Barbare as the AI reads it: the client's, <c>Ma=1</c>, is also that of every challenge only the server knows how to judge.</summary>
+    public const string ByTheWeapon = "Ma=1,weapon";
+
+    /// <summary>Gets how much the challenge asks.</summary>
+    public ChallengeDifficulty Difficulty { get; init; }
+
+    /// <summary>Gets another challenge the turn keeps with this one, and so on; null for none.</summary>
+    public TurnChallenge? Also { get; init; }
+
+    /// <summary>Gets what winning it adds to the reward, 1 for as much again.</summary>
+    public double Bonus { get; init; }
+
     /// <summary>Gets what the challenge asks of the movement points used.</summary>
     public TurnMovement Movement { get; init; }
 
     /// <summary>Gets whether each spell, the weapon's blow among them, is cast at most once a turn: Versatile.</summary>
     public bool EachActionOnce { get; init; }
+
+    /// <summary>Gets whether each spell, the weapon's blow among them, is cast at most once a fight: Économe.</summary>
+    public bool EachActionOnceAFight { get; init; }
+
+    /// <summary>Gets whether every enemy struck dies before its turn begins, the turn leaving none hurt: Blitzkrieg.</summary>
+    /// <remarks>An ally that plays before the enemy could finish it: the turn does not count on it.</remarks>
+    public bool LeavesNoneHurt { get; init; }
+
+    /// <summary>Gets whether no ally loses life to the fighter playing: what Intouchable asks of its casts, the enemies' blows being theirs.</summary>
+    public bool HurtsNoAlly { get; init; }
+
+    /// <summary>Gets the effects no cast may have, such as those that take the enemies' MP: Circulez !, Liberté and Temps qui court.</summary>
+    public ImmutableArray<int> ForbiddenEffects { get; init; } = [];
+
+    /// <summary>Gets the spells that have one of <see cref="ForbiddenEffects"/>, or that the challenge refuses by themselves, as the weapon's blow for Mystique.</summary>
+    public ImmutableHashSet<int> ForbiddenSpells { get; init; } = [];
 
     /// <summary>Gets where the turn ends.</summary>
     public TurnEnd End { get; init; }
@@ -33,11 +70,26 @@ public sealed record TurnChallenge
     /// <summary>Gets which enemies the fighter playing may kill.</summary>
     public ChallengeKills Kills { get; init; }
 
+    /// <summary>Gets what the turn owes once it killed an enemy.</summary>
+    public TurnKills TurnKills { get; init; }
+
+    /// <summary>Gets the cells the enemies the turn killed stood on, their summons left out.</summary>
+    public ImmutableArray<int> KilledOn { get; init; } = [];
+
+    /// <summary>Gets the allies that killed an enemy so far, which <see cref="ChallengeKills.LeavingAlliesTheirs"/> asks of.</summary>
+    public ImmutableHashSet<long> KillerIds { get; init; } = [];
+
+    /// <summary>Gets the enemies another ally struck so far, which <see cref="ChallengeStrikes.NotAnAllys"/> leaves to it.</summary>
+    public ImmutableHashSet<long> TakenIds { get; init; } = [];
+
     /// <summary>Gets which enemies the fighter playing may strike.</summary>
     public ChallengeStrikes Strikes { get; init; }
 
     /// <summary>Gets the enemy the server named the challenge's target, null when it names none.</summary>
     public long? TargetId { get; init; }
+
+    /// <summary>Gets the monster the criterion itself names as the target, a dungeon's boss, null when the server names it.</summary>
+    public int? TargetMonsterId { get; init; }
 
     /// <summary>Gets whether the fighter strikes in one element the whole fight, the one its first blow struck in: Élémentaire.</summary>
     public bool SameElement { get; init; }
@@ -95,12 +147,85 @@ public sealed record TurnChallenge
             "CK~!,1" => new TurnChallenge { Strikes = ChallengeStrikes.TargetOnly },
             "SF=1" => new TurnChallenge { Strikes = ChallengeStrikes.OneAtATime },
             "CO=e0,m1,tk,n" => new TurnChallenge { Strikes = ChallengeStrikes.NearestOnly },
+            "CC=e0,m1,gk,d" => Medium with { Strikes = ChallengeStrikes.DesignatedOnly },
+            "SO=hc0,e1,d" => Medium with { Strikes = ChallengeStrikes.NotAnAllys },
+            "Sk>0,1" => Medium with { Kills = ChallengeKills.LeavingAlliesTheirs },
+            "Sk>0,1&SO=hc0,e1,d" => Medium with { Kills = ChallengeKills.LeavingAlliesTheirs, Strikes = ChallengeStrikes.NotAnAllys },
+            "TD<1,hc0,k1" => Medium with { TurnKills = TurnKills.EndsOnOne },
+            "SK<2,hc0,e1,a,whb" => Medium with { Kills = ChallengeKills.BesideAnObstacle },
+            "SK<,hc0,e1,a" => Medium with { Kills = ChallengeKills.ByTheLowestLevel },
+            "SAg0" => Hard with { EachActionOnceAFight = true },
+            ByTheWeapon => Hard with { Kills = ChallengeKills.ByTheWeapon },
+            "SW<1,1" => Hard with { LeavesNoneHurt = true },
+            "TK~2,e0,e1,te" => Hard with { TurnKills = TurnKills.Two },
+            "TK~a,e0,e1,gt" => Hard with { TurnKills = TurnKills.All },
+            "Sd!0" => Hard with { Kills = ChallengeKills.ByNoBlow },
+            "SK=,e0,e1,a,a,sy1" => Hard with { Kills = ChallengeKills.BeforeAnAlly },
+            "SD!hc0,e-1" => Hard with { HurtsNoAlly = true },
+            "Tc=0,0" => Medium with { ForbiddenSpells = [WeaponBlows.SpellId] },
+            { } named when named.StartsWith("CK#", StringComparison.Ordinal) && MonsterOf(named) is { } first => new TurnChallenge { Kills = ChallengeKills.TargetFirst, TargetMonsterId = first },
+            { } named when named.StartsWith("Ck#", StringComparison.Ordinal) && MonsterOf(named) is { } last => new TurnChallenge { Kills = ChallengeKills.TargetLast, TargetMonsterId = last },
+            { } refused when refused.StartsWith("Ta=0,", StringComparison.Ordinal) && EffectsOf(refused) is { IsEmpty: false } effects => Medium with { ForbiddenEffects = effects },
             _ => null,
         };
 
         var share = Math.Max(0, bonus) / 100.0;
 
-        return challenge is null ? null : challenge with { MostLoss = 0.75 * share / (1 + share) };
+        return challenge is null ? null : challenge with { Bonus = share, MostLoss = PriceOf(share) };
+    }
+
+    /// <summary>Gets several challenges as one, each kept, at the price of all their bonuses together.</summary>
+    /// <param name="challenges">The challenges, at least one.</param>
+    /// <returns>The challenge that keeps them all, at any price once one of them is.</returns>
+    public static TurnChallenge Together(IReadOnlyList<TurnChallenge> challenges)
+    {
+        ArgumentNullException.ThrowIfNull(challenges);
+        ArgumentOutOfRangeException.ThrowIfZero(challenges.Count);
+
+        if (challenges.Count is 1)
+            return challenges[0];
+
+        TurnChallenge? together = null;
+
+        for (var index = challenges.Count - 1; index >= 0; index--)
+            together = challenges[index] with { Also = together };
+
+        var price = challenges.Any(challenge => double.IsPositiveInfinity(challenge.MostLoss)) ? double.PositiveInfinity : PriceOf(challenges.Sum(challenge => challenge.Bonus));
+
+        return together! with { MostLoss = price };
+    }
+
+    private static TurnChallenge Medium { get; } = new() { Difficulty = ChallengeDifficulty.Medium };
+
+    private static TurnChallenge Hard { get; } = new() { Difficulty = ChallengeDifficulty.Hard };
+
+    private static double PriceOf(double share)
+    {
+        return 0.75 * share / (1 + share);
+    }
+
+    // "CK#4051,1": the boss an achievement names, where the fights' own challenges leave the target to the server.
+    private static int? MonsterOf(string criterion)
+    {
+        var end = criterion.IndexOf(',', StringComparison.Ordinal);
+
+        return end > 3 && int.TryParse(criterion.AsSpan(3, end - 3), NumberStyles.None, CultureInfo.InvariantCulture, out var monster) ? monster : null;
+    }
+
+    // "Ta=0,77,1&Ta=0,127,1": the effects no cast may try, none read when a term is not one of them.
+    private static ImmutableArray<int> EffectsOf(string criterion)
+    {
+        var effects = ImmutableArray.CreateBuilder<int>();
+
+        foreach (var term in criterion.Split('&'))
+        {
+            if (term.Split(',') is not ["Ta=0", var id, "1"] || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var effect))
+                return [];
+
+            effects.Add(effect);
+        }
+
+        return effects.ToImmutable();
     }
 
     private static int Used(ImaginedFight fight, FightKnowledge knowledge, int movementPointsLeft)
@@ -178,6 +303,33 @@ public sealed record TurnChallenge
         return this with { MostLoss = double.PositiveInfinity };
     }
 
+    /// <summary>Gets the challenge with the spells that have an effect it forbids, among those the fighter playing casts.</summary>
+    /// <param name="levels">The levels the fighter casts.</param>
+    /// <param name="spells">The pack's spells.</param>
+    /// <returns>The challenge, which refuses them; itself when it forbids no effect.</returns>
+    /// <remarks>A spell's own effects alone: one a cast triggers in turn is not looked for.</remarks>
+    public TurnChallenge Refusing(IEnumerable<SpellLevel> levels, SpellCatalog spells)
+    {
+        ArgumentNullException.ThrowIfNull(levels);
+        ArgumentNullException.ThrowIfNull(spells);
+
+        if (ForbiddenEffects.IsEmpty)
+            return this;
+
+        var refused = ForbiddenSpells.ToBuilder();
+
+        foreach (var level in levels)
+        {
+            foreach (var effect in spells.EffectsOf(level))
+            {
+                if (ForbiddenEffects.Contains(effect.EffectId))
+                    refused.Add(level.SpellId);
+            }
+        }
+
+        return this with { ForbiddenSpells = refused.ToImmutable() };
+    }
+
     /// <summary>Tells whether the fighter playing may cast a level now and keep the challenge.</summary>
     /// <param name="fight">The fight as it stands.</param>
     /// <param name="spellId">The level's spell.</param>
@@ -186,19 +338,35 @@ public sealed record TurnChallenge
     {
         ArgumentNullException.ThrowIfNull(fight);
 
-        return !EachActionOnce || fight.History.CastsIn(spellId, fight.Round) is 0;
+        return (!EachActionOnce || fight.History.CastsIn(spellId, fight.Round) is 0)
+            && (!EachActionOnceAFight || !fight.History.LastRounds.ContainsKey(spellId))
+            && !ForbiddenSpells.Contains(spellId)
+            && Also?.AllowsCast(fight, spellId) is not false;
     }
 
     /// <summary>Gets the challenge once the fighter playing cast: as it stands after the cast, or null when the cast broke it.</summary>
     /// <param name="before">The fight before the cast, the fighter on the cell it casts from.</param>
     /// <param name="after">The fight once the cast is imagined.</param>
     /// <param name="elements">The elements the cast strikes in.</param>
-    /// <returns>The challenge after the cast; null when broken.</returns>
-    public TurnChallenge? Cast(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements)
+    /// <param name="spellId">The spell cast, <see cref="WeaponBlows.SpellId"/> for the weapon's blow.</param>
+    /// <returns>The challenge after the cast; null when broken, or when one kept with it is.</returns>
+    public TurnChallenge? Cast(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements, int spellId)
     {
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
         ArgumentNullException.ThrowIfNull(elements);
+
+        if (Also is null)
+            return CastAlone(before, after, elements, spellId);
+
+        return Also.Cast(before, after, elements, spellId) is { } also && CastAlone(before, after, elements, spellId) is { } alone ? alone with { Also = also } : null;
+    }
+
+    private TurnChallenge? CastAlone(ImaginedFight before, ImaginedFight after, IReadOnlyCollection<EffectElement> elements, int spellId)
+    {
+        // The free search is watched, never held (D497): a cast it makes that the challenge refuses breaks it here.
+        if ((EachActionOnceAFight && before.History.LastRounds.ContainsKey(spellId)) || ForbiddenSpells.Contains(spellId))
+            return null;
 
         var killed = new List<Combatant>();
         var struck = new List<Combatant>();
@@ -214,8 +382,11 @@ public sealed record TurnChallenge
                 struck.Add(enemy);
         }
 
-        if (!KillsAllowed(before, killed) || !StrikesAllowed(before, struck) || (NoHealOnAllies && HealsAnAlly(before, after)))
+        if (!KillsAllowed(before, killed, elements, spellId) || !StrikesAllowed(before, struck) || (NoHealOnAllies && HealsAnAlly(before, after)) || (HurtsNoAlly && HurtsAnAlly(before, after)))
             return null;
+
+        if (TurnKills is not TurnKills.Free && killed.Exists(enemy => !enemy.IsSummon))
+            return this with { KilledOn = [.. KilledOn, .. killed.Where(enemy => !enemy.IsSummon).Select(enemy => enemy.Cell)] };
 
         // Bubble's reading, the client's text alike: neutral is an element, and a cast striking in two breaks it.
         if (SameElement && struck.Count > 0 && elements.Count > 0)
@@ -251,6 +422,13 @@ public sealed record TurnChallenge
         if (Strikes is ChallengeStrikes.OneAtATime)
             return FocusId is { } focus && before.Find(focus) is { IsAlive: true } ? struck.TrueForAll(enemy => enemy.Id == focus) : struck.Count is 1;
 
+        if (Strikes is ChallengeStrikes.NotAnAllys)
+            return struck.TrueForAll(enemy => !TakenIds.Contains(enemy.Id));
+
+        // Dead, the target still binds the turn: the server names the next once it is told of the death.
+        if (Strikes is ChallengeStrikes.DesignatedOnly)
+            return TargetId is not { } designated || struck.TrueForAll(enemy => enemy.Id == designated);
+
         var target = TargetId is { } id && before.Find(id) is { IsAlive: true } living ? living : null;
 
         if (target is null && Strikes is ChallengeStrikes.NearestOnly)
@@ -272,6 +450,26 @@ public sealed record TurnChallenge
         return false;
     }
 
+    private static bool HurtsAnAlly(ImaginedFight before, ImaginedFight after)
+    {
+        var team = before.Actor.Team;
+
+        return before.Fighters.Any(ally => ally.Team == team && ally.IsAlive && !ally.IsSummon && (after.Find(ally.Id) is not { IsAlive: true } now || now.Life < ally.Life));
+    }
+
+    private static bool BeforeAnAlly(ImaginedFight fight, int cell)
+    {
+        // As far behind the enemy as the fighter playing stands before it, on the line through both.
+        var actor = fight.Actor;
+
+        if (cell is Combatant.NoCell || actor.Cell is Combatant.NoCell)
+            return false;
+
+        var (from, at) = (MapGeometry.PointOf(actor.Cell), MapGeometry.PointOf(cell));
+
+        return MapGeometry.TryGetCell(new MapPoint((2 * at.X) - from.X, (2 * at.Y) - from.Y), out var behind) && fight.On(behind) is { } ally && ally.Team == actor.Team && ally.Id != actor.Id;
+    }
+
     private static Combatant? Nearest(ImaginedFight fight)
     {
         var cell = fight.Actor.Cell;
@@ -279,7 +477,7 @@ public sealed record TurnChallenge
         return cell is Combatant.NoCell ? null : Enemies(fight).Where(enemy => enemy.Cell is not Combatant.NoCell).MinBy(enemy => MapGeometry.Distance(cell, enemy.Cell));
     }
 
-    private bool KillsAllowed(ImaginedFight before, List<Combatant> killed)
+    private bool KillsAllowed(ImaginedFight before, List<Combatant> killed, IReadOnlyCollection<EffectElement> elements, int spellId)
     {
         if (killed.Count is 0)
             return true;
@@ -299,6 +497,18 @@ public sealed record TurnChallenge
                 return survivors.Count is 0 || killed.Max(enemy => enemy.Level) <= survivors.Min(enemy => enemy.Level);
             case ChallengeKills.HighestLevelFirst:
                 return survivors.Count is 0 || killed.Min(enemy => enemy.Level) >= survivors.Max(enemy => enemy.Level);
+            case ChallengeKills.BesideAnObstacle:
+                return killed.TrueForAll(enemy => enemy.Cell is not Combatant.NoCell && BesideAnObstacle(before.Map, enemy.Cell));
+            case ChallengeKills.BeforeAnAlly:
+                return killed.TrueForAll(enemy => BeforeAnAlly(before, enemy.Cell));
+            case ChallengeKills.ByTheLowestLevel:
+                return !Allies(before).Any(ally => ally.Level < before.Actor.Level);
+            case ChallengeKills.ByTheWeapon:
+                return spellId is WeaponBlows.SpellId;
+            case ChallengeKills.ByNoBlow:
+                return elements.Count is 0;
+            case ChallengeKills.LeavingAlliesTheirs:
+                return survivors.Count >= Allies(before).Count(ally => !KillerIds.Contains(ally.Id));
         }
 
         var named = TargetId is { } id && before.Find(id) is { IsAlive: true };
@@ -318,6 +528,13 @@ public sealed record TurnChallenge
         };
     }
 
+    private static IEnumerable<Combatant> Allies(ImaginedFight fight)
+    {
+        var actor = fight.Actor;
+
+        return fight.Fighters.Where(fighter => fighter.Team == actor.Team && fighter.Id != actor.Id && fighter.IsAlive && !fighter.IsSummon);
+    }
+
     private static IEnumerable<Combatant> Enemies(ImaginedFight fight)
     {
         var team = fight.Actor.Team;
@@ -335,7 +552,7 @@ public sealed record TurnChallenge
         ArgumentNullException.ThrowIfNull(fight);
         ArgumentNullException.ThrowIfNull(knowledge);
 
-        return Movement switch
+        return Also?.AllowsWalk(fight, knowledge, movementPointsLeft) is not false && Movement switch
         {
             TurnMovement.Still => false,
             TurnMovement.OnePoint => Used(fight, knowledge, movementPointsLeft) <= 1,
@@ -354,10 +571,19 @@ public sealed record TurnChallenge
 
         var actor = fight.Actor;
 
+        if (Also?.IsKept(fight, knowledge) is false)
+            return false;
+
         if (!actor.IsAlive || actor.Cell is Combatant.NoCell)
             return true;
 
         if (EachActionOnce && fight.History.Round == fight.Round && fight.History.ThisTurn.Values.Any(count => count > 1))
+            return false;
+
+        if (LeavesNoneHurt && Enemies(fight).Any(enemy => enemy.Life < enemy.MaxLife))
+            return false;
+
+        if (!KilledOn.IsEmpty && !TurnKillsKept(fight, actor))
             return false;
 
         var used = Used(fight, knowledge, actor.MovementPoints);
@@ -370,6 +596,17 @@ public sealed record TurnChallenge
         };
 
         return moved && Ends(fight, actor);
+    }
+
+    private bool TurnKillsKept(ImaginedFight fight, Combatant actor)
+    {
+        return TurnKills switch
+        {
+            TurnKills.Two => KilledOn.Length is 2,
+            TurnKills.All => !Enemies(fight).Any(enemy => !enemy.IsSummon),
+            TurnKills.EndsOnOne => KilledOn.Contains(actor.Cell),
+            _ => true,
+        };
     }
 
     private bool Ends(ImaginedFight fight, Combatant actor)

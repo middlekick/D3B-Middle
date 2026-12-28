@@ -469,6 +469,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         {
             facts.Add(_localizer.Format("SessionFightsOutcome", fights.Won, fights.Lost));
             facts.Add(_localizer.Format("SessionDeaths", fights.Deaths));
+
+            if (fights.Average is { } average)
+                facts.Add(_localizer.Format("SessionFightTime", (int)average.TotalMinutes, average.Seconds));
         }
 
         facts.Add(_localizer.Format("SessionDeposits", statistics?.Banks ?? 0));

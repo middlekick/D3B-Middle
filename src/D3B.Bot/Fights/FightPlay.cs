@@ -59,6 +59,14 @@ public static class FightPlay
     private static readonly TimeSpan _placedWait = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _turnWait = TimeSpan.FromMinutes(5);
 
+    // The turns of the character's in a row that took no life from the enemies, and the share of its life, in percent, past
+    // which an achievement is kept only while it costs nothing (D633). Not measured.
+    private const int MostStillTurns = 3;
+    private const int LeastLifeHeld = 40;
+
+    // What an enemy's summon is worth to an AI told to leave them (D634): struck once nothing else is in reach.
+    private const double IgnoredSummons = 0.1;
+
     /// <summary>Plays the character's fight to its end.</summary>
     /// <param name="context">The behavior's context, in a fight.</param>
     /// <param name="tactics">The fight's AI.</param>
@@ -82,6 +90,8 @@ public static class FightPlay
         var challenged = new HashSet<int>();
         var left = new HashSet<int>();
         var taming = new Taming();
+        var enemiesLife = long.MaxValue;
+        var still = 0;
         FightMap? map = null;
 
         // Not placed until this fight's placement places it, whatever the last fight left (D477).
@@ -155,11 +165,24 @@ public static class FightPlay
                     continue;
                 }
 
-                // The pack's challenges are read only once a turn may play for one.
-                var play = PlayOf(context);
-                var playedFor = play is ChallengePlay.None || risky || fight.Challenges.IsEmpty ? null : ChallengeOf(fight, tables.Challenges, play, risky, left, fight.PlayingId ?? self);
+                // What holds an achievement at any price must not hold the fight for ever, nor lose it (D633).
+                if (fight.PlayingId == self)
+                {
+                    var life = fight.Fighters.Values.Where(fighter => fighter.IsAlive && fighter.Team != fight.Team).Sum(fighter => (long)fighter.Life);
 
-                await PlayTurnAsync(context, tactics, searches, tables, map, weights, unanswered, playedFor, left, taming, cancellationToken).ConfigureAwait(false);
+                    still = life < enemiesLife ? 0 : still + 1;
+                    enemiesLife = life;
+                }
+
+                var pressed = still >= MostStillTurns || fight.Fighters.GetValueOrDefault(self) is { MaxLife: > 0 } own && own.Life * 100L < LeastLifeHeld * own.MaxLife;
+
+                // The pack's challenges are read only once a turn may play for one.
+                var playing = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true } running } ? running : null;
+                ImmutableArray<(int Id, TurnChallenge Challenge)> playedFor = playing is null || fight.Challenges.IsEmpty
+                    ? []
+                    : ChallengesOf(fight, tables.Challenges, playing.Challenges, risky, left, fight.PlayingId ?? self, playing.PlaysAchievement, pressed);
+
+                await PlayTurnAsync(context, tactics, searches, tables, map, playing?.IgnoresSummons is true ? weights with { EnemySummons = IgnoredSummons } : weights, unanswered, playedFor, left, taming, cancellationToken).ConfigureAwait(false);
                 await context.WaitUntilAsync(next => next.Fight is not { IsOwnTurn: true }, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
             }
         }
@@ -186,30 +209,90 @@ public static class FightPlay
         return allies ? TacticWeights.Group : TacticWeights.Default;
     }
 
-    /// <summary>Gets the challenge the AI plays for in a turn: the fight's first one it keeps not yet won, lost nor left (D466, D497).</summary>
+    /// <summary>Gets the challenges the AI plays for in a turn, not yet won, lost nor left: a boss's achievements first, then those whose bonus is the highest (D466, D497, D633).</summary>
     /// <param name="fight">The fight, as the bot knows it.</param>
     /// <param name="catalog">The client's challenges, whose completion criteria say what each asks.</param>
     /// <param name="play">Which challenges the profile plays for.</param>
-    /// <param name="risky">Whether the AI judged the fight too risky: then none, the fight's safety first.</param>
+    /// <param name="risky">Whether the AI judged the fight too risky: then none but the achievements that cost nothing, the fight's safety first.</param>
     /// <param name="left">The challenges a turn left this fight.</param>
     /// <param name="fighterId">The fighter whose turn it is, the character or a summon it controls.</param>
-    /// <returns>The challenge and what it asks of the turn; null when the AI plays for none.</returns>
-    internal static (int Id, TurnChallenge Challenge)? ChallengeOf(FightState fight, ChallengeCatalog catalog, ChallengePlay play, bool risky, IReadOnlySet<int> left, long fighterId)
+    /// <param name="achievements">Tells whether the profile plays for an achievement, by its challenge; for none, when not given.</param>
+    /// <param name="pressed">Whether the achievements no longer hold at any price: the fight stands still, or the character is low.</param>
+    /// <returns>The challenges and what each asks of the turn.</returns>
+    internal static ImmutableArray<(int Id, TurnChallenge Challenge)> ChallengesOf(FightState fight, ChallengeCatalog catalog, ChallengePlay play, bool risky, IReadOnlySet<int> left, long fighterId, Func<int, bool>? achievements = null, bool pressed = false)
     {
         ArgumentNullException.ThrowIfNull(fight);
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(left);
 
-        if (play is ChallengePlay.None || risky)
-            return null;
+        var played = new List<(int Id, TurnChallenge Challenge, bool IsAchievement)>();
 
         foreach (var challenge in fight.Challenges)
         {
-            if (challenge.Succeeded is null && !left.Contains(challenge.Id) && FightChallenges.TurnOf(fight, challenge, catalog, fighterId) is { } turn)
-                return (challenge.Id, turn);
+            if (challenge.Succeeded is not null || left.Contains(challenge.Id) || FightChallenges.TurnOf(fight, challenge, catalog, fighterId) is not { } turn)
+                continue;
+
+            // An achievement is won once for all and gives no bonus to weigh: the profile that asks for it pays its turns.
+            if (catalog.TryGetChallenge(challenge.Id, out var known) && known.IsAchievement)
+            {
+                if (achievements?.Invoke(challenge.Id) is true)
+                    played.Add((challenge.Id, risky || pressed ? turn : turn.KeptThisTurn(), true));
+            }
+            else if (!risky && (int)turn.Difficulty < (int)play)
+            {
+                played.Add((challenge.Id, turn, false));
+            }
         }
 
-        return null;
+        return [.. played.OrderByDescending(challenge => challenge.IsAchievement).ThenByDescending(challenge => challenge.Challenge.Bonus).Select(challenge => (challenge.Id, challenge.Challenge))];
+    }
+
+    /// <summary>Searches a turn's plan that keeps as many of its challenges as their prices allow (D633).</summary>
+    /// <param name="search">Searches the best plan that keeps a challenge, or the best of all when it costs too much.</param>
+    /// <param name="challenges">The challenges, the dearest to the profile first.</param>
+    /// <returns>The plan, and the challenges it keeps.</returns>
+    /// <remarks>All are tried at once, which most turns keep; else one after the other, each kept with those before it or left.</remarks>
+    internal static async Task<(TurnPlan Plan, ImmutableArray<(int Id, TurnChallenge Challenge)> Kept)> PlanAsync(Func<TurnChallenge?, Task<TurnPlan>> search, ImmutableArray<(int Id, TurnChallenge Challenge)> challenges)
+    {
+        ArgumentNullException.ThrowIfNull(search);
+
+        if (challenges.IsEmpty)
+            return (await search(null).ConfigureAwait(false), []);
+
+        var priceless = challenges.Count(challenge => double.IsPositiveInfinity(challenge.Challenge.MostLoss));
+
+        // One with a price beside one without would be kept at any price too: those are weighed one by one.
+        if (priceless is 0 || priceless == challenges.Length)
+        {
+            var all = await search(TurnChallenge.Together([.. challenges.Select(challenge => challenge.Challenge)])).ConfigureAwait(false);
+
+            if (all.KeepsChallenge || challenges.Length is 1)
+                return (all, all.KeepsChallenge ? challenges : []);
+        }
+
+        TurnPlan? best = null;
+        TurnPlan? free = null;
+        var kept = ImmutableArray<(int Id, TurnChallenge Challenge)>.Empty;
+
+        foreach (var challenge in challenges)
+        {
+            var plan = await search(TurnChallenge.Together([.. kept.Select(known => known.Challenge), challenge.Challenge])).ConfigureAwait(false);
+
+            if (!plan.KeepsChallenge)
+            {
+                free = plan;
+
+                continue;
+            }
+
+            if (best is not null && !double.IsPositiveInfinity(challenge.Challenge.MostLoss) && best.Score - plan.Score > challenge.Challenge.MostLoss * Math.Max(0, best.Score - best.Standing))
+                continue;
+
+            best = plan;
+            kept = kept.Add(challenge);
+        }
+
+        return (best ?? free!, kept);
     }
 
     /// <summary>Gets the challenge a turn plays for as the server last told of it, before each plan of the turn (D497).</summary>
@@ -242,12 +325,6 @@ public static class FightPlay
     internal static bool Tames(FightRole role, long playing, long character)
     {
         return role is not FightRole.Follows && playing == character;
-    }
-
-    private static ChallengePlay PlayOf(BotContext context)
-    {
-        // As the bonus (D438): only a fight its activity has the AI play, so none with the host's Fights:Alone.
-        return context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } ? activity.Challenges : ChallengePlay.None;
     }
 
     private static FightEnd? Ended(BotContext context, FightState? fight, HashSet<int> challenged)
@@ -431,7 +508,7 @@ public static class FightPlay
         };
     }
 
-    private static async Task PlayTurnAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, Dictionary<int, int> unanswered, (int Id, TurnChallenge Challenge)? challenge, HashSet<int> left, Taming taming, CancellationToken cancellationToken)
+    private static async Task PlayTurnAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, Dictionary<int, int> unanswered, ImmutableArray<(int Id, TurnChallenge Challenge)> challenges, HashSet<int> left, Taming taming, CancellationToken cancellationToken)
     {
         // The character's turn, or a summon's it controls.
         var self = context.State.Fight?.PlayingId ?? context.State.Key.CharacterId;
@@ -442,8 +519,9 @@ public static class FightPlay
         (int ActionPoints, int MovementPoints)? turnPoints = context.State.Fight?.Fighters.GetValueOrDefault(self) is { } own ? (own.ActionPoints, own.MovementPoints) : null;
         ImmutableArray<int>? turnStates = null;
 
-        if (challenge is { } turn)
-            challenge = (turn.Id, turn.Challenge with { StartCell = context.State.Fight?.Fighters.GetValueOrDefault(self)?.Cell });
+        var startCell = context.State.Fight?.Fighters.GetValueOrDefault(self)?.Cell;
+
+        challenges = [.. challenges.Select(challenge => (challenge.Id, challenge.Challenge with { StartCell = startCell }))];
 
         for (; acted < MostActionsATurn; acted++)
         {
@@ -460,8 +538,14 @@ public static class FightPlay
             turnStates ??= imagined.Fight.Actor.States;
             imagined = (imagined.Fight, imagined.Knowledge with { TurnStates = turnStates.Value });
 
-            if (challenge is { } going)
-                challenge = Refreshed(going, context.State.Fight, tables.Challenges, self);
+            if (!challenges.IsEmpty)
+            {
+                var levels = imagined.Knowledge.SpellsOf(self);
+
+                challenges = [.. challenges.Select(challenge => Refreshed(challenge, context.State.Fight, tables.Challenges, self))
+                    .OfType<(int Id, TurnChallenge Challenge)>()
+                    .Select(challenge => (challenge.Id, challenge.Challenge.Refusing(levels, tables.Spells)))];
+            }
 
             // The owner's choice (D533): the main tames a wild mount first, and spares the mounts while one may still be tamed.
             var tamed = TamingOf(context, tactics, tables, imagined, self, taming);
@@ -474,10 +558,9 @@ public static class FightPlay
             var first = !tamed.Plan.Actions.IsEmpty ? tamed.Plan : souled;
 
             var asked = imagined;
-            var keeping = challenge?.Challenge;
-            var plan = !first.Actions.IsEmpty
-                ? new TurnPlan(first.Actions, 0, 0, 0, TimeSpan.Zero) { KeepsChallenge = KeepsChallenge(first, asked.Fight, keeping) }
-                : await searches.RunAsync(() => tactics.Plan(asked.Fight, asked.Knowledge, weights, TurnSearchLimits.Default, refused, keeping), cancellationToken).ConfigureAwait(false);
+            var (plan, kept) = !first.Actions.IsEmpty
+                ? (new TurnPlan(first.Actions, 0, 0, 0, TimeSpan.Zero), challenges.RemoveAll(challenge => !KeepsChallenge(first, asked.Fight, challenge.Challenge)))
+                : await PlanAsync(keeping => searches.RunAsync(() => tactics.Plan(asked.Fight, asked.Knowledge, weights, TurnSearchLimits.Default, refused, keeping), cancellationToken), challenges).ConfigureAwait(false);
 
             if (!tamed.Plan.Actions.IsEmpty)
                 FightLog.Taming(context.Log, self, tamed.Plan.Actions[^1].Cell);
@@ -488,16 +571,13 @@ public static class FightPlay
 
             // A turn that breaks a challenge of the turns loses it: it is left for the fight. One the turn kept so far is kept
             // to its end, whatever is left of it to gain.
-            if (challenge is { } played && !plan.KeepsChallenge)
+            foreach (var (id, _) in challenges.Where(challenge => !kept.Any(held => held.Id == challenge.Id)))
             {
-                left.Add(played.Id);
-                FightLog.ChallengeLeft(context.Log, self, played.Id);
-                challenge = null;
+                left.Add(id);
+                FightLog.ChallengeLeft(context.Log, self, id);
             }
-            else if (challenge is { } kept)
-            {
-                challenge = (kept.Id, kept.Challenge.KeptThisTurn());
-            }
+
+            challenges = [.. kept.Select(challenge => (challenge.Id, challenge.Challenge.KeptThisTurn()))];
 
             if (plan.IsEmpty)
                 break;
@@ -597,11 +677,11 @@ public static class FightPlay
         return tactics.Taming(imagined.Fight, imagined.Knowledge, _soulSpells, new HashSet<long> { self });
     }
 
-    private static bool KeepsChallenge(TamingPlan taming, ImaginedFight fight, TurnChallenge? challenge)
+    private static bool KeepsChallenge(TamingPlan taming, ImaginedFight fight, TurnChallenge challenge)
     {
         // A lone cast the challenge allows keeps it; a walk is not weighed against it, so the challenge is left rather than
         // taken for kept and paid for the rest of the turn.
-        return challenge is null || (taming.Actions is [{ Kind: TacticActionKind.Cast } cast] && challenge.AllowsCast(fight, cast.SpellId));
+        return taming.Actions is [{ Kind: TacticActionKind.Cast } cast] && challenge.AllowsCast(fight, cast.SpellId);
     }
 
     private static async Task<bool> WalkAsync(BotContext context, FightTactics tactics, ImaginedFight fight, int cell, CancellationToken cancellationToken)

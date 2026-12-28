@@ -75,6 +75,18 @@ public abstract class BotActivity
     /// <remarks>None by default: the AI plays as before.</remarks>
     public virtual ChallengePlay Challenges => ChallengePlay.None;
 
+    /// <summary>Gets whether the AI plays for an achievement of a dungeon's boss in the fights it plays (D633).</summary>
+    /// <param name="challengeId">The achievement's challenge, by its id in the client's table.</param>
+    /// <returns>Whether it does; no by default.</returns>
+    public virtual bool PlaysAchievement(int challengeId)
+    {
+        return false;
+    }
+
+    /// <summary>Gets whether the AI strikes the enemies' summons only when nothing else is in reach (D634).</summary>
+    /// <remarks>No by default: it strikes them as any enemy.</remarks>
+    public virtual bool IgnoresSummons => false;
+
     /// <summary>Gets the families of the wild mounts the character tames in the fights the AI plays, by their race's id (D533).</summary>
     /// <remarks>None by default: the AI tames none.</remarks>
     public virtual IReadOnlyList<int> MountRaces => [];

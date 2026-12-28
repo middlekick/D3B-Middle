@@ -156,7 +156,7 @@
     <value>Mazmorras</value>
   </data>
   <data name="DungeonsHelp" xml:space="preserve">
-    <value>Se hacen por turnos en este orden, con el llavero o una llave que se lleve encima; una mazmorra en la que el personaje no puede entrar pierde su turno.</value>
+    <value>Se hacen por turnos en este orden, con el llavero o una llave que se lleve encima; una mazmorra en la que el personaje no puede entrar pierde su turno. Con una sola mazmorra en la lista, se repite en bucle.</value>
   </data>
   <data name="Runs" xml:space="preserve">
     <value>Ejecuciones</value>
@@ -166,6 +166,12 @@
   </data>
   <data name="RunsHelp" xml:space="preserve">
     <value>Cuántas mazmorras terminar antes de que la actividad acabe; 0 continúa hasta que no se pueda entrar en ninguna de la lista.</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Hacer los logros</value>
+  </data>
+  <data name="AchievementsHelp" xml:space="preserve">
+    <value>En el combate del jefe, la IA busca los logros que el juego muestra con los retos (Statue, Premier, Zombie, Blitzkrieg…), aunque ralenticen el combate, y ya no una vez conseguidos. Los deja si el personaje tiene poca vida, si el combate no avanza o si se considera arriesgado. Solo, Dúo y los límites de turnos dependen del equipo que lleves; los enigmas propios de un solo jefe no se juegan.</value>
   </data>
   <data name="SectionCare" xml:space="preserve">
     <value>Cuidados</value>

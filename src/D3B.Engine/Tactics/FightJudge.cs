@@ -14,7 +14,7 @@ namespace D3B.Engine.Tactics;
 /// Every term is in life, through the effects and never per class (D192, D201):
 /// </para>
 /// <list type="bullet">
-/// <item><description>An ally's life, shields counted, worth less as it grows: a point healed on a fighter at a quarter of its
+/// <item><description>An ally's life, a shield counted for the blows it takes (D636), worth less as it grows: a point healed on a fighter at a quarter of its
 /// life is worth twice one at its most, so that the AI heals who needs it, and above <see cref="TacticWeights.Comfort"/> of
 /// its most life a quarter of that, so that it never trades damage for a heal it hardly needs (D407); its being alive, half its
 /// most life; the fighter playing's counted <see cref="TacticWeights.Survival"/> times; and what the side's own casts took
@@ -58,6 +58,10 @@ namespace D3B.Engine.Tactics;
 public sealed class FightJudge
 {
     private const double AliveShare = 0.5;
+
+    // What a point of a shield no blow took is worth of a point of life (D636): the shield is gone within a round or two. Enough
+    // for one to be set with the AP nothing else wants.
+    private const double UnstruckShield = 0.1;
     private const double KillTurns = 1.5;
 
     // Measured (9f3): every bomb's combo rose a level, 20, as its summoner's turn began, from Combo I to Combo XV at most.
@@ -230,7 +234,7 @@ public sealed class FightJudge
                 continue;
 
             worth += fighter.Team == _team
-                ? AllyWorth(fighter, Effective(fighter), Weight(fighter))
+                ? AllyWorth(fighter, Held(fighter, 0), Weight(fighter))
                 : -Cost(fighter, _tables.IndexOf(fighter), Effective(fighter));
         }
 
@@ -358,7 +362,7 @@ public sealed class FightJudge
 
             if (fighter.Team == _team)
             {
-                worth += AllyWorth(fighter, Effective(fighter), Weight(fighter));
+                worth += AllyWorth(fighter, Held(fighter, 0), Weight(fighter));
 
                 if (threatened && fighter.Id != _actorId && fighter.IsSummon)
                 {
@@ -389,11 +393,9 @@ public sealed class FightJudge
             if (!ally.IsAlive || ally.Team != _team || feared[index] <= 0)
                 continue;
 
-            var effective = Effective(ally);
-            var lost = Math.Min(feared[index], effective);
-            var loss = Weight(ally) * (LifeWorth(effective, ally.MaxLife) - LifeWorth(effective - lost, ally.MaxLife));
+            var loss = Weight(ally) * (LifeWorth(Held(ally, 0), ally.MaxLife) - LifeWorth(Held(ally, feared[index]), ally.MaxLife));
 
-            if (feared[index] >= effective)
+            if (feared[index] >= Effective(ally))
                 loss += Alive(ally, _tables.IndexOf(ally), Weight(ally));
 
             worth -= _weights.Threat * loss;
@@ -426,7 +428,16 @@ public sealed class FightJudge
         var hardest = known < 0 ? 0 : _tables.Hardest[known];
         var share = _tables.HardestOfAll > 0 ? hardest / _tables.HardestOfAll : 1;
 
-        return ((0.6 + (0.4 * share)) * life) + (KillTurns * hardest) + (0.1 * enemy.MaxLife);
+        return (enemy.IsSummon ? _weights.EnemySummons : 1) * (((0.6 + (0.4 * share)) * life) + (KillTurns * hardest) + (0.1 * enemy.MaxLife));
+    }
+
+    private static double Held(Combatant ally, double struck)
+    {
+        // A shield is worth the blows it takes: what is left of it is not life. The owner's report (D636): at its most life, an
+        // enemy out of reach, a Bellaphone of fire set its air spell's shield turn after turn rather than strike.
+        var shield = Math.Max(0, ally.Characteristic(FightCharacteristic.Shield));
+
+        return struck >= shield ? Math.Max(0, ally.Life - (struck - shield)) : ally.Life + (UnstruckShield * (shield - struck));
     }
 
     private double AllyWorth(Combatant ally, double life, double weight)

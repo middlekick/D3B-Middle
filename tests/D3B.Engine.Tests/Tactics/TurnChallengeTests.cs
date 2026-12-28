@@ -43,8 +43,11 @@ public sealed class TurnChallengeTests
     }
 
     [Theory]
-    [InlineData("CC=e0,m1,gk,d")]
-    [InlineData("SD!hc0,e-1")]
+    [InlineData("SW<3,0")]
+    [InlineData("Sa=0,hc0")]
+    [InlineData("ST<20")]
+    [InlineData("CK#,1")]
+    [InlineData("Ta=0,77,1&Tb=0,1")]
     [InlineData("Ma=1")]
     [InlineData("")]
     [InlineData(null)]
@@ -188,5 +191,87 @@ public sealed class TurnChallengeTests
         var dead = fight.With(fight.Actor with { IsAlive = false });
 
         Assert.True(new TurnChallenge { Movement = TurnMovement.OnePoint, End = TurnEnd.BesideAnAlly }.IsKept(dead, knowledge));
+    }
+
+    [Theory]
+    [InlineData("TM=1,0", ChallengeDifficulty.Easy)]
+    [InlineData("CK#799,1", ChallengeDifficulty.Easy)]
+    [InlineData("SO=hc0,e1,d", ChallengeDifficulty.Medium)]
+    [InlineData("TD<1,hc0,k1", ChallengeDifficulty.Medium)]
+    [InlineData(TurnChallenge.ByTheWeapon, ChallengeDifficulty.Hard)]
+    [InlineData("SW<1,1", ChallengeDifficulty.Hard)]
+    public void EachCriterionHasItsDifficulty(string completion, ChallengeDifficulty difficulty)
+    {
+        Assert.Equal(difficulty, TurnChallenge.Of(completion, 100)?.Difficulty);
+    }
+
+    [Fact]
+    public void ABosssAchievementNamesItsMonsterAndTheEffectsNeverCast()
+    {
+        Assert.Equal((ChallengeKills.TargetFirst, 799), (TurnChallenge.Of("CK#799,1", 0)!.Kills, TurnChallenge.Of("CK#799,1", 0)!.TargetMonsterId));
+        Assert.Equal((ChallengeKills.TargetLast, 799), (TurnChallenge.Of("Ck#799,1", 0)!.Kills, TurnChallenge.Of("Ck#799,1", 0)!.TargetMonsterId));
+        Assert.Equal([77, 127], TurnChallenge.Of("Ta=0,77,1&Ta=0,127,1", 0)!.ForbiddenEffects);
+    }
+
+    [Fact]
+    public void EconomeCastsNoSpellTwiceInTheFight()
+    {
+        var (fight, _) = Standing(3);
+        var saver = TurnChallenge.Of("SAg0", 100)!;
+        var cast = fight with { History = fight.History.Cast(Spell, null, fight.Round - 1) };
+
+        Assert.True(saver.AllowsCast(fight, Spell));
+        Assert.False(saver.AllowsCast(cast, Spell));
+        Assert.True(saver.AllowsCast(cast, Spell + 1));
+        Assert.Null(saver.Cast(cast, cast, [], Spell));
+    }
+
+    [Fact]
+    public void BlitzkriegLeavesNoEnemyHurt()
+    {
+        var hurt = Enemy(-1, Off(4, 0)) with { Life = 50, MaxLife = 100 };
+        var (whole, knowledge) = Standing(3, hurt with { Life = 100 });
+        var blitz = TurnChallenge.Of("SW<1,1", 100)!;
+
+        Assert.True(blitz.IsKept(whole, knowledge));
+        Assert.False(blitz.IsKept(whole.With(hurt), knowledge));
+        Assert.True(blitz.IsKept(whole.With(hurt with { Life = 0, IsAlive = false }), knowledge));
+    }
+
+    [Fact]
+    public void ATurnThatKilledOwesWhatItsChallengeAsks()
+    {
+        var (fight, knowledge) = Standing(3, Enemy(-1, Off(4, 0)));
+        var two = TurnChallenge.Of("TK~2,e0,e1,te", 100)!;
+        var all = TurnChallenge.Of("TK~a,e0,e1,gt", 100)!;
+        var conqueror = TurnChallenge.Of("TD<1,hc0,k1", 100)!;
+        var none = fight.With(fight.Find(-1)! with { Life = 0, IsAlive = false });
+
+        // No kill, nothing owed.
+        Assert.True(two.IsKept(fight, knowledge) && all.IsKept(fight, knowledge) && conqueror.IsKept(fight, knowledge));
+
+        Assert.False((two with { KilledOn = [10] }).IsKept(fight, knowledge));
+        Assert.True((two with { KilledOn = [10, 11] }).IsKept(fight, knowledge));
+        Assert.False((all with { KilledOn = [10] }).IsKept(fight, knowledge));
+        Assert.True((all with { KilledOn = [10] }).IsKept(none, knowledge));
+        Assert.False((conqueror with { KilledOn = [10] }).IsKept(fight, knowledge));
+        Assert.True((conqueror with { KilledOn = [10, Middle] }).IsKept(fight, knowledge));
+    }
+
+    [Fact]
+    public void SeveralChallengesAreKeptTogetherAtThePriceOfTheirBonuses()
+    {
+        var zombie = TurnChallenge.Of("TM=1,0", 60)!;
+        var versatile = TurnChallenge.Of("SAt0", 40)!;
+        var together = TurnChallenge.Together([zombie, versatile]);
+        var (fight, knowledge) = Standing(2);
+        var cast = fight with { History = fight.History.Cast(Spell, null, fight.Round) };
+
+        // As one challenge of 100 %.
+        Assert.Equal(0.375, together.MostLoss, 6);
+        Assert.False(together.AllowsCast(cast, Spell));
+        Assert.True(together.IsKept(fight, knowledge));
+        Assert.False(together.IsKept(fight.With(fight.Actor with { MovementPoints = 3 }), knowledge));
+        Assert.Equal(double.PositiveInfinity, TurnChallenge.Together([zombie, versatile.KeptThisTurn()]).MostLoss);
     }
 }

@@ -3590,6 +3590,9 @@
   <data name="SessionDeaths" xml:space="preserve">
     <value>Deaths {0:N0}</value>
   </data>
+  <data name="SessionFightTime" xml:space="preserve">
+    <value>Average fight {0}:{1:00}</value>
+  </data>
   <data name="SessionExperience" xml:space="preserve">
     <value>Experience</value>
   </data>

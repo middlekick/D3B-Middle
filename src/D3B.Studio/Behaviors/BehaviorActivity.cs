@@ -92,6 +92,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override ChallengePlay Challenges => _visit?.Current?.Challenges ?? ChallengePlay.None;
 
     /// <inheritdoc/>
+    public override bool IgnoresSummons => _visit?.Current?.IgnoresSummons ?? false;
+
+    /// <inheritdoc/>
     public override IReadOnlyList<int> MountRaces => _visit?.Current?.MountRaces ?? [];
 
     /// <inheritdoc/>
@@ -289,6 +292,12 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
         return _visit?.Current?.OnInterrupted(reason) ?? InterruptionResponse.Resume;
+    }
+
+    /// <inheritdoc/>
+    public override bool PlaysAchievement(int challengeId)
+    {
+        return _visit?.Current?.PlaysAchievement(challengeId) ?? false;
     }
 
     /// <inheritdoc/>

@@ -28,6 +28,7 @@ public sealed class DungeonsModule : IModule
         settings.Section(DungeonTexts.Text("SectionWhat"));
         settings.Dungeons(s => s.Dungeons, DungeonTexts.Text("Dungeons")).Help(DungeonTexts.Text("DungeonsHelp"));
         settings.Number(s => s.Runs, DungeonTexts.Text("Runs"), 0, 1_000).Unit(DungeonTexts.Text("RunsUnit")).Help(DungeonTexts.Text("RunsHelp"));
+        settings.Flag(s => s.Achievements, DungeonTexts.Text("Achievements")).Help(DungeonTexts.Text("AchievementsHelp"));
 
         settings.Section(DungeonTexts.Text("SectionBank"));
         settings.Flag(s => s.GoOnFull, DungeonTexts.Text("GoOnFull")).Help(DungeonTexts.Text("GoOnFullHelp"));
@@ -39,6 +40,7 @@ public sealed class DungeonsModule : IModule
             .Help(FightTexts.Text("ChallengeRewardHelp"));
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}"))
             .Help(FightTexts.Text("ChallengesHelp"));
+        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
         settings.Flag(s => s.Mule, DungeonTexts.Text("Mule")).Help(DungeonTexts.Text("MuleHelp"));
         settings.Flag(s => s.UseZaaps, DungeonTexts.Text("UseZaaps")).Help(DungeonTexts.Text("UseZaapsHelp")).Advanced();
         settings.Flag(s => s.RestartAfterFailure, DungeonTexts.Text("RestartAfterFailure")).Help(DungeonTexts.Text("RestartAfterFailureHelp")).Advanced();

@@ -14,4 +14,10 @@ public enum ChallengeStrikes
 
     /// <summary>None but the enemy struck last while it lives: Focus.</summary>
     OneAtATime,
+
+    /// <summary>None but the target, and none once it is dead until the server names the next: Imprévisible (D633).</summary>
+    DesignatedOnly,
+
+    /// <summary>None another ally struck: Duel (D633).</summary>
+    NotAnAllys,
 }

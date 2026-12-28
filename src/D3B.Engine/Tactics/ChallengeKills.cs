@@ -20,4 +20,22 @@ public enum ChallengeKills
 
     /// <summary>The highest level of the enemies alive first: Ordonné.</summary>
     HighestLevelFirst,
+
+    /// <summary>None but an enemy beside a wall, a hole or the map's edge: J'en ai fait un pin's (D633).</summary>
+    BesideAnObstacle,
+
+    /// <summary>None unless another ally stands behind the enemy, as far as the fighter playing stands before it: Miroir (D633).</summary>
+    BeforeAnAlly,
+
+    /// <summary>None unless no ally is of a lower level than the fighter playing: Les petits d'abord (D633).</summary>
+    ByTheLowestLevel,
+
+    /// <summary>Those the weapon's blow kills alone: Barbare (D633).</summary>
+    ByTheWeapon,
+
+    /// <summary>None by a cast's own blows, those of poisons, pushes, marks and summons left: Mains propres (D633).</summary>
+    ByNoBlow,
+
+    /// <summary>As many as leave one for each ally that killed none yet: Partage (D633).</summary>
+    LeavingAlliesTheirs,
 }

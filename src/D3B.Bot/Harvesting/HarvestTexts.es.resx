@@ -522,13 +522,19 @@
     <value>Desafíos</value>
   </data>
   <data name="ChallengesHelp" xml:space="preserve">
-    <value>Los desafíos que la IA intenta superar. Fáciles: los que solo piden cosas de su propio turno (sus PM, sus hechizos, la celda donde termina). Abandona uno cuando el combate se considera arriesgado, o cuando mantenerlo costaría más de lo que da su bonificación; en grupo, cuenta la elección del líder.</value>
+    <value>Los desafíos que la IA intenta superar. Fáciles: los que solo piden cosas de su propio turno (sus PM, sus hechizos, la celda donde termina). Abandona uno cuando el combate se considera arriesgado, o cuando mantenerlo costaría más de lo que da su bonificación; en grupo, cuenta la elección del líder. Intermedios añade los que dependen de dónde muere el enemigo o de lo que hicieron los aliados (como Duel o Conquérant); Difíciles añade los más exigentes (como Barbare, Blitzkrieg, Doume o Économe). Los retos de un mismo combate se juegan juntos cuando son compatibles.</value>
   </data>
   <data name="ChallengesNone" xml:space="preserve">
     <value>Ninguno</value>
   </data>
   <data name="ChallengesEasy" xml:space="preserve">
     <value>Fáciles</value>
+  </data>
+  <data name="ChallengesMedium" xml:space="preserve">
+    <value>Intermedios</value>
+  </data>
+  <data name="ChallengesHard" xml:space="preserve">
+    <value>Difíciles</value>
   </data>
   <data name="AiFights" xml:space="preserve">
     <value>La IA combate</value>

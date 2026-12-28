@@ -156,7 +156,7 @@
     <value>Donjons</value>
   </data>
   <data name="DungeonsHelp" xml:space="preserve">
-    <value>Faits à tour de rôle dans cet ordre, avec le trousseau ou une clef portée ; un donjon que le perso ne peut pas ouvrir passe son tour.</value>
+    <value>Faits à tour de rôle dans cet ordre, avec le trousseau ou une clef portée ; un donjon que le perso ne peut pas ouvrir passe son tour. Avec un seul donjon dans la liste, il est refait en boucle.</value>
   </data>
   <data name="Runs" xml:space="preserve">
     <value>Passages</value>
@@ -166,6 +166,12 @@
   </data>
   <data name="RunsHelp" xml:space="preserve">
     <value>Combien de donjons finir avant que l'activité s'arrête ; 0 continue tant qu'un donjon de la liste peut être ouvert.</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Faire les succès</value>
+  </data>
+  <data name="AchievementsHelp" xml:space="preserve">
+    <value>Au combat du boss, l'IA vise les succès que le jeu affiche avec les challenges (Statue, Premier, Zombie, Blitzkrieg…), même s'ils ralentissent le combat, et plus une fois réussis. Elle les lâche si le perso a peu de vie, si le combat n'avance plus ou s'il est jugé risqué. Solo, Duo et les limites de tours dépendent de l'équipe que tu amènes ; les énigmes propres à un seul boss ne sont pas gérées.</value>
   </data>
   <data name="SectionCare" xml:space="preserve">
     <value>Soins</value>

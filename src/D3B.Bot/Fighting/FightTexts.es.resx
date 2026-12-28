@@ -222,13 +222,25 @@
     <value>Desafíos</value>
   </data>
   <data name="ChallengesHelp" xml:space="preserve">
-    <value>Los desafíos que la IA intenta superar. Fáciles: los que solo piden cosas de su propio turno (sus PM, sus hechizos, la celda en la que termina). Abandona uno cuando el combate se considera arriesgado, o cuando mantenerlo costaría más de lo que da su bonus; en grupo, cuenta la elección del líder.</value>
+    <value>Los desafíos que la IA intenta superar. Fáciles: los que solo piden cosas de su propio turno (sus PM, sus hechizos, la celda en la que termina). Abandona uno cuando el combate se considera arriesgado, o cuando mantenerlo costaría más de lo que da su bonus; en grupo, cuenta la elección del líder. Intermedios añade los que dependen de dónde muere el enemigo o de lo que hicieron los aliados (como Duel o Conquérant); Difíciles añade los más exigentes (como Barbare, Blitzkrieg, Doume o Économe). Los retos de un mismo combate se juegan juntos cuando son compatibles.</value>
   </data>
   <data name="ChallengesNone" xml:space="preserve">
     <value>Ninguno</value>
   </data>
   <data name="ChallengesEasy" xml:space="preserve">
     <value>Fáciles</value>
+  </data>
+  <data name="ChallengesMedium" xml:space="preserve">
+    <value>Intermedios</value>
+  </data>
+  <data name="ChallengesHard" xml:space="preserve">
+    <value>Difíciles</value>
+  </data>
+  <data name="IgnoreSummons" xml:space="preserve">
+    <value>Ignorar las invocaciones enemigas</value>
+  </data>
+  <data name="IgnoreSummonsHelp" xml:space="preserve">
+    <value>La IA solo golpea una invocación si no hay nada más a su alcance o si es peligrosa: una invocación muere con su invocador, así que los combates acaban antes. Desmárcalo contra un monstruo invencible mientras vivan sus invocaciones.</value>
   </data>
   <data name="AfterLostFight" xml:space="preserve">
     <value>Tras un combate perdido</value>

@@ -45,16 +45,18 @@ public sealed class FollowActivityTests
         Assert.Equal(ChallengeReward.Client, follow.ChallengeReward);
         Assert.Equal(ChallengePlay.None, follow.Challenges);
 
-        var leading = master.StartActivity(new RewardActivity { Reward = ChallengeReward.Drop, Play = ChallengePlay.Easy });
+        var leading = master.StartActivity(new RewardActivity { Reward = ChallengeReward.Drop, Play = ChallengePlay.Easy, Bosses = true });
 
         Assert.Equal(ChallengeReward.Drop, follow.ChallengeReward);
         Assert.Equal(ChallengePlay.Easy, follow.Challenges);
+        Assert.True(follow.IgnoresSummons && follow.PlaysAchievement(118));
 
         leading.Stop();
         await leading.Completion;
 
         Assert.Equal(ChallengeReward.Client, follow.ChallengeReward);
         Assert.Equal(ChallengePlay.None, follow.Challenges);
+        Assert.False(follow.IgnoresSummons || follow.PlaysAchievement(118));
     }
 
     [Fact]

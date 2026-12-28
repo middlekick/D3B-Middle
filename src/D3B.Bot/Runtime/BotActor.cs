@@ -568,10 +568,13 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
         if (before.Fight?.End is null && state.Fight?.End is { } end)
         {
+            // A fight under way as the bot came has no beginning of its own: the last one's is not its.
+            var lasted = _lastEndedFight != _fightsBegun && FightBeganAt is { } began ? Time.GetUtcNow() - began : (TimeSpan?)null;
+
             _lastFightEnd = end;
             Volatile.Write(ref _lastEndedFight, Volatile.Read(ref _fightsBegun));
             Journal.Add(new FightEndEntry(Time.GetUtcNow(), end.Outcome, end.Experience, end.Kamas, end.Items.Values.Sum()));
-            _activity?.Count(end, state.Fight.Fighters.GetValueOrDefault(Key.CharacterId) is { IsAlive: false });
+            _activity?.Count(end, state.Fight.Fighters.GetValueOrDefault(Key.CharacterId) is { IsAlive: false }, lasted);
         }
 
         if (side is RelayDirection.FromServer && message is PartyInvitationEvent)

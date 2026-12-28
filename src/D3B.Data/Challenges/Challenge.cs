@@ -39,6 +39,10 @@ public readonly struct Challenge
     /// <summary>Gets how many challenges it excludes.</summary>
     public int IncompatibleCount { get; }
 
+    /// <summary>Gets whether winning it gives an achievement of a dungeon's boss, not a bonus (D633).</summary>
+    /// <remarks>Measured on two bosses: the server adds them by itself as the fight starts, beside the fight's own, with a bonus of 0.</remarks>
+    public bool IsAchievement => CategoryId is 3 or 17;
+
     /// <summary>Initializes a new instance of the <see cref="Challenge"/> struct.</summary>
     /// <param name="id">The client's identifier.</param>
     /// <param name="nameId">The text naming it.</param>

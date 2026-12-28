@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using D3B.Data.Effects;
 using D3B.Data.Monsters;
 using D3B.Data.Spells;
+using D3B.Engine.Effects;
 using D3B.Engine.Maps;
 using D3B.Engine.Tactics;
 using static D3B.Engine.Tests.Fights.TestFights;
@@ -225,5 +226,60 @@ public sealed class ChallengeTacticsTests
 
         Assert.Contains(plan.Actions, action => action.Kind is TacticActionKind.Cast && action.Cell == weak.Cell);
         Assert.False(plan.KeepsChallenge);
+    }
+
+    [Fact]
+    public void AnEnemysSummonIsLeftForAnotherEnemyWhenTheProfileAsks()
+    {
+        // The summon, nearly dead and as hurtful, is the better blow; told to leave it, the AI strikes the other (D634).
+        var (fight, knowledge) = Fight(Off(3, 0), 0, Blow);
+        var summon = Enemy(-2, Off(0, 3)) with { Life = 40, MaxLife = 40, ActionPoints = 3, MovementPoints = 0, SummonerId = -1 };
+
+        fight = fight with { Fighters = [.. fight.Fighters, summon] };
+        knowledge = knowledge.With(summon.Id, []);
+
+        int[] Struck(TacticWeights weights, ImaginedFight on)
+        {
+            return [.. _tactics.Plan(on, knowledge, weights, _limits).Actions.Where(action => action.Kind is TacticActionKind.Cast).Select(action => action.Cell).Distinct()];
+        }
+
+        var leaving = TacticWeights.Default with { EnemySummons = 0.1 };
+
+        Assert.Equal([summon.Cell], Struck(TacticWeights.Default, fight));
+        Assert.Equal([Off(3, 0)], Struck(leaving, fight));
+
+        // With nothing else in reach, it is struck.
+        Assert.Equal([summon.Cell], Struck(leaving, fight.With(fight.Find(-1)! with { Cell = Off(9, 0) })));
+    }
+
+    [Fact]
+    public void ASpellWithAnEffectTheAchievementForbidsIsRefused()
+    {
+        var levels = new[] { Level(_tactics.Blows.Spells, Blow) };
+
+        Assert.Equal([Blow], (new TurnChallenge { ForbiddenEffects = [EarthEffect] }).Refusing(levels, _tactics.Blows.Spells).ForbiddenSpells);
+        Assert.Empty((new TurnChallenge { ForbiddenEffects = [77] }).Refusing(levels, _tactics.Blows.Spells).ForbiddenSpells);
+    }
+
+    [Fact]
+    public void AShieldIsWorthTheBlowsItTakes()
+    {
+        // The owner's report (D636): with the enemy out of reach, a shield was worth as much as life won for good.
+        double Gain(int enemyCell)
+        {
+            var (fight, knowledge) = Fight(enemyCell, 0, Blow);
+
+            knowledge = knowledge.With(-1, [Level(_tactics.Blows.Spells, Blow)]);
+
+            var judge = _tactics.JudgeOf(fight, knowledge, TacticWeights.Default);
+            var shielded = fight.With(fight.Actor with { Characteristics = fight.Actor.Characteristics.SetItem(FightCharacteristic.Shield, 20) });
+
+            return judge.Judge(shielded) - judge.Judge(fight);
+        }
+
+        var (near, far) = (Gain(Off(3, 0)), Gain(Off(9, 0)));
+
+        Assert.True(far > 0);
+        Assert.True(near > 5 * far, $"{near} against {far}");
     }
 }

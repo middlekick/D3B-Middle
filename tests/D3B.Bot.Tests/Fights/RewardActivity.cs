@@ -25,7 +25,12 @@ internal sealed class RewardActivity : BotActivity
     /// <summary>Gets or sets whether the character fights as a mule (D579).</summary>
     public bool Mule { get; init; }
 
+    /// <summary>Gets or sets whether the profile leaves the enemies' summons and plays for the achievements (D633, D634).</summary>
+    public bool Bosses { get; init; }
+
     public override bool FightsItsFights => Fights;
+
+    public override bool IgnoresSummons => Bosses;
 
     public override ChallengeReward ChallengeReward => Reward;
 
@@ -36,6 +41,11 @@ internal sealed class RewardActivity : BotActivity
     public override bool CapturesSouls => Souls;
 
     public override bool FightsAsMule => Mule;
+
+    public override bool PlaysAchievement(int challengeId)
+    {
+        return Bosses;
+    }
 
     public override async Task<bool> StepAsync(BotContext context, CancellationToken cancellationToken)
     {

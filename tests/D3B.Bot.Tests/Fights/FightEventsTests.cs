@@ -956,4 +956,24 @@ public sealed class FightEventsTests
         Assert.Equal((4, 140, 100), (self.ActionPoints, self.Characteristics[15], self.Characteristics[107]));
         Assert.Equal(3, self.Characteristics[23]);
     }
+
+    [Fact]
+    public void WhoStruckAndKilledAndWhereTheEnemyDiedAreHeldTheCellsForTheTurnAlone()
+    {
+        // Duel, Partage and Conquérant (D633).
+        var at = Playing().Fight!.Fighters[Monster].Cell!.Value;
+        var killed = Apply(
+            Playing(),
+            new GameActionFightEvent { ActionId = 99, SourceId = Self, LifeLost = new FightLifeLost { TargetId = Monster, Loss = 100_000, Element = 1 } },
+            new GameActionFightEvent { ActionId = 103, SourceId = Self, Death = new FightDeath { TargetId = Monster } });
+
+        Assert.Equal([(Monster, Self)], killed.Fight!.Strikes);
+        Assert.Equal([Self], killed.Fight.KillerIds);
+        Assert.Equal([at], killed.Fight.TurnKills);
+
+        var next = Apply(killed, new FightTurnEvent { FighterId = Self, Duration = 300, Round = 2 });
+
+        Assert.Empty(next.Fight!.TurnKills);
+        Assert.Equal([Self], next.Fight.KillerIds);
+    }
 }
