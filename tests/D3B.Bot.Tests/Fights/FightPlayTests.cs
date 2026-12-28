@@ -606,13 +606,13 @@ public sealed class FightPlayTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task AChallengeATurnLeftIsLeftForTheWholeFight()
+    public async Task AChallengeATurnLeftIsWeighedAgainAtTheNextWhileTheServerDoesNotSayItLost()
     {
-        // Zombie with no MP (D466): no turn uses exactly one, so the first leaves it, and the second plays for it no more.
+        // Zombie with no MP (D639): no turn uses exactly one, so each leaves it, once a turn.
         await ChallengedTurnAsync(TestPlay.ZombieChallenge, ChallengePlay.Easy, secondTurn: true);
         await LoggedAsync($"Bot {Self}: ends its turn after 2 actions");
 
-        Assert.Single(_play.Log.GetSnapshot(), record => record.Message.Contains($"leaves challenge {TestPlay.ZombieChallenge}", StringComparison.Ordinal));
+        Assert.Equal(2, _play.Log.GetSnapshot().Count(record => record.Message.Contains($"leaves challenge {TestPlay.ZombieChallenge}", StringComparison.Ordinal)));
     }
 
     [Fact]

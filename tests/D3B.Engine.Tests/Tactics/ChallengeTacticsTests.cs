@@ -151,6 +151,42 @@ public sealed class ChallengeTacticsTests
     }
 
     [Fact]
+    public void ThePriceIsAShareOfWhatTheTurnGainedFromItsStart()
+    {
+        // The end of a turn that gained much: the little left to gain no longer makes the challenge look dear (D639).
+        var (fight, knowledge) = Fight(Off(6, 0), 3, Blow);
+
+        var plan = _tactics.Plan(fight, knowledge, TacticWeights.Default, _limits, challenge: TurnChallenge.Of("Tm<1,0", 130)! with { TurnGain = 100_000 });
+
+        Assert.True(plan.KeepsChallenge);
+    }
+
+    [Theory]
+    [InlineData("TM=m,0&TT=0,0", 2)]
+    [InlineData("TM=1,0", 1)]
+    public void TheMovementPointsAChallengeAsksForAreSpentBeforeTheBlowThatEndsTheFight(string completion, int walked)
+    {
+        // The last enemy falls to one blow, already in reach: a walk planned after it would never be walked (D639).
+        var (fight, knowledge) = Fight(Off(3, 0), 2, Blow);
+        var last = fight with { Fighters = [fight.Actor, fight.Fighters[1] with { Life = 5 }] };
+
+        var plan = _tactics.Plan(last, knowledge, TacticWeights.Default, _limits, challenge: TurnChallenge.Of(completion, 100));
+
+        Assert.True(plan.KeepsChallenge);
+        Assert.Equal([TacticActionKind.Walk, TacticActionKind.Cast], plan.Actions.Select(action => action.Kind));
+        Assert.Equal(walked, Walked(plan.Actions));
+    }
+
+    [Fact]
+    public void NomadeIsNotKeptByAWalkATackleCuts()
+    {
+        // Two movement points beside an enemy: the tackle takes one, the walk the other, and the server says it lost (D639).
+        var (fight, knowledge) = Fight(Off(1, 0), 2);
+
+        Assert.False(_tactics.Plan(fight, knowledge, TacticWeights.Default, _limits, challenge: TurnChallenge.Of("TM=m,0&TT=0,0", 100)!.KeptThisTurn()).KeepsChallenge);
+    }
+
+    [Fact]
     public void StatueIsKeptWhenTheEnemyIsInReach()
     {
         var (fight, knowledge) = Fight(Off(3, 0), 3, Blow, Other);

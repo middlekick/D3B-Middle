@@ -7,7 +7,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Fights;
 
-/// <summary>The challenge a turn plays for: those its profile asks for, not yet decided nor left, never in a risky fight (D466, D633).</summary>
+/// <summary>The challenge a turn plays for: those its profile asks for, not yet decided, never in a risky fight once the character is low (D466, D633, D639).</summary>
 public sealed class FightChallengeOfTests
 {
     private const int Zombie = 1;
@@ -27,7 +27,6 @@ public sealed class FightChallengeOfTests
     private static readonly int[] _none = [];
     private static readonly string[] _completions = ["TM=1,0", "CK~1", "Ma=1", "SC=hc0,e,s", "SF=1", "TD>1,hc0,e1", "SO=hc0,e1,d", "CK#799,1", "SA=0", "TM=1,0", "CO=e0,m1,tk,n"];
     private static readonly string[] _activations = ["GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0"];
-    private static readonly HashSet<int> _noneLeft = [];
 
     private static readonly ChallengeCatalog _catalog = new(
         new Challenge[]
@@ -51,9 +50,9 @@ public sealed class FightChallengeOfTests
         return new FightChallenge(id, 100, [.. targets], succeeded);
     }
 
-    private static (int Id, TurnChallenge Challenge)? Of(FightState fight, ChallengePlay play = ChallengePlay.Easy, bool risky = false, IReadOnlySet<int>? left = null)
+    private static (int Id, TurnChallenge Challenge)? Of(FightState fight, ChallengePlay play = ChallengePlay.Easy, bool risky = false)
     {
-        var played = FightPlay.ChallengesOf(fight, _catalog, play, risky, left ?? _noneLeft, Self);
+        var played = FightPlay.ChallengesOf(fight, _catalog, play, risky, Self);
 
         return played.IsEmpty ? null : played[0];
     }
@@ -77,17 +76,36 @@ public sealed class FightChallengeOfTests
     }
 
     [Fact]
-    public void NoneIsPlayedForInARiskyFightOrWithAProfileThatPlaysForNone()
+    public void ARiskyFightPlaysForItsChallengesAtTheirPlainPriceUntilTheCharacterIsPressed()
     {
+        // Half the enemies' life is gone: the price doubles, but in a risky fight or one that presses the character.
+        var fight = Fight(Challenge(Zombie)) with
+        {
+            Fighters = ImmutableSortedDictionary<long, Fighter>.Empty
+                .Add(-5, new Fighter { Id = -5, Team = FightTeam.Defender, IsAlive = true, Life = 100, MaxLife = 100 })
+                .Add(-6, new Fighter { Id = -6, Team = FightTeam.Defender, IsAlive = false, Life = 100, MaxLife = 100 })
+                .Add(-7, new Fighter { Id = -7, Team = FightTeam.Defender, IsAlive = true, Life = 900, MaxLife = 900, SummonerId = -5 }),
+        };
+
+        double? Price(bool risky, bool pressed)
+        {
+            var played = FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Easy, risky, Self, pressed: pressed);
+
+            return played.IsEmpty ? null : Math.Round(played[0].Challenge.MostLoss, 6);
+        }
+
+        Assert.Equal(0.75, Price(risky: false, pressed: false));
+        Assert.Equal(0.375, Price(risky: true, pressed: false));
+        Assert.Equal(0.375, Price(risky: false, pressed: true));
+
         // The fight's safety first: a challenge never loses a fight.
-        Assert.Null(Of(Fight(Challenge(Zombie)), risky: true));
+        Assert.Null(Price(risky: true, pressed: true));
         Assert.Null(Of(Fight(Challenge(Zombie)), ChallengePlay.None));
     }
 
     [Fact]
-    public void AChallengeLeftDecidedOrUnknownIsNotPlayedFor()
+    public void AChallengeDecidedOrUnknownIsNotPlayedFor()
     {
-        Assert.Null(Of(Fight(Challenge(Zombie)), left: new HashSet<int> { Zombie }));
         Assert.Null(Of(Fight(Challenge(Zombie, succeeded: false))));
         Assert.Null(Of(Fight(Challenge(Zombie, succeeded: true))));
         Assert.Null(Of(Fight(Challenge(999))));
@@ -151,7 +169,7 @@ public sealed class FightChallengeOfTests
 
     private static int[] Ids(FightState fight, ChallengePlay play, bool risky = false, Func<int, bool>? achievements = null)
     {
-        return [.. FightPlay.ChallengesOf(fight, _catalog, play, risky, _noneLeft, Self, achievements).Select(challenge => challenge.Id)];
+        return [.. FightPlay.ChallengesOf(fight, _catalog, play, risky, Self, achievements).Select(challenge => challenge.Id)];
     }
 
     [Fact]
@@ -172,13 +190,13 @@ public sealed class FightChallengeOfTests
 
         int[] Chosen(params int[] chosen)
         {
-            return [.. FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, false, _noneLeft, Self, chosen: chosen).Select(challenge => challenge.Id)];
+            return [.. FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, false, Self, chosen: chosen).Select(challenge => challenge.Id)];
         }
 
         Assert.Empty(Chosen());
         Assert.Equal([Barbarian], Chosen(Barbarian));
         Assert.Equal([Zombie, Duel, BossZombie], Chosen(Duel, Zombie));
-        Assert.Empty(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, true, _noneLeft, Self, chosen: [Zombie]));
+        Assert.Empty(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Chosen, true, Self, pressed: true, chosen: [Zombie]));
 
         // What a profile offers: the fights' own the AI knows, neither a boss's version nor an achievement.
         Assert.Equal([Zombie, First, Barbarian, Elemental, Focus, Prudent, Duel, Sight], FightChallenges.Choosable(_catalog).Select(challenge => challenge.Id));
@@ -197,9 +215,9 @@ public sealed class FightChallengeOfTests
         Assert.Equal([BossFirst, Zombie], Ids(fight, ChallengePlay.Easy, achievements: _ => true));
         Assert.Equal([BossFirst], Ids(fight, ChallengePlay.None, achievements: _ => true));
 
-        var held = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, false, _noneLeft, Self, _ => true)).Challenge;
-        var pressed = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, false, _noneLeft, Self, _ => true, pressed: true)).Challenge;
-        var risky = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.Hard, true, _noneLeft, Self, _ => true)).Challenge;
+        var held = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, false, Self, _ => true)).Challenge;
+        var pressed = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, false, Self, _ => true, pressed: true)).Challenge;
+        var risky = Assert.Single(FightPlay.ChallengesOf(fight, _catalog, ChallengePlay.None, true, Self, _ => true)).Challenge;
 
         Assert.Equal((-5L, double.PositiveInfinity), (held.TargetId, held.MostLoss));
         Assert.Equal((0, 0), (pressed.MostLoss, risky.MostLoss));

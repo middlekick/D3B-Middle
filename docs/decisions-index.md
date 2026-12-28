@@ -1295,7 +1295,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D632](decisions/d632-class-effects.md#d632-the-ai-imagines-halos-mirrored-teleports-thefts-dolls-and-shares-of-life-a-casts-own-boosts-before-its-blow-and-a-line-that-stops-at-the-cell-cast-on) The AI imagines halos, mirrored teleports, thefts, dolls and shares of life, a cast's own boosts before its blow, and a line that stops at the cell cast on (2026-12-28)
 
-## Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D638)
+## Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D639)
 
 - [D633](decisions/d633-d636-dungeons-challenges.md#d633-a-profile-chooses-easy-medium-or-hard-challenges-a-turn-keeps-several-at-once-and-a-dungeon-plays-for-its-bosss-achievements) A profile chooses easy, medium or hard challenges, a turn keeps several at once, and a dungeon plays for its boss's achievements (2026-12-28)
 - [D634](decisions/d633-d636-dungeons-challenges.md#d634-a-profile-may-leave-the-enemies-summons-for-last) A profile may leave the enemies' summons for last (2026-12-28)
@@ -1303,3 +1303,4 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D636](decisions/d633-d636-dungeons-challenges.md#d636-a-shield-is-worth-the-blows-it-takes-a-tenth-of-a-life-point-for-what-is-left-of-it) A shield is worth the blows it takes, a tenth of a life point for what is left of it (2026-12-28)
 - [D637](decisions/d633-d636-dungeons-challenges.md#d637-opening-an-activitys-given-behavior-starts-a-profile-of-it) Opening an activity's given behavior starts a profile of it (2026-12-28)
 - [D638](decisions/d633-d636-dungeons-challenges.md#d638-a-profile-may-list-the-challenges-it-plays-for) A profile may list the challenges it plays for (2026-12-28)
+- [D639](decisions/d633-d636-dungeons-challenges.md#d639-a-challenge-is-held-to-the-fights-end-in-a-risky-fight-too-and-nomade-minds-the-tackles) A challenge is held to the fight's end, in a risky fight too, and Nomade minds the tackles (2026-12-28)

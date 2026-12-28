@@ -69,7 +69,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   Xélor, a Sadida, a Sram or a Huppermage. The challenges in dungeons (D632) not seen in game.
 - The medium and hard challenges, several at once and the bosses' achievements (D633), the enemies' summons left (D634) and the
   shield's worth (D636): tested on the engine's fights, the challenges' and the shield's plans also on turns of the owner's captures,
-  none seen in game. Blitzkrieg is left on every turn replayed. The challenges a profile lists (D638): tested apart, not seen in game.
+  none seen in game. Blitzkrieg is left on every turn replayed. The challenges a profile lists (D638): tested apart, not seen in game. The challenges
+  held to the fight's end and in risky fights (D639): measured on the owner's turns planned again, not seen in game.
 - Client 3.8.4.9 (D628 to D631): no capture of it, the app not run on it. To see in game: a follower told by the server's event
   that it follows its leader (D630, read in the code only). Not settled without a capture: `ExchangeRequestedEvent`'s two
   characters, `FightMoment`'s turn and round, `FightSpellCooldown`'s two numbers, a fight's attacker and defender. 44 spell

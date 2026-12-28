@@ -85,6 +85,32 @@ public sealed class TurnChallengeTests
     }
 
     [Fact]
+    public void ThePriceRisesAsTheFightNearsItsEndButNeverToAWholeTurn()
+    {
+        var versatile = TurnChallenge.Of("SAt0", 100)!;
+
+        Assert.Equal(0.375, versatile.Nearing(1).MostLoss, 6);
+        Assert.Equal(0.75, versatile.Nearing(0.5).MostLoss, 6);
+        Assert.Equal(0.9, versatile.Nearing(0).MostLoss, 6);
+        Assert.Equal(0, TurnChallenge.Of("SAt0", 0)!.Nearing(0).MostLoss);
+        Assert.Equal(double.PositiveInfinity, versatile.KeptThisTurn().Nearing(0.5).MostLoss);
+        Assert.Equal(0.75, TurnChallenge.Together([TurnChallenge.Of("SAt0", 50)!.Nearing(0.5), TurnChallenge.Of("TM=1,0", 50)!.Nearing(0.5)]).MostLoss, 6);
+    }
+
+    [Fact]
+    public void AFightWonAsksForItsMovementPointsStillButNotForWhereItEnds()
+    {
+        // Measured on the owner's fights (D639): 11 of 11 En ligne de mire won so, and 4 of 4 Nomade lost with points left.
+        var dead = Enemy(-1, Off(6, 0)) with { IsAlive = false, Life = 0 };
+        var (fight, knowledge) = Standing(2, dead);
+
+        Assert.True(new TurnChallenge { End = TurnEnd.InSightOfAnEnemy }.IsKept(fight, knowledge));
+        Assert.True(new TurnChallenge { TurnKills = TurnKills.EndsOnOne, KilledOn = [dead.Cell] }.IsKept(fight, knowledge));
+        Assert.False(new TurnChallenge { Movement = TurnMovement.AllPoints }.IsKept(fight, knowledge));
+        Assert.False(new TurnChallenge { End = TurnEnd.InSightOfAnEnemy }.IsKept(Standing(2, dead, dead with { Id = -2, Cell = Combatant.NoCell, IsAlive = true, Life = 9 }).Fight, knowledge));
+    }
+
+    [Fact]
     public void AChallengeTheTurnKeptIsKeptWhateverItCosts()
     {
         var kept = TurnChallenge.Of("Tm<1,0", 45)!.KeptThisTurn();

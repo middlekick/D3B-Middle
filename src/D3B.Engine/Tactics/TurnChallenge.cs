@@ -116,6 +116,24 @@ public sealed record TurnChallenge
     /// </remarks>
     public double MostLoss { get; init; }
 
+    /// <summary>Gets the share of the fight still to win, from 0 to 1, which <see cref="Nearing"/> raised the price for.</summary>
+    public double FightLeft { get; init; } = 1;
+
+    /// <summary>Gets what the turn's first plan gained on ending the turn then, which the price is a share of to the turn's end (D639).</summary>
+    public double TurnGain { get; init; }
+
+    /// <summary>Gets whether a tackle loses the challenge: Nomade, whose criterion counts the points a tackle takes (D639).</summary>
+    public bool Untackled { get; init; }
+
+    /// <summary>Gets whether a tackle loses the challenge or one kept with it.</summary>
+    internal bool IsLostTackled => Untackled || Also?.IsLostTackled is true;
+
+    /// <summary>Gets whether the challenge or one kept with it asks for movement points, which a blow that ends the fight leaves unspent.</summary>
+    internal bool AsksToWalk => Movement is TurnMovement.OnePoint or TurnMovement.AllPoints || Also?.AsksToWalk is true;
+
+    /// <summary>Gets whether the challenge or one kept with it asks for every movement point.</summary>
+    internal bool AsksForEveryPoint => Movement is TurnMovement.AllPoints || Also?.AsksForEveryPoint is true;
+
     /// <summary>Gets the challenge a completion criterion asks, when it asks only of the turns.</summary>
     /// <param name="completion">The criterion, as the client writes it.</param>
     /// <param name="bonus">What winning it adds to the reward, in percent, as the server said.</param>
@@ -126,7 +144,7 @@ public sealed record TurnChallenge
         {
             "TM=1,0" => new TurnChallenge { Movement = TurnMovement.OnePoint },
             "Tm<1,0" => new TurnChallenge { Movement = TurnMovement.Still },
-            "TM=m,0&TT=0,0" => new TurnChallenge { Movement = TurnMovement.AllPoints },
+            "TM=m,0&TT=0,0" => new TurnChallenge { Movement = TurnMovement.AllPoints, Untackled = true },
             "SAt0" => new TurnChallenge { EachActionOnce = true },
             "TD<2,hc0,hc0" => new TurnChallenge { End = TurnEnd.BesideAnAlly },
             "TD>1,hc0,hc0" => new TurnChallenge { End = TurnEnd.AwayFromAllies },
@@ -190,7 +208,7 @@ public sealed record TurnChallenge
         for (var index = challenges.Count - 1; index >= 0; index--)
             together = challenges[index] with { Also = together };
 
-        var price = challenges.Any(challenge => double.IsPositiveInfinity(challenge.MostLoss)) ? double.PositiveInfinity : PriceOf(challenges.Sum(challenge => challenge.Bonus));
+        var price = challenges.Any(challenge => double.IsPositiveInfinity(challenge.MostLoss)) ? double.PositiveInfinity : Raised(PriceOf(challenges.Sum(challenge => challenge.Bonus)), challenges[0].FightLeft);
 
         return together! with { MostLoss = price };
     }
@@ -198,6 +216,14 @@ public sealed record TurnChallenge
     private static TurnChallenge Medium { get; } = new() { Difficulty = ChallengeDifficulty.Medium };
 
     private static TurnChallenge Hard { get; } = new() { Difficulty = ChallengeDifficulty.Hard };
+
+    // The most a turn's gain a raised price takes, so that a turn always goes on: chosen, not measured.
+    private const double MostRaised = 0.9;
+
+    private static double Raised(double price, double left)
+    {
+        return double.IsPositiveInfinity(price) ? price : Math.Min(price / Math.Clamp(left, 0.01, 1), Math.Max(price, MostRaised));
+    }
 
     private static double PriceOf(double share)
     {
@@ -301,6 +327,28 @@ public sealed record TurnChallenge
     public TurnChallenge KeptThisTurn()
     {
         return this with { MostLoss = double.PositiveInfinity };
+    }
+
+    /// <summary>Gets the challenge at its price as the fight nears its end (D639).</summary>
+    /// <param name="left">The share of the fight still to win, from 0 to 1: the enemies' life.</param>
+    /// <returns>The challenge, its price over that share, nine tenths of the turn's gain at most.</returns>
+    /// <remarks>
+    /// The bonus pays for the whole fight, and only the turns left cost anything more: a challenge held for nine turns out of
+    /// ten may cost its last one ten times what it may cost the first.
+    /// </remarks>
+    public TurnChallenge Nearing(double left)
+    {
+        return this with { MostLoss = Raised(MostLoss, left), FightLeft = left };
+    }
+
+    /// <summary>Tells whether a fight is won: it holds enemies and none is alive but summons, which die with their masters.</summary>
+    /// <param name="fight">The fight.</param>
+    /// <returns>Whether nothing more is played, no walk among it.</returns>
+    internal static bool IsWon(ImaginedFight fight)
+    {
+        var team = fight.Actor.Team;
+
+        return fight.Fighters.Any(fighter => fighter.Team != team) && !Enemies(fight).Any(enemy => !enemy.IsSummon);
     }
 
     /// <summary>Gets the challenge with the spells that have an effect it forbids, among those the fighter playing casts.</summary>
@@ -595,7 +643,8 @@ public sealed record TurnChallenge
             _ => true,
         };
 
-        return moved && Ends(fight, actor);
+        // Measured (D639): a fight won in the midst of a turn asks for its movement points still, not for where it ends.
+        return moved && (IsWon(fight) || Ends(fight, actor));
     }
 
     private bool TurnKillsKept(ImaginedFight fight, Combatant actor)
@@ -604,7 +653,7 @@ public sealed record TurnChallenge
         {
             TurnKills.Two => KilledOn.Length is 2,
             TurnKills.All => !Enemies(fight).Any(enemy => !enemy.IsSummon),
-            TurnKills.EndsOnOne => KilledOn.Contains(actor.Cell),
+            TurnKills.EndsOnOne => KilledOn.Contains(actor.Cell) || IsWon(fight),
             _ => true,
         };
     }

@@ -1,4 +1,4 @@
-# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D638)
+# Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D639)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The easy challenges it
 extends are [D466](d466-fights-challenges-easy.md), the dungeons' own challenges came with [D632](d632-class-effects.md).
@@ -77,3 +77,25 @@ challenges than the easy ones.*
   the client, each with its level (`FightChallenges.Choosable`, `SettingKind.Challenge`). A dungeon's version of one, category 9, goes by
   an id of its own and the same criterion, or the boss's name for Premier and Dernier: choosing the one plays for the other.
 - **Not made**: a list proposed by class, which no measure backs yet.
+
+## D639: A challenge is held to the fight's end, in a risky fight too, and Nomade minds the tackles
+
+*2026-12-28, reported by the owner of this copy: Versatile often lost near the end; asked to mend the others with it.*
+
+- **What it was**, read on the day's four captures:
+  - A fight judged too risky as it began played for no challenge at all. 49 were: 40 won all the same, the winners' lowest life
+    82 % in the median, and 6 of their challenges won for 44 lost, 4 of the 5 Versatile the AI lost among them.
+  - The price was a share of what was left of the turn to gain, and the same on the last turn as on the first.
+  - A challenge one plan left was left for the fight, though the server had not said it lost.
+  - Nomade's criterion ends in `TT=0,0`, which was not read: a tackle loses it, 2 of 2.
+  - A blow that ends the fight ends it there: 4 of 4 Nomade lost with movement points left, and 2 Zombie with none used, their walk
+    planned after the blow. Where the fighter stands is not asked for then: 11 of 11 En ligne de mire won with no enemy left to see.
+- **How.** A risky fight plays for its challenges at their plain price, under the prudent weights, and for none once the character is
+  under 40 % of its life or the fight stands still (D633's limits). Else the price is over the share of the enemies' life left
+  (`TurnChallenge.Nearing`), nine tenths of a turn's gain at most, chosen and not measured, and a share of what the turn gained from its start
+  (`TurnGain`). A challenge left is weighed again once nothing else is worth doing, and at each turn. Nomade and Zombie walk before
+  the blow that ends the fight (`IsWon`), Nomade never through a tackle (`Untackled`).
+- **Measured** on the 674 starts of a turn with a challenge still running, before and after: 622 then 641 kept, and with under a third of the
+  enemies' life left 96 then 107 of 111, for 0.6 % less gained a turn. In the risky fights' turns, 87 of 94 kept at the plain price.
+- **Left as it is**: Statue, 11 of 21, and Zombie, 22 of 29. Lost as the fight begins, for standing still far from the enemies costs
+  more than their bonus pays. Intouchable and Doume are lost on the enemies' turns, which no plan holds. Nothing of this was seen in game.

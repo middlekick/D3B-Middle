@@ -579,7 +579,7 @@ public sealed class FightTactics
             return free.Plan;
 
         var loss = free.Plan.Score - kept.Plan.Score;
-        var gain = Math.Max(free.Plan.Score - free.Plan.Standing, Tie);
+        var gain = Math.Max(Math.Max(free.Plan.Score - free.Plan.Standing, challenge.TurnGain), Tie);
 
         return loss <= challenge.MostLoss * gain ? kept.Plan : free.Plan;
     }
@@ -624,7 +624,9 @@ public sealed class FightTactics
                         : [.. node.Actions, TacticAction.Cast(level.SpellId, level.Id, cell)];
 
                     // A cast that breaks the challenge is no plan of a search that keeps it.
-                    var stepped = node.Challenge?.Cast(walked, cast, BlowElements(level, walked.Actor), level.SpellId);
+                    var stepped = from is { } left && IsLostTackled(node.Challenge, node.Fight, left.Cell)
+                        ? null
+                        : node.Challenge?.Cast(walked, cast, BlowElements(level, walked.Actor), level.SpellId);
 
                     if (keep && node.Challenge is not null && stepped is null)
                         continue;
@@ -938,7 +940,8 @@ public sealed class FightTactics
         var here = !keep || keepsHere;
         List<Finalist> ends = here ? [new Finalist(node.Actions, node.Fight, node.Score, keepsHere)] : [];
 
-        if (!carrying && actor.MovementPoints > 0 && actor.Cell is not Combatant.NoCell)
+        // The last enemy's death ends the fight there and then (D639): no walk follows it.
+        if (!carrying && actor.MovementPoints > 0 && actor.Cell is not Combatant.NoCell && !TurnChallenge.IsWon(node.Fight))
         {
             foreach (var (cell, left) in Moves.Reachable(node.Fight.Map, node.Fight.Fighters, actor, Glyphs.TrapCells(node.Fight.Marks)))
             {
@@ -946,7 +949,7 @@ public sealed class FightTactics
                     continue;
 
                 var walked = Imagination.Walked(node.Fight, cell, left);
-                var keeps = challenge?.IsKept(walked, knowledge) ?? false;
+                var keeps = challenge?.IsKept(walked, knowledge) is true && !IsLostTackled(challenge, node.Fight, cell);
 
                 if (keep && !keeps)
                     continue;
@@ -965,6 +968,12 @@ public sealed class FightTactics
         finalists.AddRange(kept);
 
         return kept.Count is 0 ? double.NegativeInfinity : kept.Max(end => end.Score);
+    }
+
+    private bool IsLostTackled(TurnChallenge? challenge, ImaginedFight fight, int cell)
+    {
+        return challenge?.IsLostTackled is true
+            && Moves.Path(fight.Map, fight.Fighters, fight.Actor, cell, Glyphs.TrapCells(fight.Marks)).SkipLast(1).Any(step => Moves.KeptLeaving(fight.Fighters, fight.Actor, step) < 1);
     }
 
     private ImaginedFight Played(ImaginedFight fight, long fighterId, int round, Func<ImaginedFight, ImaginedFight> turn)
@@ -1067,7 +1076,7 @@ public sealed class FightTactics
         var reachable = actor.MovementPoints > 0 ? Moves.Reachable(fight.Map, fight.Fighters, actor, Glyphs.TrapCells(fight.Marks)) : new Dictionary<int, (int, int)> { [actor.Cell] = (actor.MovementPoints, actor.ActionPoints) };
         var walks = reachable
             .Where(pair => pair.Key != actor.Cell && challenge?.AllowsWalk(fight, knowledge, pair.Value.MovementPoints) is not false)
-            .OrderByDescending(pair => pair.Value.MovementPoints)
+            .OrderByDescending(pair => challenge?.AsksForEveryPoint is true ? -pair.Value.MovementPoints : pair.Value.MovementPoints)
             .ThenBy(pair => MapGeometry.Distance(actor.Cell, pair.Key))
             .ToList();
 
@@ -1085,7 +1094,9 @@ public sealed class FightTactics
                 {
                     yield return (null, level, cell);
 
-                    continue;
+                    // The blow that ends the fight ends the turn too (D639): the movement points a challenge asks for are spent before it.
+                    if (challenge?.AsksToWalk is not true)
+                        continue;
                 }
 
                 var found = 0;
