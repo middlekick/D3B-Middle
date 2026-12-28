@@ -1,0 +1,63 @@
+// The achievements: the server lists those done as the character enters the game and says each new one; how far the others
+// are is asked a category at a time, as the client's window does. Measured on the owner's captures of 2026-12-28, client
+// 3.8.4.9 (D643).
+syntax = "proto3";
+
+package d3b.game;
+
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// The achievements the character finished, sent whole as it enters the game: 754 in the captures.
+message AchievementListEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated FinishedAchievement finished = 1;
+}
+
+// An achievement was just finished.
+message AchievementFinishedEvent {
+  option (d3b.readable.partial) = true;
+
+  FinishedAchievement achievement = 1;
+}
+
+message FinishedAchievement {
+  option (d3b.readable.partial) = true;
+
+  // Its id in the client's tables.
+  int32 achievement_id = 3;
+}
+
+// Asks how far the character is in each achievement of a category.
+message AchievementCategoryRequest {
+  // The category's id in the client's tables.
+  int32 category_id = 1;
+
+  // Never sent by the client in the captures; what it says is not measured.
+  int32 value = 2;
+}
+
+// The answer: every achievement of the category, the finished ones too, whose own objectives may read as unmet since.
+message AchievementCategoryEvent {
+  repeated AchievementProgress achievements = 1;
+}
+
+message AchievementProgress {
+  int32 achievement_id = 1;
+  repeated AchievementObjectiveProgress objectives = 2;
+}
+
+message AchievementObjectiveProgress {
+  option (d3b.readable.partial) = true;
+
+  // How far it is, sent even at 0; left out once the objective is met.
+  optional int64 value = 1;
+
+  // What it must reach.
+  int64 target = 2;
+
+  // Its id in the client's tables.
+  int32 objective_id = 3;
+}

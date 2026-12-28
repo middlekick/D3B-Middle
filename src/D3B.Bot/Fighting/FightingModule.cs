@@ -42,6 +42,11 @@ public sealed class FightingModule : IModule
         settings.ItemAmounts(s => s.Goals, FightTexts.Text("Goals"), MostOfAGoal)
             .Help(FightTexts.Text("GoalsHelp"))
             .VisibleWhen(s => s.Mode is FightMode.Items);
+        settings.Achievements(s => s.Achievements, FightTexts.Text("Achievements"))
+            .Help(FightTexts.Text("AchievementsHelp"))
+            .VisibleWhen(s => s.Mode is FightMode.Achievements);
+        settings.Number(s => s.MostAchievementLevel, FightTexts.Text("MostAchievementLevel"), 1, 200)
+            .VisibleWhen(s => s.Mode is FightMode.Achievements);
         settings.Monsters(s => s.Excluded, FightTexts.Text("Excluded"))
             .Excluding()
             .Help(FightTexts.Text("ExcludedHelp"))
@@ -123,6 +128,11 @@ public sealed class FightingModule : IModule
         settings.Preview((s, services, players) => services.GetRequiredService<FightPreviews>().Of(s, players));
 
         settings.Preset("auto", FightTexts.Text("PresetAuto"), _ => { });
+        settings.Preset("achievements", FightTexts.Text("PresetAchievements"), s =>
+        {
+            s.Mode = FightMode.Achievements;
+            s.Challenges = ChallengePlay.Hard;
+        });
         settings.ReadsEarlier(KeepOwnBanking);
     }
 

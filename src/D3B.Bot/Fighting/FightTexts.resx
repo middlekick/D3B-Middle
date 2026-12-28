@@ -51,7 +51,7 @@
     <value>Monsters</value>
   </data>
   <data name="ModeHelp" xml:space="preserve">
-    <value>Automatic: every group, in the place chosen for the character's level. Chosen: a group holding one of the monsters, or a monster of one of the families. Items: every group, in the places whose monsters drop the most of the items still lacking, until each is gathered.</value>
+    <value>Automatic: every group, in the place chosen for the character's level. Chosen: a group holding one of the monsters, or a monster of one of the families. Items: every group, in the places whose monsters drop the most of the items still lacking, until each is gathered. Achievements: a group holding a monster the achievements still ask to beat with a challenge won, where most of them live.</value>
   </data>
   <data name="ModeAutomatic" xml:space="preserve">
     <value>Automatic</value>
@@ -511,5 +511,44 @@
   </data>
   <data name="MessageItems" xml:space="preserve">
     <value>The place is chosen where the monsters drop the most of the items still lacking, at the level of each character playing this profile: give it to one, on the Accounts page, to see it.</value>
+  </data>
+  <data name="ModeAchievements" xml:space="preserve">
+    <value>Monster achievements</value>
+  </data>
+  <data name="PresetAchievements" xml:space="preserve">
+    <value>Monster achievements</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Achievements</value>
+  </data>
+  <data name="AchievementsHelp" xml:space="preserve">
+    <value>The achievements to finish. None chosen: every monster achievement the character lacks.</value>
+  </data>
+  <data name="MostAchievementLevel" xml:space="preserve">
+    <value>Highest achievement level</value>
+  </data>
+  <data name="MessageAchievements" xml:space="preserve">
+    <value>The activity asks the game which monsters your achievements still lack, then hunts where most of them live, with a challenge won in each fight.</value>
+  </data>
+  <data name="DoingAchievementsDone" xml:space="preserve">
+    <value>Every monster of the achievements is beaten</value>
+  </data>
+  <data name="DoingAchievementsElsewhere" xml:space="preserve">
+    <value>{0} monsters are still missing, none the character can meet here at its level</value>
+  </data>
+  <data name="FailAchievementsUnread" xml:space="preserve">
+    <value>The game does not say how far the achievements are.</value>
+  </data>
+  <data name="CountMissingOne" xml:space="preserve">
+    <value>{0} monster missing</value>
+  </data>
+  <data name="CountMissingMany" xml:space="preserve">
+    <value>{0} monsters missing</value>
+  </data>
+  <data name="CountAchievedOne" xml:space="preserve">
+    <value>{0} achievement finished</value>
+  </data>
+  <data name="CountAchievedMany" xml:space="preserve">
+    <value>{0} achievements finished</value>
   </data>
 </root>

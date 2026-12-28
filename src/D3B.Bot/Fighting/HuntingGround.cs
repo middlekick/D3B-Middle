@@ -156,8 +156,13 @@ public sealed class HuntingGround
 
             foreach (var monster in atlas.MonstersOf(subArea))
             {
-                if (!excluded.Contains(monster) && (settings.Mode is not FightMode.Chosen || ChosenMonsters.Holds(settings, monsters, monster)) && Hunted(monsters, monster))
-                    worth += WorthOf(monsters, monster, level);
+                if (!excluded.Contains(monster) && (!ChosenMonsters.Only(settings) || ChosenMonsters.Holds(settings, monsters, monster)) && Hunted(monsters, monster))
+                {
+                    var own = WorthOf(monsters, monster, level);
+
+                    // An achievement's monster counts as much as another, however far below the character: only its number matters (D644).
+                    worth += settings.Mode is FightMode.Achievements && own > 0 ? 1 : own;
+                }
             }
 
             return worth;

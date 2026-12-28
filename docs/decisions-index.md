@@ -1310,3 +1310,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Selling in the auction houses (D642)
 
 - [D642](decisions/d642-auction-house.md#d642-an-activity-sells-what-the-bags-hold-in-the-auction-houses-each-lot-at-the-lowest-price-shown-for-its-size) An activity sells what the bags hold in the auction houses, each lot at the lowest price shown for its size (2026-12-28)
+
+## The quests and the monsters' achievements (D643 to D646)
+
+- [D643](decisions/d643-quests-achievements.md#d643-the-pack-holds-the-quests-and-the-monsters-achievements-and-the-state-follows-them-as-the-server-says-them) The pack holds the quests and the monsters' achievements, and the state follows them as the server says them (2026-12-29)
+- [D644](decisions/d643-quests-achievements.md#d644-a-fight-profile-goes-for-the-monsters-the-achievements-still-ask-for) A fight profile goes for the monsters the achievements still ask for (2026-12-29)

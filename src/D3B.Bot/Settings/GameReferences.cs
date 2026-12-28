@@ -3,11 +3,13 @@ using System.Collections.Frozen;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
+using D3B.Data.Achievements;
 using D3B.Data.Challenges;
 using D3B.Data.Dungeons;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
+using D3B.Data.Quests;
 using D3B.Data.World;
 using D3B.Engine.Tactics;
 
@@ -56,6 +58,9 @@ public sealed class GameReferences
     private readonly Lazy<IReadOnlyList<GameReference>> _dungeons;
     private readonly ChallengeCatalog? _challengeCatalog;
     private readonly Lazy<IReadOnlyList<GameReference>> _challenges;
+    private readonly Lazy<IReadOnlyList<GameReference>> _achievements;
+    private readonly Lazy<IReadOnlyList<GameReference>> _quests;
+    private readonly Lazy<IReadOnlyList<GameReference>> _questCategories;
 
     /// <summary>Gets the professions whose skills gather a resource, <c>Base</c> last, whose resources no profession needs (D150, D165).</summary>
     public IReadOnlyList<GameReference> GatheringJobs => _gathering.Value;
@@ -74,6 +79,8 @@ public sealed class GameReferences
     /// <param name="dungeons">The dungeons; without them, none is offered.</param>
     /// <param name="drops">Reads the monsters' drops, once a goal of a fight for items asks how its item drops (D625); without them, none is said to.</param>
     /// <param name="challenges">The fights' challenges; without them, none is offered.</param>
+    /// <param name="achievements">The achievements that ask for monsters; without them, none is offered.</param>
+    /// <param name="quests">The quests and their categories; without them, none is offered.</param>
     public GameReferences(
         WorldAtlas atlas,
         JobCatalog jobs,
@@ -84,7 +91,9 @@ public sealed class GameReferences
         MonsterCatalog? monsters = null,
         DungeonCatalog? dungeons = null,
         Func<DropCatalog>? drops = null,
-        ChallengeCatalog? challenges = null)
+        ChallengeCatalog? challenges = null,
+        AchievementCatalog? achievements = null,
+        QuestCatalog? quests = null)
     {
         ArgumentNullException.ThrowIfNull(atlas);
         ArgumentNullException.ThrowIfNull(jobs);
@@ -97,6 +106,9 @@ public sealed class GameReferences
         _drops = drops;
         _challengeCatalog = challenges;
         _challenges = new Lazy<IReadOnlyList<GameReference>>(() => challenges is null ? [] : [.. FightChallenges.Choosable(challenges).Select(challenge => new GameReference(challenge.Id, challenge.NameId, null))]);
+        _achievements = new Lazy<IReadOnlyList<GameReference>>(() => achievements is null ? [] : [.. achievements.Achievements.ToArray().Select(achievement => new GameReference(achievement.Id, achievement.NameId, achievement.Level))]);
+        _quests = new Lazy<IReadOnlyList<GameReference>>(() => quests is null ? [] : [.. quests.Quests.ToArray().Select(quest => new GameReference(quest.Id, quest.NameId, quest.Level))]);
+        _questCategories = new Lazy<IReadOnlyList<GameReference>>(() => quests is null ? [] : [.. quests.Categories.ToArray().Select(category => new GameReference(category.Id, category.NameId, null))]);
         _maps = new Lazy<ILookup<int, long>>(() => atlas.Positions.ToArray()
             .Where(position => graph?.Contains(position.MapId) ?? true)
             .ToLookup(position => position.SubAreaId, position => position.MapId));
@@ -231,6 +243,9 @@ public sealed class GameReferences
             (SettingKind.MonsterFamily, _) => _families.Value,
             (SettingKind.Dungeon, _) => _dungeons.Value,
             (SettingKind.Challenge, _) => _challenges.Value,
+            (SettingKind.Achievement, _) => _achievements.Value,
+            (SettingKind.Quest, _) => _quests.Value,
+            (SettingKind.QuestCategory, _) => _questCategories.Value,
             (SettingKind.Monster, null) => _monsters.Value,
             (SettingKind.Monster, { } superRace) => [.. _monsters.Value.Where(monster => _superRaceOfMonster.Value[monster.Id] == superRace)],
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind names nothing of the game's."),
@@ -255,6 +270,9 @@ public sealed class GameReferences
             SettingKind.MonsterFamily => _families.Value.Any(family => family.Id == id),
             SettingKind.Dungeon => _dungeons.Value.Any(dungeon => dungeon.Id == id),
             SettingKind.Challenge => _challenges.Value.Any(challenge => challenge.Id == id),
+            SettingKind.Achievement => _achievements.Value.Any(achievement => achievement.Id == id),
+            SettingKind.Quest => _quests.Value.Any(quest => quest.Id == id),
+            SettingKind.QuestCategory => _questCategories.Value.Any(category => category.Id == id),
             _ => false,
         };
     }

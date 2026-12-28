@@ -94,6 +94,15 @@ public sealed record CharacterState
     /// <summary>Gets whether the character is in a dialog with an NPC or a zaap, an auction house, or an exchange with a storage or an open one with another character, which a request to leave ends.</summary>
     public bool IsInDialog => Dialog is not null || Storage is not null || ZaapDialog is not null || Auction is not null || Exchange is { IsOpen: true };
 
+    /// <summary>Gets the character's active quests, by id in the client's tables (D643).</summary>
+    public ImmutableSortedDictionary<int, QuestProgress> Quests { get; init; } = ImmutableSortedDictionary<int, QuestProgress>.Empty;
+
+    /// <summary>Gets the quests the character finished at least once, by id in the client's tables (D643).</summary>
+    public ImmutableSortedSet<int> FinishedQuests { get; init; } = [];
+
+    /// <summary>Gets the achievements the character finished, by id in the client's tables (D643).</summary>
+    public ImmutableSortedSet<int> FinishedAchievements { get; init; } = [];
+
     /// <summary>Gets the maps of the zaaps the character knows, as the server listed them on entering the game and each time it learnt one.</summary>
     public ImmutableSortedSet<long> KnownZaaps { get; init; } = [];
 

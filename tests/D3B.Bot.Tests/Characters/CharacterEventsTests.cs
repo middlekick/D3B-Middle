@@ -170,6 +170,9 @@ public sealed class CharacterEventsTests
               "Exchange": null,
               "Auction": null,
               "IsInDialog": false,
+              "Quests": {},
+              "FinishedQuests": [],
+              "FinishedAchievements": [],
               "KnownZaaps": [
                 120062979,
                 191105026
@@ -998,6 +1001,61 @@ public sealed class CharacterEventsTests
             Server(new PartyMemberInFightEvent { PartyId = 4, FightId = 11, MemberId = 900, Map = new MapLocation { MapId = 191_105_026 } }));
 
         Assert.Null(Apply(told, Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay })).PartyFight);
+    }
+
+    [Fact]
+    public void AQuestIsFollowedFromItsStartToItsEnd()
+    {
+        static QuestDetailsEvent Details(int step, params (int Id, bool Active)[] objectives)
+        {
+            var details = new QuestDetailsEvent { Quest = new ActiveQuest { QuestId = 32, Step = new QuestStep { StepId = step } } };
+
+            details.Quest.Step.Objectives.AddRange(objectives.Select(objective => new QuestStepObjective { ObjectiveId = objective.Id, Active = objective.Active }));
+
+            return details;
+        }
+
+        var entered = Apply(_chosen, Server(new QuestListEvent { Finished = { new FinishedQuest { QuestId = 10, Times = 1 } }, Active = { new ActiveQuest { QuestId = 11, Step = new QuestStep { StepId = 5 } } } }));
+
+        Assert.Equal([10], entered.FinishedQuests);
+        Assert.Equal(QuestProgress.Unknown, entered.Quests[11]);
+
+        var started = Apply(entered, Server(new QuestStartedEvent { QuestId = 32 }), Server(Details(115, (300, false), (301, true), (302, true))));
+
+        Assert.Equal(115, started.Quests[32].StepId);
+        Assert.Equal([301, 302], started.Quests[32].Objectives);
+        Assert.Equal([302], Apply(started, Server(new QuestObjectiveMetEvent { QuestId = 32, ObjectiveId = 301 })).Quests[32].Objectives);
+
+        var finished = Apply(started, Server(new QuestFinishedEvent { QuestId = 32 }));
+
+        Assert.Equal([10, 32], finished.FinishedQuests);
+        Assert.Equal([11], finished.Quests.Keys);
+    }
+
+    [Fact]
+    public void TheAchievementsFinishedAreThoseListedThenEachNewOne()
+    {
+        var state = Apply(
+            _chosen,
+            Server(new AchievementListEvent { Finished = { new FinishedAchievement { AchievementId = 7 } } }),
+            Server(new AchievementFinishedEvent { Achievement = new FinishedAchievement { AchievementId = 3 } }));
+
+        Assert.Equal([3, 7], state.FinishedAchievements);
+    }
+
+    [Fact]
+    public void AnNpcsRepliesKeepWhatTheServerSaysTheyDo()
+    {
+        var question = new NpcDialogQuestionEvent
+        {
+            MessageId = 16_372,
+            Replies = { new NpcReply { ReplyId = 24_479, Actions = { new NpcReplyAction { Type = 192 }, new NpcReplyAction { Type = NpcReplyMark.FinishesStep, Ids = { 2_242 } } } }, new NpcReply { ReplyId = 78_945 } },
+        };
+        var asked = Apply(_chosen with { MapId = 5 }, Server(new NpcDialogCreationEvent { MapId = 5, NpcActorId = -20_000 }), Server(question));
+
+        Assert.Equal([24_479, 78_945], asked.Dialog!.Replies);
+        Assert.Equal([(24_479, 192), (24_479, NpcReplyMark.FinishesStep)], asked.Dialog.Marks.Select(mark => (mark.ReplyId, mark.Type)));
+        Assert.Equal([2_242], asked.Dialog.Marks[1].Ids);
     }
 
     /// <summary>Compares parties by their members, in order: a record compares an <see cref="System.Collections.Immutable.ImmutableArray{T}"/> by its reference.</summary>

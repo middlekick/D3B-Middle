@@ -39,6 +39,9 @@ internal sealed class GameNames
             SettingKind.MonsterFamily => "MonsterFamilyNamed",
             SettingKind.Dungeon => "DungeonNamed",
             SettingKind.Challenge => "ChallengeNamed",
+            SettingKind.Achievement => "AchievementNamed",
+            SettingKind.Quest => "QuestNamed",
+            SettingKind.QuestCategory => "QuestCategoryNamed",
             _ => "ResourceNamed",
         };
 

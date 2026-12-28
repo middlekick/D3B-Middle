@@ -7,7 +7,9 @@ using D3B.Bot.Tests.Network;
 using D3B.Data;
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
+using D3B.Data.Achievements;
 using D3B.Data.Challenges;
+using D3B.Data.Quests;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
 using D3B.Data.Hints;
@@ -121,6 +123,11 @@ internal sealed class TestPlay : IAsyncDisposable
     public const uint TeleportFlag = 1 << 3;
     public const long CharacterId = 70_001;
     public const int BlowSpellId = 100;
+    public const int AchievementId = 700;
+    public const int AchievementCategoryId = 28;
+    public const int LarvaObjectiveId = 701;
+    public const int ArchmonsterObjectiveId = 702;
+    public const int LevelObjectiveId = 703;
     public const int ZombieChallenge = 1;
     public const int VersatileChallenge = 6;
     public const int PrudentChallenge = 40;
@@ -377,6 +384,19 @@ internal sealed class TestPlay : IAsyncDisposable
             activations);
     }
 
+    /// <summary>One achievement of the monsters asks for the larva and for the archmonster, which lives on no map, and for a level.</summary>
+    private static AchievementCatalog Achievements()
+    {
+        return new AchievementCatalog(
+            new Achievement[] { new() { Id = AchievementId, NameId = 53_001, CategoryId = AchievementCategoryId, Level = 20, ObjectiveCount = 3 } },
+            new AchievementObjective[] { new() { Id = LarvaObjectiveId, MonsterId = LarvaId }, new() { Id = ArchmonsterObjectiveId, MonsterId = ArchmonsterId }, new() { Id = LevelObjectiveId } });
+    }
+
+    private static QuestCatalog Quests()
+    {
+        return new QuestCatalog(ReadOnlyMemory<Quest>.Empty, ReadOnlyMemory<QuestObjective>.Empty, ReadOnlyMemory<QuestStart>.Empty, ReadOnlyMemory<string>.Empty, ReadOnlyMemory<QuestCategory>.Empty);
+    }
+
     private static DungeonCatalog Dungeons()
     {
         return new DungeonCatalog(
@@ -431,6 +451,8 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(SpellCatalog.EntryName, Spells());
             writer.Add(ChallengeCatalog.EntryName, Challenges());
             writer.Add(DungeonCatalog.EntryName, Dungeons());
+            writer.Add(AchievementCatalog.EntryName, Achievements());
+            writer.Add(QuestCatalog.EntryName, Quests());
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
                 new[] { new Weapon { ItemId = SwordItemId, TypeId = 6, ApCost = 3, MinRange = 1, Range = 1, CriticalHitProbability = 0, MaxCastPerTurn = 1, Properties = SpellLevelProperties.CastTestLos, FirstEffect = 0, EffectCount = 1 } },
                 new[] { new WeaponEffect { EffectId = 97, DiceNum = 20, DiceSide = 25 } },

@@ -126,7 +126,9 @@ public sealed class BotsModule : IModule
                 tables.Monsters,
                 tables.Dungeons,
                 () => tables.Drops,
-                tables.Challenges);
+                tables.Challenges,
+                tables.Achievements,
+                tables.Quests);
         });
     }
 }

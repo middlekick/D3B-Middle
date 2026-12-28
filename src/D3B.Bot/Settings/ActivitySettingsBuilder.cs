@@ -312,6 +312,33 @@ public sealed class ActivitySettingsBuilder<TSettings>
         return Add(property, SettingKind.Challenge, true, name);
     }
 
+    /// <summary>Declares several of the achievements that ask for monsters beaten with a challenge won, each once (D644).</summary>
+    /// <param name="property">The property, such as <c>s =&gt; s.Achievements</c>.</param>
+    /// <param name="name">The setting's name, as the app shows it.</param>
+    /// <returns>The setting's builder.</returns>
+    public SettingBuilder<TSettings> Achievements(Expression<Func<TSettings, IReadOnlyList<int>>> property, LocalizedText name)
+    {
+        return Add(property, SettingKind.Achievement, true, name);
+    }
+
+    /// <summary>Declares several quests, each once (D645).</summary>
+    /// <param name="property">The property, such as <c>s =&gt; s.Quests</c>.</param>
+    /// <param name="name">The setting's name, as the app shows it.</param>
+    /// <returns>The setting's builder.</returns>
+    public SettingBuilder<TSettings> Quests(Expression<Func<TSettings, IReadOnlyList<int>>> property, LocalizedText name)
+    {
+        return Add(property, SettingKind.Quest, true, name);
+    }
+
+    /// <summary>Declares several categories of quests, each once (D645).</summary>
+    /// <param name="property">The property, such as <c>s =&gt; s.Categories</c>.</param>
+    /// <param name="name">The setting's name, as the app shows it.</param>
+    /// <returns>The setting's builder.</returns>
+    public SettingBuilder<TSettings> QuestCategories(Expression<Func<TSettings, IReadOnlyList<int>>> property, LocalizedText name)
+    {
+        return Add(property, SettingKind.QuestCategory, true, name);
+    }
+
     /// <summary>Declares items of the game, each once, with an amount each between 1 and a most, such as a fight's goals (D623).</summary>
     /// <param name="property">The property, such as <c>s =&gt; s.Goals</c>.</param>
     /// <param name="name">The setting's name, as the app shows it.</param>

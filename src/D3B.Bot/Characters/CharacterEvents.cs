@@ -49,6 +49,10 @@ namespace D3B.Bot.Characters;
 /// between, <see cref="FightEvents"/> takes the fight's messages first (D179).
 /// </para>
 /// <para>
+/// Quests and achievements, measured (client-game.md, D643): the server lists them on entering the game, then says each start,
+/// objective met, step, end and achievement as it comes, a new step with its objectives.
+/// </para>
+/// <para>
 /// Alterations, measured on client 3.7.14.18 (client-game.md, D501): the server lists them whole on entering the game and
 /// between fights, each with what is left of it, adds one as it is granted, and says one ended with an information that
 /// names it, while a snapshot may still list it at zero.
@@ -189,9 +193,28 @@ public static class CharacterEvents
             NpcDialogCreationEvent creation when creation.MapId == state.MapId => state with { Dialog = new NpcDialog(creation.NpcActorId) },
             NpcDialogQuestionEvent question when state.Dialog is { } dialog => state with
             {
-                Dialog = dialog with { MessageId = question.MessageId, Replies = [.. question.Replies.Select(reply => reply.ReplyId)] },
+                Dialog = dialog with
+                {
+                    MessageId = question.MessageId,
+                    Replies = [.. question.Replies.Select(reply => reply.ReplyId)],
+                    Marks = [.. question.Replies.SelectMany(reply => reply.Actions.Select(action => new NpcReplyMark(reply.ReplyId, action.Type, [.. action.Ids])))],
+                },
             },
             DialogLeaveEvent => state with { Dialog = null, ZaapDialog = null },
+            QuestListEvent quests => state with
+            {
+                FinishedQuests = [.. quests.Finished.Select(quest => quest.QuestId)],
+                Quests = quests.Active.GroupBy(quest => quest.QuestId).ToImmutableSortedDictionary(group => group.Key, group => QuestProgress.Of(group.Last())),
+            },
+            QuestStartedEvent started when !state.Quests.ContainsKey(started.QuestId) => state with { Quests = state.Quests.SetItem(started.QuestId, QuestProgress.Unknown) },
+            QuestDetailsEvent { Quest: { } quest } => state with { Quests = state.Quests.SetItem(quest.QuestId, QuestProgress.Of(quest)) },
+            QuestObjectiveMetEvent met when state.Quests.TryGetValue(met.QuestId, out var progress) => state with
+            {
+                Quests = state.Quests.SetItem(met.QuestId, progress with { Objectives = progress.Objectives.Remove(met.ObjectiveId) }),
+            },
+            QuestFinishedEvent done => state with { Quests = state.Quests.Remove(done.QuestId), FinishedQuests = state.FinishedQuests.Add(done.QuestId) },
+            AchievementListEvent achievements => state with { FinishedAchievements = [.. achievements.Finished.Select(achievement => achievement.AchievementId)] },
+            AchievementFinishedEvent { Achievement: { } achievement } => state with { FinishedAchievements = state.FinishedAchievements.Add(achievement.AchievementId) },
             ZaapKnownListEvent known => state with { KnownZaaps = [.. known.MapIds] },
             TeleportDestinationsEvent destinations => state with { ZaapDialog = new ZaapDialog(destinations.Type, Costs(destinations)) },
             ExchangeStartedWithStorageEvent { Type: ExchangeType.Storage } => state with { Dialog = null, Storage = new OpenStorage(0) },

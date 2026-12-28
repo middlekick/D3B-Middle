@@ -48,8 +48,22 @@ message NpcDialogQuestionEvent {
 message NpcReply {
   option (d3b.readable.partial) = true;
 
+  // What the server does when it is chosen, none for a reply that only goes on talking.
+  repeated NpcReplyAction actions = 2;
+
   // The reply's id in the client's tables: the ones the bankers' replies name (D29).
   int32 reply_id = 3;
+}
+
+// Something the server does when a reply is chosen (D643).
+message NpcReplyAction {
+  option (d3b.readable.partial) = true;
+
+  // What it is about: the quest, the objectives or the step, as its type says.
+  repeated int32 ids = 2;
+
+  // Measured: 34 starts a quest, 30 meets objectives, 31 finishes a step. The other types seen, some twenty, are not measured.
+  int32 type = 3;
 }
 
 // Answers the NPC with one of the replies it offered. The server answers nothing to it outside a dialog.

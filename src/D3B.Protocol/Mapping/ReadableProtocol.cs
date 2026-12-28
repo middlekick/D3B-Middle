@@ -28,6 +28,7 @@ public static class ReadableProtocol
         AccountsReflection.Descriptor,
         FriendsReflection.Descriptor,
         GameReflection.Descriptor,
+        AchievementsReflection.Descriptor,
         AuctionsReflection.Descriptor,
         AuthenticationReflection.Descriptor,
         CharactersReflection.Descriptor,
@@ -48,6 +49,7 @@ public static class ReadableProtocol
         FightActionsReflection.Descriptor,
         SpellsReflection.Descriptor,
         PartiesReflection.Descriptor,
+        QuestsReflection.Descriptor,
     ];
 
     /// <summary>Gets, for each readable package, the file of a build's schema its messages are looked for in.</summary>

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using D3B.Data.Achievements;
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
 using D3B.Data.Challenges;
@@ -15,6 +16,7 @@ using D3B.Data.Maps;
 using D3B.Data.Monsters;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
+using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.Texts;
 using D3B.Data.World;
@@ -67,7 +69,10 @@ public sealed class PackFormatTests
 
         // A new entry, monsters/drops, of a new type: the drops, their chances as many as the client lists grades for, before any
         // pack of the format was published (D626).
-        (18, "a9c4a8b379d70d0aa6f1479b14adaadafe25e171c7c9a2825685f692340ab0ee"),
+        (18, "a9c4a8b379d70d0aa6f1479b14adaadafe25e171c7c9a2825692f340ab0ee"),
+
+        // Two new entries, quests/catalog and achievements/catalog, of new types (D643).
+        (19, "4f0686e3657fb6403f03da9bccfbeffba4aedf73c34c2ce1773038e51bf1d37a"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -103,6 +108,7 @@ public sealed class PackFormatTests
     private static readonly int[] _exitReplies = [278];
     private static readonly float[] _dropChances = [281.5f, 282.5f];
     private static readonly string[] _dropCriteria = ["", "c286"];
+    private static readonly string[] _questCriteria = ["c287"];
 
     [Fact]
     public void TheLastRecordedFormatIsTheCurrentOne()
@@ -274,6 +280,15 @@ public sealed class PackFormatTests
         Append(hash, new ChallengeCatalog(new Challenge[] { new(253, 254, 255, 256, 257, 258, 0, 1) }, _incompatibles, _completions, _activations));
         Append(hash, new DungeonCatalog(new Dungeon[] { new(264, 265, 266, 267, 268, 269, true, 0, 1, 0, 1, 0, 1, 0, 1) }, _dungeonRooms, new DungeonObject[] { new(270, 272) }, _dungeonBosses, _dungeonSubAreas, _keyReplies, _keyringReplies, _confirmations, _exitReplies));
         Append(hash, new DropCatalog(new MonsterDrop[] { new() { MonsterId = 279, ItemId = 280, FirstChance = 0, ChanceCount = 2, Criterion = 1 } }, _dropChances, _dropCriteria));
+        Append(hash, new QuestCatalog(
+            new Quest[] { new() { Id = 288, NameId = 289, CategoryId = 290, Level = 291, WantedMonsterId = 292, IsDungeon = true, Repeats = false, FirstObjective = 0, ObjectiveCount = 1, FirstStart = 0, StartCount = 1 } },
+            new QuestObjective[] { new() { Id = 293, StepId = 294, Kind = QuestObjectiveKind.Craft, Target = 295, Detail = 296, Count = 297, MapId = 298, X = 299, Y = 300 } },
+            new QuestStart[] { new(301, 302) },
+            _questCriteria,
+            new QuestCategory[] { new(303, 304) }));
+        Append(hash, new AchievementCatalog(
+            new Achievement[] { new() { Id = 305, NameId = 306, CategoryId = 307, Level = 308, FirstObjective = 0, ObjectiveCount = 1 } },
+            new AchievementObjective[] { new() { Id = 309, MonsterId = 310 } }));
         Append(hash, new byte[] { 229, 230 });
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());

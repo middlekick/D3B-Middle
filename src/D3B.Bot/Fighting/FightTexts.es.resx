@@ -51,7 +51,7 @@
     <value>Monstruos</value>
   </data>
   <data name="ModeHelp" xml:space="preserve">
-    <value>Automático: todos los grupos, en el lugar elegido para el nivel del personaje. Elegidos: un grupo que contiene uno de los monstruos, o un monstruo de una de las familias. Objetos: todos los grupos, en los lugares cuyos monstruos sueltan más de los objetos que aún faltan, hasta reunirlos todos.</value>
+    <value>Automático: todos los grupos, en el lugar elegido para el nivel del personaje. Elegidos: un grupo que contiene uno de los monstruos, o un monstruo de una de las familias. Objetos: todos los grupos, en los lugares cuyos monstruos sueltan más de los objetos que aún faltan, hasta reunirlos todos. Logros de monstruos: un grupo con un monstruo que los logros aún piden vencer con un desafío superado, donde viven más de ellos.</value>
   </data>
   <data name="ModeAutomatic" xml:space="preserve">
     <value>Automático</value>
@@ -511,5 +511,44 @@
   </data>
   <data name="MessageItems" xml:space="preserve">
     <value>El lugar se elige donde los monstruos sueltan más de los objetos que aún faltan, al nivel de cada personaje que juega este perfil: dáselo a uno, en la página Cuentas, para verlo.</value>
+  </data>
+  <data name="ModeAchievements" xml:space="preserve">
+    <value>Logros de monstruos</value>
+  </data>
+  <data name="PresetAchievements" xml:space="preserve">
+    <value>Logros de monstruos</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Logros</value>
+  </data>
+  <data name="AchievementsHelp" xml:space="preserve">
+    <value>Los logros que terminar. Ninguno elegido: todos los logros de monstruos que le faltan al personaje.</value>
+  </data>
+  <data name="MostAchievementLevel" xml:space="preserve">
+    <value>Nivel máximo de los logros</value>
+  </data>
+  <data name="MessageAchievements" xml:space="preserve">
+    <value>Al empezar, el bot pregunta al juego qué monstruos faltan en tus logros y caza donde viven más de ellos, con un desafío superado en cada combate.</value>
+  </data>
+  <data name="DoingAchievementsDone" xml:space="preserve">
+    <value>Todos los monstruos de los logros están vencidos</value>
+  </data>
+  <data name="DoingAchievementsElsewhere" xml:space="preserve">
+    <value>Aún faltan {0} monstruos, ninguno que el personaje pueda encontrar aquí a su nivel</value>
+  </data>
+  <data name="FailAchievementsUnread" xml:space="preserve">
+    <value>El juego no indica el progreso de los logros.</value>
+  </data>
+  <data name="CountMissingOne" xml:space="preserve">
+    <value>{0} monstruo pendiente</value>
+  </data>
+  <data name="CountMissingMany" xml:space="preserve">
+    <value>{0} monstruos pendientes</value>
+  </data>
+  <data name="CountAchievedOne" xml:space="preserve">
+    <value>{0} logro terminado</value>
+  </data>
+  <data name="CountAchievedMany" xml:space="preserve">
+    <value>{0} logros terminados</value>
   </data>
 </root>

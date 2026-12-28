@@ -1,0 +1,93 @@
+// The quests: the server lists the finished and the active ones as the character enters the game, then says each one started,
+// each objective met, each new step and each quest finished. NPCs start and advance them by the replies the server marks
+// (NpcReplyAction); a wanted notice is taken by a request of its own. Measured on the owner's captures of 2026-12-28, client
+// 3.8.4.9 (D643).
+syntax = "proto3";
+
+package d3b.game;
+
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// The character's quests, sent whole as it enters the game.
+message QuestListEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated FinishedQuest finished = 1;
+  repeated ActiveQuest active = 4;
+}
+
+message FinishedQuest {
+  // Its id in the client's tables.
+  int32 quest_id = 1;
+
+  // How many times it was finished.
+  int32 times = 2;
+}
+
+message ActiveQuest {
+  option (d3b.readable.partial) = true;
+
+  // Its id in the client's tables.
+  int32 quest_id = 1;
+
+  QuestStep step = 2;
+}
+
+message QuestStep {
+  option (d3b.readable.partial) = true;
+
+  // The objectives shown so far, the met ones too; none in the list of a login for some quests.
+  repeated QuestStepObjective objectives = 1;
+
+  // Its id in the client's tables.
+  int32 step_id = 3;
+}
+
+message QuestStepObjective {
+  option (d3b.readable.partial) = true;
+
+  // Whether it is still to be met.
+  bool active = 2;
+
+  // Its id in the client's tables.
+  int32 objective_id = 3;
+}
+
+// Asks where the character is in an active quest.
+message QuestDetailsRequest {
+  int32 quest_id = 1;
+}
+
+// Where the character is in a quest: the answer to QuestDetailsRequest, and unasked as a quest starts or moves on.
+message QuestDetailsEvent {
+  option (d3b.readable.partial) = true;
+
+  ActiveQuest quest = 1;
+}
+
+// Takes the wanted notice the character reads, whose element it just used. The server answers with QuestStartedEvent, or with
+// a text alone when it refuses.
+message WantedNoticeRequest {
+  int32 quest_id = 1;
+}
+
+message QuestStartedEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 quest_id = 1;
+}
+
+message QuestObjectiveMetEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 quest_id = 1;
+  int32 objective_id = 3;
+}
+
+message QuestFinishedEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 quest_id = 2;
+}

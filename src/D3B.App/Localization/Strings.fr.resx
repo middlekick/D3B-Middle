@@ -3854,4 +3854,13 @@
   <data name="GoalDroppedUnderCondition" xml:space="preserve">
     <value>Il ne tombe que sous une condition que le bot ne peut pas vérifier, comme celle d'une quête : compté à sa chance.</value>
   </data>
+  <data name="AchievementNamed" xml:space="preserve">
+    <value>Succès {0}</value>
+  </data>
+  <data name="QuestNamed" xml:space="preserve">
+    <value>Quête {0}</value>
+  </data>
+  <data name="QuestCategoryNamed" xml:space="preserve">
+    <value>Quêtes {0}</value>
+  </data>
 </root>

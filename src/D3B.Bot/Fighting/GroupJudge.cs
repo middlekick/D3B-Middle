@@ -53,7 +53,7 @@ public static class GroupJudge
             return false;
 
         // No judgement of the group's strength: the owner asked that no group be left alone for it (D387).
-        return settings.Mode is not FightMode.Chosen || group.Monsters.Any(monster => ChosenMonsters.Holds(settings, monsters, monster.MonsterId));
+        return !ChosenMonsters.Only(settings) || group.Monsters.Any(monster => ChosenMonsters.Holds(settings, monsters, monster.MonsterId));
     }
 
     /// <summary>Tells whether the AI expects the character to beat a group: the group would not take its life in under a quarter of the turns it takes to beat the group, over the fight's course (D249).</summary>

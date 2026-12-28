@@ -51,7 +51,7 @@
     <value>Monstres</value>
   </data>
   <data name="ModeHelp" xml:space="preserve">
-    <value>Automatique : tous les groupes, au lieu choisi pour le niveau du perso. Choisis : un groupe qui contient l'un des monstres, ou un monstre de l'une des familles. Objets : tous les groupes, aux lieux dont les monstres lâchent le plus des objets qui manquent encore, jusqu'à les avoir tous.</value>
+    <value>Automatique : tous les groupes, au lieu choisi pour le niveau du perso. Choisis : un groupe qui contient l'un des monstres, ou un monstre de l'une des familles. Objets : tous les groupes, aux lieux dont les monstres lâchent le plus des objets qui manquent encore, jusqu'à les avoir tous. Succès monstres : un groupe qui contient un monstre que les succès demandent encore de vaincre avec un challenge réussi, là où il en vit le plus.</value>
   </data>
   <data name="ModeAutomatic" xml:space="preserve">
     <value>Automatique</value>
@@ -511,5 +511,44 @@
   </data>
   <data name="MessageItems" xml:space="preserve">
     <value>Le lieu est choisi là où les monstres lâchent le plus des objets qui manquent encore, au niveau de chaque perso qui joue ce profil : donne-le à l'un d'eux, sur la page Comptes, pour le voir.</value>
+  </data>
+  <data name="ModeAchievements" xml:space="preserve">
+    <value>Succès monstres</value>
+  </data>
+  <data name="PresetAchievements" xml:space="preserve">
+    <value>Succès monstres</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Succès</value>
+  </data>
+  <data name="AchievementsHelp" xml:space="preserve">
+    <value>Les succès à terminer. Aucun choisi : tous les succès de monstres qui manquent au perso.</value>
+  </data>
+  <data name="MostAchievementLevel" xml:space="preserve">
+    <value>Niveau maximum des succès</value>
+  </data>
+  <data name="MessageAchievements" xml:space="preserve">
+    <value>Au départ, le bot demande au jeu les monstres qui manquent à tes succès, puis chasse là où il en vit le plus, avec un challenge réussi à chaque combat.</value>
+  </data>
+  <data name="DoingAchievementsDone" xml:space="preserve">
+    <value>Tous les monstres des succès sont vaincus</value>
+  </data>
+  <data name="DoingAchievementsElsewhere" xml:space="preserve">
+    <value>Il manque encore {0} monstres, aucun que le perso puisse croiser ici à son niveau</value>
+  </data>
+  <data name="FailAchievementsUnread" xml:space="preserve">
+    <value>Le jeu ne donne pas l'avancement des succès.</value>
+  </data>
+  <data name="CountMissingOne" xml:space="preserve">
+    <value>{0} monstre manquant</value>
+  </data>
+  <data name="CountMissingMany" xml:space="preserve">
+    <value>{0} monstres manquants</value>
+  </data>
+  <data name="CountAchievedOne" xml:space="preserve">
+    <value>{0} succès terminé</value>
+  </data>
+  <data name="CountAchievedMany" xml:space="preserve">
+    <value>{0} succès terminés</value>
   </data>
 </root>

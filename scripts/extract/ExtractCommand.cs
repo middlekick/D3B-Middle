@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using D3B.Data;
+using D3B.Data.Achievements;
 using D3B.Data.Banks;
 using D3B.Data.Challenges;
 using D3B.Data.Dungeons;
@@ -18,6 +19,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
 using D3B.Data.Packs;
+using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.Texts;
 using D3B.Data.World;
@@ -108,6 +110,7 @@ internal static class ExtractCommand
             .Concat(HintsExtractor.Inputs(client))
             .Concat(ChallengesExtractor.Inputs(client))
             .Concat(DungeonsExtractor.Inputs(client))
+            .Concat(QuestsExtractor.Inputs(client))
             .Concat(IconsExtractor.Inputs(client))
             .Concat(EffectsExtractor.Inputs(client))
             .Concat(CharacteristicsExtractor.Inputs(client))
@@ -149,13 +152,15 @@ internal static class ExtractCommand
         var hints = HintsExtractor.Read(client, TextsExtractor.Held(client));
         var challenges = ChallengesExtractor.Read(client, TextsExtractor.Held(client));
         var dungeons = DungeonsExtractor.Read(client, TextsExtractor.Held(client));
+        var quests = QuestsExtractor.Read(client, TextsExtractor.Held(client), monsters);
+        var achievements = QuestsExtractor.ReadAchievements(client, TextsExtractor.Held(client));
         var icons = IconsExtractor.Read(client, items, jobs, spells, breeds, monsters, atlas);
         var fights = new FightTables(spells, states, effects, monsters, breeds, characteristics);
         var (worldMaps, worldMapTiles) = WorldMapsExtractor.Read(client);
 
         WorldExtractor.Check(graph, atlas, maps);
 
-        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, fights, worldMaps));
+        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, achievements, fights, worldMaps));
 
         Console.WriteLine($"Read in {reading.Elapsed.TotalSeconds:F1} s");
 
@@ -191,6 +196,8 @@ internal static class ExtractCommand
             writer.Add(HintCatalog.EntryName, hints);
             writer.Add(ChallengeCatalog.EntryName, challenges);
             writer.Add(DungeonCatalog.EntryName, dungeons);
+            writer.Add(QuestCatalog.EntryName, quests);
+            writer.Add(AchievementCatalog.EntryName, achievements);
             writer.Add(SpellCatalog.EntryName, spells);
             writer.Add(SpellStateCatalog.EntryName, states);
             writer.Add(EffectCatalog.EntryName, effects);

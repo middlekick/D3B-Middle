@@ -86,6 +86,16 @@ public sealed class FightPreviews
         HuntingGround? ground = null;
         int? forLevel = null;
 
+        if (settings is { Place: FightPlace.Automatic, Mode: FightMode.Achievements })
+        {
+            // Which monsters are missing is the server's to say, once the activity asks it (D644).
+            return new SettingsPreview
+            {
+                Figures = [new PreviewFigure(GameText.Of(FightTexts.Text("FigureAutomatic")), GameText.Of(FightTexts.Text("FigureAutomaticLabel")))],
+                Message = GameText.Of(FightTexts.Text("MessageAchievements")),
+            };
+        }
+
         if (settings.Place is FightPlace.Automatic)
         {
             foreach (var player in players)

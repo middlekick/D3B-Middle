@@ -2,6 +2,34 @@
   "clientVersion": "3.8.4.9",
   "messages": [
     {
+      "readable": "d3b.game.AchievementCategoryEvent",
+      "obfuscated": "cuqs"
+    },
+    {
+      "readable": "d3b.game.AchievementCategoryRequest",
+      "obfuscated": "curp"
+    },
+    {
+      "readable": "d3b.game.AchievementFinishedEvent",
+      "obfuscated": "cuqu"
+    },
+    {
+      "readable": "d3b.game.AchievementListEvent",
+      "obfuscated": "curs"
+    },
+    {
+      "readable": "d3b.game.AchievementObjectiveProgress",
+      "obfuscated": "curn.curl"
+    },
+    {
+      "readable": "d3b.game.AchievementProgress",
+      "obfuscated": "curn"
+    },
+    {
+      "readable": "d3b.game.ActiveQuest",
+      "obfuscated": "cqna"
+    },
+    {
       "readable": "d3b.game.Actor",
       "obfuscated": "ctth"
     },
@@ -510,6 +538,14 @@
       "obfuscated": "ctvi"
     },
     {
+      "readable": "d3b.game.FinishedAchievement",
+      "obfuscated": "curo"
+    },
+    {
+      "readable": "d3b.game.FinishedQuest",
+      "obfuscated": "cqmi.cqmg"
+    },
+    {
       "readable": "d3b.game.GameActionAcknowledgementRequest",
       "obfuscated": "csgf"
     },
@@ -722,6 +758,10 @@
       "obfuscated": "cqxn.cqxl"
     },
     {
+      "readable": "d3b.game.NpcReplyAction",
+      "obfuscated": "cqxn.cqxl.cqxj"
+    },
+    {
       "readable": "d3b.game.ObjectAddedEvent",
       "obfuscated": "crdd"
     },
@@ -874,6 +914,38 @@
       "obfuscated": "ctoc"
     },
     {
+      "readable": "d3b.game.QuestDetailsEvent",
+      "obfuscated": "cqlz"
+    },
+    {
+      "readable": "d3b.game.QuestDetailsRequest",
+      "obfuscated": "cqnj"
+    },
+    {
+      "readable": "d3b.game.QuestFinishedEvent",
+      "obfuscated": "cqmc"
+    },
+    {
+      "readable": "d3b.game.QuestListEvent",
+      "obfuscated": "cqmi"
+    },
+    {
+      "readable": "d3b.game.QuestObjectiveMetEvent",
+      "obfuscated": "cqmm"
+    },
+    {
+      "readable": "d3b.game.QuestStartedEvent",
+      "obfuscated": "cqmu"
+    },
+    {
+      "readable": "d3b.game.QuestStep",
+      "obfuscated": "cqna.cqmy"
+    },
+    {
+      "readable": "d3b.game.QuestStepObjective",
+      "obfuscated": "cqml"
+    },
+    {
       "readable": "d3b.game.RefreshCooldownEvent",
       "obfuscated": "cskq"
     },
@@ -968,6 +1040,10 @@
     {
       "readable": "d3b.game.UsableCharacteristic",
       "obfuscated": "ctxw"
+    },
+    {
+      "readable": "d3b.game.WantedNoticeRequest",
+      "obfuscated": "cqmj"
     },
     {
       "readable": "d3b.game.ZaapKnownListEvent",

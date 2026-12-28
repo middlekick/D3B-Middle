@@ -70,11 +70,16 @@ public sealed class FightActivity : BotActivity
     private readonly Dictionary<int, long> _loot = [];
     private readonly HashSet<int> _met = [];
     private readonly HashSet<int> _said = [];
+    private readonly AchievementHunt? _achievements;
     private Dictionary<int, long> _held = [];
     private Dictionary<int, int> _lacking = [];
     private HashSet<int>? _setAside;
     private int? _setAsideAt;
     private bool _bankRead;
+    private FightSettings _hunt;
+    private int _unread;
+    private int? _achievedBefore;
+    private IReadOnlyList<int> _attacked = [];
     private List<FightRotationZone> _grounds = [];
     private FightRotationZone? _current;
     private long? _skippedOn;
@@ -87,6 +92,7 @@ public sealed class FightActivity : BotActivity
     private bool _regaining;
     private int _failedJourneys;
     private int _won;
+    private int _achieved;
     private int _lost;
     private int _lostInARow;
     private int _banks;
@@ -132,7 +138,8 @@ public sealed class FightActivity : BotActivity
     public override ChallengeReward ChallengeReward => _settings.ChallengeReward;
 
     /// <inheritdoc/>
-    public override ChallengePlay Challenges => _settings.Challenges;
+    /// <remarks>An achievement counts only the fights a challenge was won in: a profile that plays for none plays then for all it can (D644).</remarks>
+    public override ChallengePlay Challenges => _settings is { Mode: FightMode.Achievements, Challenges: ChallengePlay.None } ? ChallengePlay.Hard : _settings.Challenges;
 
     /// <inheritdoc/>
     public override IReadOnlyList<int> ChosenChallenges => _settings.ChosenChallenges;
@@ -164,6 +171,8 @@ public sealed class FightActivity : BotActivity
         ArgumentNullException.ThrowIfNull(tables);
 
         _settings = settings;
+        _hunt = settings;
+        _achievements = settings.Mode is FightMode.Achievements ? new AchievementHunt(tables.Achievements, settings.Achievements, settings.MostAchievementLevel) : null;
         _atlas = world.Atlas;
         _graph = world.Graph;
         _tables = tables;
@@ -226,6 +235,9 @@ public sealed class FightActivity : BotActivity
             if (!Pursue(context))
                 return false;
         }
+
+        if (_achievements is { } hunt && !await SeekAsync(context, hunt, cancellationToken).ConfigureAwait(false))
+            return false;
 
         var current = CurrentOf(context);
 
@@ -333,7 +345,10 @@ public sealed class FightActivity : BotActivity
         if (ending is not { Outcome: FightOutcome.Lost })
         {
             if (ending is not null)
+            {
                 _won++;
+                _achievements?.Forget(_attacked);
+            }
 
             _lostInARow = 0;
             Tally();
@@ -432,7 +447,7 @@ public sealed class FightActivity : BotActivity
         {
             var ranking = _settings.Mode is FightMode.Items
                 ? DropPlanner.Rank(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, WorldTravel.FactsOf(state, context.Time.GetUtcNow()), subscribed, _lacking)
-                : HuntingGround.Rank(_settings, _atlas, _graph, _tables.Monsters, level, subscribed);
+                : HuntingGround.Rank(_hunt, _atlas, _graph, _tables.Monsters, level, subscribed);
             var ids = ranking.Count is 0
                 ? []
                 : PlaceRotation.Draw(ranking, [ranking[0].SubAreaId], _settings.Rotation, SubAreaReach.Of(context, _atlas), _random);
@@ -555,6 +570,54 @@ public sealed class FightActivity : BotActivity
         return true;
     }
 
+    // Learns which monsters the achievements still ask for, and draws the place again as they are met (D644): false once none is
+    // left the character may meet in the place, which ends the activity.
+    private async Task<bool> SeekAsync(BotContext context, AchievementHunt hunt, CancellationToken cancellationToken)
+    {
+        _achievedBefore ??= context.State.FinishedAchievements.Count;
+
+        if (!await hunt.ReadAsync(context, cancellationToken).ConfigureAwait(false))
+        {
+            if (++_unread >= MostFailedJourneys)
+                throw Failure("The server does not say how far the achievements are.", "FailAchievementsUnread");
+
+            return true;
+        }
+
+        _unread = 0;
+        _achieved = context.State.FinishedAchievements.Count - _achievedBefore.Value;
+
+        if (_hunt.Monsters.Count == hunt.Missing.Count && _current is not null)
+            return true;
+
+        _hunt = _settings.Seeking(hunt.Missing);
+        Tally();
+
+        var before = _current;
+
+        if (hunt.Missing.Count > 0)
+            Draw(context);
+
+        if (hunt.Missing.Count is 0 || !_grounds.Exists(ground => Holds(ground, context.State.Level ?? 1)))
+        {
+            Publish(GameText.Of(FightTexts.Text(hunt.Missing.Count is 0 ? "DoingAchievementsDone" : "DoingAchievementsElsewhere"), GameTextValue.Number(hunt.Missing.Count)));
+
+            return false;
+        }
+
+        if (_current is { } after && after != before)
+            Say(after);
+
+        return true;
+    }
+
+    // Whether a monster still asked for lives in a ground, one the character's level lets it hunt.
+    private bool Holds(FightRotationZone zone, int level)
+    {
+        return zone.Ground.SubAreas.Any(id => _atlas.TryGetSubArea(id, out var subArea)
+            && _atlas.MonstersOf(subArea).ToArray().Any(monster => _hunt.Monsters.Contains(monster) && HuntingGround.Hunted(_tables.Monsters, monster) && HuntingGround.WorthOf(_tables.Monsters, monster, level) > 0));
+    }
+
     // Every goal is judged, a met one too, since it may lack again; each unmet one is said once a run.
     private HashSet<int> SetAside(BotContext context, Dictionary<int, int> lacking)
     {
@@ -610,7 +673,7 @@ public sealed class FightActivity : BotActivity
 
         foreach (var group in groups)
         {
-            if (!_skipped.Contains(group.ActorId) && GroupJudge.Allows(_settings, group, _tables.Monsters))
+            if (!_skipped.Contains(group.ActorId) && GroupJudge.Allows(_hunt, group, _tables.Monsters))
                 return group;
         }
 
@@ -639,6 +702,8 @@ public sealed class FightActivity : BotActivity
                 continue;
 
             await RenewElixirAsync(context, cancellationToken).ConfigureAwait(false);
+
+            _attacked = [.. now.Monsters.Select(monster => monster.MonsterId)];
 
             var fought = context.Expect((side, _, state) => state.Fight is not null);
 
@@ -896,6 +961,13 @@ public sealed class FightActivity : BotActivity
         [
             .. _settings.Mode is FightMode.Items
                 ? _settings.Goals.Select(goal => new ActivityCount(GameText.Of(FightTexts.Text("CountGoal"), GameTextValue.Number(_held.GetValueOrDefault(goal.ItemId)), GameTextValue.Number(goal.Amount), GameTextValue.Item(goal.ItemId)), goal.ItemId))
+                : [],
+            .. _achievements is { } hunt
+                ? new[]
+                {
+                    new ActivityCount(GameText.Counted(FightTexts.Text("CountMissingOne"), FightTexts.Text("CountMissingMany"), hunt.Missing.Count)),
+                    new ActivityCount(GameText.Counted(FightTexts.Text("CountAchievedOne"), FightTexts.Text("CountAchievedMany"), _achieved)),
+                }
                 : [],
             new ActivityCount(GameText.Counted(FightTexts.Text("CountWonOne"), FightTexts.Text("CountWonMany"), _won)),
             new ActivityCount(GameText.Counted(FightTexts.Text("CountLostOne"), FightTexts.Text("CountLostMany"), _lost)),

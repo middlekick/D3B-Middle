@@ -19,6 +19,12 @@ public sealed class FightSettings
     /// <summary>Gets or sets the items to gather and how many of each, counted in the bags and the bank, when <see cref="Mode"/> is <see cref="FightMode.Items"/> (D623).</summary>
     public IReadOnlyList<ItemAmount> Goals { get; set; } = [];
 
+    /// <summary>Gets or sets the achievements to go for, by id, when <see cref="Mode"/> is <see cref="FightMode.Achievements"/>; none, all of them (D644).</summary>
+    public IReadOnlyList<int> Achievements { get; set; } = [];
+
+    /// <summary>Gets or sets the highest level of an achievement to go for, when <see cref="Mode"/> is <see cref="FightMode.Achievements"/> (D644).</summary>
+    public int MostAchievementLevel { get; set; } = 200;
+
     /// <summary>Gets or sets the monsters a group is never attacked with, by id.</summary>
     public IReadOnlyList<int> Excluded { get; set; } = [];
 
@@ -116,4 +122,17 @@ public sealed class FightSettings
 
     /// <summary>Gets or sets whether the run restarts the activity, once the character is put back in order, after a failure that may pass or ten minutes with nothing done; on unless the profile says otherwise (D519).</summary>
     public bool RestartAfterFailure { get; set; } = true;
+
+    /// <summary>Gets these settings seeking given monsters, as a hunt for the achievements finds which are missing (D644).</summary>
+    /// <param name="monsters">The monsters a group is attacked for.</param>
+    /// <returns>The settings, whose other values are shared.</returns>
+    internal FightSettings Seeking(IEnumerable<int> monsters)
+    {
+        var settings = (FightSettings)MemberwiseClone();
+
+        settings.Monsters = [.. monsters];
+        settings.Families = [];
+
+        return settings;
+    }
 }

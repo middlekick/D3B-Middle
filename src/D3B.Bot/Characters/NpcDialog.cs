@@ -11,4 +11,7 @@ public sealed record NpcDialog(int NpcActorId)
 
     /// <summary>Gets the replies the question offers, by id in the client's tables: none before the question, or for a question that offers none.</summary>
     public ImmutableArray<int> Replies { get; init; } = [];
+
+    /// <summary>Gets what the server says the replies do, a reply that only goes on talking having none (D643).</summary>
+    public ImmutableArray<NpcReplyMark> Marks { get; init; } = [];
 }

@@ -71,4 +71,13 @@ public enum SettingKind
 
     /// <summary>A challenge of the fights the AI knows how to keep, by its id in the client's table (D638).</summary>
     Challenge,
+
+    /// <summary>An achievement that asks for monsters beaten with a challenge won, by its id in the client's table (D644).</summary>
+    Achievement,
+
+    /// <summary>A quest of the game, by its id in the client's table, its level the one the client advises (D645).</summary>
+    Quest,
+
+    /// <summary>A category the client files quests under, most often a zone of the world, by its id (D645).</summary>
+    QuestCategory,
 }

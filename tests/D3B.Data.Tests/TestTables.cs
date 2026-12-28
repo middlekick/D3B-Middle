@@ -1,3 +1,4 @@
+using D3B.Data.Achievements;
 using D3B.Data.Banks;
 using D3B.Data.Npcs;
 using D3B.Data.Breeds;
@@ -11,6 +12,7 @@ using D3B.Data.Interactives;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
+using D3B.Data.Quests;
 using D3B.Data.Spells;
 
 namespace D3B.Data.Tests;
@@ -211,6 +213,39 @@ internal static class TestTables
         return new SpellStateCatalog(
             new SpellState[] { new(3, 8001, SpellStateProperties.CantBeMoved, 0, 1, 0), new(8, 8002, SpellStateProperties.None, 1, 0, 1002) },
             _stateEffects);
+    }
+
+    /// <summary>
+    /// Quest 10, started by NPC 5 on map 70, sees NPC 6 whom no objective places, then beats monster 31 twice; notice 20 is about
+    /// monster 31 and starts at no NPC.
+    /// </summary>
+    public static QuestCatalog Quests()
+    {
+        string[] criteria = ["PL>9", ""];
+
+        return new QuestCatalog(
+            new Quest[]
+            {
+                new() { Id = 10, NameId = 14_001, CategoryId = 3, Level = 10, FirstObjective = 0, ObjectiveCount = 2, FirstStart = 0, StartCount = 1 },
+                new() { Id = 20, NameId = 14_002, CategoryId = QuestCategory.Wanted, Level = 20, WantedMonsterId = 31, FirstObjective = 2, ObjectiveCount = 1, FirstStart = 1 },
+            },
+            new QuestObjective[]
+            {
+                new() { Id = 100, StepId = 11, Kind = QuestObjectiveKind.See, Target = 6 },
+                new() { Id = 101, StepId = 11, Kind = QuestObjectiveKind.Beat, Target = 31, Detail = 2 },
+                new() { Id = 200, StepId = 21, Kind = QuestObjectiveKind.Return, Target = 6, MapId = 71 },
+            },
+            new QuestStart[] { new(70, 5) },
+            criteria,
+            new QuestCategory[] { new(3, 14_003), new(QuestCategory.Wanted, 14_004) });
+    }
+
+    /// <summary>Achievement 7 asks for monster 31 beaten with a challenge won, and for a level.</summary>
+    public static AchievementCatalog Achievements()
+    {
+        return new AchievementCatalog(
+            new Achievement[] { new() { Id = 7, NameId = 15_001, CategoryId = 28, Level = 10, FirstObjective = 0, ObjectiveCount = 2 } },
+            new AchievementObjective[] { new() { Id = 70, MonsterId = 31 }, new() { Id = 71 } });
     }
 
     /// <summary>Water damage, and summoning a monster.</summary>

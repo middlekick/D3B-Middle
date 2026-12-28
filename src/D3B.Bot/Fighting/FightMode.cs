@@ -11,4 +11,7 @@ public enum FightMode
 
     /// <summary>Every group the settings allow, in the places whose monsters drop the most of what the goals still lack, until each goal is met (D623, D624).</summary>
     Items,
+
+    /// <summary>The groups holding a monster the achievements still ask to beat with a challenge won, in the places where most of them live, until none is left (D644).</summary>
+    Achievements,
 }

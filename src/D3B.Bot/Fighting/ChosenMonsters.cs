@@ -28,6 +28,16 @@ public static class ChosenMonsters
         return settings.Monsters.Count > 0 || settings.Families.Count > 0;
     }
 
+    /// <summary>Tells whether settings attack a group for the monsters they choose alone.</summary>
+    /// <param name="settings">The activity's settings.</param>
+    /// <returns>Whether they do: the monsters a profile chooses, or those its achievements still ask for (D644).</returns>
+    public static bool Only(FightSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return settings.Mode is FightMode.Chosen or FightMode.Achievements;
+    }
+
     /// <summary>Gets a monster's family: its race, such as the bouftous or the animalades.</summary>
     /// <param name="monsters">The pack's monsters.</param>
     /// <param name="monsterId">The monster.</param>

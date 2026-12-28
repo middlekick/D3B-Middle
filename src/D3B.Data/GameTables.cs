@@ -1,3 +1,4 @@
+using D3B.Data.Achievements;
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
 using D3B.Data.Challenges;
@@ -12,6 +13,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
+using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.WorldMaps;
 
@@ -30,6 +32,8 @@ public sealed class GameTables
     private readonly Lazy<HintCatalog> _hints;
     private readonly Lazy<ChallengeCatalog> _challenges;
     private readonly Lazy<DungeonCatalog> _dungeons;
+    private readonly Lazy<QuestCatalog> _quests;
+    private readonly Lazy<AchievementCatalog> _achievements;
     private readonly Lazy<SpellCatalog> _spells;
     private readonly Lazy<SpellStateCatalog> _states;
     private readonly Lazy<EffectCatalog> _effects;
@@ -89,6 +93,16 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public DungeonCatalog Dungeons => _dungeons.Value;
 
+    /// <summary>Gets the client's quests, what they ask for and where they start (D643).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds no quests.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public QuestCatalog Quests => _quests.Value;
+
+    /// <summary>Gets the achievements that ask for monsters beaten with a challenge won (D643).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds no achievements.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public AchievementCatalog Achievements => _achievements.Value;
+
     /// <summary>Gets the spells, their levels and effects, their variants, and the Rogue's bombs and walls.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no spells.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
@@ -146,6 +160,8 @@ public sealed class GameTables
         _hints = new Lazy<HintCatalog>(() => pack.Read<HintCatalog>(HintCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _challenges = new Lazy<ChallengeCatalog>(() => pack.Read<ChallengeCatalog>(ChallengeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _dungeons = new Lazy<DungeonCatalog>(() => pack.Read<DungeonCatalog>(DungeonCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _quests = new Lazy<QuestCatalog>(() => pack.Read<QuestCatalog>(QuestCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _achievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _spells = new Lazy<SpellCatalog>(() => pack.Read<SpellCatalog>(SpellCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _states = new Lazy<SpellStateCatalog>(() => pack.Read<SpellStateCatalog>(SpellStateCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _effects = new Lazy<EffectCatalog>(() => pack.Read<EffectCatalog>(EffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

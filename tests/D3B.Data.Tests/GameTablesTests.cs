@@ -1,6 +1,8 @@
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
+using D3B.Data.Achievements;
 using D3B.Data.Challenges;
+using D3B.Data.Quests;
 using D3B.Data.Characteristics;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
@@ -40,6 +42,8 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(HintCatalog.EntryName, TestTables.Hints());
             writer.Add(ChallengeCatalog.EntryName, TestTables.Challenges());
             writer.Add(DungeonCatalog.EntryName, TestTables.Dungeons());
+            writer.Add(QuestCatalog.EntryName, TestTables.Quests());
+            writer.Add(AchievementCatalog.EntryName, TestTables.Achievements());
             writer.Add(SpellCatalog.EntryName, TestTables.Spells());
             writer.Add(SpellStateCatalog.EntryName, TestTables.States());
             writer.Add(EffectCatalog.EntryName, TestTables.Effects());
@@ -72,6 +76,13 @@ public sealed class GameTablesTests : IDisposable
         Assert.Equal(TestTables.Dungeons().Dungeons.ToArray(), tables.Dungeons.Dungeons.ToArray());
         Assert.Equal(TestTables.Dungeons().Rooms.ToArray(), tables.Dungeons.Rooms.ToArray());
         Assert.Equal(TestTables.Dungeons().Confirmations.ToArray(), tables.Dungeons.Confirmations.ToArray());
+        Assert.Same(tables.Quests, tables.Quests);
+        Assert.Equal(TestTables.Quests().Quests.ToArray(), tables.Quests.Quests.ToArray());
+        Assert.Equal(TestTables.Quests().Objectives.ToArray(), tables.Quests.Objectives.ToArray());
+        Assert.Equal(TestTables.Quests().Starts.ToArray(), tables.Quests.Starts.ToArray());
+        Assert.Equal(TestTables.Quests().Criteria.ToArray(), tables.Quests.Criteria.ToArray());
+        Assert.Same(tables.Achievements, tables.Achievements);
+        Assert.Equal(TestTables.Achievements().Objectives.ToArray(), tables.Achievements.Objectives.ToArray());
         Assert.Same(tables.Spells, tables.Spells);
         Assert.Same(tables.States, tables.States);
         Assert.Same(tables.Effects, tables.Effects);
