@@ -23,6 +23,10 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
 - **Dungeons**: runs the dungeons your profile lists, in turn, from the keeper to the exit, with the keyring or the keys
   carried; it banks first when the next run would fill the character. In a group, a master with spare keys gives one to
   each follower that has none before the door.
+- **Quests**: takes the militias' wanted notices, hunts their monsters and brings them back; gives the Almanax's offering of the day;
+  or does the quests of the zones you choose, and says which it leaves to you. New, not yet seen in game.
+- **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight. New, not yet seen in game.
+- **Auction house**: sells your resources and consumables at the lowest price of each lot size. New, not yet seen in game.
 - **Fight AI**: plays every class, and the fight's easy challenges.
 - **Groups**: one character leads, the others follow it, fight beside it and bank with it.
 - **Bank and guild chest**: moves items between your bank and your guild's chest, either way: everything, or by category,
