@@ -87,7 +87,7 @@
     <value>Conservar de cada objeto</value>
   </data>
   <data name="KeepHelp" xml:space="preserve">
-    <value>Cuántos de cada objeto se quedan en las bolsas.</value>
+    <value>Cuántos de cada objeto no se venden nunca.</value>
   </data>
   <data name="RuleSomething" xml:space="preserve">
     <value>Elige al menos una categoría, un tipo o un objeto a vender.</value>
@@ -161,9 +161,6 @@
   <data name="WarningRefused" xml:space="preserve">
     <value>{0}: el servidor rechazó la venta</value>
   </data>
-  <data name="WarningHouseFull" xml:space="preserve">
-    <value>{0}: no queda sitio para otro lote</value>
-  </data>
   <data name="FailNoHouse" xml:space="preserve">
     <value>No se puede llegar a ningún mercadillo.</value>
   </data>
@@ -184,5 +181,44 @@
   </data>
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Sigue caminando tras dos minutos, incluso tras volver a ponerlo en orden.</value>
+  </data>
+  <data name="FromBank" xml:space="preserve">
+    <value>Vender también lo que hay en el banco</value>
+  </data>
+  <data name="FromBankHelp" xml:space="preserve">
+    <value>Va al banco, saca los lotes más caros que permiten los pods, los vende y vuelve hasta que no quede nada por vender o el mercadillo esté lleno. Lo que no se vende vuelve al banco. Cada apertura del banco se paga como en el juego.</value>
+  </data>
+  <data name="LeastLotValue" xml:space="preserve">
+    <value>Valor mínimo de un lote, en kamas</value>
+  </data>
+  <data name="LeastLotValueHelp" xml:space="preserve">
+    <value>Los lotes más caros siempre se venden primero. Un lote por debajo de este valor no se pone a la venta: las plazas del mercadillo son limitadas. 0 para no limitar nada.</value>
+  </data>
+  <data name="MostLots" xml:space="preserve">
+    <value>Lotes máximos por objeto</value>
+  </data>
+  <data name="MostLotsHelp" xml:space="preserve">
+    <value>Cuántos lotes del mismo objeto pone como máximo una venta, para no llenar el mercadillo ni hundir su precio. 0 para no limitar nada.</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>Saca los lotes más caros del banco: {0} lotes ya a la venta por {1} kamas</value>
+  </data>
+  <data name="WarningTooCheap" xml:space="preserve">
+    <value>{0}: un lote vale menos que el mínimo elegido</value>
+  </data>
+  <data name="WarningFullResources" xml:space="preserve">
+    <value>El mercadillo de recursos está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningFullConsumables" xml:space="preserve">
+    <value>El mercadillo de consumibles está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningNoRoom" xml:space="preserve">
+    <value>No hay pods libres para sacar algo del banco</value>
+  </data>
+  <data name="FailNoBank" xml:space="preserve">
+    <value>No se puede llegar a ningún banco.</value>
+  </data>
+  <data name="FailBankNotOpened" xml:space="preserve">
+    <value>No se pudo abrir el banco, ni siquiera tras nuevos intentos.</value>
   </data>
 </root>

@@ -22,11 +22,20 @@ public sealed class SellSettings
     /// <summary>Gets or sets the items never sold, whatever chose them.</summary>
     public IReadOnlyList<int> ExcludedItems { get; set; } = [];
 
-    /// <summary>Gets or sets how many of each item stay in the bags.</summary>
+    /// <summary>Gets or sets whether what the bank holds is sold too, taken out by the pods the character has left, the dearest lots first (D651).</summary>
+    public bool FromBank { get; set; }
+
+    /// <summary>Gets or sets how many of each item are never sold, in the bags or back in the bank they came from.</summary>
     public int Keep { get; set; }
 
     /// <summary>Gets or sets the smallest lot put on sale, so that single objects do not fill the house.</summary>
     public AuctionLotSize SmallestLot { get; set; } = AuctionLotSize.One;
+
+    /// <summary>Gets or sets the least a lot is worth to be put on sale, in kamas; 0 for any (D651).</summary>
+    public int LeastLotValue { get; set; }
+
+    /// <summary>Gets or sets the most lots of one item a sale puts, so that one item does not fill the house; 0 for no limit (D651).</summary>
+    public int MostLots { get; set; }
 
     /// <summary>Gets or sets the least a lot is sold at, in percent of what its objects are worth at the game's average price.</summary>
     public int LeastPrice { get; set; } = 50;

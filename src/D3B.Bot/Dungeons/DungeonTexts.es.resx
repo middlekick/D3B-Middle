@@ -224,4 +224,13 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el personaje se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de sus aliados no cuenta con él.</value>
   </data>
+  <data name="CaptureSouls" xml:space="preserve">
+    <value>Capturar las almas de los jefes</value>
+  </data>
+  <data name="CaptureSoulsHelp" xml:space="preserve">
+    <value>Antes de la sala del jefe, el personaje se equipa la piedra de alma más pequeña que lleva y que basta para el nivel del grupo, y lanza la captura de almas durante el combate, por 4 PA cada tres turnos. Lleva las piedras en el inventario: no van al banco. Sin piedra, la mazmorra sigue sin capturar.</value>
+  </data>
+  <data name="WarningNoStone" xml:space="preserve">
+    <value>Ninguna piedra de alma del inventario basta para el último jefe: combatido sin capturar</value>
+  </data>
 </root>

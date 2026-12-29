@@ -169,6 +169,7 @@ public sealed class CharacterEventsTests
               "ZaapDialog": null,
               "Exchange": null,
               "Auction": null,
+              "AveragePrices": {},
               "IsInDialog": false,
               "Quests": {},
               "FinishedQuests": [],

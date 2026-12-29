@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Globalization;
 using D3B.Bot.Fights;
@@ -231,6 +232,7 @@ public static class CharacterEvents
             StorageObjectRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.Remove(removed.Uid) } },
             StorageObjectsRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.RemoveRange(removed.Uids) } },
             StorageKamasUpdateEvent kamas when state.Storage is { } storage => state with { Storage = storage with { Kamas = kamas.Kamas } },
+            AveragePricesEvent average => state with { AveragePrices = average.Prices.Where(price => price.AveragePrice > 0).DistinctBy(price => price.ItemId).ToFrozenDictionary(price => price.ItemId, price => price.AveragePrice) },
             AuctionHouseOpenedEvent { House: { } house } => state with { Auction = Opened(house, isSelling: false) },
             AuctionSaleOpenedEvent { House: { } house } => state with { Auction = Opened(house, isSelling: true) },
             ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Auction = null },

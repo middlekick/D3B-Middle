@@ -691,7 +691,7 @@ public static class FightPlay
         var souls = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, CapturesSouls: true } };
 
         if (!souls || taming.SoulsOver || !Tames(context.Actor.Team?.Role ?? FightRole.Alone, self, context.State.Key.CharacterId)
-            || context.State.Fight is not { } fight || !SoulCapture.HoldsArchmonster(fight, tables.Monsters))
+            || context.State.Fight is not { } fight || !SoulCapture.HoldsSoul(fight, tables.Monsters))
         {
             return TamingPlan.None;
         }

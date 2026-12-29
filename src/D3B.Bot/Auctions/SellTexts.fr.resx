@@ -87,7 +87,7 @@
     <value>Garder de chaque objet</value>
   </data>
   <data name="KeepHelp" xml:space="preserve">
-    <value>Combien de chaque objet restent dans les sacs.</value>
+    <value>Combien de chaque objet ne sont jamais vendus.</value>
   </data>
   <data name="RuleSomething" xml:space="preserve">
     <value>Choisis au moins une catégorie, un type ou un objet à vendre.</value>
@@ -161,9 +161,6 @@
   <data name="WarningRefused" xml:space="preserve">
     <value>{0} : le serveur a refusé la vente</value>
   </data>
-  <data name="WarningHouseFull" xml:space="preserve">
-    <value>{0} : plus de place pour un autre lot</value>
-  </data>
   <data name="FailNoHouse" xml:space="preserve">
     <value>Aucun hôtel de vente n’est accessible.</value>
   </data>
@@ -184,5 +181,44 @@
   </data>
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Toujours en train de marcher après deux minutes, même remis en ordre.</value>
+  </data>
+  <data name="FromBank" xml:space="preserve">
+    <value>Vendre aussi ce qui est en banque</value>
+  </data>
+  <data name="FromBankHelp" xml:space="preserve">
+    <value>Va à la banque, prend les lots les plus chers que tes pods permettent, les vend, puis recommence jusqu’à ce qu’il n’y ait plus rien à vendre ou que l’hôtel de vente soit plein. Ce qui n’est pas vendu retourne en banque. Chaque ouverture de la banque se paie comme en jeu.</value>
+  </data>
+  <data name="LeastLotValue" xml:space="preserve">
+    <value>Valeur minimale d’un lot, en kamas</value>
+  </data>
+  <data name="LeastLotValueHelp" xml:space="preserve">
+    <value>Les lots les plus chers partent toujours en premier. Un lot sous cette valeur n’est pas mis en vente : les places à l’hôtel de vente sont limitées. 0 pour ne rien limiter.</value>
+  </data>
+  <data name="MostLots" xml:space="preserve">
+    <value>Lots maximum par objet</value>
+  </data>
+  <data name="MostLotsHelp" xml:space="preserve">
+    <value>Combien de lots du même objet une vente met au plus, pour ne pas remplir l’hôtel de vente ni faire tomber son prix. 0 pour ne rien limiter.</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>Prend les lots les plus chers en banque : {0} lots déjà en vente pour {1} kamas</value>
+  </data>
+  <data name="WarningTooCheap" xml:space="preserve">
+    <value>{0} : un lot vaut moins que le minimum choisi</value>
+  </data>
+  <data name="WarningFullResources" xml:space="preserve">
+    <value>L’hôtel des ressources est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningFullConsumables" xml:space="preserve">
+    <value>L’hôtel des consommables est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningNoRoom" xml:space="preserve">
+    <value>Pas assez de pods libres pour prendre quelque chose en banque</value>
+  </data>
+  <data name="FailNoBank" xml:space="preserve">
+    <value>Aucune banque n’est accessible.</value>
+  </data>
+  <data name="FailBankNotOpened" xml:space="preserve">
+    <value>La banque n’a pas pu être ouverte, même après de nouveaux essais.</value>
   </data>
 </root>

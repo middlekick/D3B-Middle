@@ -87,7 +87,7 @@
     <value>Keep of each item</value>
   </data>
   <data name="KeepHelp" xml:space="preserve">
-    <value>How many of each item stay in the bags.</value>
+    <value>How many of each item are never sold.</value>
   </data>
   <data name="RuleSomething" xml:space="preserve">
     <value>Choose at least a kind, a type or an item to sell.</value>
@@ -161,9 +161,6 @@
   <data name="WarningRefused" xml:space="preserve">
     <value>{0}: the server refused to sell it</value>
   </data>
-  <data name="WarningHouseFull" xml:space="preserve">
-    <value>{0}: no room left for another lot</value>
-  </data>
   <data name="FailNoHouse" xml:space="preserve">
     <value>No auction house can be reached.</value>
   </data>
@@ -184,5 +181,44 @@
   </data>
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Still walking after two minutes, even once put back in order.</value>
+  </data>
+  <data name="FromBank" xml:space="preserve">
+    <value>Also sell what the bank holds</value>
+  </data>
+  <data name="FromBankHelp" xml:space="preserve">
+    <value>Goes to the bank, takes out the dearest lots its pods hold, sells them, and goes back until nothing is left to sell or the auction house is full. What is not sold goes back to the bank. Each opening of the bank is paid as in the game.</value>
+  </data>
+  <data name="LeastLotValue" xml:space="preserve">
+    <value>Least value of a lot, in kamas</value>
+  </data>
+  <data name="LeastLotValueHelp" xml:space="preserve">
+    <value>The dearest lots are always sold first. A lot under this value is not put on sale: the places in the auction house are limited. 0 for no limit.</value>
+  </data>
+  <data name="MostLots" xml:space="preserve">
+    <value>Most lots of one item</value>
+  </data>
+  <data name="MostLotsHelp" xml:space="preserve">
+    <value>How many lots of a same item one sale puts at most, so that it does not fill the auction house or sink its price. 0 for no limit.</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>Takes the dearest lots out of the bank: {0} lots on sale so far for {1} kamas</value>
+  </data>
+  <data name="WarningTooCheap" xml:space="preserve">
+    <value>{0}: a lot is worth less than the least you chose</value>
+  </data>
+  <data name="WarningFullResources" xml:space="preserve">
+    <value>The resources’ auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningFullConsumables" xml:space="preserve">
+    <value>The consumables’ auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningNoRoom" xml:space="preserve">
+    <value>Too few pods free to take anything out of the bank</value>
+  </data>
+  <data name="FailNoBank" xml:space="preserve">
+    <value>No bank can be reached.</value>
+  </data>
+  <data name="FailBankNotOpened" xml:space="preserve">
+    <value>The bank could not be opened, even after new tries.</value>
   </data>
 </root>

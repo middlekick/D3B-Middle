@@ -39,6 +39,9 @@ public sealed class DungeonSettings
     /// <summary>Gets or sets whether the AI strikes the enemies' summons only when nothing else is in reach, for faster fights (D634).</summary>
     public bool IgnoreSummons { get; set; }
 
+    /// <summary>Gets or sets whether the character captures the boss's soul: the smallest stone it carries that suffices worn before the boss's room, the capture cast during the fight (D652).</summary>
+    public bool CaptureSouls { get; set; }
+
     /// <summary>Gets or sets whether the character fights as a mule: placed, ready, each turn ended at once (D579).</summary>
     public bool Mule { get; set; }
 

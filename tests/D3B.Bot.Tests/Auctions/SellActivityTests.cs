@@ -63,6 +63,24 @@ public sealed class SellActivityTests
         connection.Client(new DialogLeaveRequest());
     }
 
+    private static AveragePricesEvent Averages(params (int ItemId, long Price)[] prices)
+    {
+        return new AveragePricesEvent { Prices = { prices.Select(price => new AveragePricesEvent.Types.ItemPrice { ItemId = price.ItemId, AveragePrice = price.Price }) } };
+    }
+
+    /// <summary>The banker's question, then the bank opened holding the stacks given, as the transfer's tests order them.</summary>
+    private static async Task OpenBankAsync(TestPlay play, TestConnection connection, int sent, params InventoryObject[] stacks)
+    {
+        Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.BankerActorId }, await TestWalks.SentAsync(play, connection, sent));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.BankerActorId });
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 48_366, Replies = { new NpcReply { ReplyId = TestPlay.ChestReplyId } } });
+
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.ChestReplyId }, await TestWalks.SentAsync(play, connection, sent + 1));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        connection.Server(new ExchangeStartedWithStorageEvent { Type = ExchangeType.Storage, MaxSlots = int.MaxValue });
+        connection.Server(new StorageContentEvent { Objects = { stacks } });
+    }
+
     private static async Task PricesAsync(TestPlay play, TestConnection connection, int sent, int itemId, long average, params long[] lowest)
     {
         Assert.Equal(new AuctionPricesRequest { ItemId = itemId }, await TestWalks.SentAsync(play, connection, sent));
@@ -156,7 +174,7 @@ public sealed class SellActivityTests
         await LeftAsync(play, connection, 10);
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
-        Assert.Equal(["{0}: no room left for another lot", "{0}: no room left for another lot"], Warnings(sale));
+        Assert.Equal(["The resources’ auction house is full: {0} items left unsold"], Warnings(sale));
         Assert.Equal([TestPlay.Bread], sale.Report!.Counts.Select(count => count.ItemId));
     }
 
@@ -226,5 +244,103 @@ public sealed class SellActivityTests
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
         Assert.Empty(connection.Sent);
+    }
+
+    [Fact]
+    public async Task TheDearestLotsGoFirstTheOnesUnderTheLeastValueAreNotAskedAndAnItemTakesNoMoreLotsThanTheProfileLetsIt()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play, Stack(12, TestPlay.Ash, 5), Stack(13, TestPlay.Chestnut, 30), Stack(14, TestPlay.Bread, 9));
+
+        connection.Server(Averages((TestPlay.Ash, 100), (TestPlay.Chestnut, 50), (TestPlay.Bread, 3)));
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new SellActivity(new SellSettings { LeastLotValue = 50, MostLots = 2 }, play.Tables));
+
+        // Ten chestnuts are worth 500, an ash 100, a bread 3.
+        await OpenAsync(play, connection, 1);
+        await PricesAsync(play, connection, 3, TestPlay.Chestnut, 50, 0, 480, 0, 0);
+        await SoldAsync(play, connection, 4, 13, 10, 480, 20);
+        await SoldAsync(play, connection, 5, 13, 10, 480, 10);
+        await PricesAsync(play, connection, 6, TestPlay.Ash, 100, 90, 0, 0, 0);
+        await SoldAsync(play, connection, 7, 12, 1, 90, 4);
+        await SoldAsync(play, connection, 8, 12, 1, 90, 3);
+        await LeftAsync(play, connection, 9);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(9, connection.Sent.Count);
+    }
+
+    [Fact]
+    public async Task TheBankIsSoldByThePodsLeftTheDearestFirstAndWhatIsNotSoldGoesBackToIt()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play, Stack(14, TestPlay.Bread, 2));
+
+        // 100 pods free, an ash weighing 5.
+        connection.Server(new InventoryWeightEvent { Weight = 900, MaxWeight = 1_000 });
+        connection.Server(Averages((TestPlay.Ash, 100), (TestPlay.Bread, 3)));
+        await bot.ProcessedAsync();
+
+        var sale = new SellActivity(new SellSettings { FromBank = true, Houses = [AuctionHouseKind.Resources] }, play.Tables);
+        var run = bot.StartActivity(sale);
+
+        await OpenBankAsync(play, connection, 1, Stack(500, TestPlay.Ash, 35), Stack(501, TestPlay.Bread, 4));
+        Assert.Equal(new ExchangeObjectMoveRequest { Uid = 500, Quantity = -20 }, await TestWalks.SentAsync(play, connection, 3));
+        connection.Server(new ObjectAddedEvent { Object = Stack(40, TestPlay.Ash, 20) });
+        connection.Server(new StorageObjectUpdateEvent { Object = Stack(500, TestPlay.Ash, 15) });
+        connection.Server(new InventoryWeightEvent { Weight = 1_000, MaxWeight = 1_000 });
+        await LeftAsync(play, connection, 4);
+
+        await OpenAsync(play, connection, 5);
+        await PricesAsync(play, connection, 7, TestPlay.Ash, 100, 0, 950, 0, 0);
+        await SoldAsync(play, connection, 8, 40, 10, 950, 10);
+        await SoldAsync(play, connection, 9, 40, 10, 950, 0);
+        await LeftAsync(play, connection, 10);
+
+        // The 15 left fit whole now; only ten of them sell, and the five left go back.
+        await OpenBankAsync(play, connection, 11, Stack(500, TestPlay.Ash, 15), Stack(501, TestPlay.Bread, 4));
+        Assert.Equal(new ExchangeTransferToInventoryRequest { Uids = { 500 } }, await TestWalks.SentAsync(play, connection, 13));
+        connection.Server(new StorageObjectsRemovedEvent { Uids = { 500 } });
+        connection.Server(new ObjectsAddedEvent { Objects = { Stack(500, TestPlay.Ash, 15) } });
+        connection.Server(new InventoryWeightEvent { Weight = 175, MaxWeight = 1_000 });
+        await LeftAsync(play, connection, 14);
+
+        await OpenAsync(play, connection, 15);
+        await PricesAsync(play, connection, 17, TestPlay.Ash, 100, 0, 950, 0, 0);
+        await SoldAsync(play, connection, 18, 500, 10, 950, 5);
+        await LeftAsync(play, connection, 19);
+
+        await OpenBankAsync(play, connection, 20, Stack(501, TestPlay.Bread, 4));
+        Assert.Equal(new ExchangeTransferFromInventoryRequest { Uids = { 500 } }, await TestWalks.SentAsync(play, connection, 22));
+        connection.Server(new ObjectsDeletedEvent { Uids = { 500 } });
+        connection.Server(new StorageObjectUpdateEvent { Object = Stack(500, TestPlay.Ash, 5) });
+        connection.Server(new InventoryWeightEvent { Weight = 100, MaxWeight = 1_000 });
+        await LeftAsync(play, connection, 23);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(23, connection.Sent.Count);
+        Assert.Empty(Warnings(sale));
+        Assert.Contains(play.Log.GetSnapshot(), record => record.Message.Contains("3 lots of 1 items for 2850 kamas", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ADryRunOfTheBankReadsItOnceAndTakesNothingOut()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play);
+        var run = bot.StartActivity(new SellActivity(new SellSettings { FromBank = true, DryRun = true }, play.Tables));
+
+        await OpenBankAsync(play, connection, 1, Stack(500, TestPlay.Ash, 3_000));
+        await LeftAsync(play, connection, 3);
+        await OpenAsync(play, connection, 4);
+        await PricesAsync(play, connection, 6, TestPlay.Ash, 10, 10, 95, 0, 0);
+        await LeftAsync(play, connection, 7);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(7, connection.Sent.Count);
+
+        // A house takes 200 lots, which a dry run counts by itself.
+        Assert.Equal(AuctionHouses.MostLots, Would(play).Length);
     }
 }

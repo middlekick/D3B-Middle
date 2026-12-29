@@ -224,4 +224,13 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the character is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its allies' AI does not count on it.</value>
   </data>
+  <data name="CaptureSouls" xml:space="preserve">
+    <value>Capture the bosses’ souls</value>
+  </data>
+  <data name="CaptureSoulsHelp" xml:space="preserve">
+    <value>Before the boss’s room the character puts on the smallest soul stone it carries that suffices for the group’s level, then casts the soul capture during the fight, for 4 AP every three turns. Carry the stones in the bags: they stay out of the bank. Without a stone, the dungeon goes on without capturing.</value>
+  </data>
+  <data name="WarningNoStone" xml:space="preserve">
+    <value>No soul stone carried captures the last boss: it was fought without capturing</value>
+  </data>
 </root>

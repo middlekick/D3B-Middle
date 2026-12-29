@@ -31,6 +31,9 @@ public static class AuctionHouses
     /// <summary>The text of a sale refused because the character has as many lots on sale as the house lets it.</summary>
     public const int FullTextId = 67;
 
+    /// <summary>The most lots a character has on sale in one house, which text 67 said on 2026-12-28 (D642).</summary>
+    public const int MostLots = 200;
+
     /// <summary>Gets the picture the client's world map marks a house with.</summary>
     /// <param name="kind">The house.</param>
     /// <returns>The hint's graphic.</returns>

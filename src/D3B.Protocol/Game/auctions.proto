@@ -81,3 +81,17 @@ message AuctionLotAddedEvent {
 
   int64 price = 3;
 }
+
+// The game's average price of every item it has one of, sent as the character enters the game: 9777 items on 2026-12-28 (D651).
+message AveragePricesEvent {
+  repeated ItemPrice prices = 1;
+
+  message ItemPrice {
+    option (d3b.readable.partial) = true;
+
+    int32 item_id = 1;
+
+    // The average price of one object.
+    int64 average_price = 3;
+  }
+}

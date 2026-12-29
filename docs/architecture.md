@@ -595,7 +595,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`GoToElementAsync`, the guild chest's journey), opens it to sell, sells and leaves (`AuctionHouses`): the resources' house, then the
   consumables', each only when the bags hold something for it. `CharacterState.Auction` (`OpenAuctionHouse`) holds what the open house
   takes. As it turns to sell, `BotActor.WithholdsLeaving` keeps the client's own leaving from the server. Its report counts the lots
-  and kamas of each item and warns of each left unsold, with its `UnsoldReason`.
+  and kamas of each item and warns of each left unsold, with its `UnsoldReason`. The dearest lots go first, by
+  `CharacterState.AveragePrices`; with `FromBank`, rounds take them out of the bank by the pods left (D651).
 - **The quests** (D645, D646), in `D3B.Bot.Quests`, registered by `QuestsModule` after the auctions': `QuestActivity`, "Quests", with
   `QuestSettings` and its three modes. `QuestPlanner` reads the pack's `QuestCatalog` (D643): how much of a quest the bot does, where
   its objectives are met, the sub-areas a monster lives in. `QuestAttempt` holds what was tried for the objective under way, its hunt

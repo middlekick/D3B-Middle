@@ -98,6 +98,14 @@
       "obfuscated": "ctax"
     },
     {
+      "readable": "d3b.game.AveragePricesEvent",
+      "obfuscated": "crdl"
+    },
+    {
+      "readable": "d3b.game.AveragePricesEvent.ItemPrice",
+      "obfuscated": "crdl.crdj"
+    },
+    {
       "readable": "d3b.game.ChallengeAddEvent",
       "obfuscated": "ctgy"
     },

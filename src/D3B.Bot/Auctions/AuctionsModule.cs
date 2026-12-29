@@ -16,6 +16,9 @@ public sealed class AuctionsModule : IModule
     /// <summary>The most of each item a profile may keep.</summary>
     public const int MostKept = 100_000;
 
+    /// <summary>The highest value a profile may ask of a lot, in kamas.</summary>
+    public const int HighestLeastLotValue = 100_000_000;
+
     /// <summary>Registers what the module brings, for a host that builds its services apart, such as a test's.</summary>
     /// <param name="services">The host's services.</param>
     public static void Register(IServiceCollection services)
@@ -43,10 +46,13 @@ public sealed class AuctionsModule : IModule
         settings.ItemTypes(s => s.ExcludedTypes, SellTexts.Text("ExcludedTypes")).Help(SellTexts.Text("ExcludedTypesHelp"));
         settings.Items(s => s.ExcludedItems, SellTexts.Text("ExcludedItems")).Help(SellTexts.Text("ExcludedItemsHelp"));
         settings.Number(s => s.Keep, SellTexts.Text("Keep"), 0, MostKept).Help(SellTexts.Text("KeepHelp"));
+        settings.Flag(s => s.FromBank, SellTexts.Text("FromBank")).Help(SellTexts.Text("FromBankHelp"));
         settings.Rule(s => s.Houses.Count + s.Types.Count + s.Items.Count > 0, SellTexts.Text("RuleSomething"));
 
         settings.Section(SellTexts.Text("SectionPrices"));
         settings.Number(s => s.LeastPrice, SellTexts.Text("LeastPrice"), 0, 100).Percent().Help(SellTexts.Text("LeastPriceHelp"));
+        settings.Number(s => s.LeastLotValue, SellTexts.Text("LeastLotValue"), 0, HighestLeastLotValue).Help(SellTexts.Text("LeastLotValueHelp"));
+        settings.Number(s => s.MostLots, SellTexts.Text("MostLots"), 0, AuctionHouses.MostLots).Help(SellTexts.Text("MostLotsHelp"));
         settings.Choice(s => s.SmallestLot, SellTexts.Text("SmallestLot"), lot => SellTexts.Text($"Lot{lot}")).Help(SellTexts.Text("SmallestLotHelp"));
 
         settings.Section(SellTexts.Text("SectionOptions"));

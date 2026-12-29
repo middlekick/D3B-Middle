@@ -58,7 +58,9 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   time by a negative move, the storage's stacks kept in the state (D551). A run stopped while carrying leaves the next one on the same connection to put that in first (D563). From the chest to the bank, the profile may empty the bags into the bank first (D564). An item the destination refuses for good, bound or of a type the tab refuses, stays left out of the character's next runs that way (D572).
 - **The sale in the auction houses** (D642): an activity sells the bags' resources and consumables, or chosen types and items, the
   largest lots first, each at the lowest price shown for its size and never under a share of the average price; a dry run says
-  what would be sold.
+  what would be sold. The dearest lots go first, those under a least value left out, and the profile may have the bank sold too,
+  taken out by the pods the character has left (D651).
+- **The bosses' souls** (D652): a dungeon's profile wears a carried soul stone before the boss's room and casts the capture.
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
   first (D648), and the items an NPC asks for are fought for where they drop (D649).
@@ -146,6 +148,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   path, and the guild chest's journey keeps no path as no chest.
 - The sale in the auction houses (D642): the protocol measured on the owner's own sales, the activity tested on the fake game only. To
   look at in game: the client's own leaving withheld as the house turns to sell, an object the server refuses to sell.
+- The bank sold and the bosses' souls (D651, D652): tested on the fake game only. To look at in game: a sale from the bank over two
+  rounds, what is unsold put back, a stone worn before a boss, the capture cast, and the soul received.
 - The quests and the achievements (D643 to D650): the protocol measured on the owner's captures but for the Almanax. The bot finished eight quests in
   game on 2026-12-29; the prerequisites, the items fought for and the place of the achievements' hunt (D648 to D650) are tested on the fake game only. To look at in game: a notice's monster brought back, an offering from its start to its end, the halls' altars, an
   achievement's category asked again after a win.

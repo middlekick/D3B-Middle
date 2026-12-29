@@ -10,15 +10,17 @@ namespace D3B.Bot.Tests.Fights;
 public sealed class SoulCaptureTests
 {
     private const int Larva = 489;
+    private const int Boss = 2_400;
     private const int Archmonster = 2_500;
 
     private static readonly MonsterCatalog _monsters = new(
         new[]
         {
             new Monster { Id = Larva, Race = 1, FirstGrade = 0, GradeCount = 1 },
-            new Monster { Id = Archmonster, Race = 1, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 1, GradeCount = 1 },
+            new Monster { Id = Boss, Race = 1, Properties = MonsterProperties.IsBoss, FirstGrade = 1, GradeCount = 1 },
+            new Monster { Id = Archmonster, Race = 1, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 2, GradeCount = 1 },
         },
-        new[] { new MonsterGrade { Grade = 1, Level = 10 }, new MonsterGrade { Grade = 1, Level = 12 } },
+        new[] { new MonsterGrade { Grade = 1, Level = 10 }, new MonsterGrade { Grade = 1, Level = 12 }, new MonsterGrade { Grade = 1, Level = 12 } },
         Array.Empty<MonsterSpell>(),
         Array.Empty<byte>(),
         Array.Empty<MonsterRatio>(),
@@ -72,15 +74,16 @@ public sealed class SoulCaptureTests
 
         Assert.Equal(140, SoulCapture.LevelToCapture(group, _monsters));
         Assert.Null(SoulCapture.LevelToCapture(plain, _monsters));
-        Assert.True(SoulCapture.HoldsArchmonster(group, _monsters));
-        Assert.False(SoulCapture.HoldsArchmonster(plain, _monsters));
+        Assert.True(SoulCapture.HoldsSoul(group, _monsters));
+        Assert.False(SoulCapture.HoldsSoul(plain, _monsters));
+        Assert.Equal(60, SoulCapture.LevelToCapture(new MapMonsterGroup(-3, 100, [new MonsterInGroup(Boss, 1, 60)]), _monsters));
     }
 
     [Fact]
     public void AFightHoldsASoulToCaptureWhileAnArchmonsterIsAmongTheEnemiesDeadOrAlive()
     {
         // The spell captures the souls of the creatures vanquished at the fight's end (D533): one already dead still counts.
-        Assert.True(SoulCapture.HoldsArchmonster(Fight(Monster(-1, Larva), Monster(-2, Archmonster, alive: false)), _monsters));
-        Assert.False(SoulCapture.HoldsArchmonster(Fight(Monster(-1, Larva), Monster(-2, Archmonster, FightTeam.Challenger)), _monsters));
+        Assert.True(SoulCapture.HoldsSoul(Fight(Monster(-1, Larva), Monster(-2, Archmonster, alive: false)), _monsters));
+        Assert.False(SoulCapture.HoldsSoul(Fight(Monster(-1, Larva), Monster(-2, Archmonster, FightTeam.Challenger)), _monsters));
     }
 }

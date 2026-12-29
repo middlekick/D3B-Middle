@@ -202,3 +202,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D641)](d633-d636-dungeons-challenges.md): 9 decisions, 11 KB.
 - [Selling in the auction houses (D642)](d642-auction-house.md): 1 decision, 3 KB.
 - [The quests and the monsters' achievements (D643 to D650)](d643-quests-achievements.md): 8 decisions, 13 KB.
+- [The bank sold too, the dearest lots first, and the bosses' souls (D651, D652)](d651-bank-sale-boss-souls.md): 2 decisions, 4 KB.

@@ -1321,3 +1321,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D648](decisions/d643-quests-achievements.md#d648-a-quest-waits-for-those-it-asks-for-which-the-bot-does-first-and-those-that-ask-for-none-come-first) A quest waits for those it asks for, which the bot does first, and those that ask for none come first (2026-12-29)
 - [D649](decisions/d643-quests-achievements.md#d649-what-a-quests-npc-asks-for-is-fought-for-where-it-drops) What a quest's NPC asks for is fought for where it drops (2026-12-29)
 - [D650](decisions/d643-quests-achievements.md#d650-the-achievements-hunt-goes-where-their-monsters-are-and-leaves-a-place-that-never-shows-them) The achievements' hunt goes where their monsters are, and leaves a place that never shows them (2026-12-29)
+
+## The bank sold too, the dearest lots first, and the bosses' souls (D651, D652)
+
+- [D651](decisions/d651-bank-sale-boss-souls.md#d651-the-sale-puts-the-dearest-lots-first-and-may-take-what-it-sells-out-of-the-bank) The sale puts the dearest lots first, and may take what it sells out of the bank (2026-12-29)
+- [D652](decisions/d651-bank-sale-boss-souls.md#d652-a-dungeons-profile-may-capture-the-bosss-soul) A dungeon's profile may capture the boss's soul (2026-12-29)

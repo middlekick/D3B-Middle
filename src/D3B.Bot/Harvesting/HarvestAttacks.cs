@@ -1,7 +1,6 @@
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
-using D3B.Bot.Inventory;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Engine.Fights;
@@ -118,7 +117,7 @@ internal sealed class HarvestAttacks
         // As the hunt's (D622): a harvest capturing souls attacks a group holding an archmonster before the others of the map.
         return state.MonsterGroups.Values
             .Where(group => !_left.Contains(group.ActorId) && Allows(_settings, group))
-            .OrderBy(group => _settings.CaptureSouls && SoulCapture.HoldsArchmonster(group, _tables.Monsters) ? 0 : 1)
+            .OrderBy(group => _settings.CaptureSouls && SoulCapture.HoldsSoul(group, _tables.Monsters) ? 0 : 1)
             .ThenBy(group => MapGeometry.Distance(here, group.Cell!.Value))
             .ThenBy(group => group.ActorId)
             .FirstOrDefault(group => Winnable(context, state, mapId, group));
@@ -132,7 +131,7 @@ internal sealed class HarvestAttacks
     public async Task AttackAsync(BotContext context, MapMonsterGroup group, CancellationToken cancellationToken)
     {
         if (_settings.CaptureSouls)
-            await WearStoneAsync(context, group, cancellationToken).ConfigureAwait(false);
+            await context.WearSoulStoneAsync(group, _tables.Monsters, cancellationToken).ConfigureAwait(false);
 
         BotLog.GroupAttackedOnTheWay(context.Log, context.State.Key.CharacterId, context.State.MapId ?? 0, group.ActorId, group.Monsters.Length);
         Attacking = true;
@@ -165,31 +164,5 @@ internal sealed class HarvestAttacks
             BotLog.GroupTurnedAway(context.Log, state.Key.CharacterId, mapId, group.ActorId);
 
         return beats;
-    }
-
-    // As the hunt's (D565): the smallest stone carried that captures the group's highest level, in the fight consumable slot.
-    private async Task WearStoneAsync(BotContext context, MapMonsterGroup group, CancellationToken cancellationToken)
-    {
-        if (SoulCapture.LevelToCapture(group, _tables.Monsters) is not { } level)
-            return;
-
-        var self = context.State.Key.CharacterId;
-
-        if (SoulCapture.StoneFor(context.State.Inventory.Values, level) is not { } stone)
-        {
-            FightLog.NoStoneToWear(context.Log, self, level);
-
-            return;
-        }
-
-        if (stone.Position is InventoryItem.FightConsumable)
-            return;
-
-        var outcome = await context.WearObjectAsync(stone.Uid, InventoryItem.FightConsumable, cancellationToken).ConfigureAwait(false);
-
-        if (outcome is ObjectWearOutcome.Worn)
-            FightLog.WoreForCapture(context.Log, self, stone.ItemId);
-        else
-            FightLog.NotWornForCapture(context.Log, self, stone.ItemId, outcome);
     }
 }

@@ -224,4 +224,13 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>Dans les combats que l'IA joue, le perso se place le plus loin possible des monstres, se met prêt et passe chacun de ses tours sans agir ; l'IA de ses alliés ne compte pas sur lui.</value>
   </data>
+  <data name="CaptureSouls" xml:space="preserve">
+    <value>Capturer les âmes des boss</value>
+  </data>
+  <data name="CaptureSoulsHelp" xml:space="preserve">
+    <value>Avant la salle du boss, le perso équipe la plus petite pierre d’âme de ses sacs qui suffit pour le niveau du groupe, puis lance la capture d’âmes pendant le combat, pour 4 PA tous les trois tours. Garde les pierres dans tes sacs : elles ne vont pas en banque. Sans pierre, le donjon continue sans capturer.</value>
+  </data>
+  <data name="WarningNoStone" xml:space="preserve">
+    <value>Aucune pierre d’âme des sacs ne suffit pour le dernier boss : combattu sans capturer</value>
+  </data>
 </root>

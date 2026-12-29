@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using D3B.Bot.Fights;
 using D3B.Protocol.Game;
@@ -90,6 +91,9 @@ public sealed record CharacterState
 
     /// <summary>Gets the auction house the character is in, from the server's opening it to its end (D642).</summary>
     public OpenAuctionHouse? Auction { get; init; }
+
+    /// <summary>Gets the game's average price of one object of each item it has one of, by item, as the server lists them on entering the game (D651).</summary>
+    public FrozenDictionary<int, long> AveragePrices { get; init; } = FrozenDictionary<int, long>.Empty;
 
     /// <summary>Gets whether the character is in a dialog with an NPC or a zaap, an auction house, or an exchange with a storage or an open one with another character, which a request to leave ends.</summary>
     public bool IsInDialog => Dialog is not null || Storage is not null || ZaapDialog is not null || Auction is not null || Exchange is { IsOpen: true };

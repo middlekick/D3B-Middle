@@ -100,6 +100,9 @@ public sealed class DungeonActivity : BotActivity
     private int _banks;
     private int? _weightAtEntry;
     private bool _estimateWaived;
+
+    // Whether the last boss was fought with no stone that captures it.
+    private bool _noStone;
     private int _next;
 
     /// <inheritdoc/>
@@ -141,6 +144,9 @@ public sealed class DungeonActivity : BotActivity
 
     /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
+
+    /// <inheritdoc/>
+    public override bool CapturesSouls => _settings.CaptureSouls;
 
     /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
@@ -405,7 +411,7 @@ public sealed class DungeonActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return IsKey(stack.ItemId) || (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId));
+        return IsKey(stack.ItemId) || (_settings.CaptureSouls && SoulCapture.Stones.ContainsKey(stack.ItemId)) || (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId));
     }
 
     /// <inheritdoc/>
@@ -677,6 +683,9 @@ public sealed class DungeonActivity : BotActivity
             if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
                 return true;
 
+            if (_settings.CaptureSouls && context.State.MonsterGroups.Values.FirstOrDefault(group => SoulCapture.HoldsSoul(group, _tables.Monsters)) is { } captured)
+                _noStone = !await context.WearSoulStoneAsync(captured, _tables.Monsters, cancellationToken).ConfigureAwait(false);
+
             // An attack is no walk: a walk the client did not follow is let go of first (D89).
             await context.ReleaseHeldWalkAsync(cancellationToken).ConfigureAwait(false);
 
@@ -864,6 +873,6 @@ public sealed class DungeonActivity : BotActivity
 
     private ImmutableArray<GameText> WarningsOf()
     {
-        return _full is { } full ? [full] : [];
+        return [.. _full is { } full ? [full] : Array.Empty<GameText>(), .. _noStone ? [GameText.Of(DungeonTexts.Text("WarningNoStone"))] : Array.Empty<GameText>()];
     }
 }

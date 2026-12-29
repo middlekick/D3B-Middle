@@ -346,7 +346,7 @@ follower) on the same map, the capture of every connection on; a capture's conte
 
 ## 11. Marketplace and crafting
 
-- Reading prices and selling: made on 2026-12-28 (D642), to see in game.
+- Reading prices and selling: made on 2026-12-28 (D642), the dearest first and the bank's items too on 2026-12-29 (D651), to see in game.
 - Changing the price of a lot unsold, collecting sales, crafting with recipe checks.
 
 ## 12. Treasure hunts and dungeons

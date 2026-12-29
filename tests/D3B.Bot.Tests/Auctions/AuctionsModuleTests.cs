@@ -35,11 +35,12 @@ public sealed class AuctionsModuleTests
 
         Assert.Contains(settings.Check(new SellSettings { Houses = [], ExcludedTypes = [] }, TestReferences.Game()), problem => problem.Kind is SettingProblemKind.Rule);
 
-        var written = settings.Write(new SellSettings { Houses = [AuctionHouseKind.Consumables], Types = [38], Keep = 20, SmallestLot = AuctionLotSize.Hundred, LeastPrice = 70 });
+        var written = settings.Write(new SellSettings { Houses = [AuctionHouseKind.Consumables], Types = [38], Keep = 20, SmallestLot = AuctionLotSize.Hundred, LeastPrice = 70, FromBank = true, LeastLotValue = 5_000, MostLots = 10 });
         var read = Assert.IsType<SellSettings>(settings.Read(written).Settings);
 
         Assert.Equal([AuctionHouseKind.Consumables], read.Houses);
         Assert.Equal([38], read.Types);
         Assert.Equal((20, AuctionLotSize.Hundred, 70), (read.Keep, read.SmallestLot, read.LeastPrice));
+        Assert.Equal((true, 5_000, 10), (read.FromBank, read.LeastLotValue, read.MostLots));
     }
 }

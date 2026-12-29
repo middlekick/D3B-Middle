@@ -494,6 +494,38 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Assert.Contains("1 room won", CountsOf(run));
     }
 
+    [Theory]
+    [InlineData(9_686, true)]
+    [InlineData(9_686, false)]
+    [InlineData(TestPlay.Ash, true)]
+    public async Task BeforeTheBossTheCharacterWearsAStoneThatCapturesItOrSaysItLacksOne(int carried, bool captures)
+    {
+        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, false);
+        var stone = new InventoryItem(61, carried, 4, InventoryItem.NotWorn);
+        var wears = captures && SoulCapture.Stones.ContainsKey(carried);
+
+        connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = new ObjectItem { Uid = 61, ItemId = carried, Quantity = 4 }, Position = InventoryItem.NotWorn } } });
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, TestPlay.ArchmonsterId) } });
+        await bot.ProcessedAsync();
+
+        var activity = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], KeepEquipment = false, CaptureSouls = captures }, _play.Tables);
+        var run = bot.StartActivity(activity);
+
+        if (wears)
+        {
+            Assert.Equal(new ObjectSetPositionRequest { Quantity = 4, Uid = 61, Position = InventoryItem.FightConsumable }, await TestWalks.SentAsync(_play, connection, 1));
+            connection.Server(new ObjectMovementEvent { Uid = 61, Position = InventoryItem.FightConsumable });
+        }
+
+        Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, wears ? 2 : 1));
+        Assert.Equal((captures, wears), (activity.CapturesSouls, activity.Keeps(stone)));
+
+        run.Stop();
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+        Fought(connection, FightOutcome.Won);
+        await bot.ProcessedAsync();
+    }
+
     [Fact]
     public async Task AWonRoomTheServerDidNotLeaveIsLeftOnFootForTheNextRoom()
     {
