@@ -15,6 +15,7 @@ using D3B.Data.Npcs;
 using D3B.Data.Packs;
 using D3B.Data.Quests;
 using D3B.Data.Spells;
+using D3B.Data.TreasureHunts;
 using D3B.Data.WorldMaps;
 
 namespace D3B.Data;
@@ -35,6 +36,8 @@ public sealed class GameTables
     private readonly Lazy<QuestCatalog> _quests;
     private readonly Lazy<AchievementCatalog> _achievements;
     private readonly Lazy<AchievementCatalog> _questAchievements;
+    private readonly Lazy<ClueCatalog> _clues;
+    private readonly Lazy<MapDrawings> _drawings;
     private readonly Lazy<SpellCatalog> _spells;
     private readonly Lazy<SpellStateCatalog> _states;
     private readonly Lazy<EffectCatalog> _effects;
@@ -108,6 +111,12 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">The pack does not hold them, or they do not hold what they should.</exception>
     public AchievementCatalog QuestAchievements => _questAchievements.Value;
 
+    /// <summary>Gets the clues of the treasure hunts.</summary>
+    public ClueCatalog Clues => _clues.Value;
+
+    /// <summary>Gets the graphics each map is drawn with.</summary>
+    public MapDrawings Drawings => _drawings.Value;
+
     /// <summary>Gets the spells, their levels and effects, their variants, and the Rogue's bombs and walls.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no spells.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
@@ -168,6 +177,8 @@ public sealed class GameTables
         _quests = new Lazy<QuestCatalog>(() => pack.Read<QuestCatalog>(QuestCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _achievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _questAchievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.QuestsEntryName), LazyThreadSafetyMode.PublicationOnly);
+        _clues = new Lazy<ClueCatalog>(() => pack.Read<ClueCatalog>(ClueCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _drawings = new Lazy<MapDrawings>(() => pack.Read<MapDrawings>(MapDrawings.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _spells = new Lazy<SpellCatalog>(() => pack.Read<SpellCatalog>(SpellCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _states = new Lazy<SpellStateCatalog>(() => pack.Read<SpellStateCatalog>(SpellStateCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _effects = new Lazy<EffectCatalog>(() => pack.Read<EffectCatalog>(EffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

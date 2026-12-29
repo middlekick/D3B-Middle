@@ -164,6 +164,8 @@ public sealed class CharacterEventsTests
               "IsUsing": false,
               "Npcs": {},
               "MonsterGroups": {},
+              "Hunt": null,
+              "Phorreurs": {},
               "Dialog": null,
               "Storage": null,
               "ZaapDialog": null,

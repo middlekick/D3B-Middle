@@ -19,6 +19,7 @@ using D3B.Data.Packs;
 using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.Texts;
+using D3B.Data.TreasureHunts;
 using D3B.Data.World;
 using D3B.Data.WorldMaps;
 using MemoryPack;
@@ -76,6 +77,9 @@ public sealed class PackFormatTests
 
         // A new entry, achievements/quests, the achievements' categories and the quests their objectives ask for (D647).
         (20, "a7e67136845db0c17997e93659aaddb0e5060ee995e3122241b950c0a446acc7"),
+
+        // Two new entries, treasurehunts/clues and maps/drawings, of new types (D659).
+        (21, "67d86dac847491f8a34d6ec44b0fe56b017515bd40f894e33725ad0653a6eaee"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -112,6 +116,9 @@ public sealed class PackFormatTests
     private static readonly float[] _dropChances = [281.5f, 282.5f];
     private static readonly string[] _dropCriteria = ["", "c286"];
     private static readonly string[] _questCriteria = ["c287"];
+    private static readonly long[] _drawnMaps = [316];
+    private static readonly int[] _drawnEnds = [2];
+    private static readonly int[] _drawnGraphics = [-317, 318];
 
     [Fact]
     public void TheLastRecordedFormatIsTheCurrentOne()
@@ -293,6 +300,8 @@ public sealed class PackFormatTests
             new Achievement[] { new() { Id = 305, NameId = 306, CategoryId = 307, Level = 308, FirstObjective = 0, ObjectiveCount = 1 } },
             new AchievementObjective[] { new() { Id = 309, MonsterId = 310, QuestId = 311 } },
             new AchievementCategory[] { new(312, 313) }));
+        Append(hash, new ClueCatalog(new Clue[] { new(314, 315) }));
+        Append(hash, new MapDrawings(_drawnMaps, _drawnEnds, _drawnGraphics));
         Append(hash, new byte[] { 229, 230 });
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());

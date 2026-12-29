@@ -1,0 +1,132 @@
+// The treasure hunts: the server says the whole hunt each time something of it changes. Measured on one classic hunt the owner
+// did by hand on 2026-12-29, client 3.8.4.9 (D658): four stages, 11 clues, a Phorreur and the chest.
+syntax = "proto3";
+
+package d3b.game;
+
+import "Game/actors.proto";
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// Which kind of hunt. The one captured is the classic one, whose value is left out; the two others are not measured.
+enum TreasureHuntType {
+  TREASURE_HUNT_TYPE_CLASSIC = 0;
+  TREASURE_HUNT_TYPE_VALUE_1 = 1;
+  TREASURE_HUNT_TYPE_VALUE_2 = 2;
+}
+
+// The hunt under way, whole: sent as it is taken, at each flag put, at each stage dug and at each try lost.
+message TreasureHuntEvent {
+  option (d3b.readable.partial) = true;
+
+  // How many clues the stage has, a flag for each; 0 for the last stage, the chest's.
+  int32 step_count = 1;
+
+  // How many tries are left: 4 at first, 3 once the chest's fight was lost.
+  int32 tries_left = 2;
+
+  TreasureHuntType type = 3;
+
+  // How many stages the hunt has, the chest's included.
+  int32 stage_count = 4;
+
+  // The steps of the stage known so far: one more than the flags put, until the stage has them all.
+  repeated TreasureHuntStep steps = 5;
+
+  // The stage under way, from 0.
+  int32 stage = 6;
+
+  // The flags put in the stage, in the order of its steps.
+  repeated TreasureHuntFlag flags = 7;
+
+  // The map the stage starts from: the last flag of the one before.
+  int64 start_map_id = 10;
+}
+
+message TreasureHuntStep {
+  option (d3b.readable.partial) = true;
+
+  oneof kind {
+    TreasureHuntPhorreurStep phorreur = 1;
+
+    // The chest itself, on the map of the last flag.
+    TreasureHuntFightStep fight = 2;
+    TreasureHuntClueStep clue = 5;
+  }
+}
+
+// A Phorreur to find: an actor of its own kind on its map, not an NPC (RoleplayActor.phorreur).
+message TreasureHuntPhorreurStep {
+  option (d3b.readable.partial) = true;
+
+  // Where to walk from the flag before: 0 east, 2 south, 4 west, 6 north.
+  ActorDirection direction = 1;
+  int32 npc_id = 3;
+}
+
+message TreasureHuntFightStep {
+}
+
+// A clue to find: something drawn on a map, by its id in the client's points of interest.
+message TreasureHuntClueStep {
+  // Where to walk from the flag before: 0 east, 2 south, 4 west, 6 north.
+  ActorDirection direction = 1;
+  int32 clue_id = 2;
+}
+
+message TreasureHuntFlag {
+  int64 map_id = 1;
+  TreasureHuntFlagState state = 2;
+}
+
+// What the server says of a flag: 0 on every flag captured, none of which was wrong. Assumed: the two others say a flag right
+// or wrong once a stage was dug in vain.
+enum TreasureHuntFlagState {
+  TREASURE_HUNT_FLAG_STATE_UNKNOWN = 0;
+  TREASURE_HUNT_FLAG_STATE_VALUE_1 = 1;
+  TREASURE_HUNT_FLAG_STATE_VALUE_2 = 2;
+}
+
+// Puts the flag of a step on the map the character stands on, wherever it stands. The server answers 50 to 100 ms later with
+// the hunt.
+message TreasureHuntFlagRequest {
+  TreasureHuntType type = 1;
+
+  // The step's index, from 0.
+  int32 step = 2;
+}
+
+// Digs: ends the stage once its flags are all put, or, at the last one, starts the chest's fight.
+message TreasureHuntDigRequest {
+  TreasureHuntType type = 1;
+}
+
+// How a dig ended.
+message TreasureHuntDigEvent {
+  option (d3b.readable.partial) = true;
+
+  TreasureHuntDigResult result = 1;
+}
+
+// Three of the seven are measured. Assumed: LOST is the answer to a stage dug with a wrong flag too, both costing a try.
+enum TreasureHuntDigResult {
+  TREASURE_HUNT_DIG_RESULT_VALUE_0 = 0;
+
+  // The stage is found, the next one begins.
+  TREASURE_HUNT_DIG_RESULT_STAGE_FOUND = 1;
+
+  // The chest's fight is won, the hunt is over.
+  TREASURE_HUNT_DIG_RESULT_FINISHED = 2;
+
+  // The chest's fight is lost.
+  TREASURE_HUNT_DIG_RESULT_LOST = 3;
+  TREASURE_HUNT_DIG_RESULT_VALUE_4 = 4;
+  TREASURE_HUNT_DIG_RESULT_VALUE_5 = 5;
+  TREASURE_HUNT_DIG_RESULT_VALUE_6 = 6;
+}
+
+// The hunt is over.
+message TreasureHuntEndedEvent {
+  TreasureHuntType type = 1;
+}

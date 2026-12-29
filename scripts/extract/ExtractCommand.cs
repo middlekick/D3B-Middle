@@ -22,6 +22,7 @@ using D3B.Data.Packs;
 using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.Texts;
+using D3B.Data.TreasureHunts;
 using D3B.Data.World;
 using D3B.Data.WorldMaps;
 using D3B.Scripts.Unity;
@@ -111,6 +112,7 @@ internal static class ExtractCommand
             .Concat(ChallengesExtractor.Inputs(client))
             .Concat(DungeonsExtractor.Inputs(client))
             .Concat(QuestsExtractor.Inputs(client))
+            .Concat(CluesExtractor.Inputs(client))
             .Concat(IconsExtractor.Inputs(client))
             .Concat(EffectsExtractor.Inputs(client))
             .Concat(CharacteristicsExtractor.Inputs(client))
@@ -135,7 +137,7 @@ internal static class ExtractCommand
 
         // Everything is read and checked before the pack is opened, so that a client the extractor misreads leaves no file.
         var reading = Stopwatch.StartNew();
-        var maps = MapsExtractor.Read(client);
+        var (maps, drawings) = MapsExtractor.Read(client);
         var graph = WorldExtractor.ReadGraph(client);
         var effects = EffectsExtractor.Read(client);
         var (items, weapons) = ItemsExtractor.Read(client, effects);
@@ -155,13 +157,14 @@ internal static class ExtractCommand
         var quests = QuestsExtractor.Read(client, TextsExtractor.Held(client), monsters);
         var achievements = QuestsExtractor.ReadMonsterAchievements(client, TextsExtractor.Held(client));
         var questAchievements = QuestsExtractor.ReadQuestAchievements(client, TextsExtractor.Held(client));
+        var clues = CluesExtractor.Read(client, TextsExtractor.Held(client));
         var icons = IconsExtractor.Read(client, items, jobs, spells, breeds, monsters, atlas);
         var fights = new FightTables(spells, states, effects, monsters, breeds, characteristics);
         var (worldMaps, worldMapTiles) = WorldMapsExtractor.Read(client);
 
         WorldExtractor.Check(graph, atlas, maps);
 
-        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, [achievements, questAchievements], fights, worldMaps));
+        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, [achievements, questAchievements], clues, fights, worldMaps));
 
         Console.WriteLine($"Read in {reading.Elapsed.TotalSeconds:F1} s");
 
@@ -200,6 +203,8 @@ internal static class ExtractCommand
             writer.Add(QuestCatalog.EntryName, quests);
             writer.Add(AchievementCatalog.EntryName, achievements);
             writer.Add(AchievementCatalog.QuestsEntryName, questAchievements);
+            writer.Add(ClueCatalog.EntryName, clues);
+            writer.Add(MapDrawings.EntryName, drawings);
             writer.Add(SpellCatalog.EntryName, spells);
             writer.Add(SpellStateCatalog.EntryName, states);
             writer.Add(EffectCatalog.EntryName, effects);

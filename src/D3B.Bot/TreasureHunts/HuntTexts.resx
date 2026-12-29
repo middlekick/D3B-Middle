@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Treasure hunts</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Hunts</value>
+  </data>
+  <data name="Hunts" xml:space="preserve">
+    <value>Hunts to finish</value>
+  </data>
+  <data name="HuntsHelp" xml:space="preserve">
+    <value>0 goes on until no hunt can be taken. The Treasure Chest opens with the daily quest: once it is done, the bot stops by itself.</value>
+  </data>
+  <data name="OpenChests" xml:space="preserve">
+    <value>Open the chest won</value>
+  </data>
+  <data name="OpenChestsHelp" xml:space="preserve">
+    <value>Opening it gives the rewards and finishes the daily quest.</value>
+  </data>
+  <data name="SectionChest" xml:space="preserve">
+    <value>The chest’s fight</value>
+  </data>
+  <data name="LifeShare" xml:space="preserve">
+    <value>Life before the fight</value>
+  </data>
+  <data name="LifeShareHelp" xml:space="preserve">
+    <value>The character eats, or else regenerates, up to this share of its life before it digs up the chest.</value>
+  </data>
+  <data name="UseZaaps" xml:space="preserve">
+    <value>Use the zaaps</value>
+  </data>
+  <data name="DoingStart" xml:space="preserve">
+    <value>Getting ready for the hunt</value>
+  </data>
+  <data name="DoingOffice" xml:space="preserve">
+    <value>Going to the Treasure Chest</value>
+  </data>
+  <data name="DoingTake" xml:space="preserve">
+    <value>Taking a hunt</value>
+  </data>
+  <data name="DoingClue" xml:space="preserve">
+    <value>Stage {0}/{1}: “{2}”, {3} on {4}</value>
+  </data>
+  <data name="DoingPhorreur" xml:space="preserve">
+    <value>Stage {0}/{1}: seeks the Phorreur, {2} from {3}</value>
+  </data>
+  <data name="DoingDig" xml:space="preserve">
+    <value>Stage {0}/{1}: goes and digs on {2}</value>
+  </data>
+  <data name="DoingEat" xml:space="preserve">
+    <value>Eating {0}</value>
+  </data>
+  <data name="DoingRegenerate" xml:space="preserve">
+    <value>Regenerating before the chest, {0} s left</value>
+  </data>
+  <data name="DoingOpen" xml:space="preserve">
+    <value>Opening {0}</value>
+  </data>
+  <data name="AskClue" xml:space="preserve">
+    <value>Your turn: find “{0}”, {1} from {2}, 10 maps at most, and put its flag in the game. The bot then goes on; resume it if it is paused.</value>
+  </data>
+  <data name="AskPhorreur" xml:space="preserve">
+    <value>Your turn: find the Phorreur, {0} from {1}, 10 maps at most, and put its flag in the game. The bot then goes on; resume it if it is paused.</value>
+  </data>
+  <data name="AskStep" xml:space="preserve">
+    <value>Your turn: this step is of a kind the bot does not know. Put its flag in the game, from {0}. The bot then goes on.</value>
+  </data>
+  <data name="AskWrong" xml:space="preserve">
+    <value>The dig failed, a flag of this stage is wrong: {0} tries left. Put the right flags in the game; the bot digs again once they changed.</value>
+  </data>
+  <data name="CountDoneOne" xml:space="preserve">
+    <value>{0} hunt finished</value>
+  </data>
+  <data name="CountDoneMany" xml:space="preserve">
+    <value>{0} hunts finished</value>
+  </data>
+  <data name="CountFlagOne" xml:space="preserve">
+    <value>{0} flag put</value>
+  </data>
+  <data name="CountFlagMany" xml:space="preserve">
+    <value>{0} flags put</value>
+  </data>
+  <data name="CountAskedOne" xml:space="preserve">
+    <value>{0} clue left to you</value>
+  </data>
+  <data name="CountAskedMany" xml:space="preserve">
+    <value>{0} clues left to you</value>
+  </data>
+  <data name="CountLostOne" xml:space="preserve">
+    <value>{0} chest fight lost</value>
+  </data>
+  <data name="CountLostMany" xml:space="preserve">
+    <value>{0} chest fights lost</value>
+  </data>
+  <data name="FailNoHunt" xml:space="preserve">
+    <value>No hunt can be taken: the Treasure Chest offers none, and its daily quest is done or not offered. Try again tomorrow, or take one by hand.</value>
+  </data>
+  <data name="FailOtherHunt" xml:space="preserve">
+    <value>The hunt under way is not a classic one: the bot plays these alone. Finish it first.</value>
+  </data>
+  <data name="FailOver" xml:space="preserve">
+    <value>The hunt ended before its chest was beaten.</value>
+  </data>
+  <data name="FailJourney" xml:space="preserve">
+    <value>The way to {0} failed several times in a row.</value>
+  </data>
+  <data name="FailNoAnswer" xml:space="preserve">
+    <value>The game did not answer several times in a row.</value>
+  </data>
+  <data name="FailStuckMapUnknown" xml:space="preserve">
+    <value>The character's map is still unknown after two minutes.</value>
+  </data>
+  <data name="FailStuckUsing" xml:space="preserve">
+    <value>Still using an element after two minutes, even once put back in order.</value>
+  </data>
+  <data name="FailStuckInDialog" xml:space="preserve">
+    <value>Still in a dialog or an exchange after two minutes, even once put back in order.</value>
+  </data>
+  <data name="FailStuckWalking" xml:space="preserve">
+    <value>Still walking after two minutes, even once put back in order.</value>
+  </data>
+</root>

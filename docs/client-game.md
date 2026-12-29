@@ -1783,6 +1783,21 @@ asked. Read by scratch probes printing ids, sizes, counts and ratios.
 - **The lowest price against the average**, 96 items: the middle one 0.86 for lots of 1, 0.96 for 10, 0.98 for 100 and 1.05 for
   1,000; the least 0.19, the most 3.4.
 
+## A treasure hunt
+
+Measured on 2026-12-29 for D658 to D661: one classic hunt the owner did by hand, client 3.8.4.9, 30 minutes with a break.
+
+- **Taken** from element 484993, skill 184, of map 128452097. It had no enabled skill until the daily quest 2539 started, by
+  replies 82198, 82197 and 82196 of the NPC 2345; the hunt comes in the millisecond of the use.
+- **The hunt** is said whole at each change (`TreasureHuntEvent`): four stages of 4, 6, 1 and 0 flags, the last the chest's, four tries.
+  Each stage starts from the last flag of the one before, each step from the flag before it. Directions 0 east, 2 south, 4 west,
+  6 north.
+- **A flag** is put on the map the character stands on, wherever it stands, and answered with the next step.
+- **A Phorreur** is an actor of a negative id on its map, its NPC's id as the step says.
+- **A dig** at the last flag begins the next stage: the hunt, then `TreasureHuntDigEvent` 1. At the chest's stage it starts a fight of
+  monsters. Lost: a try less, result 3, and the character at its zaap; walked back to, the chest is dug again. Won: the chest, 32382,
+  comes in the bags, then the hunt's end, result 2, and the fight's end. Opening it finishes the quest.
+
 ## The quests and the achievements
 
 Measured on 2026-12-29 for D643 to D646: five of the owner's connections of 2026-12-28, client 3.8.4.9, mapping 33, 633,293 frames

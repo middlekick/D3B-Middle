@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Chasses au trésor</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Chasses</value>
+  </data>
+  <data name="Hunts" xml:space="preserve">
+    <value>Chasses à finir</value>
+  </data>
+  <data name="HuntsHelp" xml:space="preserve">
+    <value>0 continue tant qu’une chasse peut être prise. La Malle aux Trésors s’ouvre avec la quête quotidienne : une fois celle-ci finie, le bot s’arrête tout seul.</value>
+  </data>
+  <data name="OpenChests" xml:space="preserve">
+    <value>Ouvrir le coffre gagné</value>
+  </data>
+  <data name="OpenChestsHelp" xml:space="preserve">
+    <value>L’ouvrir donne les récompenses et finit la quête quotidienne.</value>
+  </data>
+  <data name="SectionChest" xml:space="preserve">
+    <value>Le combat du coffre</value>
+  </data>
+  <data name="LifeShare" xml:space="preserve">
+    <value>Vie avant le combat</value>
+  </data>
+  <data name="LifeShareHelp" xml:space="preserve">
+    <value>Le personnage mange, ou à défaut se régénère, jusqu’à cette part de sa vie avant de déterrer le coffre.</value>
+  </data>
+  <data name="UseZaaps" xml:space="preserve">
+    <value>Utiliser les zaaps</value>
+  </data>
+  <data name="DoingStart" xml:space="preserve">
+    <value>Prépare la chasse</value>
+  </data>
+  <data name="DoingOffice" xml:space="preserve">
+    <value>Va à la Malle aux Trésors</value>
+  </data>
+  <data name="DoingTake" xml:space="preserve">
+    <value>Prend une chasse</value>
+  </data>
+  <data name="DoingClue" xml:space="preserve">
+    <value>Étape {0}/{1} : « {2} », {3} sur {4}</value>
+  </data>
+  <data name="DoingPhorreur" xml:space="preserve">
+    <value>Étape {0}/{1} : cherche le Phorreur, {2} depuis {3}</value>
+  </data>
+  <data name="DoingDig" xml:space="preserve">
+    <value>Étape {0}/{1} : va fouiller sur {2}</value>
+  </data>
+  <data name="DoingEat" xml:space="preserve">
+    <value>Mange {0}</value>
+  </data>
+  <data name="DoingRegenerate" xml:space="preserve">
+    <value>Se régénère avant le coffre, encore {0} s</value>
+  </data>
+  <data name="DoingOpen" xml:space="preserve">
+    <value>Ouvre {0}</value>
+  </data>
+  <data name="AskClue" xml:space="preserve">
+    <value>À toi : trouve « {0} », {1} depuis {2}, 10 cartes au plus, et pose son jalon dans le jeu. Le bot continue ensuite ; reprends-le s’il est en pause.</value>
+  </data>
+  <data name="AskPhorreur" xml:space="preserve">
+    <value>À toi : trouve le Phorreur, {0} depuis {1}, 10 cartes au plus, et pose son jalon dans le jeu. Le bot continue ensuite ; reprends-le s’il est en pause.</value>
+  </data>
+  <data name="AskStep" xml:space="preserve">
+    <value>À toi : cette étape est d’un genre que le bot ne connaît pas. Pose son jalon dans le jeu, depuis {0}. Le bot continue ensuite.</value>
+  </data>
+  <data name="AskWrong" xml:space="preserve">
+    <value>La fouille a échoué, un jalon de cette étape est faux : il reste {0} essais. Pose les bons jalons dans le jeu ; le bot fouille à nouveau dès qu’ils ont changé.</value>
+  </data>
+  <data name="CountDoneOne" xml:space="preserve">
+    <value>{0} chasse finie</value>
+  </data>
+  <data name="CountDoneMany" xml:space="preserve">
+    <value>{0} chasses finies</value>
+  </data>
+  <data name="CountFlagOne" xml:space="preserve">
+    <value>{0} jalon posé</value>
+  </data>
+  <data name="CountFlagMany" xml:space="preserve">
+    <value>{0} jalons posés</value>
+  </data>
+  <data name="CountAskedOne" xml:space="preserve">
+    <value>{0} indice laissé au joueur</value>
+  </data>
+  <data name="CountAskedMany" xml:space="preserve">
+    <value>{0} indices laissés au joueur</value>
+  </data>
+  <data name="CountLostOne" xml:space="preserve">
+    <value>{0} combat de coffre perdu</value>
+  </data>
+  <data name="CountLostMany" xml:space="preserve">
+    <value>{0} combats de coffre perdus</value>
+  </data>
+  <data name="FailNoHunt" xml:space="preserve">
+    <value>Aucune chasse à prendre : la Malle aux Trésors n’en propose pas, et sa quête quotidienne est déjà faite ou n’est pas proposée. Réessaie demain, ou prends-en une à la main.</value>
+  </data>
+  <data name="FailOtherHunt" xml:space="preserve">
+    <value>La chasse en cours n’est pas une chasse classique, les seules que le bot sait jouer. Finis-la d’abord.</value>
+  </data>
+  <data name="FailOver" xml:space="preserve">
+    <value>La chasse s’est terminée avant que son coffre soit vaincu.</value>
+  </data>
+  <data name="FailJourney" xml:space="preserve">
+    <value>Le trajet vers {0} a échoué plusieurs fois de suite.</value>
+  </data>
+  <data name="FailNoAnswer" xml:space="preserve">
+    <value>Le jeu n’a pas répondu plusieurs fois de suite.</value>
+  </data>
+  <data name="FailStuckMapUnknown" xml:space="preserve">
+    <value>La carte du perso est toujours inconnue après deux minutes.</value>
+  </data>
+  <data name="FailStuckUsing" xml:space="preserve">
+    <value>Toujours en train d'utiliser un élément après deux minutes, même remis en ordre.</value>
+  </data>
+  <data name="FailStuckInDialog" xml:space="preserve">
+    <value>Toujours dans un dialogue ou un échange après deux minutes, même remis en ordre.</value>
+  </data>
+  <data name="FailStuckWalking" xml:space="preserve">
+    <value>Toujours en train de marcher après deux minutes, même remis en ordre.</value>
+  </data>
+</root>

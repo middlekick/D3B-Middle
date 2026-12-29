@@ -27,6 +27,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   or does the quests of the zones you choose, and says which it leaves to you. New, not yet seen in game.
 - **The Quests and achievements tab**: monsters' achievements by level, quests by zone, quests' achievements, those your character
   finished marked; tick some and start. New.
+- **Treasure hunts**: takes a hunt, finds its clues on the maps, flags, digs and beats the chest; it asks you for the clues it does not
+  know, and remembers where you found them. New, not yet seen in game.
 - **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight. New, not yet seen in game.
 - **Auction house**: sells your resources and consumables at the lowest price of each lot size. New, not yet seen in game.
 - **Fight AI**: plays every class, and the fight's easy challenges.

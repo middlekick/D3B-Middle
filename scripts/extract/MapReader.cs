@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using D3B.Data.Maps;
 using D3B.Scripts.Unity;
 
@@ -19,7 +20,8 @@ namespace D3B.Scripts.Extract;
 /// its interactive elements name their own cell and an <c>m_interactionId</c>, and so do its bounding boxes.
 /// </para>
 /// <para>
-/// Everything else, the maps' own graphics, materials, effects and sounds, is skipped. A field the client adds changes nothing,
+/// The graphics of the elements nobody uses are kept too, by number alone: a treasure hunt's clue is one of them (D659).
+/// Everything else, the maps' materials, effects and sounds, is skipped. A field the client adds changes nothing,
 /// and one it removes or retypes fails the extraction (client.md).
 /// </para>
 /// </remarks>
@@ -27,14 +29,24 @@ internal sealed class MapReader
 {
     private const string MapNamePrefix = "map_";
 
+    // Measured on four pairs of neighbours: a map is drawn around its middle, 1,204 by 860, and draws in its margins what its
+    // neighbours show, at the same place less that much. What a margin draws is not on the map (D659).
+    private const float HalfWidth = 602;
+    private const float HalfHeight = 430;
+
     private readonly IReadOnlyDictionary<string, UnityTypeTree> _references;
     private readonly HashSet<string> _interactiveClasses;
+    private readonly Dictionary<string, bool> _drawnClasses;
     private readonly Dictionary<long, int> _groupCells = [];
     private readonly Dictionary<long, (int ElementId, int CellId, int GfxId)> _elements = [];
     private readonly List<(int ElementId, int CellId, int GfxId)> _interactives = [];
+    private readonly SortedSet<int> _drawings = [];
 
     /// <summary>How many elements the maps read so far draw twice on one cell with two graphics, each kept with the lowest.</summary>
     public int TwoGraphics { get; private set; }
+
+    /// <summary>The graphics drawn on the map last read, its margins left out, ascending: an animated element's is counted below 0, as its numbers are of another table (D659).</summary>
+    public int[] Drawings => [.. _drawings];
 
     /// <param name="references">The type trees of the serialized file's managed reference classes.</param>
     public MapReader(IReadOnlyDictionary<string, UnityTypeTree> references)
@@ -45,6 +57,9 @@ internal sealed class MapReader
         _interactiveClasses = new HashSet<string>(
             references.Where(reference => reference.Value[0].Children.Any(child => IsInteractiveField(reference.Value[child].Field))).Select(reference => reference.Key),
             StringComparer.Ordinal);
+        _drawnClasses = references
+            .Where(reference => !_interactiveClasses.Contains(reference.Key) && reference.Value[0].Children.Any(child => reference.Value[child].Field is "gfxId"))
+            .ToDictionary(reference => reference.Key, reference => IsAnimated(reference.Key), StringComparer.Ordinal);
     }
 
     /// <summary>Tells which layout a type tree is, or <see langword="null"/> for an object that is not a map.</summary>
@@ -63,6 +78,11 @@ internal sealed class MapReader
     private static bool IsInteractiveField(string field)
     {
         return field is "interactiveId" or "m_interactionId";
+    }
+
+    private static bool IsAnimated(string className)
+    {
+        return className.Contains("Animated", StringComparison.Ordinal);
     }
 
     /// <summary>What each field of a cell is: a value the reader keeps, a flag, or a field it skips.</summary>
@@ -215,6 +235,7 @@ internal sealed class MapReader
         _groupCells.Clear();
         _elements.Clear();
         _interactives.Clear();
+        _drawings.Clear();
 
         var reader = new UnityReader(data, tree);
         var map = new MapRecord();
@@ -341,6 +362,13 @@ internal sealed class MapReader
 
     private bool ReadReference(long id, string className, ref UnityReader reader)
     {
+        if (_drawnClasses.TryGetValue(className, out var isAnimated))
+        {
+            ReadDrawn(ref reader, isAnimated);
+
+            return true;
+        }
+
         if (!_interactiveClasses.Contains(className))
             return false;
 
@@ -350,6 +378,33 @@ internal sealed class MapReader
             _elements[id] = (element, cell, gfxId);
 
         return true;
+    }
+
+    /// <summary>Records the graphic of an element the map is drawn with and nobody uses, skipping its other fields.</summary>
+    private void ReadDrawn(ref UnityReader reader, bool isAnimated)
+    {
+        var tree = reader.Tree;
+        var gfxId = 0;
+        var at = Vector2.Zero;
+
+        foreach (var child in tree[0].Children)
+        {
+            switch (tree[child].Field)
+            {
+                case "gfxId":
+                    gfxId = reader.ReadInt32(child);
+                    break;
+                case "position":
+                    at = reader.ReadVector2(child);
+                    break;
+                default:
+                    reader.Skip(child);
+                    break;
+            }
+        }
+
+        if (gfxId > 0 && MathF.Abs(at.X) <= HalfWidth && MathF.Abs(at.Y) <= HalfHeight)
+            _drawings.Add(isAnimated ? -gfxId : gfxId);
     }
 
     private MapData Build(MapRecord map, ClientMapLayout layout, UnityTypeTree tree)

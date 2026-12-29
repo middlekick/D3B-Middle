@@ -1046,6 +1046,46 @@
       "obfuscated": "cuce"
     },
     {
+      "readable": "d3b.game.TreasureHuntClueStep",
+      "obfuscated": "chbq.cgyv.cgyo"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntDigEvent",
+      "obfuscated": "cgxe"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntDigRequest",
+      "obfuscated": "chbu"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntEndedEvent",
+      "obfuscated": "cgxf"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntEvent",
+      "obfuscated": "chbq"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntFightStep",
+      "obfuscated": "chbq.cgyv.cgyr"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntFlag",
+      "obfuscated": "chbq.cgzb"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntFlagRequest",
+      "obfuscated": "cgnp"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntPhorreurStep",
+      "obfuscated": "chbq.cgyv.cgyp"
+    },
+    {
+      "readable": "d3b.game.TreasureHuntStep",
+      "obfuscated": "chbq.cgyv"
+    },
+    {
       "readable": "d3b.game.UsableCharacteristic",
       "obfuscated": "ctxw"
     },

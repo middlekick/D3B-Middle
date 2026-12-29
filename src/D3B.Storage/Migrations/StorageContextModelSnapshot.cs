@@ -371,6 +371,19 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Runs", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.TreasureHunts.KeptClue", b =>
+                {
+                    b.Property<int>("ClueId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("MapId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ClueId", "MapId");
+
+                    b.ToTable("Clues", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Variables.KeptVariable", b =>
                 {
                     b.Property<long>("AccountId")

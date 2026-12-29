@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.ExceptionServices;
 using AssetsTools.NET.Extra;
 using D3B.Data.Maps;
+using D3B.Data.TreasureHunts;
 using D3B.Scripts.Unity;
 
 namespace D3B.Scripts.Extract;
@@ -18,7 +19,7 @@ internal static class MapsExtractor
         return client.Bundles(Path.Combine("Map", "Data"));
     }
 
-    public static IReadOnlyList<MapData> Read(ClientInstall client)
+    public static (IReadOnlyList<MapData> Maps, MapDrawings Drawings) Read(ClientInstall client)
     {
         var bundles = Inputs(client);
 
@@ -26,12 +27,13 @@ internal static class MapsExtractor
             throw new FileNotFoundException($"The client has no maps: {Path.Combine(client.StreamingAssets, "Content", "Map", "Data")} holds no bundle.");
 
         var maps = new ConcurrentBag<MapData>();
+        var drawn = new ConcurrentDictionary<long, int[]>();
         var layouts = new ConcurrentDictionary<ClientMapLayout, int>();
         var twoGraphics = 0;
 
         try
         {
-            ReadAll(bundles, maps, layouts, ref twoGraphics);
+            ReadAll(bundles, maps, drawn, layouts, ref twoGraphics);
         }
         catch (AggregateException exception) when (exception.InnerExceptions.All(inner => inner is IOException or InvalidDataException))
         {
@@ -53,10 +55,14 @@ internal static class MapsExtractor
             + $"{sorted.SelectMany(map => map.Interactives.ToArray()).Select(element => element.GfxId).Distinct().Count():N0} graphics; "
             + $"elements drawn twice on their cell with two graphics, kept with the lowest: {twoGraphics:N0}");
 
-        return sorted;
+        var drawings = MapDrawings.Of(drawn);
+
+        Console.WriteLine($"Drawings: {drawings.Graphics.Length:N0} of {drawings.MapIds.Length:N0} maps, {drawings.Graphics.ToArray().Distinct().Count():N0} graphics");
+
+        return (sorted, drawings);
     }
 
-    private static void ReadAll(IReadOnlyList<string> bundles, ConcurrentBag<MapData> maps, ConcurrentDictionary<ClientMapLayout, int> layouts, ref int twoGraphics)
+    private static void ReadAll(IReadOnlyList<string> bundles, ConcurrentBag<MapData> maps, ConcurrentDictionary<long, int[]> drawn, ConcurrentDictionary<ClientMapLayout, int> layouts, ref int twoGraphics)
     {
         var total = 0;
 
@@ -86,7 +92,10 @@ internal static class MapsExtractor
 
                     try
                     {
-                        maps.Add(reader.Read(UnityBundle.ReadObject(file, info), type.Tree, layout));
+                        var map = reader.Read(UnityBundle.ReadObject(file, info), type.Tree, layout);
+
+                        maps.Add(map);
+                        drawn[map.Id] = reader.Drawings;
                     }
                     catch (Exception exception) when (exception is ArgumentException or OverflowException)
                     {

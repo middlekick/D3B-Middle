@@ -1337,3 +1337,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D655](decisions/d654-prices-farming.md#d655-a-tab-shows-the-items-prices-and-the-kamas-an-hour-of-each-sub-area-measured-or-estimated) A tab shows the items' prices, and the kamas an hour of each sub-area, measured or estimated (2026-12-29)
 - [D656](decisions/d654-prices-farming.md#d656-the-statistics-say-what-each-session-is-worth-against-the-last-one-alike) The statistics say what each session is worth, against the last one alike (2026-12-29)
 - [D657](decisions/d654-prices-farming.md#d657-a-stop-is-planned-in-the-app-each-characters-fight-finished-first) A stop is planned in the app, each character's fight finished first (2026-12-29)
+
+## The treasure hunts (D658 to D661)
+
+- [D658](decisions/d658-treasure-hunts.md#d658-the-server-says-the-whole-hunt-each-time-and-mapping-format-35-reads-it) The server says the whole hunt each time, and mapping format 35 reads it (2026-12-29)
+- [D659](decisions/d658-treasure-hunts.md#d659-a-clue-is-found-by-what-the-client-draws-on-its-maps-no-site-asked) A clue is found by what the client draws on its maps, no site asked (2026-12-29)
+- [D660](decisions/d658-treasure-hunts.md#d660-a-clue-the-player-finds-is-known-there-from-then-on) A clue the player finds is known there from then on (2026-12-29)
+- [D661](decisions/d658-treasure-hunts.md#d661-the-activity-takes-flags-digs-and-fights-and-asks-for-what-it-does-not-know) The activity takes, flags, digs and fights, and asks for what it does not know (2026-12-29)

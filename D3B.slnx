@@ -66,6 +66,7 @@
     <File Path="scripts/extract/DungeonsExtractor.cs" />
     <File Path="scripts/extract/CharacteristicsExtractor.cs" />
     <File Path="scripts/extract/ClientMapLayout.cs" />
+    <File Path="scripts/extract/CluesExtractor.cs" />
     <File Path="scripts/extract/EffectsExtractor.cs" />
     <File Path="scripts/extract/ExtractCommand.cs" />
     <File Path="scripts/extract/FightTables.cs" />

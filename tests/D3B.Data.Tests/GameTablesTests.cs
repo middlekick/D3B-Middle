@@ -1,8 +1,7 @@
+using D3B.Data.Achievements;
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
-using D3B.Data.Achievements;
 using D3B.Data.Challenges;
-using D3B.Data.Quests;
 using D3B.Data.Characteristics;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
@@ -13,13 +12,18 @@ using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 using D3B.Data.Npcs;
+using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.Tests.Packs;
+using D3B.Data.TreasureHunts;
 
 namespace D3B.Data.Tests;
 
 public sealed class GameTablesTests : IDisposable
 {
+    private static readonly int[] _drawnEnds = [2];
+    private static readonly int[] _drawnGraphics = [3, 4];
+
     private readonly TemporaryDirectory _directory = new();
 
     public void Dispose()
@@ -45,6 +49,8 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(QuestCatalog.EntryName, TestTables.Quests());
             writer.Add(AchievementCatalog.EntryName, TestTables.Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, TestTables.QuestAchievements());
+            writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(868, 9) }));
+            writer.Add(MapDrawings.EntryName, new MapDrawings(new long[] { 5 }, _drawnEnds, _drawnGraphics));
             writer.Add(SpellCatalog.EntryName, TestTables.Spells());
             writer.Add(SpellStateCatalog.EntryName, TestTables.States());
             writer.Add(EffectCatalog.EntryName, TestTables.Effects());
@@ -85,6 +91,11 @@ public sealed class GameTablesTests : IDisposable
         Assert.Equal(TestTables.Quests().Objectives.ToArray(), tables.Quests.Objectives.ToArray());
         Assert.Equal(TestTables.Quests().Starts.ToArray(), tables.Quests.Starts.ToArray());
         Assert.Equal(TestTables.Quests().Criteria.ToArray(), tables.Quests.Criteria.ToArray());
+        Assert.Same(tables.Clues, tables.Clues);
+        Assert.True(tables.Clues.TryGetClue(868, out var clue));
+        Assert.Equal(9, clue.NameId);
+        Assert.Same(tables.Drawings, tables.Drawings);
+        Assert.Equal(_drawnGraphics, tables.Drawings.OfMap(5).ToArray());
         Assert.Same(tables.Achievements, tables.Achievements);
         Assert.Equal(TestTables.Achievements().Objectives.ToArray(), tables.Achievements.Objectives.ToArray());
         Assert.Same(tables.Spells, tables.Spells);

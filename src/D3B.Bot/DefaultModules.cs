@@ -9,12 +9,13 @@ using D3B.Bot.Protocol;
 using D3B.Bot.Quests;
 using D3B.Bot.Runtime;
 using D3B.Bot.Transfers;
+using D3B.Bot.TreasureHunts;
 using D3B.Bot.Zaaps;
 using D3B.Core.Modules;
 
 namespace D3B.Bot;
 
-/// <summary>The standard modules of a bot: network, protocol, data, world, movement, harvesting and bank, fighting, groups, the zaaps' discovery, the transfer between the bank and the guild's chest, the dungeons, the auction houses, and the quests.</summary>
+/// <summary>The standard modules of a bot: network, protocol, data, world, movement, harvesting and bank, fighting, groups, the zaaps' discovery, the transfer between the bank and the guild's chest, the dungeons, the auction houses, the quests, and the treasure hunts.</summary>
 /// <remarks>
 /// D3B's own features are modules like any other, so whoever adds the group may disable one. Each roadmap step lists here
 /// the modules it writes.
@@ -38,5 +39,6 @@ public sealed class DefaultModules : IModuleGroup
         group.Add<DungeonsModule>();
         group.Add<AuctionsModule>();
         group.Add<QuestsModule>();
+        group.Add<HuntsModule>();
     }
 }

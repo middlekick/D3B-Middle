@@ -143,6 +143,7 @@ public static class CharacterEvents
                 Use = null,
                 Npcs = ImmutableSortedDictionary<int, MapNpc>.Empty,
                 MonsterGroups = ImmutableSortedDictionary<long, MapMonsterGroup>.Empty,
+                Phorreurs = ImmutableSortedDictionary<long, int>.Empty,
                 Dialog = null,
                 Storage = null,
                 ZaapDialog = null,
@@ -173,10 +174,12 @@ public static class CharacterEvents
             {
                 MonsterGroups = state.MonsterGroups.SetItem(walker.ActorId, walker with { Cell = movement.Cells[^1] }),
             },
-            MapActorShownEvent shown when shown.Actors.Any(IsMonsterGroup) => state with
+            MapActorShownEvent shown when shown.Actors.Any(actor => IsMonsterGroup(actor) || IsPhorreur(actor)) => state with
             {
                 MonsterGroups = state.MonsterGroups.SetItems(shown.Actors.Where(IsMonsterGroup).Select(actor => KeyValuePair.Create(actor.Id, Group(actor)))),
+                Phorreurs = state.Phorreurs.SetItems(shown.Actors.Where(IsPhorreur).Select(actor => KeyValuePair.Create(actor.Id, actor.Information.Roleplay.Phorreur))),
             },
+            MapActorRemovedEvent removed when state.Phorreurs.ContainsKey(removed.ActorId) => state with { Phorreurs = state.Phorreurs.Remove(removed.ActorId) },
             MapActorRemovedEvent removed when state.MonsterGroups.ContainsKey(removed.ActorId) => state with { MonsterGroups = state.MonsterGroups.Remove(removed.ActorId) },
             MapMovementConfirmResponse when state.IsWalking => state with { Cell = state.Path[^1], Path = [] },
             MapMovementConfirmResponse => state with { IsWalkHeld = false },
@@ -191,6 +194,8 @@ public static class CharacterEvents
                 Path = [],
                 IsWalkHeld = state.IsWalkHeld || !state.IsFighting,
             },
+            TreasureHuntEvent hunt => state with { Hunt = TreasureHunt.Of(hunt) },
+            TreasureHuntEndedEvent => state with { Hunt = null },
             NpcDialogCreationEvent creation when creation.MapId == state.MapId => state with { Dialog = new NpcDialog(creation.NpcActorId) },
             NpcDialogQuestionEvent question when state.Dialog is { } dialog => state with
             {
@@ -321,14 +326,21 @@ public static class CharacterEvents
             ImmutableSortedDictionary<long, MapMonsterGroup>.Empty,
             (groups, actor) => groups.SetItem(actor.Id, Group(actor)));
 
+        var phorreurs = information.Actors.Where(IsPhorreur).Aggregate(ImmutableSortedDictionary<long, int>.Empty, (phorreurs, actor) => phorreurs.SetItem(actor.Id, actor.Information.Roleplay.Phorreur));
+
         var owner = information.PlaceCase is MapInformationEvent.PlaceOneofCase.HavenBag ? information.HavenBag.Owner?.Id : null;
 
-        return state with { SubAreaId = information.SubAreaId, Cell = cell, Elements = elements, Npcs = npcs, MonsterGroups = groups, HavenBagOwnerId = owner };
+        return state with { SubAreaId = information.SubAreaId, Cell = cell, Elements = elements, Npcs = npcs, MonsterGroups = groups, Phorreurs = phorreurs, HavenBagOwnerId = owner };
     }
 
     private static bool IsMonsterGroup(Actor actor)
     {
         return actor.Id < 0 && actor.Information?.Roleplay?.MonsterGroup is not null;
+    }
+
+    private static bool IsPhorreur(Actor actor)
+    {
+        return actor.Information?.Roleplay is { HasPhorreur: true };
     }
 
     private static MapMonsterGroup Group(Actor actor)

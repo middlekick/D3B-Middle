@@ -67,6 +67,10 @@ message RoleplayActor {
     NamedActor named = 6;
     NpcActor npc = 9;
     MonsterGroupActor monster_group = 2;
+
+    // A treasure hunt's Phorreur, by its id in the client's NPCs (D658): shown on its map, with a negative actor id, to the one
+    // whose hunt seeks it.
+    int32 phorreur = 1;
   }
 }
 

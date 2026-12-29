@@ -607,6 +607,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   each set aside. `QuestGates` (D648) judges at one moment which quests the character may start: a `QuestGate` holds its `QuestAccess`,
   the quests to do first, what closes it and the start that fits, from `Criterion.Evaluate` and `Criterion.Unmet`; the tab says it under
   each name. What an NPC asks for and the bags lack is hunted where `DropPlanner` ranks it (D649).
+- **The treasure hunts** (D658 to D661), in `D3B.Bot.TreasureHunts`, registered by `HuntsModule` after the quests': `HuntActivity`,
+  "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps
+  straight ahead of a flag, `ClueDrawings` over the pack's `MapDrawings` which of them show a clue, `ClueBook` where one was found
+  before, taught by `ClueLearner` from every session. `HuntOffice` holds where a hunt is taken.
 - **The achievements' monsters** (D644): `FightMode.Achievements` of the fight activity, `AchievementHunt` asking the server which are
   missing, from the pack's `AchievementCatalog` and `CharacterState.FinishedAchievements`. `MonsterCensus` (D650) counts the monsters
   met in each sub-area, for `HuntingGround.Rank` to leave those that never show the ones sought.
@@ -810,7 +814,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 20 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647):
+- A pack of format 21 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647, D659):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -822,6 +826,7 @@ Built at step 2 (D24 to D33):
     (`BankCatalog`), each read once by `GameTables`; items and jobs name their icon;
   - the weapons, each with its fight fields and effects, and the zone of each type of weapon as the client writes it
     (`WeaponCatalog`, D219), read once by `GameTables`;
+  - the treasure hunts' clues by name (`ClueCatalog`) and the graphics each map is drawn with, its margins left out (`MapDrawings`, D659);
   - the quests, their objectives and where they start (`QuestCatalog`, D643), the achievements that ask for monsters and those that
     ask for quests (`AchievementCatalog`, D647);
   - the icons of every item, 32 pixels square in raw RGBA, the client's halved (D265), of the professions, 64, of the
@@ -1237,6 +1242,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **What each map holds** (`SightingRecorder`, D584): `HarvestSightings` by map, its elements that gather a resource as JSON
   (element, skill, resource), none for a map that holds none, written when they change, not at each harvest, and read back
   before the host starts as offering their skills (table `Sightings`, migration `RegrowthFloorAndSightings`).
+- **The clues' places** (`ClueRecorder`, D660): `ClueBook`, a row per clue and map (table `Clues`, migration `Clues`).
 - **The average prices** (`PriceRecorder`, D654): `PriceBook` by day, each item's price as JSON, the last 30 days kept.
 - **The banks last read** (`BankRecorder`, D623): `BankLedger` by account, how many of each item its bank held as JSON and when a
   bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for

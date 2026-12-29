@@ -77,6 +77,12 @@ public sealed record CharacterState
     /// <remarks>The server shows a group coming onto the map, moves it, and removes it once attacked, by the character or another player.</remarks>
     public ImmutableSortedDictionary<long, MapMonsterGroup> MonsterGroups { get; init; } = ImmutableSortedDictionary<long, MapMonsterGroup>.Empty;
 
+    /// <summary>Gets the treasure hunt the character is on, from the server's saying it to its end (D658).</summary>
+    public TreasureHunt? Hunt { get; init; }
+
+    /// <summary>Gets the Phorreurs of the map, by actor id, each by its id as an NPC, which the server shows to the one whose hunt seeks them (D658).</summary>
+    public ImmutableSortedDictionary<long, int> Phorreurs { get; init; } = ImmutableSortedDictionary<long, int>.Empty;
+
     /// <summary>Gets the dialog with an NPC the character is in, such as a banker's, from the server's opening it to its end.</summary>
     public NpcDialog? Dialog { get; init; }
 

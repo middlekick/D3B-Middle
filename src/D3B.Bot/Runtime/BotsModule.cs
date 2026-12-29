@@ -12,6 +12,7 @@ using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
 using D3B.Bot.Prices;
 using D3B.Bot.Settings;
+using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
 using D3B.Data;
 using D3B.Data.Maps;
@@ -86,6 +87,10 @@ public sealed class BotsModule : IModule
         // The average prices, learned from every session, kept by the storage from one run to the next (D654).
         bot.Services.TryAddSingleton<PriceBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new PriceLearner(services.GetRequiredService<PriceBook>(), services.GetRequiredService<TimeProvider>()));
+
+        // Whoever puts a hunt's flags, a stage dug right teaches where its clues are (D660).
+        bot.Services.TryAddSingleton<ClueBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new ClueLearner(services.GetRequiredService<ClueBook>()));
 
         // Whoever plays, every map teaches which NPCs stand on it, and every dialog where its replies lead, by ids: the server sends no text (D383).
         bot.Services.TryAddSingleton<KnownNpcs>();

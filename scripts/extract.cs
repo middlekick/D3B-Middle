@@ -10,6 +10,7 @@
 #:include extract/CharacteristicsExtractor.cs
 #:include extract/DungeonsExtractor.cs
 #:include extract/ClientMapLayout.cs
+#:include extract/CluesExtractor.cs
 #:include extract/EffectsExtractor.cs
 #:include extract/HintsExtractor.cs
 #:include extract/IconsExtractor.cs

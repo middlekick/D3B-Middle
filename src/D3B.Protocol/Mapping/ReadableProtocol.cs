@@ -50,6 +50,7 @@ public static class ReadableProtocol
         SpellsReflection.Descriptor,
         PartiesReflection.Descriptor,
         QuestsReflection.Descriptor,
+        TreasurehuntsReflection.Descriptor,
     ];
 
     /// <summary>Gets, for each readable package, the file of a build's schema its messages are looked for in.</summary>

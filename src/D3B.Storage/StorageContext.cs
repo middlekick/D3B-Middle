@@ -6,6 +6,7 @@ using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Runs;
+using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,6 +54,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the items' average prices, a day's list each (D654).</summary>
     public DbSet<KeptPrices> Prices => Set<KeptPrices>();
+
+    /// <summary>Gets the maps the treasure hunts' clues were found on (D660).</summary>
+    public DbSet<KeptClue> Clues => Set<KeptClue>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -147,6 +151,12 @@ public sealed class StorageContext : DbContext
         {
             prices.ToTable("Prices");
             prices.HasKey(kept => kept.Day);
+        });
+
+        modelBuilder.Entity<KeptClue>(clue =>
+        {
+            clue.ToTable("Clues");
+            clue.HasKey(kept => new { kept.ClueId, kept.MapId });
         });
 
         modelBuilder.Entity<KnownCharacter>(character =>
