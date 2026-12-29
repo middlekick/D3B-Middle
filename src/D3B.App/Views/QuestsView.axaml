@@ -1,0 +1,333 @@
+<UserControl
+    x:Class="D3B.App.Views.QuestsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:QuestsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="CheckBox.Filter">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.Zone">
+            <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+        <Style Selector="Button.Zone:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverColor}" />
+        </Style>
+        <Style Selector="Button.Zone.On">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+        </Style>
+        <Style Selector="TextBlock.Aside">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Aside.Done">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="Border.QuestRow">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.QuestRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
+        </Style>
+        <Style Selector="Border.QuestRow.Picked">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+        </Style>
+        <Style Selector="Border.QuestRow.Done TextBlock.QuestName">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel IsEnabled="{Binding IsAvailable}" ItemSpacing="8" LineSpacing="6">
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsMonsters}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:QuestTab.Monsters}"
+                            Content="{l:Tr QuestsMonsters}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsQuests}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:QuestTab.Quests}"
+                            Content="{l:Tr QuestsQuests}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsQuestAchievements}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:QuestTab.QuestAchievements}"
+                            Content="{l:Tr QuestsAchievements}" />
+                    </StackPanel>
+                </Border>
+                <Border AutomationProperties.Name="{l:Tr QuestsLevels}" Classes="Segs">
+                    <ItemsControl ItemsSource="{Binding Bands}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuestBandViewModel">
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Content="{Binding Name}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+                <TextBox
+                    AutomationProperties.Name="{l:Tr Search}"
+                    Classes="Find"
+                    PlaceholderText="{l:Tr Search}"
+                    Text="{Binding Query}"
+                    Width="180" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr QuestsHideDone}"
+                    IsChecked="{Binding HidesDone}"
+                    IsEnabled="{Binding HasCharacter}" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr QuestsOnlyAutomatic}"
+                    IsChecked="{Binding OnlyAutomatic}" />
+            </WrapPanel>
+        </Border>
+        <Border
+            BorderBrush="{DynamicResource BorderColor}"
+            BorderThickness="0,1,0,0"
+            DockPanel.Dock="Bottom"
+            Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="Bright" Text="{Binding PickedText}" />
+                    <TextBlock
+                        Classes="Dim"
+                        FontSize="11"
+                        Text="{Binding PlayTip}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding PickAllCommand}"
+                        Content="{l:Tr QuestsPickAll}"
+                        ToolTip.Tip="{l:Tr QuestsPickAllTip}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding UnpickAllCommand}"
+                        Content="{l:Tr QuestsUnpickAll}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding MakeProfileCommand}"
+                        Content="{l:Tr QuestsMakeProfile}"
+                        ToolTip.Tip="{l:Tr QuestsMakeProfileTip}" />
+                    <Button
+                        Classes="Primary"
+                        Command="{Binding PlayCommand}"
+                        Content="{l:Tr QuestsPlay}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border
+            Classes="Banner Info Strip"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding !HasCharacter}">
+            <TextBlock Text="{l:Tr QuestsNobody}" TextWrapping="Wrap" />
+        </Border>
+        <Grid ColumnDefinitions="250,*">
+            <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Groups}" Margin="8">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuestGroupViewModel">
+                                <Button
+                                    AutomationProperties.Name="{Binding Name}"
+                                    Classes="Zone"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}">
+                                    <StackPanel Spacing="5" VerticalAlignment="Center">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Classes.Done="{Binding IsDone}"
+                                                Grid.Column="1"
+                                                Text="{Binding Count}" />
+                                        </Grid>
+                                        <c:ShareBar
+                                            Fill="{DynamicResource PlayingColor}"
+                                            Height="3"
+                                            Track="{DynamicResource VeilColor}"
+                                            Value="{Binding Share}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+            <Panel Grid.Column="1">
+                <TextBlock
+                    Classes="Empty"
+                    IsVisible="{Binding IsEmpty}"
+                    Text="{l:Tr QuestsEmpty}" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuestRowViewModel">
+                                <Border
+                                    Classes="QuestRow"
+                                    Classes.Done="{Binding IsDone}"
+                                    Classes.Picked="{Binding IsPicked}">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="24,*,64,104,112,28" ColumnSpacing="8">
+                                            <CheckBox
+                                                AutomationProperties.Name="{Binding Name}"
+                                                IsChecked="{Binding IsPicked}"
+                                                IsEnabled="{Binding CanPick}"
+                                                IsVisible="{Binding !IsDone}"
+                                                VerticalAlignment="Center" />
+                                            <c:Icon
+                                                Drawing="{StaticResource Status.Success}"
+                                                HorizontalAlignment="Left"
+                                                IsVisible="{Binding IsDone}"
+                                                Margin="2,0,0,0"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Classes="QuestName"
+                                                Grid.Column="1"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Name}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Grid.Column="2"
+                                                Text="{Binding LevelText}" />
+                                            <Border
+                                                Classes="Badge"
+                                                Classes.Good="{Binding IsAutomatic}"
+                                                Classes.Warn="{Binding IsPartial}"
+                                                Grid.Column="3"
+                                                HorizontalAlignment="Left"
+                                                ToolTip.Tip="{Binding AutomationTip}">
+                                                <TextBlock Text="{Binding AutomationText}" />
+                                            </Border>
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Classes.Done="{Binding IsDone}"
+                                                Grid.Column="4"
+                                                Text="{Binding StandingText}" />
+                                            <Button
+                                                AutomationProperties.Name="{l:Tr QuestsParts}"
+                                                Classes="Tool"
+                                                Command="{Binding ToggleCommand}"
+                                                Grid.Column="5"
+                                                IsVisible="{Binding HasParts}"
+                                                ToolTip.Tip="{l:Tr QuestsShowParts}">
+                                                <c:Icon Drawing="{StaticResource General.ChevronDown}" />
+                                            </Button>
+                                        </Grid>
+                                        <ItemsControl
+                                            IsVisible="{Binding IsOpen}"
+                                            ItemsSource="{Binding Parts}"
+                                            Margin="32,4,0,6">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:QuestPartViewModel">
+                                                    <Grid ColumnDefinitions="16,*,104,148" ColumnSpacing="8" Margin="0,2">
+                                                        <c:Icon
+                                                            Classes="Small"
+                                                            Drawing="{StaticResource Status.Success}"
+                                                            IsVisible="{Binding IsDone}"
+                                                            VerticalAlignment="Center" />
+                                                        <TextBlock
+                                                            Classes="Dim"
+                                                            Grid.Column="1"
+                                                            Text="{Binding Name}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Classes="Aside"
+                                                            Grid.Column="2"
+                                                            Text="{Binding AutomationText}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Panel>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -245,7 +245,17 @@ internal static class TestTables
     {
         return new AchievementCatalog(
             new Achievement[] { new() { Id = 7, NameId = 15_001, CategoryId = 28, Level = 10, FirstObjective = 0, ObjectiveCount = 2 } },
-            new AchievementObjective[] { new() { Id = 70, MonsterId = 31 }, new() { Id = 71 } });
+            new AchievementObjective[] { new() { Id = 70, MonsterId = 31 }, new() { Id = 71 } },
+            new AchievementCategory[] { new(28, 15_002) });
+    }
+
+    /// <summary>Achievement 8 asks for quest 10 finished, then for quest 10 or quest 20.</summary>
+    public static AchievementCatalog QuestAchievements()
+    {
+        return new AchievementCatalog(
+            new Achievement[] { new() { Id = 8, NameId = 15_003, CategoryId = 45, Level = 20, FirstObjective = 0, ObjectiveCount = 3 } },
+            new AchievementObjective[] { new() { Id = 80, QuestId = 10 }, new() { Id = 81, QuestId = 10 }, new() { Id = 81, QuestId = 20 } },
+            new AchievementCategory[] { new(45, 15_004) });
     }
 
     /// <summary>Water damage, and summoning a monster.</summary>

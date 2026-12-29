@@ -564,6 +564,22 @@ internal sealed partial class BotViewModel : ObservableObject
         SelectedActivity = profileId is null ? null : Activities.FirstOrDefault(choice => choice.Profile?.Id == profileId) ?? SelectedActivity;
     }
 
+    /// <summary>Plays a profile the project does not hold, made of what a page ticked (D647); <see cref="Error"/> says why it did not start.</summary>
+    /// <param name="profile">The profile, never written.</param>
+    /// <param name="definition">The activity it plays.</param>
+    public void Play(ProfileAsset profile, ActivityDefinition definition)
+    {
+        if (IsActivityRunning)
+            return;
+
+        // The player's hand, or a pause after a fight, may have been left: the activity would start, then wait.
+        if (IsPaused)
+            Bot.Resume();
+
+        StartProfile(new ActivityChoiceViewModel(profile, definition, _localizer.Culture, _ => null), profile);
+        Refresh();
+    }
+
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start()
     {

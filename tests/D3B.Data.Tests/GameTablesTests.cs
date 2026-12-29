@@ -44,6 +44,7 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(DungeonCatalog.EntryName, TestTables.Dungeons());
             writer.Add(QuestCatalog.EntryName, TestTables.Quests());
             writer.Add(AchievementCatalog.EntryName, TestTables.Achievements());
+            writer.Add(AchievementCatalog.QuestsEntryName, TestTables.QuestAchievements());
             writer.Add(SpellCatalog.EntryName, TestTables.Spells());
             writer.Add(SpellStateCatalog.EntryName, TestTables.States());
             writer.Add(EffectCatalog.EntryName, TestTables.Effects());
@@ -73,6 +74,9 @@ public sealed class GameTablesTests : IDisposable
         Assert.Equal(TestTables.Challenges().Challenges.ToArray(), tables.Challenges.Challenges.ToArray());
         Assert.Equal(TestTables.Challenges().Completions.ToArray(), tables.Challenges.Completions.ToArray());
         Assert.Same(tables.Dungeons, tables.Dungeons);
+        Assert.Equal(TestTables.Achievements().Achievements.ToArray(), tables.Achievements.Achievements.ToArray());
+        Assert.Equal(TestTables.QuestAchievements().Objectives.ToArray(), tables.QuestAchievements.Objectives.ToArray());
+        Assert.Equal(TestTables.QuestAchievements().Categories.ToArray(), tables.QuestAchievements.Categories.ToArray());
         Assert.Equal(TestTables.Dungeons().Dungeons.ToArray(), tables.Dungeons.Dungeons.ToArray());
         Assert.Equal(TestTables.Dungeons().Rooms.ToArray(), tables.Dungeons.Rooms.ToArray());
         Assert.Equal(TestTables.Dungeons().Confirmations.ToArray(), tables.Dungeons.Confirmations.ToArray());

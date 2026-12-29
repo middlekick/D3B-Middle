@@ -34,6 +34,7 @@ public sealed class GameTables
     private readonly Lazy<DungeonCatalog> _dungeons;
     private readonly Lazy<QuestCatalog> _quests;
     private readonly Lazy<AchievementCatalog> _achievements;
+    private readonly Lazy<AchievementCatalog> _questAchievements;
     private readonly Lazy<SpellCatalog> _spells;
     private readonly Lazy<SpellStateCatalog> _states;
     private readonly Lazy<EffectCatalog> _effects;
@@ -103,6 +104,10 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public AchievementCatalog Achievements => _achievements.Value;
 
+    /// <summary>Gets the achievements that ask for quests finished.</summary>
+    /// <exception cref="PackFormatException">The pack does not hold them, or they do not hold what they should.</exception>
+    public AchievementCatalog QuestAchievements => _questAchievements.Value;
+
     /// <summary>Gets the spells, their levels and effects, their variants, and the Rogue's bombs and walls.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no spells.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
@@ -162,6 +167,7 @@ public sealed class GameTables
         _dungeons = new Lazy<DungeonCatalog>(() => pack.Read<DungeonCatalog>(DungeonCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _quests = new Lazy<QuestCatalog>(() => pack.Read<QuestCatalog>(QuestCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _achievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _questAchievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.QuestsEntryName), LazyThreadSafetyMode.PublicationOnly);
         _spells = new Lazy<SpellCatalog>(() => pack.Read<SpellCatalog>(SpellCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _states = new Lazy<SpellStateCatalog>(() => pack.Read<SpellStateCatalog>(SpellStateCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _effects = new Lazy<EffectCatalog>(() => pack.Read<EffectCatalog>(EffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

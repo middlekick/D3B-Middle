@@ -25,6 +25,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   each follower that has none before the door.
 - **Quests**: takes the militias' wanted notices, hunts their monsters and brings them back; gives the Almanax's offering of the day;
   or does the quests of the zones you choose, and says which it leaves to you. New, not yet seen in game.
+- **The Quests and achievements tab**: monsters' achievements by level, quests by zone, quests' achievements, those your character
+  finished marked; tick some and start. New.
 - **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight. New, not yet seen in game.
 - **Auction house**: sells your resources and consumables at the lowest price of each lot size. New, not yet seen in game.
 - **Fight AI**: plays every class, and the fight's easy challenges.
@@ -39,7 +41,7 @@ D3B injects nothing into the game and never sees your password.
 
 1. Install Dofus 3 with Ankama's launcher, on Windows 10 or 11.
 2. This is D3B Middle, a modified copy of [D3B](https://github.com/AerafalDev/D3B). Download
-   `D3B-Middle-Test7-win-x64.zip` from the [latest release](https://github.com/middlekick/D3B-Middle/releases/latest).
+   `D3B-Middle-Test8-win-x64.zip` from the [latest release](https://github.com/middlekick/D3B-Middle/releases/latest).
 3. Extract the whole zip into a folder, then run `D3B.App.exe` in it. If Windows SmartScreen stops it, choose *More info*,
    then *Run anyway*. The *Code* button's zip holds the sources only, not the app.
 

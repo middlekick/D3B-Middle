@@ -19,6 +19,7 @@
     xmlns:zones="clr-namespace:D3B.App.ViewModels.Zones"
     xmlns:sequences="clr-namespace:D3B.App.ViewModels.Sequences"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+    xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
     xmlns:views="clr-namespace:D3B.App.Views"
@@ -135,6 +136,10 @@
                         Command="{Binding ShowStatisticsCommand}"
                         Header="{l:Tr ActivityStatistics}"
                         IsChecked="{Binding IsStatisticsShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowQuestsCommand}"
+                        Header="{l:Tr Quests}"
+                        IsChecked="{Binding IsQuestsShown, Mode=OneWay}" />
                     <Separator />
                     <MenuItem Classes="Heading" Header="{l:Tr MenuViews}" />
                     <MenuItem
@@ -321,6 +326,15 @@
                             CommandParameter="{x:Static studio:SideView.World}"
                             ToolTip.Tip="{l:Tr ViewWorld}">
                             <c:Icon Drawing="{StaticResource Toolwindows.Web}" />
+                        </Button>
+                        <!--  Opens a tab, no view of the side bar (D647).  -->
+                        <Button
+                            AutomationProperties.Name="{l:Tr Quests}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsQuestsShown}"
+                            Command="{Binding ShowQuestsCommand}"
+                            ToolTip.Tip="{l:Tr Quests}">
+                            <c:Icon Drawing="{StaticResource General.ListFiles}" />
                         </Button>
                     </StackPanel>
                 </DockPanel>
@@ -643,6 +657,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="statistics:StatisticsViewModel">
                                                         <views:StatisticsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="quests:QuestsViewModel">
+                                                        <views:QuestsView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="vm:ModulePageViewModel">
                                                         <ContentControl Content="{Binding Content}">

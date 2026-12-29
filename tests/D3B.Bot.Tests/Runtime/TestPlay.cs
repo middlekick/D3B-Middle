@@ -135,6 +135,9 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int OfferingObjectiveId = 9_021;
     public const int CraftObjectiveId = 9_031;
     public const int AchievementId = 700;
+
+    /// <summary>An achievement that asks for quests finished.</summary>
+    public const int QuestAchievementId = 7_500;
     public const int AchievementCategoryId = 28;
     public const int LarvaObjectiveId = 701;
     public const int ArchmonsterObjectiveId = 702;
@@ -400,7 +403,21 @@ internal sealed class TestPlay : IAsyncDisposable
     {
         return new AchievementCatalog(
             new Achievement[] { new() { Id = AchievementId, NameId = 53_001, CategoryId = AchievementCategoryId, Level = 20, ObjectiveCount = 3 } },
-            new AchievementObjective[] { new() { Id = LarvaObjectiveId, MonsterId = LarvaId }, new() { Id = ArchmonsterObjectiveId, MonsterId = ArchmonsterId }, new() { Id = LevelObjectiveId } });
+            new AchievementObjective[] { new() { Id = LarvaObjectiveId, MonsterId = LarvaId }, new() { Id = ArchmonsterObjectiveId, MonsterId = ArchmonsterId }, new() { Id = LevelObjectiveId } },
+            new AchievementCategory[] { new(AchievementCategoryId, 53_002) });
+    }
+
+    /// <summary>One achievement of the quests asks for the zone's quest and for the notice, another for the quest to craft alone.</summary>
+    private static AchievementCatalog QuestAchievements()
+    {
+        return new AchievementCatalog(
+            new Achievement[]
+            {
+                new() { Id = QuestAchievementId, NameId = 53_003, CategoryId = 45, Level = 20, ObjectiveCount = 2 },
+                new() { Id = QuestAchievementId + 1, NameId = 53_004, CategoryId = 45, Level = 60, FirstObjective = 2, ObjectiveCount = 1 },
+            },
+            new AchievementObjective[] { new() { Id = 7_501, QuestId = ZoneQuestId }, new() { Id = 7_502, QuestId = NoticeQuestId }, new() { Id = 7_503, QuestId = CraftQuestId } },
+            new AchievementCategory[] { new(45, 53_005) });
     }
 
     /// <summary>A zone's quest the way's NPC starts and takes ashes for, a notice for the larva brought back to the same NPC, an offering, and a quest to craft.</summary>
@@ -485,6 +502,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(ChallengeCatalog.EntryName, Challenges());
             writer.Add(DungeonCatalog.EntryName, Dungeons());
             writer.Add(AchievementCatalog.EntryName, Achievements());
+            writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
             writer.Add(QuestCatalog.EntryName, Quests());
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
                 new[] { new Weapon { ItemId = SwordItemId, TypeId = 6, ApCost = 3, MinRange = 1, Range = 1, CriticalHitProbability = 0, MaxCastPerTurn = 1, Properties = SpellLevelProperties.CastTestLos, FirstEffect = 0, EffectCount = 1 } },

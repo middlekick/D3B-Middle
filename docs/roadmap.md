@@ -20,7 +20,7 @@ done when its code, the tests it needs and its docs are in, and every check is g
 | 11 | Marketplace and crafting | Selling in the auction houses made on 2026-12-28 (D642), to see in game |
 | 12 | Treasure hunts and dungeons | Dungeons begun on 2026-11-25 (D520 to D529): the pack's table, entering, the rooms, the exit and the bank merged; the group made in code (D528, D529), the master's spare keys given to its followers (D569) |
 | 13 | The owner's profession scripts | To do |
-| 14 | Quests and achievements | The monsters' achievements, the wanted notices, the Almanax and the quests by zone made on 2026-12-29 (D643 to D646), to see in game |
+| 14 | Quests and achievements | The monsters' achievements, the wanted notices, the Almanax and the quests by zone made on 2026-12-29, with their tab (D643 to D647), to see in game |
 
 ## 0. Foundation
 
@@ -377,7 +377,8 @@ follower) on the same map, the capture of every connection on; a capture's conte
 
 ## 14. Quests and achievements
 
-- Made on 2026-12-29 (D643 to D646), to see in game: the monsters' achievements, the wanted notices, the Almanax, the quests by zone.
+- Made on 2026-12-29 (D643 to D647), to see in game: the monsters' achievements, the wanted notices, the Almanax, the quests by zone, and
+  the tab that lists them all.
 - The 33 notices of the boards not visited, crafts, items bought in the auction houses, dungeons' quests, souls.
 
 ## Outside the steps

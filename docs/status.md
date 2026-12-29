@@ -63,6 +63,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason.
 - **The monsters' achievements** (D644): a mode of the fights goes where most of the monsters the achievements still ask for live, and
   wins a challenge against each.
+- **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished
+  ones marked, the ticked ones played at once or made a profile of.
 - **The zaaps' discovery** (D499): an activity with no setting, "Discover the zaaps", that walks to every activated zaap
   within reach the character does not know, the nearest first, and ends once none is left, each given up named on its card.
 - **Published**: the installer and updates through Velopack (D171); the client build's pack, schema and mapping as the release
@@ -143,7 +145,7 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   path, and the guild chest's journey keeps no path as no chest.
 - The sale in the auction houses (D642): the protocol measured on the owner's own sales, the activity tested on the fake game only. To
   look at in game: the client's own leaving withheld as the house turns to sell, an object the server refuses to sell.
-- The quests and the achievements (D643 to D646): the protocol measured on the owner's captures but for the Almanax, both activities tested on the
+- The quests and the achievements (D643 to D647): the protocol measured on the owner's captures but for the Almanax, both activities tested on the
   fake game only. To look at in game: a notice's monster brought back, an offering from its start to its end, the halls' altars, an
   achievement's category asked again after a win.
 - The transfer between the bank and the guild's chest (D550 to D552): measured on the owner's captures (the player's takes out of

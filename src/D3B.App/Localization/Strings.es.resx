@@ -3872,4 +3872,112 @@
   <data name="QuestAutomationManual" xml:space="preserve">
     <value>manual</value>
   </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Misiones y logros</value>
+  </data>
+  <data name="CommandShowQuests" xml:space="preserve">
+    <value>Mostrar las misiones y los logros</value>
+  </data>
+  <data name="QuestsMonsters" xml:space="preserve">
+    <value>Logros de monstruos</value>
+  </data>
+  <data name="QuestsQuests" xml:space="preserve">
+    <value>Misiones</value>
+  </data>
+  <data name="QuestsAchievements" xml:space="preserve">
+    <value>Logros de misiones</value>
+  </data>
+  <data name="QuestsLevels" xml:space="preserve">
+    <value>Niveles</value>
+  </data>
+  <data name="QuestsEveryLevel" xml:space="preserve">
+    <value>Todos los niveles</value>
+  </data>
+  <data name="QuestsEveryZone" xml:space="preserve">
+    <value>Todas las zonas</value>
+  </data>
+  <data name="QuestsLevel" xml:space="preserve">
+    <value>Nv. {0}</value>
+  </data>
+  <data name="QuestsHideDone" xml:space="preserve">
+    <value>Ocultar los terminados</value>
+  </data>
+  <data name="QuestsOnlyAutomatic" xml:space="preserve">
+    <value>Solo automáticas</value>
+  </data>
+  <data name="QuestsStandingUnknown" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="QuestsStandingToDo" xml:space="preserve">
+    <value>por hacer</value>
+  </data>
+  <data name="QuestsStandingUnderWay" xml:space="preserve">
+    <value>en curso</value>
+  </data>
+  <data name="QuestsStandingDone" xml:space="preserve">
+    <value>terminado</value>
+  </data>
+  <data name="QuestsParts" xml:space="preserve">
+    <value>{0} / {1} misiones</value>
+  </data>
+  <data name="QuestsShowParts" xml:space="preserve">
+    <value>Ver lo que pide</value>
+  </data>
+  <data name="QuestsTipAutomatic" xml:space="preserve">
+    <value>El bot lo hace todo.</value>
+  </data>
+  <data name="QuestsTipPartial" xml:space="preserve">
+    <value>El bot hace una parte y luego dice lo que te queda.</value>
+  </data>
+  <data name="QuestsTipManual" xml:space="preserve">
+    <value>El bot no sabe hacerlo: un oficio, una mazmorra o un lugar que el juego no indica.</value>
+  </data>
+  <data name="QuestsAlmanaxTip" xml:space="preserve">
+    <value>La ofrenda del día se hace con la actividad Misiones, en modo Almanax.</value>
+  </data>
+  <data name="QuestsNonePicked" xml:space="preserve">
+    <value>Nada marcado</value>
+  </data>
+  <data name="QuestsPickedOne" xml:space="preserve">
+    <value>{0:N0} marcado</value>
+  </data>
+  <data name="QuestsPickedOther" xml:space="preserve">
+    <value>{0:N0} marcados</value>
+  </data>
+  <data name="QuestsPickAll" xml:space="preserve">
+    <value>Marcar todo</value>
+  </data>
+  <data name="QuestsPickAllTip" xml:space="preserve">
+    <value>Marca todo lo que muestra la lista, salvo los terminados y los manuales.</value>
+  </data>
+  <data name="QuestsUnpickAll" xml:space="preserve">
+    <value>Desmarcar todo</value>
+  </data>
+  <data name="QuestsMakeProfile" xml:space="preserve">
+    <value>Crear un perfil</value>
+  </data>
+  <data name="QuestsMakeProfileTip" xml:space="preserve">
+    <value>Abre un perfil nuevo con lo marcado, para ajustar combates, curación y banco.</value>
+  </data>
+  <data name="QuestsPlay" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="QuestsPlayOn" xml:space="preserve">
+    <value>Se inicia en {0}, con los ajustes predeterminados.</value>
+  </data>
+  <data name="QuestsPlayBusy" xml:space="preserve">
+    <value>{0} ya está jugando: detén antes su actividad.</value>
+  </data>
+  <data name="QuestsPlayNobody" xml:space="preserve">
+    <value>Ningún personaje está en el juego.</value>
+  </data>
+  <data name="QuestsStarted" xml:space="preserve">
+    <value>{0} empieza: {1}</value>
+  </data>
+  <data name="QuestsNobody" xml:space="preserve">
+    <value>Entra en el juego con un personaje para ver lo que ya ha terminado.</value>
+  </data>
+  <data name="QuestsEmpty" xml:space="preserve">
+    <value>Nada coincide con estos filtros.</value>
+  </data>
 </root>

@@ -1,0 +1,119 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using D3B.Bot.Quests;
+
+namespace D3B.App.ViewModels.Quests;
+
+/// <summary>A quest or an achievement of the quests' tab: its level, what the bot does of it, where the character stands, and its tick (D647).</summary>
+internal sealed partial class QuestRowViewModel : ObservableObject
+{
+    private readonly Action _picked;
+
+    /// <summary>Gets the quest's or the achievement's id.</summary>
+    public int Id { get; }
+
+    /// <summary>Gets the category it is filed under.</summary>
+    public int CategoryId { get; }
+
+    /// <summary>Gets its name.</summary>
+    public string Name { get; }
+
+    /// <summary>Gets its level.</summary>
+    public int Level { get; }
+
+    /// <summary>Gets its level, in words.</summary>
+    public required string LevelText { get; init; }
+
+    /// <summary>Gets how much of it the bot does.</summary>
+    public QuestAutomation Automation { get; }
+
+    /// <summary>Gets how much of it the bot does, in words.</summary>
+    public required string AutomationText { get; init; }
+
+    /// <summary>Gets why it cannot be ticked, or what the bot does of it.</summary>
+    public required string AutomationTip { get; init; }
+
+    /// <summary>Gets what an achievement asks for; none for a quest.</summary>
+    public IReadOnlyList<QuestPartViewModel> Parts { get; init; } = [];
+
+    /// <summary>Gets whether it is one the bot takes when ticked, the character's standing aside.</summary>
+    public required bool IsOffered { get; init; }
+
+    /// <summary>Gets whether it has parts to show.</summary>
+    public bool HasParts => Parts.Count > 0;
+
+    /// <summary>Gets whether the bot does it alone.</summary>
+    public bool IsAutomatic => Automation is QuestAutomation.Automatic;
+
+    /// <summary>Gets whether the bot does some of it.</summary>
+    public bool IsPartial => Automation is QuestAutomation.Partial;
+
+    /// <summary>Gets where the character stands with it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDone), nameof(IsUnderWay))]
+    public partial QuestStanding Standing { get; private set; }
+
+    /// <summary>Gets where the character stands, in words; how many of its quests are done, for an achievement under way.</summary>
+    [ObservableProperty]
+    public partial string StandingText { get; private set; } = "";
+
+    /// <summary>Gets or sets whether it is ticked, for the bot to do.</summary>
+    [ObservableProperty]
+    public partial bool IsPicked { get; set; }
+
+    /// <summary>Gets whether its parts show.</summary>
+    [ObservableProperty]
+    public partial bool IsOpen { get; private set; }
+
+    /// <summary>Gets whether the character finished it.</summary>
+    public bool IsDone => Standing is QuestStanding.Done;
+
+    /// <summary>Gets whether the character is on it.</summary>
+    public bool IsUnderWay => Standing is QuestStanding.UnderWay;
+
+    /// <summary>Gets whether it can be ticked: not finished, and the bot does some of what is left of it.</summary>
+    public bool CanPick => IsOffered && !IsDone && (!HasParts || Parts.Any(part => !part.IsDone && part.Automation is not QuestAutomation.Manual));
+
+    /// <summary>Initializes a new instance of the <see cref="QuestRowViewModel"/> class.</summary>
+    /// <param name="id">Its id.</param>
+    /// <param name="categoryId">The category it is filed under.</param>
+    /// <param name="name">Its name.</param>
+    /// <param name="level">Its level.</param>
+    /// <param name="automation">How much of it the bot does.</param>
+    /// <param name="picked">Hears that it was ticked or not.</param>
+    public QuestRowViewModel(int id, int categoryId, string name, int level, QuestAutomation automation, Action picked)
+    {
+        Id = id;
+        CategoryId = categoryId;
+        Name = name;
+        Level = level;
+        Automation = automation;
+        _picked = picked;
+    }
+
+    /// <summary>Says where the character stands with it; one with nothing left for the bot is no longer ticked.</summary>
+    /// <param name="standing">Where it stands.</param>
+    /// <param name="text">The same, in words.</param>
+    public void Say(QuestStanding standing, string text)
+    {
+        Standing = standing;
+        StandingText = text;
+
+        // Its parts may have moved while it stands where it did.
+        OnPropertyChanged(nameof(CanPick));
+
+        if (!CanPick)
+            IsPicked = false;
+    }
+
+    partial void OnIsPickedChanged(bool value)
+    {
+        _picked();
+    }
+
+    [RelayCommand]
+    private void Toggle()
+    {
+        IsOpen = !IsOpen;
+    }
+}

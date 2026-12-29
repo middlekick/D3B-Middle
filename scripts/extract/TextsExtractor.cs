@@ -58,7 +58,7 @@ internal static class TextsExtractor
     }
 
     /// <summary>Gets the texts the tables name.</summary>
-    public static IReadOnlySet<int> Named(WorldAtlas atlas, ItemCatalog items, JobCatalog jobs, InteractiveCatalog interactives, BankCatalog banks, NpcCatalog npcs, HintCatalog hints, ChallengeCatalog challenges, DungeonCatalog dungeons, QuestCatalog quests, AchievementCatalog achievements, FightTables fights, WorldMapCatalog worldMaps)
+    public static IReadOnlySet<int> Named(WorldAtlas atlas, ItemCatalog items, JobCatalog jobs, InteractiveCatalog interactives, BankCatalog banks, NpcCatalog npcs, HintCatalog hints, ChallengeCatalog challenges, DungeonCatalog dungeons, QuestCatalog quests, IReadOnlyList<AchievementCatalog> achievements, FightTables fights, WorldMapCatalog worldMaps)
     {
         var named = new HashSet<int>();
 
@@ -128,8 +128,14 @@ internal static class TextsExtractor
                 named.Add(objective.Target);
         }
 
-        foreach (var achievement in achievements.Achievements.Span)
-            named.Add(achievement.NameId);
+        foreach (var catalog in achievements)
+        {
+            foreach (var achievement in catalog.Achievements.Span)
+                named.Add(achievement.NameId);
+
+            foreach (var category in catalog.Categories.Span)
+                named.Add(category.NameId);
+        }
 
         named.UnionWith(fights.Named());
 

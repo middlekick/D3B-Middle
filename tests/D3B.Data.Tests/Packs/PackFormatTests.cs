@@ -73,6 +73,9 @@ public sealed class PackFormatTests
 
         // Two new entries, quests/catalog and achievements/catalog, of new types (D643).
         (19, "4f0686e3657fb6403f03da9bccfbeffba4aedf73c34c2ce1773038e51bf1d37a"),
+
+        // A new entry, achievements/quests, the achievements' categories and the quests their objectives ask for (D647).
+        (20, "a7e67136845db0c17997e93659aaddb0e5060ee995e3122241b950c0a446acc7"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -288,7 +291,8 @@ public sealed class PackFormatTests
             new QuestCategory[] { new(303, 304) }));
         Append(hash, new AchievementCatalog(
             new Achievement[] { new() { Id = 305, NameId = 306, CategoryId = 307, Level = 308, FirstObjective = 0, ObjectiveCount = 1 } },
-            new AchievementObjective[] { new() { Id = 309, MonsterId = 310 } }));
+            new AchievementObjective[] { new() { Id = 309, MonsterId = 310, QuestId = 311 } },
+            new AchievementCategory[] { new(312, 313) }));
         Append(hash, new byte[] { 229, 230 });
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());

@@ -604,6 +604,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   each set aside.
 - **The achievements' monsters** (D644): `FightMode.Achievements` of the fight activity, `AchievementHunt` asking the server which are
   missing, from the pack's `AchievementCatalog` and `CharacterState.FinishedAchievements`.
+- **The quests' tab** (D647), in `D3B.App.ViewModels.Quests`: `QuestsViewModel`, a tab of the editor, lists the pack's two achievement
+  catalogs and its quests (`QuestTab`), a `QuestRowViewModel` each, filed under `QuestGroupViewModel` zones and `QuestBandViewModel`
+  levels. The rows are built once a language; their standing is read again when the bot's state holds other sets. The ticked ones
+  are played by `BotViewModel.Play`, from a `ProfileAsset` never written, or open a new profile.
 - **The maps' graphics** (D138), in `D3B.Bot.Interactives`: `GraphicSkills`, one per host, holds what the server said the
   elements of each graphic offer, every skill seen, none for an element that offers none; `GraphicLearner`, an observer of
   the game connections registered by the bots module, teaches it from every map's information any bot receives, by the
@@ -800,7 +804,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 18 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626):
+- A pack of format 20 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -812,6 +816,8 @@ Built at step 2 (D24 to D33):
     (`BankCatalog`), each read once by `GameTables`; items and jobs name their icon;
   - the weapons, each with its fight fields and effects, and the zone of each type of weapon as the client writes it
     (`WeaponCatalog`, D219), read once by `GameTables`;
+  - the quests, their objectives and where they start (`QuestCatalog`, D643), the achievements that ask for monsters and those that
+    ask for quests (`AchievementCatalog`, D647);
   - the icons of every item, 32 pixels square in raw RGBA, the client's halved (D265), of the professions, 64, of the
     breeds' spells and their variants, 48, and of the monsters a sub-area lists, 64, by their look, decoded from the
     client's BC7 textures by the extraction tool (`IconCatalog`, each `IconTable` its size, D135 to D137, D237, D238),

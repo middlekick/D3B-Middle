@@ -153,14 +153,15 @@ internal static class ExtractCommand
         var challenges = ChallengesExtractor.Read(client, TextsExtractor.Held(client));
         var dungeons = DungeonsExtractor.Read(client, TextsExtractor.Held(client));
         var quests = QuestsExtractor.Read(client, TextsExtractor.Held(client), monsters);
-        var achievements = QuestsExtractor.ReadAchievements(client, TextsExtractor.Held(client));
+        var achievements = QuestsExtractor.ReadMonsterAchievements(client, TextsExtractor.Held(client));
+        var questAchievements = QuestsExtractor.ReadQuestAchievements(client, TextsExtractor.Held(client));
         var icons = IconsExtractor.Read(client, items, jobs, spells, breeds, monsters, atlas);
         var fights = new FightTables(spells, states, effects, monsters, breeds, characteristics);
         var (worldMaps, worldMapTiles) = WorldMapsExtractor.Read(client);
 
         WorldExtractor.Check(graph, atlas, maps);
 
-        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, achievements, fights, worldMaps));
+        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, [achievements, questAchievements], fights, worldMaps));
 
         Console.WriteLine($"Read in {reading.Elapsed.TotalSeconds:F1} s");
 
@@ -198,6 +199,7 @@ internal static class ExtractCommand
             writer.Add(DungeonCatalog.EntryName, dungeons);
             writer.Add(QuestCatalog.EntryName, quests);
             writer.Add(AchievementCatalog.EntryName, achievements);
+            writer.Add(AchievementCatalog.QuestsEntryName, questAchievements);
             writer.Add(SpellCatalog.EntryName, spells);
             writer.Add(SpellStateCatalog.EntryName, states);
             writer.Add(EffectCatalog.EntryName, effects);

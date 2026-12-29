@@ -201,4 +201,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The effects classes build their turns on (D632)](d632-class-effects.md): 1 decision, 4 KB.
 - [Harder challenges, the bosses' achievements, the enemies' summons left, the fights' length and the shields' worth (D633 to D641)](d633-d636-dungeons-challenges.md): 9 decisions, 11 KB.
 - [Selling in the auction houses (D642)](d642-auction-house.md): 1 decision, 3 KB.
-- [The quests and the monsters' achievements (D643 to D646)](d643-quests-achievements.md): 4 decisions, 5 KB.
+- [The quests and the monsters' achievements (D643 to D647)](d643-quests-achievements.md): 5 decisions, 7 KB.

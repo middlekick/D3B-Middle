@@ -1311,9 +1311,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D642](decisions/d642-auction-house.md#d642-an-activity-sells-what-the-bags-hold-in-the-auction-houses-each-lot-at-the-lowest-price-shown-for-its-size) An activity sells what the bags hold in the auction houses, each lot at the lowest price shown for its size (2026-12-28)
 
-## The quests and the monsters' achievements (D643 to D646)
+## The quests and the monsters' achievements (D643 to D647)
 
 - [D643](decisions/d643-quests-achievements.md#d643-the-pack-holds-the-quests-and-the-monsters-achievements-and-the-state-follows-them-as-the-server-says-them) The pack holds the quests and the monsters' achievements, and the state follows them as the server says them (2026-12-29)
 - [D644](decisions/d643-quests-achievements.md#d644-a-fight-profile-goes-for-the-monsters-the-achievements-still-ask-for) A fight profile goes for the monsters the achievements still ask for (2026-12-29)
 - [D645](decisions/d643-quests-achievements.md#d645-an-activity-does-quests-the-wanted-notices-first-and-sets-aside-with-its-reason-what-it-cannot-do) An activity does quests, the wanted notices first, and sets aside with its reason what it cannot do (2026-12-29)
 - [D646](decisions/d643-quests-achievements.md#d646-the-almanaxs-offering-is-the-one-the-temples-keeper-offers) The Almanax's offering is the one the temple's keeper offers (2026-12-29)
+- [D647](decisions/d643-quests-achievements.md#d647-a-tab-lists-the-achievements-and-the-quests-by-zone-and-level-marks-the-finished-ones-and-plays-the-ticked-ones) A tab lists the achievements and the quests by zone and level, marks the finished ones and plays the ticked ones (2026-12-29)

@@ -1,11 +1,16 @@
 using D3B.App.Hosting;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
+using D3B.Bot.Fighting;
 using D3B.Bot.Hosting;
 using D3B.Bot.Pages;
+using D3B.Bot.Quests;
+using D3B.Bot.Settings;
 using D3B.Bot.Tests;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data;
+using D3B.Data.Texts;
+using D3B.Data.World;
 using D3B.Storage;
 using D3B.Studio.Assets;
 using D3B.Studio.Behaviors;
@@ -46,6 +51,36 @@ internal static class TestHosts
         builder.Services.AddSingleton(new PageCatalog([]));
         builder.Services.AddSingleton(game.References);
         builder.Services.AddSingleton(game.Texts);
+        builder.Services.AddSingleton<TimeProvider>(play.Time);
+        StorageModule.Register(builder.Services, new StorageSettings { Path = path });
+        BehaviorsModule.Register(builder.Services, new StudioSettings { Path = Path.Combine(Path.GetDirectoryName(path)!, "studio") });
+
+        var host = builder.Build();
+
+        await PreparedAsync(host);
+
+        return host;
+    }
+
+    /// <summary>A host as <see cref="WithStorageAsync"/> gives, with the hunt and the quests, the tables they read among its services (D647).</summary>
+    public static async Task<IHost> WithQuestsAsync(TestPlay play, string path, GameTables tables, GameWorld world, GameTexts texts)
+    {
+        var modules = new ServiceCollection();
+
+        QuestsModule.Register(modules);
+        FightingModule.Register(modules);
+
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+
+        Register(builder.Services, play);
+        QuestsModule.Register(builder.Services);
+        FightingModule.Register(builder.Services);
+        builder.Services.AddSingleton(new ActivityCatalog(modules.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>()));
+        builder.Services.AddSingleton(new PageCatalog([]));
+        builder.Services.AddSingleton(new GameReferences(world.Atlas, tables.Jobs, tables.Items, world.Graph, monsters: tables.Monsters, achievements: tables.Achievements, quests: tables.Quests));
+        builder.Services.AddSingleton(tables);
+        builder.Services.AddSingleton(world);
+        builder.Services.AddSingleton(texts);
         builder.Services.AddSingleton<TimeProvider>(play.Time);
         StorageModule.Register(builder.Services, new StorageSettings { Path = path });
         BehaviorsModule.Register(builder.Services, new StudioSettings { Path = Path.Combine(Path.GetDirectoryName(path)!, "studio") });

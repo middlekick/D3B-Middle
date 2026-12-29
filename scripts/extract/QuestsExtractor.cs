@@ -8,12 +8,13 @@ using D3B.Scripts.Unity;
 
 namespace D3B.Scripts.Extract;
 
-/// <summary>Reads the client's quests, and its achievements that ask for monsters beaten with a challenge won.</summary>
+/// <summary>Reads the client's quests, and its achievements that ask for monsters beaten with a challenge won or for quests finished.</summary>
 /// <remarks>
 /// <para>
 /// A wanted notice does not say its monster: it is found by its French name, the notice's being "On recherche" then the
 /// bounty's (D643). The achievements' monsters are in their criteria, <c>(Ef>monster,0)</c>; those asking for a kind of server
-/// besides are another server's and are left out.
+/// besides are another server's and are left out. The quests' name theirs, <c>(Qf=quest)</c>, or several any of which
+/// does, <c>(Qf=quest|Qf=other)</c> (D647).
 /// </para>
 /// <para>The extraction fails when a table is empty, a quest names a text a language lacks, or fewer than half of the notices find their monster.</para>
 /// </remarks>
@@ -21,6 +22,9 @@ internal static partial class QuestsExtractor
 {
     // The achievements of the monsters: the category the client files their regions under.
     private const int MonsterAchievements = 25;
+
+    // The achievements of the quests, likewise by zone.
+    private const int QuestAchievements = 8;
 
     private const string WantedBeginning = "On recherche ";
 
@@ -32,27 +36,47 @@ internal static partial class QuestsExtractor
         return [.. _tables.Select(table => UnityDataTable.PathOf(client, table))];
     }
 
-    public static AchievementCatalog ReadAchievements(ClientInstall client, IReadOnlySet<int> held)
+    public static AchievementCatalog ReadMonsterAchievements(ClientInstall client, IReadOnlySet<int> held)
+    {
+        var achievements = ReadAchievements(client, held, MonsterAchievements, static (id, criterion) =>
+            [new AchievementObjective { Id = id, MonsterId = BeatenWithAChallenge().Match(criterion) is { Success: true } match ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0 }]);
+
+        Console.WriteLine($"Achievements: {achievements.Achievements.Length:N0} asking for {achievements.Objectives.ToArray().Where(objective => objective.MonsterId > 0).Select(objective => objective.MonsterId).Distinct().Count():N0} monsters beaten with a challenge won");
+
+        return achievements;
+    }
+
+    public static AchievementCatalog ReadQuestAchievements(ClientInstall client, IReadOnlySet<int> held)
+    {
+        var achievements = ReadAchievements(client, held, QuestAchievements, static (id, criterion) => QuestsFinished().IsMatch(criterion)
+            ? [.. QuestFinished().Matches(criterion).Select(match => new AchievementObjective { Id = id, QuestId = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) })]
+            : [new AchievementObjective { Id = id }]);
+
+        Console.WriteLine($"Achievements: {achievements.Achievements.Length:N0} asking for {achievements.Objectives.ToArray().Where(objective => objective.QuestId > 0).Select(objective => objective.QuestId).Distinct().Count():N0} quests finished");
+
+        return achievements;
+    }
+
+    private static AchievementCatalog ReadAchievements(ClientInstall client, IReadOnlySet<int> held, int parent, Func<int, string, AchievementObjective[]> read)
     {
         var categories = UnityDataTable.ReadById(client, "achievementcategories")
-            .Where(record => record.Integer("parentId") is MonsterAchievements)
-            .Select(record => record.Integer("id"))
-            .ToHashSet();
+            .Where(record => record.Integer("parentId") == parent || record.Integer("id") == parent)
+            .ToDictionary(record => record.Integer("id"), record => (int)record.Integer("nameId"));
         var criteria = UnityDataTable.ReadById(client, "achievementobjectives").ToDictionary(record => record.Integer("id"), record => record.String("criterion"));
         var achievements = new List<Achievement>();
         var objectives = new List<AchievementObjective>();
 
         foreach (var record in UnityDataTable.ReadById(client, "achievements").OrderBy(record => record.Integer("id")))
         {
-            if (!categories.Contains(record.Integer("categoryId")))
+            if (!categories.ContainsKey(record.Integer("categoryId")))
                 continue;
 
             var own = record.Int32Array("objectiveIds")
                 .Where(id => criteria.ContainsKey(id))
-                .Select(id => new AchievementObjective { Id = id, MonsterId = BeatenWithAChallenge().Match(criteria[id]) is { Success: true } match ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0 })
+                .SelectMany(id => read(id, criteria[id]))
                 .ToArray();
 
-            if (own.All(objective => objective.MonsterId is 0))
+            if (own.All(objective => objective is { MonsterId: 0, QuestId: 0 }))
                 continue;
 
             var nameId = (int)record.Integer("nameId");
@@ -70,11 +94,14 @@ internal static partial class QuestsExtractor
         }
 
         if (achievements.Count is 0)
-            throw new InvalidDataException("No achievement of the client asks for monsters beaten with a challenge won.");
+            throw new InvalidDataException($"No achievement of the client under category {parent} is of the kind the extractor measured.");
 
-        Console.WriteLine($"Achievements: {achievements.Count:N0} asking for {objectives.Where(objective => objective.MonsterId > 0).Select(objective => objective.MonsterId).Distinct().Count():N0} monsters beaten with a challenge won");
+        var named = achievements.Select(achievement => achievement.CategoryId)
+            .Distinct()
+            .Order()
+            .Select(id => new AchievementCategory(id, held.Contains(categories[id]) ? categories[id] : throw new InvalidDataException($"The achievements' category {id} names text {categories[id]}, which a language lacks.")));
 
-        return new AchievementCatalog(achievements.ToArray(), objectives.ToArray());
+        return new AchievementCatalog(achievements.ToArray(), objectives.ToArray(), named.ToArray());
     }
 
     public static QuestCatalog Read(ClientInstall client, IReadOnlySet<int> held, MonsterCatalog monsters)
@@ -194,4 +221,10 @@ internal static partial class QuestsExtractor
 
     [GeneratedRegex(@"^\(?Ef>(\d+),0\)?$")]
     private static partial Regex BeatenWithAChallenge();
+
+    [GeneratedRegex(@"^\(?Qf=\d+(\|Qf=\d+)*\)?$")]
+    private static partial Regex QuestsFinished();
+
+    [GeneratedRegex(@"Qf=(\d+)")]
+    private static partial Regex QuestFinished();
 }

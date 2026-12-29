@@ -61,3 +61,23 @@ A part of [the decisions](README.md); each decision has one line in [the index](
   halls to a season, each with its altar: the bot tries the season's, then the others.
 - **Not measured**: no capture holds an offering. The marks are supposed the same as the other quests', and the prayer the plain use
   of the altar's element.
+
+## D647: A tab lists the achievements and the quests by zone and level, marks the finished ones and plays the ticked ones
+
+*2026-12-29, asked by the owner of this copy: choose the monsters' achievements from 1 to 50, Astrub's quests, see which are done, and the quests' achievements.*
+
+- **What.** A tab of the editor, "Quests and achievements", opened by the activity bar, the View menu and the palette. Three lists:
+  the 158 monsters' achievements, the 1,802 quests, the 174 quests' achievements. On the left the zones, with how many are finished;
+  above, bands of 50 levels, a search, the finished ones hidden, the automatic ones alone.
+- **Finished** is what the server listed as the character entered the game, then each end it says. With no character in game
+  nothing is marked, and the tab says why, rather than showing everything as left to do.
+- **The ticks play at once, or make a profile.** At once: the given behavior with the ticked ones as its values, a `ProfileAsset`
+  never written, through the bot's own start, so that a start refused says the same reason. A profile, to set the fights, the
+  healing and the bank. The quests' achievements play the quests they still ask for.
+- **What the bot does of each** is said beside it (D645): automatic, partial, manual. A manual one has no tick. An achievement is
+  automatic when all it asks for is. For a monster that means living on an open map: one that does not is a dungeon's or an event's.
+- **Pack format 20**: `achievements/quests`, the achievements that ask for quests finished, an objective any of several quests meets
+  coming once for each; and the categories of both catalogs. The client writes them as criteria, `(Qf=n)` or `(Qf=a|Qf=b)`.
+- **Rejected**: the lists of the profile editor made richer, since a profile says nothing of a character's progress; a view of the
+  side bar, too narrow for the rows; a progress monster by monster, which the server gives only when asked, a category at a time.
+- Drawn with the real pack and tested on the fake game; not seen in game.

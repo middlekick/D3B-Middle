@@ -3872,4 +3872,112 @@
   <data name="QuestAutomationManual" xml:space="preserve">
     <value>manual</value>
   </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Quests and achievements</value>
+  </data>
+  <data name="CommandShowQuests" xml:space="preserve">
+    <value>Show the quests and the achievements</value>
+  </data>
+  <data name="QuestsMonsters" xml:space="preserve">
+    <value>Monster achievements</value>
+  </data>
+  <data name="QuestsQuests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="QuestsAchievements" xml:space="preserve">
+    <value>Quest achievements</value>
+  </data>
+  <data name="QuestsLevels" xml:space="preserve">
+    <value>Levels</value>
+  </data>
+  <data name="QuestsEveryLevel" xml:space="preserve">
+    <value>Every level</value>
+  </data>
+  <data name="QuestsEveryZone" xml:space="preserve">
+    <value>Every zone</value>
+  </data>
+  <data name="QuestsLevel" xml:space="preserve">
+    <value>Lvl {0}</value>
+  </data>
+  <data name="QuestsHideDone" xml:space="preserve">
+    <value>Hide the finished ones</value>
+  </data>
+  <data name="QuestsOnlyAutomatic" xml:space="preserve">
+    <value>Automatic only</value>
+  </data>
+  <data name="QuestsStandingUnknown" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="QuestsStandingToDo" xml:space="preserve">
+    <value>to do</value>
+  </data>
+  <data name="QuestsStandingUnderWay" xml:space="preserve">
+    <value>under way</value>
+  </data>
+  <data name="QuestsStandingDone" xml:space="preserve">
+    <value>finished</value>
+  </data>
+  <data name="QuestsParts" xml:space="preserve">
+    <value>{0} / {1} quests</value>
+  </data>
+  <data name="QuestsShowParts" xml:space="preserve">
+    <value>Show what it asks for</value>
+  </data>
+  <data name="QuestsTipAutomatic" xml:space="preserve">
+    <value>The bot does all of it.</value>
+  </data>
+  <data name="QuestsTipPartial" xml:space="preserve">
+    <value>The bot does some of it, then says what is left to you.</value>
+  </data>
+  <data name="QuestsTipManual" xml:space="preserve">
+    <value>The bot cannot do it: a craft, a dungeon, or a place the game does not say.</value>
+  </data>
+  <data name="QuestsAlmanaxTip" xml:space="preserve">
+    <value>The day's offering is done by the Quests activity, in its Almanax mode.</value>
+  </data>
+  <data name="QuestsNonePicked" xml:space="preserve">
+    <value>Nothing ticked</value>
+  </data>
+  <data name="QuestsPickedOne" xml:space="preserve">
+    <value>{0:N0} ticked</value>
+  </data>
+  <data name="QuestsPickedOther" xml:space="preserve">
+    <value>{0:N0} ticked</value>
+  </data>
+  <data name="QuestsPickAll" xml:space="preserve">
+    <value>Tick all</value>
+  </data>
+  <data name="QuestsPickAllTip" xml:space="preserve">
+    <value>Ticks what the list shows, but for the finished and the manual ones.</value>
+  </data>
+  <data name="QuestsUnpickAll" xml:space="preserve">
+    <value>Untick all</value>
+  </data>
+  <data name="QuestsMakeProfile" xml:space="preserve">
+    <value>Make a profile</value>
+  </data>
+  <data name="QuestsMakeProfileTip" xml:space="preserve">
+    <value>Opens a new profile with the ticked ones, to set its fights, its healing and its bank.</value>
+  </data>
+  <data name="QuestsPlay" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="QuestsPlayOn" xml:space="preserve">
+    <value>Starts on {0}, with the default settings.</value>
+  </data>
+  <data name="QuestsPlayBusy" xml:space="preserve">
+    <value>{0} is already playing: stop its activity first.</value>
+  </data>
+  <data name="QuestsPlayNobody" xml:space="preserve">
+    <value>No character is in game.</value>
+  </data>
+  <data name="QuestsStarted" xml:space="preserve">
+    <value>{0} starts: {1}</value>
+  </data>
+  <data name="QuestsNobody" xml:space="preserve">
+    <value>Enter the game with a character to see what it has finished.</value>
+  </data>
+  <data name="QuestsEmpty" xml:space="preserve">
+    <value>Nothing matches these filters.</value>
+  </data>
 </root>
