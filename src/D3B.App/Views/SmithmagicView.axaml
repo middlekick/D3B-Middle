@@ -44,8 +44,8 @@
             <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
         </Style>
         <Style Selector="Button.ItemRow">
+            <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="8,5" />
             <Setter Property="Margin" Value="0,1" />
             <Setter Property="CornerRadius" Value="6" />
@@ -150,8 +150,7 @@
                             <Button
                                 Classes="ItemRow"
                                 Classes.On="{Binding IsSelected}"
-                                Command="{Binding SelectCommand}"
-                                HorizontalContentAlignment="Stretch">
+                                Command="{Binding SelectCommand}">
                                 <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="10">
                                     <Image
                                         Height="22"
