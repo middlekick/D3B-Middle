@@ -8,7 +8,8 @@ namespace D3B.App.ViewModels.Statistics;
 /// <param name="Count">How many, said.</param>
 /// <param name="Rate">How many an hour, said, once the runs ran long enough.</param>
 /// <param name="Share">How many, as a share of the resource brought the most, from 0 to 100.</param>
-internal sealed record StatisticsResourceViewModel(IImage? Icon, string Name, string Count, string? Rate, double Share)
+/// <param name="Worth">What they are worth at the average price, or <see langword="null"/> when the game says none (D656).</param>
+internal sealed record StatisticsResourceViewModel(IImage? Icon, string Name, string Count, string? Rate, double Share, string? Worth)
 {
     /// <summary>Gets whether the resource has its icon, else a neutral square stands in its place.</summary>
     public bool HasIcon => Icon is not null;

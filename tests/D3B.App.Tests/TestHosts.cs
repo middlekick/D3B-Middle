@@ -4,6 +4,7 @@ using D3B.Bot.Banks;
 using D3B.Bot.Fighting;
 using D3B.Bot.Hosting;
 using D3B.Bot.Pages;
+using D3B.Bot.Prices;
 using D3B.Bot.Quests;
 using D3B.Bot.Settings;
 using D3B.Bot.Tests;
@@ -81,6 +82,8 @@ internal static class TestHosts
         builder.Services.AddSingleton(tables);
         builder.Services.AddSingleton(world);
         builder.Services.AddSingleton(texts);
+        builder.Services.AddSingleton(play.Maps);
+        builder.Services.AddSingleton(new FarmEstimator(world, tables, play.Maps) { LeastMaps = 1 });
         builder.Services.AddSingleton<TimeProvider>(play.Time);
         StorageModule.Register(builder.Services, new StorageSettings { Path = path });
         BehaviorsModule.Register(builder.Services, new StudioSettings { Path = Path.Combine(Path.GetDirectoryName(path)!, "studio") });

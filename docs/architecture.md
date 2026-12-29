@@ -597,6 +597,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   takes. As it turns to sell, `BotActor.WithholdsLeaving` keeps the client's own leaving from the server. Its report counts the lots
   and kamas of each item and warns of each left unsold, with its `UnsoldReason`. The dearest lots go first, by
   `CharacterState.AveragePrices`; with `FromBank`, rounds take them out of the bank by the pods left (D651).
+- **Prices** (`D3B.Bot/Prices`): `PriceBook` holds the average prices day by day, `PriceLearner` fills it from every session, and
+  `FarmEstimator` ranks the sub-areas by the kamas an hour of their fights (D654, D655).
 - **The quests** (D645, D646), in `D3B.Bot.Quests`, registered by `QuestsModule` after the auctions': `QuestActivity`, "Quests", with
   `QuestSettings` and its three modes. `QuestPlanner` reads the pack's `QuestCatalog` (D643): how much of a quest the bot does, where
   its objectives are met, the sub-areas a monster lives in. `QuestAttempt` holds what was tried for the objective under way, its hunt
@@ -1235,6 +1237,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **What each map holds** (`SightingRecorder`, D584): `HarvestSightings` by map, its elements that gather a resource as JSON
   (element, skill, resource), none for a map that holds none, written when they change, not at each harvest, and read back
   before the host starts as offering their skills (table `Sightings`, migration `RegrowthFloorAndSightings`).
+- **The average prices** (`PriceRecorder`, D654): `PriceBook` by day, each item's price as JSON, the last 30 days kept.
 - **The banks last read** (`BankRecorder`, D623): `BankLedger` by account, how many of each item its bank held as JSON and when a
   bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for
   items counts its goals in the bank from its start.

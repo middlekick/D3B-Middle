@@ -1,12 +1,15 @@
+using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Characters;
+using D3B.App.ViewModels.Prices;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Localization;
+using D3B.Bot.Prices;
 using D3B.Data;
 using D3B.Data.Icons;
 using D3B.Data.Texts;
@@ -29,6 +32,8 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     private GameTextFormatter? _says;
     private GameIcons? _icons;
     private AccountBook? _accounts;
+    private PriceBook? _prices;
+    private FrozenDictionary<int, long>? _priced;
     private TimeProvider _time = TimeProvider.System;
     private int _version = -1;
     private CultureInfo? _culture;
@@ -84,6 +89,10 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     [ObservableProperty]
     public partial string FightsSummary { get; private set; } = "";
 
+    /// <summary>Gets what the period is worth, its loot at the average prices and the kamas won, with the kamas an hour (D656); empty before any price is known.</summary>
+    [ObservableProperty]
+    public partial string WorthValue { get; private set; } = "";
+
     /// <summary>Gets whether a run counted fought, so that what its fights gave shows.</summary>
     [ObservableProperty]
     public partial bool HasFights { get; private set; }
@@ -131,13 +140,15 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             _says = new GameTextFormatter(Localizer, services.GetService<GameWorld>(), services.GetService<GameTexts>(), services.GetService<GameTables>());
             _icons = GameIcons.Of(services.GetService<GameTables>());
             _accounts = services.GetService<AccountBook>();
+            _prices = services.GetService<PriceBook>();
             IsAvailable = _book is not null;
         }
 
-        if (_book is null || (!_changed && _book.Version == _version && Localizer.Culture.Equals(_culture)))
+        if (_book is null || (!_changed && _book.Version == _version && ReferenceEquals(_prices?.Prices, _priced) && Localizer.Culture.Equals(_culture)))
             return;
 
         _version = _book.Version;
+        _priced = _prices?.Prices;
         _culture = Localizer.Culture;
         _changed = false;
         Rebuild(_book.Runs);
@@ -181,21 +192,53 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         Resources.Clear();
 
-        var counts = runs.SelectMany(run => run.Items).GroupBy(pair => pair.Key).Select(pair => (Item: pair.Key, Count: pair.Sum(each => each.Value))).OrderByDescending(pair => pair.Count).ThenBy(pair => pair.Item).ToList();
-        var most = counts.Count > 0 ? counts[0].Count : 0;
+        var counts = runs.SelectMany(run => run.Items).GroupBy(pair => pair.Key).Select(pair => (Item: pair.Key, Count: pair.Sum(each => each.Value))).OrderByDescending(pair => WorthOf(pair.Item, pair.Count)).ThenByDescending(pair => pair.Count).ThenBy(pair => pair.Item).ToList();
+        var most = counts.Count > 0 ? counts.Max(pair => pair.Count) : 0;
+        var dearest = counts.Count > 0 ? WorthOf(counts[0].Item, counts[0].Count) : 0;
+        var worth = runs.Sum(run => run.Kamas) + counts.Sum(pair => WorthOf(pair.Item, pair.Count));
+
+        WorthValue = _priced is not { Count: > 0 } || worth <= 0 ? "" : KamasText(worth, hours >= 1.0 / 60 ? worth / hours : null);
 
         foreach (var (item, count) in counts)
         {
             var rate = hours >= 1.0 / 60 ? Localizer.Format("StatisticsRate", Math.Round(count / hours).ToString("N0", culture)) : null;
 
-            Resources.Add(new StatisticsResourceViewModel(_icons?.Item(item), _says?.Item(item) ?? item.ToString(culture), count.ToString("N0", culture), rate, most > 0 ? 100.0 * count / most : 0));
+            Resources.Add(new StatisticsResourceViewModel(_icons?.Item(item), _says?.Item(item) ?? item.ToString(culture), count.ToString("N0", culture), rate, dearest > 0 ? 100.0 * WorthOf(item, count) / dearest : most > 0 ? 100.0 * count / most : 0, WorthOf(item, count) is > 0 and var each ? Localizer.Format("PricesKamas", each.ToString("N0", culture)) : null));
         }
 
         RebuildFights(runs);
         Runs.Clear();
 
         foreach (var run in runs)
-            Runs.Add(RunOf(run, now));
+            Runs.Add(RunOf(run, now, all));
+    }
+
+    private long WorthOf(int item, long count)
+    {
+        return count * (_priced?.GetValueOrDefault(item) ?? 0);
+    }
+
+    private string KamasText(long kamas, double? perHour)
+    {
+        var culture = Localizer.Culture;
+        var total = Localizer.Format("PricesKamas", kamas.ToString("N0", culture));
+
+        return perHour is { } rate ? total + " · " + Localizer.Format("PricesPerHour", Math.Round(rate).ToString("N0", culture)) : total;
+    }
+
+    // The session's kamas, those of an hour, and how they moved since the last one alike (D656).
+    private (string Worth, string Change, bool IsBetter, string Best) BalanceOf(RunRecord run, IReadOnlyList<RunRecord> all)
+    {
+        if (_prices is not { Prices.Count: > 0 } prices || SessionBalance.Of(run, all, prices) is not { Kamas: > 0 } balance)
+            return ("", "", false, "");
+
+        var culture = Localizer.Culture;
+
+        return (
+            KamasText(balance.Kamas, balance.PerHour),
+            balance.Change is { } change ? Localizer.Format("StatisticsChange", change.ToString("+0%;-0%;0%", culture)) : "",
+            balance.Change >= 0,
+            string.Join("\n", balance.Best.Select(best => $"{_says?.Item(best.ItemId) ?? best.ItemId.ToString(culture)} : {Localizer.Format("PricesKamas", best.Worth.ToString("N0", culture))}")));
     }
 
     private void RebuildFights(List<RunRecord> runs)
@@ -255,7 +298,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         };
     }
 
-    private StatisticsRunViewModel RunOf(RunRecord run, DateTimeOffset now)
+    private StatisticsRunViewModel RunOf(RunRecord run, DateTimeOffset now, IReadOnlyList<RunRecord> all)
     {
         var culture = Localizer.Culture;
         var began = run.StartedAt.ToOffset(now.Offset);
@@ -273,7 +316,9 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         var head = known?.BreedId is { } breed ? _icons?.Head(breed, known.IsFemale ?? false) : null;
         var title = run.Title is { Length: > 0 } named ? named : run.Activity;
 
-        return new StatisticsRunViewModel(title, run.CharacterName, span, end, isLive, isFailed, AvatarInitials.Of(run.CharacterName), BreedColors.Of(known?.BreedId), head);
+        var (worth, change, isBetter, best) = BalanceOf(run, all);
+
+        return new StatisticsRunViewModel(title, run.CharacterName, span, end, isLive, isFailed, AvatarInitials.Of(run.CharacterName), BreedColors.Of(known?.BreedId), head, worth, change, isBetter, best);
     }
 
     private string DurationText(TimeSpan duration)

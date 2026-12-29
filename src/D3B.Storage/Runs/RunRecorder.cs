@@ -121,6 +121,13 @@ internal sealed class RunRecorder : BackgroundService
 
             Fill(record, bot, run, tracked, now);
 
+            // Looked at every few seconds: where it is seen the most is where it farms, the bank and the ways aside.
+            if (bot.State.SubAreaId is { } subArea && !run.IsOver)
+            {
+                tracked.Seen[subArea] = tracked.Seen.GetValueOrDefault(subArea) + 1;
+                record.SubAreaId = tracked.Seen.MaxBy(pair => pair.Value).Key;
+            }
+
             var signature = Signature(record);
             var over = run.IsOver;
 
@@ -187,6 +194,8 @@ internal sealed class RunRecorder : BackgroundService
         public RunRecord Record { get; }
 
         public Dictionary<int, (int Level, long Experience)> Baseline { get; } = [];
+
+        public Dictionary<int, int> Seen { get; } = [];
 
         public string? Signature { get; set; }
 

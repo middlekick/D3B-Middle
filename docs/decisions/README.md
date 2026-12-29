@@ -204,3 +204,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The quests and the monsters' achievements (D643 to D650)](d643-quests-achievements.md): 8 decisions, 13 KB.
 - [The bank sold too, the dearest lots first, and the bosses' souls (D651, D652)](d651-bank-sale-boss-souls.md): 2 decisions, 4 KB.
 - [What each map of a zone gives (D653)](d653-zone-resources.md): 1 decision, 2 KB.
+- [Prices, what to farm, and a planned stop (D654 to D657)](d654-prices-farming.md): 4 decisions, 3 KB.

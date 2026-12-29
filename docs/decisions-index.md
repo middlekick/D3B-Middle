@@ -1330,3 +1330,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## What each map of a zone gives (D653)
 
 - [D653](decisions/d653-zone-resources.md#d653-the-zone-editor-shows-what-each-map-gives-and-keeps-the-maps-of-a-chosen-resource) The zone editor shows what each map gives, and keeps the maps of a chosen resource (2026-12-29)
+
+## Prices, what to farm, and a planned stop (D654 to D657)
+
+- [D654](decisions/d654-prices-farming.md#d654-the-average-prices-are-kept-a-day-at-a-time-and-a-run-says-where-it-was-played) The average prices are kept a day at a time, and a run says where it was played (2026-12-29)
+- [D655](decisions/d654-prices-farming.md#d655-a-tab-shows-the-items-prices-and-the-kamas-an-hour-of-each-sub-area-measured-or-estimated) A tab shows the items' prices, and the kamas an hour of each sub-area, measured or estimated (2026-12-29)
+- [D656](decisions/d654-prices-farming.md#d656-the-statistics-say-what-each-session-is-worth-against-the-last-one-alike) The statistics say what each session is worth, against the last one alike (2026-12-29)
+- [D657](decisions/d654-prices-farming.md#d657-a-stop-is-planned-in-the-app-each-characters-fight-finished-first) A stop is planned in the app, each character's fight finished first (2026-12-29)

@@ -4064,4 +4064,112 @@
   <data name="ZoneHudForetold" xml:space="preserve">
     <value> (probable)</value>
   </data>
+  <data name="Prices" xml:space="preserve">
+    <value>Prices and farming</value>
+  </data>
+  <data name="CommandShowPrices" xml:space="preserve">
+    <value>Show the prices and what to farm</value>
+  </data>
+  <data name="PricesItems" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="PricesZones" xml:space="preserve">
+    <value>Zones</value>
+  </data>
+  <data name="PricesSearch" xml:space="preserve">
+    <value>An item, a monster, a zone…</value>
+  </data>
+  <data name="PricesOnlyFarmed" xml:space="preserve">
+    <value>Only what can be farmed</value>
+  </data>
+  <data name="PricesRisingFirst" xml:space="preserve">
+    <value>Biggest rises first</value>
+  </data>
+  <data name="PricesSeasonal" xml:space="preserve">
+    <value>Show the seasonal zones</value>
+  </data>
+  <data name="PricesReckoning" xml:space="preserve">
+    <value>Reckoning…</value>
+  </data>
+  <data name="PricesNone" xml:space="preserve">
+    <value>No price is known yet: the game gives them as a character connects.</value>
+  </data>
+  <data name="PricesZonesHelp" xml:space="preserve">
+    <value>“measured”: what your sessions really brought there. “estimated”: a calculation from your stats, the drops and the average prices, for groups of four monsters; an order of magnitude, not a promise.</value>
+  </data>
+  <data name="PricesSeason" xml:space="preserve">
+    <value>seasonal</value>
+  </data>
+  <data name="PricesMeasured" xml:space="preserve">
+    <value>measured</value>
+  </data>
+  <data name="PricesReckoned" xml:space="preserve">
+    <value>estimated</value>
+  </data>
+  <data name="PricesMakeProfile" xml:space="preserve">
+    <value>Create the profile</value>
+  </data>
+  <data name="PricesMakeProfileTip" xml:space="preserve">
+    <value>Creates a Fight profile that stays in this zone.</value>
+  </data>
+  <data name="PricesOf" xml:space="preserve">
+    <value>Prices of {0}</value>
+  </data>
+  <data name="PricesSince" xml:space="preserve">
+    <value>Prices of {0}, compared with {1}</value>
+  </data>
+  <data name="PricesGathered" xml:space="preserve">
+    <value>{0}, level {1}</value>
+  </data>
+  <data name="PricesDropped" xml:space="preserve">
+    <value>{0} ({1} %) · {2}</value>
+  </data>
+  <data name="PricesKamas" xml:space="preserve">
+    <value>{0} kamas</value>
+  </data>
+  <data name="PricesPerHour" xml:space="preserve">
+    <value>{0} kamas/h</value>
+  </data>
+  <data name="PricesFight" xml:space="preserve">
+    <value>{0} kamas a fight of {1} s</value>
+  </data>
+  <data name="PricesPlayed" xml:space="preserve">
+    <value>{0} h played, {1} fights won</value>
+  </data>
+  <data name="StatisticsWorth" xml:space="preserve">
+    <value>Estimated value</value>
+  </data>
+  <data name="StatisticsChange" xml:space="preserve">
+    <value>{0} an hour since last time</value>
+  </data>
+  <data name="StopPlan" xml:space="preserve">
+    <value>Plan a stop</value>
+  </data>
+  <data name="StopPlanHelp" xml:space="preserve">
+    <value>Every character is stopped at the time chosen, once its fight is over (20 minutes at most).</value>
+  </data>
+  <data name="StopIn" xml:space="preserve">
+    <value>Stop in</value>
+  </data>
+  <data name="StopHours" xml:space="preserve">
+    <value>hours</value>
+  </data>
+  <data name="StopShutDown" xml:space="preserve">
+    <value>Then shut the computer down</value>
+  </data>
+  <data name="StopDoPlan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="StopCancel" xml:space="preserve">
+    <value>Cancel the stop</value>
+  </data>
+  <data name="StopPlannedAt" xml:space="preserve">
+    <value>Stops at {0}.</value>
+  </data>
+  <data name="StopPlannedShutDown" xml:space="preserve">
+    <value>Stops at {0}, then shuts the computer down.</value>
+  </data>
+  <data name="StopFinishingFights" xml:space="preserve">
+    <value>Finishing the fights under way…</value>
+  </data>
 </root>

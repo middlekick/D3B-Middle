@@ -93,6 +93,7 @@ public sealed class RunRecorderTests : IDisposable
         var kept = Assert.Single(next.Services.GetRequiredService<RunBook>().Runs);
 
         Assert.Equal((ActivityOutcome.Stopped, 12L, 800L), (kept.Outcome, kept.Items[303], kept.Jobs.Single().Experience));
+        Assert.Equal(TestPlay.SubAreaId, kept.SubAreaId);
     }
 
     [Fact]

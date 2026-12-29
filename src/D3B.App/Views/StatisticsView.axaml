@@ -49,6 +49,9 @@
             <Setter Property="FontFeatures" Value="+tnum" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <Style Selector="TextBlock.RunEnd.Better">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
         <Style Selector="TextBlock.RunEnd.Live">
             <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
         </Style>
@@ -164,6 +167,14 @@
                                         Text="{Binding Summary}"
                                         TextTrimming="CharacterEllipsis" />
                                 </Grid>
+                                <!--  What the sessions are worth at the average prices (D656).  -->
+                                <Grid
+                                    ColumnDefinitions="Auto,*"
+                                    ColumnSpacing="8"
+                                    IsVisible="{Binding WorthValue, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Classes="Dim" Text="{l:Tr StatisticsWorth}" />
+                                    <TextBlock Classes="Bright" Grid.Column="1" Text="{Binding WorthValue}" />
+                                </Grid>
                                 <ItemsControl ItemsSource="{Binding Resources}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -172,7 +183,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:StatisticsResourceViewModel">
-                                            <Grid ColumnDefinitions="22,90,*,54,54" ColumnSpacing="8">
+                                            <Grid ColumnDefinitions="22,*,60,Auto,54,54" ColumnSpacing="8">
                                                 <Border Classes="Kind Large Item">
                                                     <Image
                                                         IsVisible="{Binding HasIcon}"
@@ -193,12 +204,16 @@
                                                     Value="{Binding Share}"
                                                     VerticalAlignment="Center" />
                                                 <TextBlock
-                                                    Classes="Count"
+                                                    Classes="Rate"
                                                     Grid.Column="3"
+                                                    Text="{Binding Worth}" />
+                                                <TextBlock
+                                                    Classes="Count"
+                                                    Grid.Column="4"
                                                     Text="{Binding Count}" />
                                                 <TextBlock
                                                     Classes="Rate"
-                                                    Grid.Column="4"
+                                                    Grid.Column="5"
                                                     Text="{Binding Rate}" />
                                             </Grid>
                                         </DataTemplate>
@@ -302,6 +317,17 @@
                                                         FontSize="11"
                                                         Text="{Binding Detail}"
                                                         TextTrimming="CharacterEllipsis" />
+                                                    <WrapPanel
+                                                        Background="Transparent"
+                                                        IsVisible="{Binding HasWorth}"
+                                                        ItemSpacing="6"
+                                                        ToolTip.Tip="{Binding Best}">
+                                                        <TextBlock FontSize="11" Text="{Binding Worth}" />
+                                                        <TextBlock
+                                                            Classes="RunEnd"
+                                                            Classes.Better="{Binding IsBetter}"
+                                                            Text="{Binding Change}" />
+                                                    </WrapPanel>
                                                 </StackPanel>
                                                 <TextBlock
                                                     Classes="RunEnd"

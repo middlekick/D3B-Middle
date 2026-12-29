@@ -4064,4 +4064,112 @@
   <data name="ZoneHudForetold" xml:space="preserve">
     <value> (probable)</value>
   </data>
+  <data name="Prices" xml:space="preserve">
+    <value>Precios y farmeo</value>
+  </data>
+  <data name="CommandShowPrices" xml:space="preserve">
+    <value>Mostrar los precios y qué farmear</value>
+  </data>
+  <data name="PricesItems" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="PricesZones" xml:space="preserve">
+    <value>Zonas</value>
+  </data>
+  <data name="PricesSearch" xml:space="preserve">
+    <value>Un objeto, un monstruo, una zona…</value>
+  </data>
+  <data name="PricesOnlyFarmed" xml:space="preserve">
+    <value>Solo lo que se puede farmear</value>
+  </data>
+  <data name="PricesRisingFirst" xml:space="preserve">
+    <value>Mayores subidas primero</value>
+  </data>
+  <data name="PricesSeasonal" xml:space="preserve">
+    <value>Ver las zonas de temporada</value>
+  </data>
+  <data name="PricesReckoning" xml:space="preserve">
+    <value>Calculando…</value>
+  </data>
+  <data name="PricesNone" xml:space="preserve">
+    <value>Aún no se conoce ningún precio: el juego los da al conectar un personaje.</value>
+  </data>
+  <data name="PricesZonesHelp" xml:space="preserve">
+    <value>«medido»: lo que tus sesiones dieron de verdad. «estimado»: un cálculo a partir de tus características, los botines y los precios medios, para grupos de cuatro monstruos; un orden de magnitud, no una promesa.</value>
+  </data>
+  <data name="PricesSeason" xml:space="preserve">
+    <value>de temporada</value>
+  </data>
+  <data name="PricesMeasured" xml:space="preserve">
+    <value>medido</value>
+  </data>
+  <data name="PricesReckoned" xml:space="preserve">
+    <value>estimado</value>
+  </data>
+  <data name="PricesMakeProfile" xml:space="preserve">
+    <value>Crear el perfil</value>
+  </data>
+  <data name="PricesMakeProfileTip" xml:space="preserve">
+    <value>Crea un perfil de combate que se queda en esta zona.</value>
+  </data>
+  <data name="PricesOf" xml:space="preserve">
+    <value>Precios del {0}</value>
+  </data>
+  <data name="PricesSince" xml:space="preserve">
+    <value>Precios del {0}, comparados con el {1}</value>
+  </data>
+  <data name="PricesGathered" xml:space="preserve">
+    <value>{0}, nivel {1}</value>
+  </data>
+  <data name="PricesDropped" xml:space="preserve">
+    <value>{0} ({1} %) · {2}</value>
+  </data>
+  <data name="PricesKamas" xml:space="preserve">
+    <value>{0} kamas</value>
+  </data>
+  <data name="PricesPerHour" xml:space="preserve">
+    <value>{0} kamas/h</value>
+  </data>
+  <data name="PricesFight" xml:space="preserve">
+    <value>{0} kamas por combate de {1} s</value>
+  </data>
+  <data name="PricesPlayed" xml:space="preserve">
+    <value>{0} h jugadas, {1} combates ganados</value>
+  </data>
+  <data name="StatisticsWorth" xml:space="preserve">
+    <value>Valor estimado</value>
+  </data>
+  <data name="StatisticsChange" xml:space="preserve">
+    <value>{0} por hora desde la última vez</value>
+  </data>
+  <data name="StopPlan" xml:space="preserve">
+    <value>Programar una parada</value>
+  </data>
+  <data name="StopPlanHelp" xml:space="preserve">
+    <value>Todos los personajes se detienen a la hora elegida, una vez terminado su combate (20 minutos como máximo).</value>
+  </data>
+  <data name="StopIn" xml:space="preserve">
+    <value>Detener en</value>
+  </data>
+  <data name="StopHours" xml:space="preserve">
+    <value>horas</value>
+  </data>
+  <data name="StopShutDown" xml:space="preserve">
+    <value>Luego apagar el PC</value>
+  </data>
+  <data name="StopDoPlan" xml:space="preserve">
+    <value>Programar</value>
+  </data>
+  <data name="StopCancel" xml:space="preserve">
+    <value>Anular la parada</value>
+  </data>
+  <data name="StopPlannedAt" xml:space="preserve">
+    <value>Se detiene a las {0}.</value>
+  </data>
+  <data name="StopPlannedShutDown" xml:space="preserve">
+    <value>Se detiene a las {0} y luego apaga el PC.</value>
+  </data>
+  <data name="StopFinishingFights" xml:space="preserve">
+    <value>Terminando los combates en curso…</value>
+  </data>
 </root>

@@ -19,6 +19,7 @@
     xmlns:zones="clr-namespace:D3B.App.ViewModels.Zones"
     xmlns:sequences="clr-namespace:D3B.App.ViewModels.Sequences"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+    xmlns:prices="clr-namespace:D3B.App.ViewModels.Prices"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
@@ -140,6 +141,10 @@
                         Command="{Binding ShowQuestsCommand}"
                         Header="{l:Tr Quests}"
                         IsChecked="{Binding IsQuestsShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowPricesCommand}"
+                        Header="{l:Tr Prices}"
+                        IsChecked="{Binding IsPricesShown, Mode=OneWay}" />
                     <Separator />
                     <MenuItem Classes="Heading" Header="{l:Tr MenuViews}" />
                     <MenuItem
@@ -336,6 +341,14 @@
                             ToolTip.Tip="{l:Tr Quests}">
                             <c:Icon Drawing="{StaticResource General.ListFiles}" />
                         </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr Prices}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsPricesShown}"
+                            Command="{Binding ShowPricesCommand}"
+                            ToolTip.Tip="{l:Tr Prices}">
+                            <c:Icon Drawing="{StaticResource Toolwindows.Profiler}" />
+                        </Button>
                     </StackPanel>
                 </DockPanel>
             <Grid
@@ -393,6 +406,65 @@
                                         Drawing="{StaticResource General.Close}"
                                         Height="12"
                                         Width="12" />
+                                </Button>
+                                <!--  A stop planned for every character, the computer shut down next if asked (D657).  -->
+                                <Button
+                                    AutomationProperties.Name="{l:Tr StopPlan}"
+                                    Classes="Tool Small"
+                                    Classes.On="{Binding ScheduledStop.IsPlanned}"
+                                    DockPanel.Dock="Right"
+                                    IsVisible="{Binding Layout.IsCharactersShown}"
+                                    Name="PlanStop"
+                                    ToolTip.Tip="{l:Tr StopPlan}"
+                                    VerticalAlignment="Center">
+                                    <c:Icon Drawing="{StaticResource General.History}" />
+                                    <Button.Flyout>
+                                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedRight">
+                                            <Border Classes="MenuPopup" Padding="12" Width="290">
+                                                <StackPanel Spacing="10">
+                                                    <TextBlock Classes="Bright" Text="{l:Tr StopPlan}" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        FontSize="11"
+                                                        Text="{l:Tr StopPlanHelp}"
+                                                        TextWrapping="Wrap" />
+                                                    <StackPanel
+                                                        IsVisible="{Binding !ScheduledStop.IsPlanned}"
+                                                        Orientation="Horizontal"
+                                                        Spacing="8">
+                                                        <TextBlock Text="{l:Tr StopIn}" VerticalAlignment="Center" />
+                                                        <NumericUpDown
+                                                            AutomationProperties.Name="{l:Tr StopIn}"
+                                                            ClipValueToMinMax="True"
+                                                            FormatString="0.##"
+                                                            Increment="0.5"
+                                                            Maximum="48"
+                                                            Minimum="0.25"
+                                                            Value="{Binding ScheduledStop.Hours}"
+                                                            Width="124" />
+                                                        <TextBlock Text="{l:Tr StopHours}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <CheckBox Content="{l:Tr StopShutDown}" IsChecked="{Binding ScheduledStop.ShutsDown}" />
+                                                    <TextBlock
+                                                        IsVisible="{Binding ScheduledStop.IsPlanned}"
+                                                        Text="{Binding ScheduledStop.Text}"
+                                                        TextWrapping="Wrap" />
+                                                    <Button
+                                                        Classes="Primary"
+                                                        Command="{Binding ScheduledStop.PlanCommand}"
+                                                        Content="{l:Tr StopDoPlan}"
+                                                        HorizontalAlignment="Right"
+                                                        IsVisible="{Binding !ScheduledStop.IsPlanned}" />
+                                                    <Button
+                                                        Classes="Outline"
+                                                        Command="{Binding ScheduledStop.CancelCommand}"
+                                                        Content="{l:Tr StopCancel}"
+                                                        HorizontalAlignment="Right"
+                                                        IsVisible="{Binding ScheduledStop.IsPlanned}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Flyout>
+                                    </Button.Flyout>
                                 </Button>
                                 <!--  Every character connected played, paused or stopped at once (D544), right to left in the dock.  -->
                                 <Button
@@ -660,6 +732,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="quests:QuestsViewModel">
                                                         <views:QuestsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="prices:PricesViewModel">
+                                                        <views:PricesView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="vm:ModulePageViewModel">
                                                         <ContentControl Content="{Binding Content}">

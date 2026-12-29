@@ -62,6 +62,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   taken out by the pods the character has left (D651).
 - **The bosses' souls** (D652): a dungeon's profile wears a carried soul stone before the boss's room and casts the capture.
 - **What each map gives** (D653): the zone editor counts the resources of each map, seen or foretold, and keeps the maps of one.
+- **Prices and farming** (D654 to D656): the average prices day by day, where each item comes from, the kamas an hour of each sub-area measured or estimated, and what each session is worth.
+- **A planned stop** (D657): every character stopped after a while, its fight finished, then the computer shut down if asked.
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
   first (D648), and the items an NPC asks for are fought for where they drop (D649).

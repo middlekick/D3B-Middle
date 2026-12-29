@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
 using D3B.Bot.Fights;
 using D3B.Bot.Inventory;
+using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
@@ -26,6 +27,7 @@ public sealed class FightingModule : IModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddSingleton<FightPreviews>();
+        services.AddSingleton<FarmEstimator>();
         services.AddActivity<FightActivity, FightSettings>(ActivityId, FightTexts.Text("Name"), Describe);
     }
 

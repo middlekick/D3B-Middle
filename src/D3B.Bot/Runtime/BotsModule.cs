@@ -10,6 +10,7 @@ using D3B.Bot.Localization;
 using D3B.Bot.Network;
 using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
+using D3B.Bot.Prices;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
 using D3B.Data;
@@ -81,6 +82,10 @@ public sealed class BotsModule : IModule
         // Whoever fights, every fight begun teaches its placement cells and maps, which the server alone gives (D180, D275).
         bot.Services.TryAddSingleton<FightPlacements>();
         bot.Services.AddSingleton<IGameObserver>(services => new FightPlacementLearner(services.GetRequiredService<FightPlacements>(), services.GetRequiredService<GameWorld>(), services.GetRequiredService<TimeProvider>()));
+
+        // The average prices, learned from every session, kept by the storage from one run to the next (D654).
+        bot.Services.TryAddSingleton<PriceBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new PriceLearner(services.GetRequiredService<PriceBook>(), services.GetRequiredService<TimeProvider>()));
 
         // Whoever plays, every map teaches which NPCs stand on it, and every dialog where its replies lead, by ids: the server sends no text (D383).
         bot.Services.TryAddSingleton<KnownNpcs>();

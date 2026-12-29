@@ -20,7 +20,7 @@ namespace D3B.App.ViewModels.Studio;
 internal sealed partial class SearchViewModel : ObservableObject
 {
     private const int FewEverywhere = 4;
-    private const int ManyInScope = 30;
+    private const int ManyInScope = 40;
     private const int RecentCount = 5;
 
     private readonly Localizer _localizer;

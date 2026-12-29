@@ -5,6 +5,7 @@ using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
+using D3B.Storage.Prices;
 using D3B.Storage.Runs;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
@@ -37,9 +38,10 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly RunBook _runs;
     private readonly VariableRecorder _variables;
     private readonly BankRecorder _banks;
+    private readonly PriceRecorder _prices;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -52,6 +54,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _runs = runs;
         _variables = variables;
         _banks = banks;
+        _prices = prices;
         _log = log;
     }
 
@@ -83,6 +86,8 @@ internal sealed class StoragePreparation : IHostPreparation
 
             var variables = await _variables.LoadAsync(cancellationToken).ConfigureAwait(false);
             var banks = await _banks.LoadAsync(cancellationToken).ConfigureAwait(false);
+
+            await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
             StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);

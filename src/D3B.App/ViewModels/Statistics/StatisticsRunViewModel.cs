@@ -12,8 +12,15 @@ namespace D3B.App.ViewModels.Statistics;
 /// <param name="Initials">What the character's portrait says without its head.</param>
 /// <param name="Color">The portrait's colour, its breed's.</param>
 /// <param name="Head">The class's head, once known.</param>
-internal sealed record StatisticsRunViewModel(string Title, string Character, string Span, string End, bool IsLive, bool IsFailed, string Initials, IBrush Color, IImage? Head)
+/// <param name="Worth">What it is worth in kamas, with those of an hour; empty when nothing says (D656).</param>
+/// <param name="Change">How the kamas an hour moved since the last session alike, empty for the first.</param>
+/// <param name="IsBetter">Whether they rose.</param>
+/// <param name="Best">The items that brought the most, one a line.</param>
+internal sealed record StatisticsRunViewModel(string Title, string Character, string Span, string End, bool IsLive, bool IsFailed, string Initials, IBrush Color, IImage? Head, string Worth, string Change, bool IsBetter, string Best)
 {
     /// <summary>Gets what the run's second line says: the character and when.</summary>
     public string Detail => Character + " · " + Span;
+
+    /// <summary>Gets whether the session is worth something known.</summary>
+    public bool HasWorth => Worth.Length > 0;
 }

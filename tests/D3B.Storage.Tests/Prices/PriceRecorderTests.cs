@@ -1,0 +1,52 @@
+using System.Collections.Frozen;
+using D3B.Bot.Prices;
+using D3B.Data.Tests;
+using D3B.Storage.Prices;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace D3B.Storage.Tests.Prices;
+
+public sealed class PriceRecorderTests : IDisposable
+{
+    private readonly TemporaryDirectory _directory = new();
+
+    public void Dispose()
+    {
+        _directory.Dispose();
+    }
+
+    private static FrozenDictionary<int, long> Prices(params (int ItemId, long Price)[] prices)
+    {
+        return prices.ToFrozenDictionary(price => price.ItemId, price => price.Price);
+    }
+
+    [Fact]
+    public async Task ThePricesOfADayAreComparedWithThoseOfTheDayBeforeFromOneRunToTheNextAndTheOldestGo()
+    {
+        var path = _directory.Combine("d3b.db");
+        var today = new DateOnly(2026, 12, 29);
+
+        await using (var first = await new TestStorage(path).StartedAsync())
+        {
+            var prices = first.Services.GetRequiredService<PriceBook>();
+            var recorder = first.Services.GetRequiredService<PriceRecorder>();
+
+            prices.Learn(today.AddDays(-PriceRecorder.MostDays - 5), Prices((303, 1)));
+            prices.Learn(today.AddDays(-2), Prices((303, 100), (473, 40)));
+            await recorder.WrittenAsync();
+            prices.Learn(today, Prices((303, 110)));
+
+            // Later the same day: the last list stands.
+            prices.Learn(today, Prices((303, 120)));
+            await recorder.WrittenAsync();
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+        var known = next.Services.GetRequiredService<PriceBook>();
+
+        Assert.Equal((today, today.AddDays(-2)), (known.Day!.Value, known.DayBefore!.Value));
+        Assert.Equal((120, 100), (known.Prices[303], known.Before[303]));
+        Assert.Null(known.Of(today.AddDays(-PriceRecorder.MostDays - 5)));
+        Assert.Equal(360, known.WorthOf(new Dictionary<int, long> { [303] = 3, [473] = 9 }));
+    }
+}

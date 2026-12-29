@@ -39,6 +39,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "What the bots read of the accounts' banks could not be recorded")]
     public static partial void BanksFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "The items' average prices could not be recorded")]
+    public static partial void PricesFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: started profile {Profile} on its connection")]
     public static partial void StartedOnConnection(ILogger logger, long character, string profile);
 

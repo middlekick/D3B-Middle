@@ -4064,4 +4064,112 @@
   <data name="ZoneHudForetold" xml:space="preserve">
     <value> (probable)</value>
   </data>
+  <data name="Prices" xml:space="preserve">
+    <value>Prix et farm</value>
+  </data>
+  <data name="CommandShowPrices" xml:space="preserve">
+    <value>Afficher les prix et quoi farmer</value>
+  </data>
+  <data name="PricesItems" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="PricesZones" xml:space="preserve">
+    <value>Zones</value>
+  </data>
+  <data name="PricesSearch" xml:space="preserve">
+    <value>Un objet, un monstre, une zone…</value>
+  </data>
+  <data name="PricesOnlyFarmed" xml:space="preserve">
+    <value>Seulement ce qui se farme</value>
+  </data>
+  <data name="PricesRisingFirst" xml:space="preserve">
+    <value>Plus fortes hausses d’abord</value>
+  </data>
+  <data name="PricesSeasonal" xml:space="preserve">
+    <value>Voir les zones saisonnières</value>
+  </data>
+  <data name="PricesReckoning" xml:space="preserve">
+    <value>Calcul en cours…</value>
+  </data>
+  <data name="PricesNone" xml:space="preserve">
+    <value>Aucun prix connu pour l’instant : le jeu les donne à la connexion d’un personnage.</value>
+  </data>
+  <data name="PricesZonesHelp" xml:space="preserve">
+    <value>« mesuré » : ce que tes sessions ont vraiment rapporté. « estimé » : un calcul à partir de tes stats, des butins et des prix moyens, pour des groupes de quatre monstres ; un ordre de grandeur, pas une promesse.</value>
+  </data>
+  <data name="PricesSeason" xml:space="preserve">
+    <value>saisonnier</value>
+  </data>
+  <data name="PricesMeasured" xml:space="preserve">
+    <value>mesuré</value>
+  </data>
+  <data name="PricesReckoned" xml:space="preserve">
+    <value>estimé</value>
+  </data>
+  <data name="PricesMakeProfile" xml:space="preserve">
+    <value>Créer le profil</value>
+  </data>
+  <data name="PricesMakeProfileTip" xml:space="preserve">
+    <value>Crée un profil Combat qui reste dans cette zone.</value>
+  </data>
+  <data name="PricesOf" xml:space="preserve">
+    <value>Prix du {0}</value>
+  </data>
+  <data name="PricesSince" xml:space="preserve">
+    <value>Prix du {0}, comparés au {1}</value>
+  </data>
+  <data name="PricesGathered" xml:space="preserve">
+    <value>{0}, niveau {1}</value>
+  </data>
+  <data name="PricesDropped" xml:space="preserve">
+    <value>{0} ({1} %) · {2}</value>
+  </data>
+  <data name="PricesKamas" xml:space="preserve">
+    <value>{0} kamas</value>
+  </data>
+  <data name="PricesPerHour" xml:space="preserve">
+    <value>{0} kamas/h</value>
+  </data>
+  <data name="PricesFight" xml:space="preserve">
+    <value>{0} kamas par combat de {1} s</value>
+  </data>
+  <data name="PricesPlayed" xml:space="preserve">
+    <value>{0} h jouées, {1} combats gagnés</value>
+  </data>
+  <data name="StatisticsWorth" xml:space="preserve">
+    <value>Valeur estimée</value>
+  </data>
+  <data name="StatisticsChange" xml:space="preserve">
+    <value>{0} par heure depuis la dernière fois</value>
+  </data>
+  <data name="StopPlan" xml:space="preserve">
+    <value>Programmer un arrêt</value>
+  </data>
+  <data name="StopPlanHelp" xml:space="preserve">
+    <value>Tous les personnages s’arrêtent à l’heure choisie, une fois leur combat fini (20 minutes au plus).</value>
+  </data>
+  <data name="StopIn" xml:space="preserve">
+    <value>Arrêter dans</value>
+  </data>
+  <data name="StopHours" xml:space="preserve">
+    <value>heures</value>
+  </data>
+  <data name="StopShutDown" xml:space="preserve">
+    <value>Puis éteindre le PC</value>
+  </data>
+  <data name="StopDoPlan" xml:space="preserve">
+    <value>Programmer</value>
+  </data>
+  <data name="StopCancel" xml:space="preserve">
+    <value>Annuler l’arrêt</value>
+  </data>
+  <data name="StopPlannedAt" xml:space="preserve">
+    <value>Arrêt à {0}.</value>
+  </data>
+  <data name="StopPlannedShutDown" xml:space="preserve">
+    <value>Arrêt à {0}, puis extinction du PC.</value>
+  </data>
+  <data name="StopFinishingFights" xml:space="preserve">
+    <value>Fin des combats en cours…</value>
+  </data>
 </root>

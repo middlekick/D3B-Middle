@@ -1,0 +1,229 @@
+<UserControl
+    x:Class="D3B.App.Views.PricesView"
+    x:ClassModifier="internal"
+    x:DataType="vm:PricesViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Prices"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="CheckBox.Filter">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Aside">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Aside.Up">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Aside.Down">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Kamas">
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.PriceRow">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.PriceRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding ShowsItems}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:False}"
+                            Content="{l:Tr PricesItems}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding ShowsZones}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:True}"
+                            Content="{l:Tr PricesZones}" />
+                    </StackPanel>
+                </Border>
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}" IsVisible="{Binding ShowsZones}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="q:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <TextBox
+                    AutomationProperties.Name="{l:Tr Search}"
+                    Classes="Find"
+                    IsVisible="{Binding ShowsItems}"
+                    PlaceholderText="{l:Tr PricesSearch}"
+                    Text="{Binding Query}"
+                    Width="220" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr PricesOnlyFarmed}"
+                    IsChecked="{Binding OnlyFarmed}"
+                    IsVisible="{Binding ShowsItems}" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr PricesRisingFirst}"
+                    IsChecked="{Binding RisingFirst}"
+                    IsVisible="{Binding ShowsItems}" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr PricesSeasonal}"
+                    IsChecked="{Binding ShowsSeasonal}"
+                    IsVisible="{Binding ShowsZones}" />
+                <TextBlock Classes="Aside" Text="{Binding Summary}" />
+                <TextBlock Classes="Aside" IsVisible="{Binding IsReckoning}" Text="{l:Tr PricesReckoning}" />
+            </WrapPanel>
+        </Border>
+        <Border
+            Classes="Banner Info Strip"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding !HasPrices}">
+            <TextBlock Text="{l:Tr PricesNone}" TextWrapping="Wrap" />
+        </Border>
+        <Border
+            Classes="Banner Info Strip"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding ShowsZones}">
+            <TextBlock Text="{l:Tr PricesZonesHelp}" TextWrapping="Wrap" />
+        </Border>
+        <Panel>
+            <ScrollViewer IsVisible="{Binding ShowsItems}">
+                <ItemsControl ItemsSource="{Binding Items}" Margin="8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PriceItemViewModel">
+                            <Border Classes="PriceRow">
+                                <Grid ColumnDefinitions="24,1*,1.4*,140,64" ColumnSpacing="10">
+                                    <Image
+                                        Height="22"
+                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                        Source="{Binding Icon}"
+                                        Width="22" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="{Binding Name}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding Name}"
+                                        VerticalAlignment="Center" />
+                                    <TextBlock
+                                        Classes="Aside"
+                                        Grid.Column="2"
+                                        Text="{Binding Where}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding Where}" />
+                                    <TextBlock Classes="Kamas" Grid.Column="3" Text="{Binding Price}" />
+                                    <TextBlock
+                                        Classes="Aside"
+                                        Classes.Down="{Binding IsDown}"
+                                        Classes.Up="{Binding IsUp}"
+                                        Grid.Column="4"
+                                        HorizontalAlignment="Right"
+                                        Text="{Binding Change}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <ScrollViewer IsVisible="{Binding ShowsZones}">
+                <ItemsControl ItemsSource="{Binding Zones}" Margin="8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FarmZoneViewModel">
+                            <Border Classes="PriceRow">
+                                <Grid ColumnDefinitions="*,Auto,150,Auto" ColumnSpacing="10">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            Text="{Binding Detail}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTip.Tip="{Binding Detail}" />
+                                    </StackPanel>
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        Spacing="6"
+                                        VerticalAlignment="Center">
+                                        <Border Classes="Badge Warn" IsVisible="{Binding IsSeasonal}">
+                                            <TextBlock Text="{l:Tr PricesSeason}" />
+                                        </Border>
+                                        <Border Classes="Badge" Classes.Good="{Binding IsMeasured}">
+                                            <TextBlock Text="{Binding Basis}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding PerHourText}" />
+                                    <Button
+                                        Classes="Outline"
+                                        Command="{Binding MakeCommand}"
+                                        Content="{l:Tr PricesMakeProfile}"
+                                        Grid.Column="3"
+                                        ToolTip.Tip="{l:Tr PricesMakeProfileTip}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
+</UserControl>

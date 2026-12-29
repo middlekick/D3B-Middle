@@ -14,6 +14,7 @@ using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
 using D3B.App.ViewModels.Properties;
+using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
 using D3B.App.ViewModels.Reports;
 using D3B.App.ViewModels.Routes;
@@ -50,6 +51,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string CharacterTab = "character:";
     private const string StatisticsTab = "statistics";
     private const string QuestsTab = "quests";
+    private const string PricesTab = "prices";
 
     private readonly HostRunner _host;
     private readonly Localizer _localizer;
@@ -133,6 +135,12 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <summary>Gets the quests and the achievements, a tab of the editor (D647).</summary>
     public QuestsViewModel Quests { get; }
 
+    /// <summary>Gets the prices' tab (D655).</summary>
+    public PricesViewModel Prices { get; }
+
+    /// <summary>Gets the stop planned for every character (D657).</summary>
+    public ScheduledStopViewModel ScheduledStop { get; }
+
     /// <summary>Gets the settings, a tab of the editor (D329).</summary>
     public SettingsViewModel Settings { get; }
 
@@ -214,6 +222,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsQuestsShown { get; private set; }
 
+    /// <summary>Gets whether the prices' tab is the one shown.</summary>
+    [ObservableProperty]
+    public partial bool IsPricesShown { get; private set; }
+
     /// <summary>Gets whether everything is saved: no profile's tab with changes not saved.</summary>
     [ObservableProperty]
     public partial bool IsSaved { get; private set; } = true;
@@ -280,6 +292,8 @@ internal sealed partial class MainViewModel : ObservableObject
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
+        Prices = new PricesViewModel(localizer, Bots, Profiles);
+        ScheduledStop = new ScheduledStopViewModel(Bots, localizer);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
         Bottom.Problems.OpenFolder = folder => OpenFolder?.Invoke(folder);
@@ -428,6 +442,11 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(QuestsTab))
             Quests.Refresh(services);
 
+        if (Editor.IsShown(PricesTab))
+            Prices.Refresh(services);
+
+        ScheduledStop.Refresh();
+
         // Always: the bots' delays the settings show are read once the host runs, whichever tab shows.
         Settings.Refresh(services);
         RefreshPages(services);
@@ -476,6 +495,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(QuestsTab, () => new EditorTab(QuestsTab, () => _localizer["Quests"], "General.ListFiles", Quests, needsHost: true));
         Quests.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the prices' tab: the activity bar's Prices (D655).</summary>
+    [RelayCommand]
+    public void ShowPrices()
+    {
+        Editor.Open(PricesTab, () => new EditorTab(PricesTab, () => _localizer["Prices"], "Toolwindows.Profiler", Prices, needsHost: true));
+        Prices.Refresh(_host.Services);
     }
 
     /// <summary>Shows the library in the side bar, the keyboard in its search: Ctrl Space (D321, D513).</summary>
@@ -733,6 +760,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case QuestsTab:
                 ShowQuests();
                 break;
+            case PricesTab:
+                ShowPrices();
+                break;
             case WorldTab:
                 ShowWorld();
                 break;
@@ -839,6 +869,7 @@ internal sealed partial class MainViewModel : ObservableObject
         {
             IsStatisticsShown = Editor.IsShown(StatisticsTab);
             IsQuestsShown = Editor.IsShown(QuestsTab);
+            IsPricesShown = Editor.IsShown(PricesTab);
         }
 
         if (property is nameof(WorldViewportViewModel.Route))
@@ -895,6 +926,7 @@ internal sealed partial class MainViewModel : ObservableObject
         yield return Command("CommandShowSequencer", "", ShowSequencer);
         yield return Command("CommandShowStatistics", "", ShowStatistics);
         yield return Command("CommandShowQuests", "", ShowQuests);
+        yield return Command("CommandShowPrices", "", ShowPrices);
         yield return Command("CommandToggleSide", "Ctrl B", () => Layout.Toggle(StudioPanel.Side));
         yield return Command("CommandToggleDetails", "Ctrl Alt B", () => Layout.Toggle(StudioPanel.Details));
         yield return Command("CommandToggleAdvancedTools", "", Layout.ToggleAdvancedTools);

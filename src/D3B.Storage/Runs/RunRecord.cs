@@ -23,6 +23,9 @@ public sealed class RunRecord
     /// <summary>Gets the activity's name.</summary>
     public string Activity { get; init; } = "";
 
+    /// <summary>Gets or sets the sub-area the run spent the most time in, once it is known (D654).</summary>
+    public int? SubAreaId { get; set; }
+
     /// <summary>Gets when the run began.</summary>
     public DateTimeOffset StartedAt { get; init; }
 

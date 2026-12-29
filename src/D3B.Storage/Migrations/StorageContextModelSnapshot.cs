@@ -282,6 +282,20 @@ namespace D3B.Storage.Migrations
                     b.ToTable("NpcQuestions", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Prices.KeptPrices", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Day");
+
+                    b.ToTable("Prices", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Runs.RunRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -345,6 +359,9 @@ namespace D3B.Storage.Migrations
 
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("SubAreaId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Title")
                         .HasColumnType("TEXT");

@@ -4,6 +4,7 @@ using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
+using D3B.Storage.Prices;
 using D3B.Storage.Runs;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets what each account's bank held when a bot last read it (D623).</summary>
     public DbSet<KeptBank> Banks => Set<KeptBank>();
+
+    /// <summary>Gets the items' average prices, a day's list each (D654).</summary>
+    public DbSet<KeptPrices> Prices => Set<KeptPrices>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -137,6 +141,12 @@ public sealed class StorageContext : DbContext
             // No key to the accounts: forgetting one leaves its bank's counts, which a fight for items reads again if it is back.
             bank.HasKey(kept => kept.AccountId);
             bank.Property(kept => kept.AccountId).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<KeptPrices>(prices =>
+        {
+            prices.ToTable("Prices");
+            prices.HasKey(kept => kept.Day);
         });
 
         modelBuilder.Entity<KnownCharacter>(character =>
