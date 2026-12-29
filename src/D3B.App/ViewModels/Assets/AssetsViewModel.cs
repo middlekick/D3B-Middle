@@ -24,6 +24,9 @@ namespace D3B.App.ViewModels.Assets;
 /// </remarks>
 internal sealed partial class AssetsViewModel : ObservableObject
 {
+    /// <summary>The group of the profiles' heading.</summary>
+    public const string ProfilesGroup = AssetTreeBuilder.KindGroup + nameof(AssetKind.Profile);
+
     private const int CopyAttempts = 50;
     private const string FolderKey = AssetPaths.FolderKey;
     private const string ProblemKey = AssetPaths.ProblemKey;
@@ -302,8 +305,8 @@ internal sealed partial class AssetsViewModel : ObservableObject
             return;
         }
 
-        // By kind, a row goes back to the heading above it.
-        if (IsByKind && !row.IsHeading && Rows.Take(Rows.IndexOf(row)).LastOrDefault(item => item.IsHeading) is { } heading)
+        // By kind, a row goes back to the heading above it, but for a profile in a folder.
+        if (IsByKind && !row.IsHeading && row.Depth <= 1 && Rows.Take(Rows.IndexOf(row)).LastOrDefault(item => item.IsHeading) is { } heading)
         {
             Focus(heading);
 
@@ -689,23 +692,28 @@ internal sealed partial class AssetsViewModel : ObservableObject
         Rebuild();
     }
 
-    /// <summary>Starts a folder in the folder chosen, or at the root when nothing is, its name typed in place: the folders show for it.</summary>
+    /// <summary>Starts a folder in the folder chosen, or at the root when nothing is, its name typed in place: by kind, among the profiles' (D669).</summary>
     [RelayCommand]
     public void NewFolder()
     {
         if (!IsAvailable || _newFolder is not null)
             return;
 
-        // A folder lives among folders: by kind, there is none to put it in.
-        if (IsByKind)
-            ToggleByKind();
-
         var parent = ChosenFolder;
 
         _folded.Remove(parent);
+        _foldedGroups.Remove(ProfilesGroup);
         Rebuild();
 
         var row = Rows.FirstOrDefault(item => item.IsFolder && string.Equals(item.Folder, parent, StringComparison.OrdinalIgnoreCase));
+
+        // By kind, one asked beside another kind's asset, or at the root, goes under the profiles' heading.
+        if (row is null && IsByKind)
+        {
+            parent = "";
+            row = Rows.FirstOrDefault(item => item.Group == ProfilesGroup);
+        }
+
         var depth = row is null ? 0 : row.Depth + 1;
         var at = row is null ? 0 : Rows.IndexOf(row) + 1;
 

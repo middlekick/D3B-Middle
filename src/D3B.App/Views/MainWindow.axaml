@@ -564,6 +564,15 @@
                                     Spacing="2"
                                     VerticalAlignment="Center">
                                     <Button
+                                        AutomationProperties.Name="{l:Tr NewFolder}"
+                                        Classes="Tool Small"
+                                        Command="{Binding Assets.NewFolderCommand}"
+                                        IsEnabled="{Binding Assets.IsAvailable}"
+                                        Name="LibraryNewFolder"
+                                        ToolTip.Tip="{l:Tr NewFolder}">
+                                        <c:Icon Drawing="{StaticResource Actions.NewFolder}" />
+                                    </Button>
+                                    <Button
                                         AutomationProperties.Name="{l:Tr LibraryByFolder}"
                                         Classes="Tool Small"
                                         Classes.Lit="{Binding !Assets.IsByKind}"

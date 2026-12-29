@@ -65,7 +65,7 @@ public sealed class LibraryByKindTests : IAsyncDisposable
         var assets = await LibraryAsync();
 
         Assert.True(assets.IsByKind);
-        Assert.StartsWith("# Profiles |  Walker | # Routes |  North | # Zones |  Forest | # Files that do not read |  ! Broken.profile.json | # Given with D3B", Shape(assets), StringComparison.Ordinal);
+        Assert.StartsWith("# Profiles |  v Farm |   Walker | # Routes |  North | # Zones |  Forest | # Files that do not read |  ! Broken.profile.json | # Given with D3B", Shape(assets), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -120,6 +120,7 @@ public sealed class LibraryByKindTests : IAsyncDisposable
         assets.MoveFocus(1);
         assets.MoveFocus(1);
         assets.MoveFocus(1);
+        assets.MoveFocus(1);
 
         // Down goes from row to row, headings included, without folding any.
         Assert.Equal("north", assets.FocusKey);
@@ -165,21 +166,29 @@ public sealed class LibraryByKindTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task MakingAFolderShowsTheFoldersAndRemembersIt()
+    public async Task AFolderIsMadeAmongTheProfilesAndTakesThem()
     {
-        using var directory = new TemporaryDirectory();
-        var path = directory.Combine("app.json");
+        var assets = await LibraryAsync();
 
-        await SaveProjectAsync();
+        assets.ClearSelection();
+        assets.NewFolderCommand.Execute(null);
 
-        var main = new MainViewModel(await TestHosts.RunningAsync(_store.Host), _localizer, AppPreferences.Load(path));
+        Assert.True(assets.IsByKind);
 
-        main.Refresh();
-        main.Assets.ClearSelection();
-        main.Assets.NewFolderCommand.Execute(null);
+        var made = Assert.Single(assets.Rows, row => row.IsNewFolder);
 
-        Assert.False(main.Assets.IsByKind);
-        Assert.Contains(main.Assets.Rows, row => row.IsNewFolder);
-        Assert.True(AppPreferences.Load(path).LibraryByFolder);
+        Assert.Equal((1, "group:kind:Profile"), (made.Depth, assets.Rows[assets.Rows.IndexOf(made) - 1].Key));
+
+        made.EditName = "Dungeons";
+        await assets.CommitRenameAsync(made);
+
+        // Empty, the folder waits among the profiles; one is moved to it and stands under it.
+        Assert.Contains(assets.Rows, row => row is { IsFolder: true, Name: "Dungeons", Depth: 1 });
+
+        var profile = _store.Assets.OfType<ProfileAsset>().First(asset => !asset.IsGiven);
+
+        await assets.MoveAsync([profile.Id], "Dungeons");
+
+        Assert.Equal(2, assets.Rows.Single(row => row.Key == profile.Id).Depth);
     }
 }

@@ -500,13 +500,15 @@ internal sealed partial class AssetsView : UserControl
         _pressedRow = null;
     }
 
-    // The folder a drop goes into: a folder's own, the folder an asset of the project is in, the root on the empty space.
+    // The folder a drop goes into: a folder's own, the folder an asset of the project is in, the root on the empty space or the
+    // profiles' heading.
     private static string? DropFolder(object? source)
     {
         return RowOf(source) switch
         {
             null => "",
             { IsFolder: true, IsNewFolder: false } folder => folder.Folder,
+            { Group: AssetsViewModel.ProfilesGroup } => "",
             { IsGiven: false, IsHeading: false } row => row.Folder,
             _ => null,
         };
@@ -521,9 +523,8 @@ internal sealed partial class AssetsView : UserControl
         var keys = e.DataTransfer.TryGetValue(_rows);
         var files = e.DataTransfer.Contains(DataFormat.File);
 
-        // By kind, the folders do not show: a move would change nothing seen, so rows move in the folders' view alone (D515).
         e.DragEffects = folder is null ? DragDropEffects.None
-            : keys is not null ? (!assets.IsByKind && assets.CanMove(keys, folder) ? DragDropEffects.Move : DragDropEffects.None)
+            : keys is not null ? (assets.CanMove(keys, folder) ? DragDropEffects.Move : DragDropEffects.None)
             : files ? DragDropEffects.Copy
             : DragDropEffects.None;
 
@@ -550,10 +551,7 @@ internal sealed partial class AssetsView : UserControl
             return;
 
         if (e.DataTransfer.TryGetValue(_rows) is { } keys)
-        {
-            if (!assets.IsByKind)
-                await assets.MoveAsync(keys, folder);
-        }
+            await assets.MoveAsync(keys, folder);
         else if (e.DataTransfer.TryGetFiles() is { Length: > 0 } items)
             await assets.ImportFilesAsync([.. items.Select(item => item.TryGetLocalPath()).OfType<string>()], folder);
     }

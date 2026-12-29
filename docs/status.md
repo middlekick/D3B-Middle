@@ -72,7 +72,7 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   read for the steps the game does not place, a boss's dungeon played (D663), and what the player shows learned (D664), the notices'
   boards too (D665). Tested, not yet seen in game.
 - **The monsters' achievements** (D644): a mode of the fights goes where most of the monsters the achievements still ask for live, and
-  wins a challenge against each.
+  wins a challenge against each. What another character of the account did is still to do (D667).
 - **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished
   ones marked, the ticked ones played at once or made a profile of. It shows the quest played, its step, those that follow and those
   stuck, and lists the notices by board (D666).

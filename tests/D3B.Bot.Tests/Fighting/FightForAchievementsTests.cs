@@ -165,7 +165,7 @@ public sealed class FightForAchievementsTests : IAsyncDisposable
     {
         var (connection, bot) = await _play.EnterAsync(GroupCell);
 
-        connection.Server(new AchievementListEvent { Finished = { new FinishedAchievement { AchievementId = TestPlay.AchievementId } } });
+        connection.Server(new AchievementListEvent { Finished = { new FinishedAchievement { CharacterId = bot.State.Key.CharacterId, AchievementId = TestPlay.AchievementId } } });
         await bot.ProcessedAsync();
 
         Assert.Equal(ActivityOutcome.Done, await bot.StartActivity(Activity()).Completion);

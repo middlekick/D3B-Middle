@@ -9,7 +9,8 @@ import "Readable/options.proto";
 
 option csharp_namespace = "D3B.Protocol.Game";
 
-// The achievements the character finished, sent whole as it enters the game: 754 in the captures.
+// The achievements finished on the account, sent whole as the character enters the game, one entry for each character that
+// finished one: 763 in a capture, 146 of them the character's own (D667).
 message AchievementListEvent {
   option (d3b.readable.partial) = true;
 
@@ -25,6 +26,9 @@ message AchievementFinishedEvent {
 
 message FinishedAchievement {
   option (d3b.readable.partial) = true;
+
+  // The character that finished it, any of the account's.
+  int64 character_id = 2;
 
   // Its id in the client's tables.
   int32 achievement_id = 3;

@@ -1,4 +1,5 @@
 using D3B.App.Localization;
+using D3B.App.ViewModels.Assets;
 using D3B.Bot.Activities;
 using D3B.Studio.Assets;
 
@@ -10,13 +11,13 @@ internal static class ProfileChoices
     /// <summary>Lists the profiles.</summary>
     /// <param name="localizer">The app's texts.</param>
     /// <param name="assets">The project's assets and those given, if the host has them.</param>
-    /// <returns>The project's profiles, by name, then the given ones, in their order.</returns>
+    /// <returns>The project's profiles, by folder then name (D669), then the given ones, in their order.</returns>
     public static (IReadOnlyList<ProfileChoice> Mine, IReadOnlyList<ProfileChoice> Given) Of(Localizer localizer, AssetLibrary? assets)
     {
         var profiles = assets?.OfType<ProfileAsset>().ToList() ?? [];
 
         return (
-            [.. profiles.Where(profile => !Given(profile)).Select(profile => Choice(localizer, assets!, profile)).OrderBy(choice => choice.Name, StringComparer.CurrentCultureIgnoreCase)],
+            [.. profiles.Where(profile => !Given(profile)).Select(profile => (Folder: FolderOf(profile), Choice: Choice(localizer, assets!, profile))).OrderBy(pair => pair.Folder, StringComparer.CurrentCultureIgnoreCase).ThenBy(pair => pair.Choice.Name, StringComparer.CurrentCultureIgnoreCase).Select(pair => pair.Choice)],
             [.. profiles.Where(Given).Select(profile => Choice(localizer, assets!, profile))]);
     }
 
@@ -51,7 +52,15 @@ internal static class ProfileChoices
             : profile.Values.Count > 0 ? localizer.Format("ProfileChangedDetail", behaviorName, localizer.Plural("ValuesChanged", profile.Values.Count))
             : behaviorName;
 
+        if (FolderOf(profile) is { Length: > 0 } folder)
+            detail = $"{folder} · {detail}";
+
         return new ProfileChoice(profile.Id, profile.Title?.In(localizer.Culture) ?? profile.Name, detail, Given(profile));
+    }
+
+    private static string FolderOf(ProfileAsset profile)
+    {
+        return AssetPaths.ParentOf(profile.Path ?? "").Replace(Path.DirectorySeparatorChar, '/');
     }
 
     private static bool Given(ProfileAsset profile)

@@ -67,7 +67,7 @@ public sealed class FightPlayTests : IAsyncDisposable
         };
     }
 
-    private static Actor MonsterActor(int cell, int monsterId = 31)
+    private static Actor MonsterActor(int cell, int monsterId = 31, int life = 50)
     {
         // A monster the pack lacks: the AI knows none of its spells.
         return new Actor
@@ -79,7 +79,7 @@ public sealed class FightPlayTests : IAsyncDisposable
                 Fighter = new FightFighter
                 {
                     Ai = new AiFighter { Monster = new MonsterFighter { MonsterId = monsterId, Grade = 1, Level = 3 } },
-                    Stats = new FightCharacteristics { Characteristics = { Value(1, 2), Value(23, 3), Value(0, 50) } },
+                    Stats = new FightCharacteristics { Characteristics = { Value(1, 2), Value(23, 3), Value(0, life) } },
                     Spawn = new FighterSpawn { Alive = true, Team = FightTeam.Defender },
                 },
             },
@@ -115,7 +115,7 @@ public sealed class FightPlayTests : IAsyncDisposable
         return order;
     }
 
-    private static void Placement(TestConnection connection, int near, int monster, int monsterId = 31, bool net = false, bool soul = false)
+    private static void Placement(TestConnection connection, int near, int monster, int monsterId = 31, bool net = false, bool soul = false, int life = 50)
     {
         var spells = new FightSpellsContextEvent { FighterId = Self, Spells = { new SpellItem { SpellId = TestPlay.BlowSpellId, Grade = 1 } } };
 
@@ -135,7 +135,7 @@ public sealed class FightPlayTests : IAsyncDisposable
             new FightStartingEvent { AttackerId = Self, DefenderId = -20_004, Type = FightType.Monsters },
             new FightJoinEvent { PlacementTime = 440 },
             new FightFighterShowEvent { Fighter = Character(Far) },
-            new FightFighterShowEvent { Fighter = MonsterActor(monster, monsterId) },
+            new FightFighterShowEvent { Fighter = MonsterActor(monster, monsterId, life) },
             new FightPlacementPossiblePositionsEvent { Cells = new PlacementCells { DefenderCells = { monster }, ChallengerCells = { Far, near } } },
             spells,
             Order(),
@@ -948,7 +948,7 @@ public sealed class FightPlayTests : IAsyncDisposable
         Assert.Equal(sent + 1, connection.Sent.Count);
     }
 
-    private async Task<(TestConnection Connection, int Sent, int Monster, int Near)> SoulTurnAsync(bool souls, bool stone, int monsterId = TestPlay.ArchmonsterId)
+    private async Task<(TestConnection Connection, int Sent, int Monster, int Near)> SoulTurnAsync(bool souls, bool stone, int monsterId = TestPlay.ArchmonsterId, int life = 20)
     {
         // A hunt capturing souls, the fight against an archmonster, the character's first turn begun; a stone worn gives the
         // character state 2768 as the fight starts (D533).
@@ -961,7 +961,7 @@ public sealed class FightPlayTests : IAsyncDisposable
 
         var sent = connection.Sent.Count;
 
-        Placement(connection, near, monster, monsterId, soul: true);
+        Placement(connection, near, monster, monsterId, soul: true, life: life);
         await SentAsync(connection, sent + 1);
         connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
         await SentAsync(connection, sent + 2);
@@ -1085,15 +1085,25 @@ public sealed class FightPlayTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task AHuntCapturingSoulsCastsTheCaptureOnItselfBeforeAnyBlowWithAStoneWorn()
+    public async Task AHuntCapturingSoulsCastsTheCaptureOnItselfAsTheFightIsAboutToEnd()
     {
-        // The owner's choice (D565): the capture cast whenever it can, against an archmonster, before the blows.
+        // The owner's choice (D668): the state lasts two turns, so the capture is cast before the blows that end the fight.
         var (connection, sent, _, near) = await SoulTurnAsync(souls: true, stone: true);
 
         var first = Assert.IsType<GameActionFightCastRequest>(await SentAsync(connection, sent + 5));
 
         Assert.Equal((SoulCapture.SpellId, near), (first.SpellId, first.CellId));
         await LoggedAsync($"Bot {Self}: casts the soul capture against the fight's archmonster");
+    }
+
+    [Fact]
+    public async Task ACaptureWaitsWhileTheFightIsFarFromItsEnd()
+    {
+        var (connection, sent, monster, _) = await SoulTurnAsync(souls: true, stone: true, life: 5_000);
+
+        var first = Assert.IsType<GameActionFightCastRequest>(await SentAsync(connection, sent + 5));
+
+        Assert.Equal((TestPlay.BlowSpellId, monster), (first.SpellId, first.CellId));
     }
 
     [Theory]

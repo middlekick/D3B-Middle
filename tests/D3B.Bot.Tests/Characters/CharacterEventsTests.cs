@@ -1036,12 +1036,15 @@ public sealed class CharacterEventsTests
     }
 
     [Fact]
-    public void TheAchievementsFinishedAreThoseListedThenEachNewOne()
+    public void TheAchievementsFinishedAreTheCharactersOwnListedThenEachNewOne()
     {
+        // The server lists the whole account's: another character's are still to do (D667).
+        var self = _chosen.Key.CharacterId;
         var state = Apply(
             _chosen,
-            Server(new AchievementListEvent { Finished = { new FinishedAchievement { AchievementId = 7 } } }),
-            Server(new AchievementFinishedEvent { Achievement = new FinishedAchievement { AchievementId = 3 } }));
+            Server(new AchievementListEvent { Finished = { new FinishedAchievement { CharacterId = self, AchievementId = 7 }, new FinishedAchievement { CharacterId = self + 1, AchievementId = 8 } } }),
+            Server(new AchievementFinishedEvent { Achievement = new FinishedAchievement { CharacterId = self, AchievementId = 3 } }),
+            Server(new AchievementFinishedEvent { Achievement = new FinishedAchievement { CharacterId = self + 1, AchievementId = 4 } }));
 
         Assert.Equal([3, 7], state.FinishedAchievements);
     }

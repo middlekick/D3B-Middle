@@ -56,7 +56,7 @@ internal sealed class AssetTreeBuilder
         var given = _assets.Assets.Where(asset => asset.IsGiven).ToList();
 
         if (_state.ByKind)
-            AddKinds(own, filter, searching, rows);
+            AddKinds(folders, own, filter, searching, rows);
         else
             AddFolder("", 0, folders, own, _assets.Problems, filter, searching, rows);
 
@@ -68,13 +68,25 @@ internal sealed class AssetTreeBuilder
             FindsNothing: searching && rows.All(row => !row.IsAsset && !row.IsProblem));
     }
 
-    // The project by kind, each under a heading that folds, in a player's order, then the files that do not read: the
-    // folders stay the assets' own, kept for a move or a new folder, and come back with the folders' view (D515).
-    private void AddKinds(List<Asset> own, string filter, bool searching, List<AssetRowViewModel> rows)
+    // The project by kind, each under a heading that folds, in a player's order, then the files that do not read. The
+    // profiles stand in their folders (D669); the other kinds' come back with the folders' view (D515).
+    private void AddKinds(List<string> folders, List<Asset> own, string filter, bool searching, List<AssetRowViewModel> rows)
     {
         foreach (var kind in _kindOrder.Concat(AssetKinds.All.Except(_kindOrder)))
         {
             var ofKind = own.Where(asset => asset.Kind == kind).OrderBy(asset => asset.Title?.In(_localizer.Culture) ?? asset.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+            if (kind is AssetKind.Profile)
+            {
+                // A folder of other kinds' alone is none of the profiles'; an empty one waits for its first.
+                var sorted = folders.Where(folder => HoldsOf(ofKind, folder) || !HoldsOf(own, folder)).ToList();
+                var inner = new List<AssetRowViewModel>();
+
+                AddFolder("", 1, sorted, ofKind, [], filter, searching, inner);
+                AddHeading(KindGroup + kind, _localizer["AssetGroup" + kind], ofKind.Count, inner, searching, rows);
+
+                continue;
+            }
 
             AddHeading(KindGroup + kind, _localizer["AssetGroup" + kind], ofKind.Count, [.. ofKind.Select(asset => AssetRow(asset, 1, AssetPaths.ParentOf(asset.Path ?? ""), filter)).OfType<AssetRowViewModel>()], searching, rows);
         }
@@ -88,6 +100,11 @@ internal sealed class AssetTreeBuilder
         }
 
         AddHeading(ProblemsGroup, _localizer["AssetGroupProblems"], _assets.Problems.Count, problems, searching, rows);
+    }
+
+    private static bool HoldsOf(List<Asset> assets, string folder)
+    {
+        return assets.Exists(asset => AssetPaths.IsIn(AssetPaths.ParentOf(asset.Path ?? ""), folder));
     }
 
     // A heading with what it groups, unless nothing of it shows; unfolded while searching.

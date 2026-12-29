@@ -51,6 +51,9 @@ public static class FightPlay
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
 
+    // How near the fight's end the soul capture is cast, in turns of the side's best damage (D668). Not measured.
+    private const double TurnsCaptured = 1.5;
+
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
     private static readonly TimeSpan _placementWait = TimeSpan.FromSeconds(45);
@@ -168,6 +171,9 @@ public static class FightPlay
                 if (fight.PlayingId == self)
                 {
                     var life = fight.Fighters.Values.Where(fighter => fighter.IsAlive && fighter.Team != fight.Team).Sum(fighter => (long)fighter.Life);
+
+                    if (enemiesLife is not long.MaxValue)
+                        taming.MostTaken = Math.Max(taming.MostTaken, enemiesLife - life);
 
                     still = life < enemiesLife ? 0 : still + 1;
                     enemiesLife = life;
@@ -564,8 +570,8 @@ public static class FightPlay
             if (tamed.Plan.IsPending)
                 imagined = (imagined.Fight, imagined.Knowledge with { Spared = tamed.Mounts });
 
-            // The owner's choice (D565): against an archmonster, the main casts the soul capture whenever it can, before the blows.
-            var souled = tamed.Plan.Actions.IsEmpty ? SoulOf(context, tactics, tables, imagined, self, taming) : TamingPlan.None;
+            // The owner's choice (D668): the main casts the soul capture as the fight is about to end, its state lasting two turns.
+            var souled = tamed.Plan.Actions.IsEmpty ? await SoulAsync(context, tactics, searches, tables, imagined, self, taming, cancellationToken).ConfigureAwait(false) : TamingPlan.None;
             var first = !tamed.Plan.Actions.IsEmpty ? tamed.Plan : souled;
 
             var asked = imagined;
@@ -686,7 +692,7 @@ public static class FightPlay
         return (plan, mounts);
     }
 
-    private static TamingPlan SoulOf(BotContext context, FightTactics tactics, GameTables tables, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, long self, Taming taming)
+    private static async Task<TamingPlan> SoulAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, long self, Taming taming, CancellationToken cancellationToken)
     {
         var souls = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, CapturesSouls: true } };
 
@@ -698,7 +704,21 @@ public static class FightPlay
 
         // The capture is cast on the caster itself, as a taming on its mount: the same rules, its cell the only target. With no
         // stone worn, the state it needs is missing and the rules refuse it.
-        return tactics.Taming(imagined.Fight, imagined.Knowledge, _soulSpells, new HashSet<long> { self });
+        var plan = tactics.Taming(imagined.Fight, imagined.Knowledge, _soulSpells, new HashSet<long> { self });
+
+        if (plan.Actions.IsEmpty)
+            return plan;
+
+        // About to end: within what one round took already, allies included, or within what the AI foresees of this turn less the
+        // cast's AP and of the next, the two the state covers.
+        var life = fight.Fighters.Values.Where(fighter => fighter.IsAlive && fighter.Team != fight.Team).Sum(fighter => (long)fighter.Life);
+
+        if (life <= taming.MostTaken)
+            return plan;
+
+        var odds = await searches.RunAsync(() => tactics.Odds(imagined.Fight, imagined.Knowledge), cancellationToken).ConfigureAwait(false);
+
+        return odds.TurnsToWin <= TurnsCaptured ? plan : TamingPlan.None;
     }
 
     private static bool KeepsChallenge(TamingPlan taming, ImaginedFight fight, TurnChallenge challenge)
@@ -789,6 +809,9 @@ public static class FightPlay
 
         // Whether the journal said the character wears no capture net, once a fight.
         public bool Said { get; set; }
+
+        // The most life the enemies lost from one of the character's turns to the next (D668).
+        public long MostTaken { get; set; }
 
         // Whether a soul capture the server did not take ended the fight's.
         public bool SoulsOver { get; set; }

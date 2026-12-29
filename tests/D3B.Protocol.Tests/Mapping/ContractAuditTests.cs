@@ -11,7 +11,7 @@ public sealed class ContractAuditTests
 {
     // The readable protocol's size, which the audit checks whole: messages, fields, enums and enum values.
     private const int ReadableMessages = 316;
-    private const int ReadableFields = 622;
+    private const int ReadableFields = 623;
     private const int ReadableEnums = 34;
     private const int ReadableValues = 203;
 

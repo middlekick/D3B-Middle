@@ -219,8 +219,10 @@ public static class CharacterEvents
                 Quests = state.Quests.SetItem(met.QuestId, progress with { Objectives = progress.Objectives.Remove(met.ObjectiveId) }),
             },
             QuestFinishedEvent done => state with { Quests = state.Quests.Remove(done.QuestId), FinishedQuests = state.FinishedQuests.Add(done.QuestId) },
-            AchievementListEvent achievements => state with { FinishedAchievements = [.. achievements.Finished.Select(achievement => achievement.AchievementId)] },
-            AchievementFinishedEvent { Achievement: { } achievement } => state with { FinishedAchievements = state.FinishedAchievements.Add(achievement.AchievementId) },
+
+            // The account's characters' come together: those of the others are still the character's to do (D667).
+            AchievementListEvent achievements => state with { FinishedAchievements = [.. achievements.Finished.Where(achievement => achievement.CharacterId == state.Key.CharacterId).Select(achievement => achievement.AchievementId)] },
+            AchievementFinishedEvent { Achievement: { } achievement } when achievement.CharacterId == state.Key.CharacterId => state with { FinishedAchievements = state.FinishedAchievements.Add(achievement.AchievementId) },
             ZaapKnownListEvent known => state with { KnownZaaps = [.. known.MapIds] },
             TeleportDestinationsEvent destinations => state with { ZaapDialog = new ZaapDialog(destinations.Type, Costs(destinations)) },
             ExchangeStartedWithStorageEvent { Type: ExchangeType.Storage } => state with { Dialog = null, Storage = new OpenStorage(0) },

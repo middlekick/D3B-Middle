@@ -94,10 +94,10 @@ public sealed class AssetsViewsTests
             return (english, french, tab, add);
         });
 
-        // By kind, the Library's default: the folder Lumberjack shows with the folders' view (D515).
+        // By kind, the Library's default: the profiles stand in their folders (D669).
         Assert.Contains("Profiles", english);
         Assert.Contains("Files that do not read", english);
-        Assert.DoesNotContain("Lumberjack", english);
+        Assert.Contains("Lumberjack", english);
         Assert.Contains("Walker", english);
         Assert.Contains("Broken.profile.json", english);
         Assert.Contains("Given with D3B", english);

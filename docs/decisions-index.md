@@ -1352,3 +1352,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D664](decisions/d662-quests-one-at-a-time.md#d664-a-step-the-player-does-is-learned-by-watching) A step the player does is learned by watching (2026-12-29)
 - [D665](decisions/d662-quests-one-at-a-time.md#d665-the-notices-are-chosen-one-by-one-and-a-board-is-learned-as-one-of-its-notices-is-accepted) The notices are chosen one by one, and a board is learned as one of its notices is accepted (2026-12-29)
 - [D666](decisions/d662-quests-one-at-a-time.md#d666-the-tab-says-what-is-played-what-comes-next-and-what-is-stuck) The tab says what is played, what comes next and what is stuck (2026-12-29)
+
+## The owner's reports on test 14 (D667 to D669)
+
+- [D667](decisions/d667-owner-reports-test-14.md#d667-the-achievements-finished-are-the-characters-own-not-the-accounts) The achievements finished are the character's own, not the account's (2026-12-29)
+- [D668](decisions/d667-owner-reports-test-14.md#d668-the-soul-capture-is-cast-as-the-fight-is-about-to-end) The soul capture is cast as the fight is about to end (2026-12-29)
+- [D669](decisions/d667-owner-reports-test-14.md#d669-the-library-shows-the-profiles-in-their-folders-and-one-is-made-from-its-header) The Library shows the profiles in their folders, and one is made from its header (2026-12-29)
