@@ -53,6 +53,15 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
     /// <summary>Gets the world's map beside the form, where the place is picked (D415).</summary>
     public ProfileMapViewModel Map { get; }
 
+    /// <summary>Gets what the start button says, the character named (D676).</summary>
+    [ObservableProperty]
+    public partial string StartText { get; private set; } = "";
+
+    /// <summary>Gets whether the profile can start: its settings hold, and the character does nothing.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StartCommand))]
+    public partial bool CanStart { get; private set; }
+
     /// <summary>Gets the name of the behavior the profile is a variant of, as its header says it (D330).</summary>
     [ObservableProperty]
     public partial string BehaviorName { get; private set; } = "";
@@ -349,8 +358,8 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
 
     private void Load(string? settings)
     {
-        // The editor is made again at each value given back, undo or activity: the folds the hand opened stay as they were.
-        var opened = Editor?.Sections.Select(section => section.IsAdvancedOpen).ToList() ?? [];
+        // The editor is made again at each value given back, undo or activity: the rare settings stay shown.
+        var opened = Editor?.ShowsMore == true;
 
         if (Editor is { } previous)
         {
@@ -379,8 +388,8 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
         Editor.PropertyChanged += OnEditorChanged;
         Editor.Edited += OnEdited;
 
-        for (var index = 0; index < Math.Min(opened.Count, Editor.Sections.Count); index++)
-            Editor.Sections[index].IsAdvancedOpen = opened[index];
+        if (opened)
+            Editor.ToggleMore();
 
         Map.Use(Editor);
 
@@ -531,6 +540,28 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
     {
         CanSave = IsEditing && !IsReadOnly && NameProblem is null
             && (IsBehaviorProfile ? _behaviorId is not null && _page.Assets?.Find<BehaviorAsset>(_behaviorId) is not null : EditActivity?.Definition is not null && Editor is { HasProblems: false });
+    }
+
+    /// <summary>Reads again the character the profile would start on (D676).</summary>
+    public void RefreshTarget()
+    {
+        var target = _page.Target();
+
+        StartText = target is null ? _page.Localizer["HomeStart"] : _page.Localizer.Format("HomeStartOn", target.Name);
+        CanStart = CanSave && target is { IsActivityRunning: false };
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStart))]
+    private async Task StartAsync()
+    {
+        if (IsDirty || IsNew)
+            await SaveAsync().ConfigureAwait(true);
+
+        // What could not be saved is said above the form, and nothing starts.
+        if (!IsDirty && !IsNew && Error is null)
+            _page.Target()?.Start(Id);
+
+        RefreshTarget();
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]

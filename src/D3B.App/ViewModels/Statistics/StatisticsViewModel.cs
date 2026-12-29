@@ -28,6 +28,8 @@ namespace D3B.App.ViewModels.Statistics;
 /// </remarks>
 internal sealed partial class StatisticsViewModel : ObservableObject
 {
+    private const int LatestCount = 5;
+
     private RunBook? _book;
     private GameTextFormatter? _says;
     private GameIcons? _icons;
@@ -40,6 +42,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     private CharacterKey? _character;
     private bool _changed = true;
     private bool _rebuilding;
+    private (int Version, FrozenDictionary<int, long>? Prices, CultureInfo Culture)? _latestRead;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
@@ -55,6 +58,13 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     /// <summary>Gets the runs counted, the latest first.</summary>
     public ObservableCollection<StatisticsRunViewModel> Runs { get; } = [];
+
+    /// <summary>Gets the last sessions, whoever ran them, the latest first (D675).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<StatisticsRunViewModel> Latest { get; private set; } = [];
+
+    /// <summary>Gets each character's last session, or the one it runs (D675).</summary>
+    public IReadOnlyDictionary<CharacterKey, StatisticsRunViewModel> LastOf { get; private set; } = new Dictionary<CharacterKey, StatisticsRunViewModel>();
 
     /// <summary>Gets which runs the page counts, by when they began.</summary>
     [ObservableProperty]
@@ -133,6 +143,37 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     /// <param name="services">The host's services, once it runs.</param>
     public void Refresh(IServiceProvider? services)
     {
+        Attach(services);
+        if (_book is null || (!_changed && _book.Version == _version && ReferenceEquals(_prices?.Prices, _priced) && Localizer.Culture.Equals(_culture)))
+            return;
+
+        _version = _book.Version;
+        _priced = _prices?.Prices;
+        _culture = Localizer.Culture;
+        _changed = false;
+        Rebuild(_book.Runs);
+    }
+
+    /// <summary>Reads the last sessions again, whichever tab shows: the home page's (D675).</summary>
+    /// <param name="services">The host's services, once it runs.</param>
+    public void RefreshLatest(IServiceProvider? services)
+    {
+        Attach(services);
+
+        if (_book is null || (_latestRead is { } read && read.Version == _book.Version && ReferenceEquals(read.Prices, _prices?.Prices) && Localizer.Culture.Equals(read.Culture)))
+            return;
+
+        _latestRead = (_book.Version, _prices?.Prices, Localizer.Culture);
+
+        var now = _time.GetLocalNow();
+        var runs = _book.Runs;
+
+        Latest = [.. runs.Take(LatestCount).Select(run => RunOf(run, now, runs))];
+        LastOf = runs.DistinctBy(run => new CharacterKey(run.AccountId, run.CharacterId)).ToDictionary(run => new CharacterKey(run.AccountId, run.CharacterId), run => RunOf(run, now, runs));
+    }
+
+    private void Attach(IServiceProvider? services)
+    {
         if (services is not null && _book is null)
         {
             _book = services.GetService<RunBook>();
@@ -143,15 +184,6 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             _prices = services.GetService<PriceBook>();
             IsAvailable = _book is not null;
         }
-
-        if (_book is null || (!_changed && _book.Version == _version && ReferenceEquals(_prices?.Prices, _priced) && Localizer.Culture.Equals(_culture)))
-            return;
-
-        _version = _book.Version;
-        _priced = _prices?.Prices;
-        _culture = Localizer.Culture;
-        _changed = false;
-        Rebuild(_book.Runs);
     }
 
     private static long TotalOf(RunRecord run)
@@ -318,7 +350,16 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         var (worth, change, isBetter, best) = BalanceOf(run, all);
 
-        return new StatisticsRunViewModel(title, run.CharacterName, span, end, isLive, isFailed, AvatarInitials.Of(run.CharacterName), BreedColors.Of(known?.BreedId), head, worth, change, isBetter, best);
+        var reasons = run.Reasons.Select(reason => _says?.Say(reason.In(culture)) ?? "").Where(said => said.Length > 0).ToList();
+        var fights = run.FightsWon + run.FightsLost > 0 ? " · " + Localizer.Format("StatisticsRunFights", run.FightsWon, run.FightsWon + run.FightsLost) : "";
+
+        return new StatisticsRunViewModel(title, run.CharacterName, span, end, isLive, isFailed, AvatarInitials.Of(run.CharacterName), BreedColors.Of(known?.BreedId), head, worth, change, isBetter, best)
+        {
+            Key = key,
+            Figures = DurationText(DurationOf(run)) + fights,
+            Reason = isLive || reasons.Count is 0 ? "" : reasons[0],
+            Reasons = string.Join("\n", reasons),
+        };
     }
 
     private string DurationText(TimeSpan duration)

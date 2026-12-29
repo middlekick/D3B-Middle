@@ -52,6 +52,8 @@ public sealed class EmptyStatesViewTests : IAsyncDisposable
                 return window.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "EmptyState" && panel.IsEffectivelyVisible);
             }
 
+            main.Layout.ShowView(SideView.Characters);
+            Dispatcher.UIThread.RunJobs();
             Drawings.Draw(window, "studio-empty-characters");
 
             var characters = Texts(Empty());

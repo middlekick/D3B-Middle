@@ -31,6 +31,6 @@ internal sealed partial class SettingsFormView : UserControl
 
         Single.Content = field;
         Single.IsVisible = field is not null;
-        Sections.IsVisible = field is null;
+        Whole.IsVisible = field is null;
     }
 }

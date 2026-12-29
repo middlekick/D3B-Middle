@@ -50,4 +50,73 @@
   <data name="WarningFull" xml:space="preserve">
     <value>Full: {0} of {1} pods. The profile goes on without the bank.</value>
   </data>
+  <data name="StoppedByHand" xml:space="preserve">
+    <value>Stopped by you.</value>
+  </data>
+  <data name="StoppedOnSchedule" xml:space="preserve">
+    <value>Stopped at the planned time.</value>
+  </data>
+  <data name="StoppedByHost" xml:space="preserve">
+    <value>D3B was closed.</value>
+  </data>
+  <data name="StoppedByPlayer" xml:space="preserve">
+    <value>Stopped: you took the character over.</value>
+  </data>
+  <data name="StoppedByDisconnected" xml:space="preserve">
+    <value>Stopped: the character was disconnected.</value>
+  </data>
+  <data name="StoppedByFight" xml:space="preserve">
+    <value>Stopped after a fight, as the profile asks.</value>
+  </data>
+  <data name="Restarted" xml:space="preserve">
+    <value>Restarted {0} times on its own. The last time:</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>D3B was closed or stopped before the session's end was kept.</value>
+  </data>
+  <data name="Unexpected" xml:space="preserve">
+    <value>Unexpected error: {0}</value>
+  </data>
+  <data name="DepartureFewKamas" xml:space="preserve">
+    <value>Only {0} kamas on the character: not enough for the zaaps. Take some from the bank or sell something.</value>
+  </data>
+  <data name="DepartureKamas" xml:space="preserve">
+    <value>{0} kamas for the zaaps</value>
+  </data>
+  <data name="DepartureFull" xml:space="preserve">
+    <value>Bags {0} % full. Empty them at the bank before leaving.</value>
+  </data>
+  <data name="DepartureLoad" xml:space="preserve">
+    <value>Bags {0} % full</value>
+  </data>
+  <data name="DepartureLife" xml:space="preserve">
+    <value>Life at {0} %. Heal, or wait for it to come back.</value>
+  </data>
+  <data name="DepartureStone" xml:space="preserve">
+    <value>Soul stone on the character</value>
+  </data>
+  <data name="DepartureNoStone" xml:space="preserve">
+    <value>Souls are to be captured, but the character has no soul stone. Take one from the bank or buy one.</value>
+  </data>
+  <data name="DepartureKeys" xml:space="preserve">
+    <value>Keys and levels are right for the dungeons</value>
+  </data>
+  <data name="DepartureNoKey" xml:space="preserve">
+    <value>{0}: “{1}” is missing. Take it from the bank or buy it, or take the keyring.</value>
+  </data>
+  <data name="DepartureDungeonLevel" xml:space="preserve">
+    <value>{0}: advised from level {1}.</value>
+  </data>
+  <data name="DepartureJobs" xml:space="preserve">
+    <value>Professions high enough for the resources</value>
+  </data>
+  <data name="DepartureJobLevel" xml:space="preserve">
+    <value>{0}: {1} level {2} is needed. It will be left aside.</value>
+  </data>
+  <data name="DepartureWay" xml:space="preserve">
+    <value>The zone can be reached from here</value>
+  </data>
+  <data name="DepartureNoWay" xml:space="preserve">
+    <value>No way to the zone from here: an unknown zaap, a quest, a key or a subscription may be missing.</value>
+  </data>
 </root>

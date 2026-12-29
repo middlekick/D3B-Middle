@@ -8,7 +8,7 @@ namespace D3B.App.ViewModels.Studio;
 /// <remarks>
 /// <para>
 /// As <c>next</c>'s shell and VS Code's: the activity bar chooses the side bar's view, the characters, the library or the
-/// world, and choosing the view shown again hides the side bar. The studio opens on the side bar and the editor alone; the
+/// world, and choosing the view shown again hides the side bar. The studio opens on the editor alone, as the home page shows the characters (D675); the side bar, the
 /// bottom panel and the Details panel start hidden and show when asked, or when what they hold is needed. A hidden part's
 /// neighbour takes its room. The Details are never remembered: shown by a selection, they would open the next start on
 /// nothing selected, so every start leaves them hidden until something is.
@@ -16,7 +16,7 @@ namespace D3B.App.ViewModels.Studio;
 /// <para>
 /// Each edge stays within bounds as it is dragged: the side bar 220 pixels to 40 % of the window, the Details 240 to 45 %,
 /// the bottom panel 90 high and the editor 160 above it. A drag's end is remembered, not each step of it. The advanced
-/// tools, the protocol, show only once turned on, which the layout remembers with it and its default keeps.
+/// tools, the world, the routes and the protocol, show only once turned on, which the layout remembers with it and its default keeps.
 /// </para>
 /// </remarks>
 internal sealed partial class StudioLayout : ObservableObject
@@ -64,7 +64,7 @@ internal sealed partial class StudioLayout : ObservableObject
     /// <summary>Gets whether the side bar shows.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCharactersShown), nameof(IsLibraryShown), nameof(IsWorldShown))]
-    public partial bool IsSideOpen { get; private set; } = true;
+    public partial bool IsSideOpen { get; private set; }
 
     /// <summary>Gets whether the bottom panel shows.</summary>
     [ObservableProperty]
@@ -213,7 +213,7 @@ internal sealed partial class StudioLayout : ObservableObject
     [RelayCommand]
     public void Reset()
     {
-        Apply(new StudioLayoutState(DefaultLeftWidth, DefaultRightWidth, DefaultBottomHeight, AdvancedTools: AdvancedTools) { Shown = [nameof(StudioPanel.Side)] });
+        Apply(new StudioLayoutState(DefaultLeftWidth, DefaultRightWidth, DefaultBottomHeight, AdvancedTools: AdvancedTools) { Shown = [] });
         Remember();
     }
 
@@ -264,6 +264,6 @@ internal sealed partial class StudioLayout : ObservableObject
         var state = new StudioLayoutState(Math.Round(LeftWidth), Math.Round(RightWidth), Math.Round(BottomHeight), Shown: shown, View: View.ToString(), AdvancedTools: AdvancedTools);
 
         // The default is not written, so that a later default reaches a user who never moved an edge.
-        return state is { LeftWidth: DefaultLeftWidth, RightWidth: DefaultRightWidth, BottomHeight: DefaultBottomHeight, View: nameof(SideView.Characters), AdvancedTools: false } && shown is [nameof(StudioPanel.Side)] ? null : state;
+        return state is { LeftWidth: DefaultLeftWidth, RightWidth: DefaultRightWidth, BottomHeight: DefaultBottomHeight, View: nameof(SideView.Characters), AdvancedTools: false } && shown is [] ? null : state;
     }
 }

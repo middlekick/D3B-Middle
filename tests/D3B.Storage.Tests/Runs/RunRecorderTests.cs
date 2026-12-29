@@ -1,10 +1,13 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using D3B.Bot.Activities;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
 using D3B.Protocol.Game;
 using D3B.Storage.Runs;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Storage.Tests.Runs;
@@ -86,6 +89,7 @@ public sealed class RunRecorderTests : IDisposable
 
             Assert.Equal(ActivityOutcome.Stopped, over.Outcome);
             Assert.NotNull(over.EndedAt);
+            Assert.Equal("Arrêté par toi.", Said(over.Reasons[0]));
         }
 
         // Read back from the database at the next run's start.
@@ -94,6 +98,40 @@ public sealed class RunRecorderTests : IDisposable
 
         Assert.Equal((ActivityOutcome.Stopped, 12L, 800L), (kept.Outcome, kept.Items[303], kept.Jobs.Single().Experience));
         Assert.Equal(TestPlay.SubAreaId, kept.SubAreaId);
+    }
+
+    [Fact]
+    public async Task ARunCutBeforeItsEndIsClosedAsTheDatabaseOpensAgain()
+    {
+        var path = _directory.Combine("d3b.db");
+        var cancellation = TestContext.Current.CancellationToken;
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            var contexts = storage.Services.GetRequiredService<IDbContextFactory<StorageContext>>();
+            await using var context = await contexts.CreateDbContextAsync(cancellation);
+            var at = new DateTimeOffset(2026, 12, 29, 10, 0, 0, TimeSpan.Zero);
+
+            context.Runs.Add(new RunRecord
+            {
+                StartedAt = at,
+                LastAt = at.AddHours(2),
+                Reasons = [RunReason.Of(GameText.Of(LocalizedText.Invariant("Left {0} aside"), GameTextValue.Item(303)))],
+            });
+            await context.SaveChangesAsync(cancellation);
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+        var kept = Assert.Single(next.Services.GetRequiredService<RunBook>().Runs);
+
+        Assert.Equal((ActivityOutcome.Stopped, kept.LastAt), (kept.Outcome!.Value, kept.EndedAt!.Value));
+        Assert.Equal(["D3B a été fermé ou coupé avant la fin de la session.", "Left {0} aside"], kept.Reasons.Select(Said));
+        Assert.Equal(GameTextValue.Item(303), Assert.Single(kept.Reasons[1].Values));
+    }
+
+    private static string Said(RunReason reason)
+    {
+        return reason.In(CultureInfo.GetCultureInfo("fr")).Format.In(CultureInfo.InvariantCulture);
     }
 
     [Fact]

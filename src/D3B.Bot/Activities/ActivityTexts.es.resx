@@ -50,4 +50,73 @@
   <data name="WarningFull" xml:space="preserve">
     <value>Lleno: {0} de {1} pods. El perfil sigue sin el banco.</value>
   </data>
+  <data name="StoppedByHand" xml:space="preserve">
+    <value>Detenido por ti.</value>
+  </data>
+  <data name="StoppedOnSchedule" xml:space="preserve">
+    <value>Detenido a la hora prevista.</value>
+  </data>
+  <data name="StoppedByHost" xml:space="preserve">
+    <value>Se cerró D3B.</value>
+  </data>
+  <data name="StoppedByPlayer" xml:space="preserve">
+    <value>Detenido: tomaste el control del personaje.</value>
+  </data>
+  <data name="StoppedByDisconnected" xml:space="preserve">
+    <value>Detenido: el personaje se desconectó.</value>
+  </data>
+  <data name="StoppedByFight" xml:space="preserve">
+    <value>Detenido tras un combate, como pide el perfil.</value>
+  </data>
+  <data name="Restarted" xml:space="preserve">
+    <value>Reiniciado {0} veces solo. La última vez:</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>D3B se cerró o se cortó antes del final de la sesión.</value>
+  </data>
+  <data name="Unexpected" xml:space="preserve">
+    <value>Error inesperado: {0}</value>
+  </data>
+  <data name="DepartureFewKamas" xml:space="preserve">
+    <value>Solo {0} kamas en el personaje: no bastan para los zaaps. Saca del banco o vende algo.</value>
+  </data>
+  <data name="DepartureKamas" xml:space="preserve">
+    <value>{0} kamas para los zaaps</value>
+  </data>
+  <data name="DepartureFull" xml:space="preserve">
+    <value>Bolsas al {0} %. Vacíalas en el banco antes de salir.</value>
+  </data>
+  <data name="DepartureLoad" xml:space="preserve">
+    <value>Bolsas al {0} %</value>
+  </data>
+  <data name="DepartureLife" xml:space="preserve">
+    <value>Vida al {0} %. Cúrate o espera a que suba.</value>
+  </data>
+  <data name="DepartureStone" xml:space="preserve">
+    <value>Piedra de alma en el personaje</value>
+  </data>
+  <data name="DepartureNoStone" xml:space="preserve">
+    <value>Hay que capturar almas, pero el personaje no tiene piedra de alma. Saca una del banco o cómprala.</value>
+  </data>
+  <data name="DepartureKeys" xml:space="preserve">
+    <value>Llaves y nivel correctos para las mazmorras</value>
+  </data>
+  <data name="DepartureNoKey" xml:space="preserve">
+    <value>{0}: falta «{1}». Sácala del banco, cómprala o coge el llavero.</value>
+  </data>
+  <data name="DepartureDungeonLevel" xml:space="preserve">
+    <value>{0}: recomendada desde el nivel {1}.</value>
+  </data>
+  <data name="DepartureJobs" xml:space="preserve">
+    <value>Oficios suficientes para los recursos</value>
+  </data>
+  <data name="DepartureJobLevel" xml:space="preserve">
+    <value>{0}: hace falta {1} nivel {2}. Se dejará de lado.</value>
+  </data>
+  <data name="DepartureWay" xml:space="preserve">
+    <value>Se puede llegar a la zona desde aquí</value>
+  </data>
+  <data name="DepartureNoWay" xml:space="preserve">
+    <value>No hay camino a la zona desde aquí: quizá falte un zaap, una misión, una llave o el abono.</value>
+  </data>
 </root>

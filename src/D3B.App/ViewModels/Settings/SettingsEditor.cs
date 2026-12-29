@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.Bot.Activities;
@@ -106,6 +107,17 @@ internal sealed partial class SettingsEditor : ObservableObject
 
     /// <summary>Gets whether a rule of the activity's does not hold.</summary>
     public bool HasRuleProblems => Rules.Length > 0;
+
+    /// <summary>Gets whether the rare settings show, all at once (D676).</summary>
+    public bool ShowsMore => Sections.Any(section => section.IsAdvancedOpen);
+
+    /// <summary>Gets whether there is any rare setting to show.</summary>
+    [ObservableProperty]
+    public partial bool HasMore { get; private set; }
+
+    /// <summary>Gets what shows or hides the rare settings, with how many there are and how many differ from the model.</summary>
+    [ObservableProperty]
+    public partial string MoreText { get; private set; } = "";
 
     /// <summary>Gets what the settings lead to, as the activity reckons it from the pack, if it says (D127).</summary>
     public SettingsPreview? Preview { get; private set; }
@@ -251,6 +263,7 @@ internal sealed partial class SettingsEditor : ObservableObject
         foreach (var section in Sections)
             section.Update(this);
 
+        TellMore();
         ChangedCount = _fields.Count(field => field.IsVisible && field.IsChanged);
 
         ShowPreview();
@@ -280,6 +293,28 @@ internal sealed partial class SettingsEditor : ObservableObject
     public string Write()
     {
         return Settings.Write(Draft);
+    }
+
+    /// <summary>Shows the rare settings of every category, or hides them (D676).</summary>
+    [RelayCommand]
+    public void ToggleMore()
+    {
+        var shown = !ShowsMore;
+
+        foreach (var section in Sections)
+            section.IsAdvancedOpen = shown;
+
+        TellMore();
+    }
+
+    private void TellMore()
+    {
+        var changed = Sections.Sum(section => section.AdvancedChanged);
+        var text = ShowsMore ? Localizer["SettingsLess"] : Localizer.Format("SettingsMore", Sections.Sum(section => section.AdvancedCount));
+
+        HasMore = Sections.Any(section => section.HasAdvanced);
+        MoreText = changed > 0 ? text + " · " + Localizer.Plural("SettingsMoreChanged", changed) : text;
+        OnPropertyChanged(nameof(ShowsMore));
     }
 
     /// <summary>Says what is wrong with a setting, in the app's language.</summary>

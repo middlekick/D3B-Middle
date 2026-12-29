@@ -164,7 +164,7 @@
                             </Button.Flyout>
                         </Button>
                         <Button
-                            Classes="Primary"
+                            Classes="Outline"
                             Command="{Binding SaveCommand}"
                             Content="{l:Tr Save}"
                             IsVisible="{Binding IsOwn}">
@@ -172,6 +172,12 @@
                                 <c:KeyTip Keys="Ctrl S" Text="{l:Tr Save}" />
                             </ToolTip.Tip>
                         </Button>
+                        <Button
+                            Classes="Primary"
+                            Command="{Binding StartCommand}"
+                            Content="{Binding StartText}"
+                            IsVisible="{Binding IsOwn}"
+                            ToolTip.Tip="{l:Tr ProfileStartTip}" />
                         <Button
                             Classes="Primary"
                             Command="{Binding CopyToProjectCommand}"

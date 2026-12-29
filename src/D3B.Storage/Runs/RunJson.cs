@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace D3B.Storage.Runs;
 
-/// <summary>Writes a run's items and professions as JSON in their columns, and compares them by what they hold (D146).</summary>
+/// <summary>Writes a run's items, professions and reasons as JSON in their columns, and compares them by what they hold (D146, D673).</summary>
 internal static class RunJson
 {
     /// <summary>Gets the comparer of a run's items.</summary>
@@ -18,6 +18,12 @@ internal static class RunJson
         jobs => Write(jobs).GetHashCode(StringComparison.Ordinal),
         jobs => ReadJobs(Write(jobs)));
 
+    /// <summary>Gets the comparer of what a run said of its end.</summary>
+    public static ValueComparer<List<RunReason>> ReasonsComparer { get; } = new(
+        (left, right) => Write(left) == Write(right),
+        reasons => Write(reasons).GetHashCode(StringComparison.Ordinal),
+        reasons => ReadReasons(Write(reasons)));
+
     public static string Write(Dictionary<int, long>? items)
     {
         return JsonSerializer.Serialize(items ?? []);
@@ -28,6 +34,11 @@ internal static class RunJson
         return JsonSerializer.Serialize(jobs ?? []);
     }
 
+    public static string Write(List<RunReason>? reasons)
+    {
+        return JsonSerializer.Serialize(reasons ?? []);
+    }
+
     public static Dictionary<int, long> ReadItems(string json)
     {
         return JsonSerializer.Deserialize<Dictionary<int, long>>(json) ?? [];
@@ -36,5 +47,10 @@ internal static class RunJson
     public static List<RunJob> ReadJobs(string json)
     {
         return JsonSerializer.Deserialize<List<RunJob>>(json) ?? [];
+    }
+
+    public static List<RunReason> ReadReasons(string json)
+    {
+        return JsonSerializer.Deserialize<List<RunReason>>(json) ?? [];
     }
 }

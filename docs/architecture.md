@@ -923,17 +923,17 @@ bottom panel and the Details hidden until needed.
   glyphs from the pack, painted in the colour of the text around them by `GlyphIcon`, a neutral dot without the pack
   (D336, D343); a character's portrait is its class's head on its breed's colour, its initials without it (`Portrait`,
   `BreedColors`, D343).
-- **The activity bar and the side bar** (D513, as `next`'s shell): on the left of the window, a column of buttons (`Button.Activity`):
-  Characters, Library and World at the top, each a view of the side bar (`SideView`), the one shown a rounded pill, chosen again
-  it hides the side bar; the settings' gear at its foot, as VS Code's Manage (D531: the journal is the bottom panel's, its
-  toggle in the title bar; the statistics open from the View menu or the search, `MainViewModel.ShowStatistics`, D516). The
+- **The menu and the side bar** (D513, D675): on the left of the window, a column of named buttons (`Button.Activity`): Home,
+  Characters, My profiles, Quests, Prices, Statistics and Smithmagic, then World with the advanced mode. Characters, My profiles and
+  World are views of the side bar (`SideView`), chosen again they hide it; the others open their tab. At its foot, the advanced
+  mode and the settings. The
   side bar shows one view, its header naming it small and muted, as `next`'s (`TextBlock.PartTitle`), its tools and the button
   that hides it after: the Characters view is the Outliner's characters, the World view its routes and zones (`OutlinerViewModel.Scope`,
   `OutlinerScope`, which follows `StudioLayout.View`), its header making a route or a zone (D515), the Library view the assets'
   tree with its tools.
 - **The parts** (D321, D397, D513, `StudioLayout` in `D3B.App.ViewModels.Studio`): the side bar, the editor's tabs in the centre,
   the Details panel on the right, the bottom panel under both to the window's right edge (D547), rounded panels with a hairline edge, 5 pixels apart, none outlined (D531).
-  The studio opens on the side bar and the editor; the bottom panel and the Details start hidden. The
+  The studio opens on the editor alone (D675); the side bar, the bottom panel and the Details start hidden. The
   Details show when something is selected (a character, a route, a step, a zone) and stay as the hand left them while it stays
   selected (`MainViewModel.OnSelectionChanged`); the bottom panel when its journal, trace or a route's Sequencer is
   asked. Every edge is dragged on its own (`DockSplitter`), within bounds; a part hides by its × and shows again from the View
@@ -944,25 +944,27 @@ bottom panel and the Details hidden until needed.
   too (D542, `StudioTabsState`, `AppPreferences.Tabs`), back once the host runs and its pages are read (`MainViewModel.RestoreTabs`),
   a tab whose subject is gone left out quietly, nothing written before they came back; an older file's widths are
   kept, its side bar hidden only if it closed both the Outliner and the assets, its other parts on the new defaults.
-- **Advanced tools** (D513, `StudioLayout.AdvancedTools`), off by default, checked in the View menu, the search and the settings'
+- **Advanced tools** (D513, D675, `StudioLayout.AdvancedTools`), the menu's "Advanced mode": off by default, they show World in the
+  menu and the routes, the zones and the assets of the home page; checked too in the View menu, the search and the settings'
   Interface section: the Protocol tab of the bottom panel only with them (`BottomPanelViewModel.HasProtocol`); turned off
   while it shows, the journal takes its place.
 - **The editor's tabs** (`EditorTabs`, `EditorTab`), as `next`'s (D531): they lie on the window's frame (`Border.EditorStrip`), the one
-  shown rising with rounded top corners into the editor's island (`Border.TabHost.EditorTabHost`); the studio opens on no tab, the
-  island then showing the mark and the main keys (`Watermark`, while `EditorTabs.IsEmpty`); the home page opens from the View menu (D406, D412;
+  shown rising with rounded top corners into the editor's island (`Border.TabHost.EditorTabHost`); the studio opens on the tabs it was
+  left with, or the home page (D675), the island showing the mark and the main keys once all are closed (`Watermark`, while `EditorTabs.IsEmpty`) (D406, D412;
   `EditorTab.IsPinned` is for a tab that must not close: no ×, `CloseAll` keeps it), then those that something opens: the world (`ShowWorld`, opened once a route, a step or a zone is
   selected, from the Outliner, the assets, the search or the home page, closed like any tab), a profile, a list of steps, a
   character, the settings, a module's page; each tab opened once, its view kept while it is open, closed by its ×, its
   neighbour then shown. A tab that reads the host shows where the host stands until it runs (`HostStateView`). Route and zone
   have no tab: they are selected in the world's (D397).
-- **The home page** (D406, D514, `HomeViewModel` and `HomeView`, in `D3B.App.ViewModels.Home`; the view's context is `MainViewModel`,
-  which holds the host's state it shows): the logo, the version, a pill of where the host stands and the banners of a host
-  starting, of a build the installed app does not ship and of a host that failed; the characters' cards (`HomeCharacterViewModel`,
-  online first: the portrait with a dot of its state, what it does, a click opening its tab, a button playing or pausing it through
-  the run block, `RunBlockViewModel.Read` saying what it allows), or three steps to start while none is known; "Make" (a profile,
-  a route, a zone, disabled until the host runs); the six assets of the project changed last
-  (`HomeRecentViewModel`, the file's time, read again when `AssetLibrary.Version` moves, a click opens the asset where it is
-  edited); the shortcuts. The lists are read with the window's 250 ms refresh and replaced only when they differ. Selecting a
+- **The home page** (D406, D514, D675, `HomeViewModel` and `HomeView`, in `D3B.App.ViewModels.Home`; the view's context is
+  `MainViewModel`, which holds the host's state it shows): the logo, the version, a pill of where the host stands and the banners of
+  a host starting, of a build the installed app does not ship and of a host that failed; the characters' cards
+  (`HomeCharacterViewModel`, online first: the portrait with a dot of its state, what it does, its session's figures and problem, a
+  click opening its tab, buttons to play, pause and stop through the run block, `RunBlockViewModel.Read` saying what it allows), or
+  three steps to start while none is known; "What do you want to do?" (`HomeLauncherViewModel`: an activity, a character, a profile,
+  the check of `Departure`, one button); the last five sessions (`StatisticsViewModel.Latest`). With the advanced tools, "Make" (a
+  profile, a route, a zone, disabled until the host runs) and the six assets of the project changed last (`HomeRecentViewModel`, the
+  file's time, read again when `AssetLibrary.Version` moves, a click opens the asset where it is edited). The lists are read with the window's 250 ms refresh and replaced only when they differ. Selecting a
   character in the Outliner does not show the world; a route, a step or a zone does.
 - **The world, the studio's centre** (D395 to D397, `D3B.App.ViewModels.World`, the mockup `docs/mockups/studio-7r.html`): the
   studio seen as a game engine. `WorldSelection` holds what is selected (nothing, a character, a route and one of its steps, a
@@ -1132,10 +1134,10 @@ bottom panel and the Details hidden until needed.
   the name edited in place, the behavior it is a variant of, how many values it changes and "Tout remettre", the menu and
   save. Its form, the activity's settings (`SettingsEditor` in `D3B.App.ViewModels.Settings`), checked as they change, as an
   asset editor (D415, D418): four categories (What, Where, Bank, Care and fights: the modules' `Section` titles, one per
-  category, `SettingSectionViewModel`), each with the settings in view and a fold, "Advanced", for those the module marked
-  rare (`SettingBuilder.Advanced()`, `SettingDefinition.IsAdvanced`); the fold says "Advanced · N changed" with an amber dot
-  when N rare settings that show differ from the behavior's, opens by itself while one has a problem, and stays as the hand
-  left it when the editor is made again (`ProfileViewModel.Load`); a label and its control on a grid, labels above below 560
+  category, `SettingSectionViewModel`), each with the settings in view; one button under them all, "More settings (N)"
+  (`SettingsEditor.ToggleMore`, D676), shows those the modules marked rare (`SettingBuilder.Advanced()`,
+  `SettingDefinition.IsAdvanced`), says how many that show differ from the behavior's, and stays as the hand left it when the
+  editor is made again (`ProfileViewModel.Load`); a category's rare settings show by themselves while one has a problem; a label and its control on a grid, labels above below 560
   pixels; a value that differs from the behavior's (`SettingsEditor.Defaults`) bold, a bar in the margin and an amber arrow giving it
   back. Beside it, a column of 40% of the tab, 300 to 460 pixels (a band above the form below 640 pixels: `ProfileView`), the world's
   map (`ProfileMapViewModel`, a `WorldMapView` over `RouteServices` given by `ProfilesViewModel.WorldServices`): the project's zones
@@ -1269,7 +1271,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   nor text. Migration `Npcs`.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
   brought, the experience its character gained in its professions, its banks and the fights that cut it, and the fights its
-  character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`); the recorder looks at the bots every 5 s and
+  character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`), and why it ended (D673, `RunReason`, migration `RunReasons`); a run left without an end is ended as the database opens (`RunBook.CloseAsync`); the recorder looks at the bots every 5 s and
   writes a run as it begins, banks, once a minute while its figures change, and once over. The book reads them back after
   each write, for the app's statistics.
 - **In memory**: the books are read once the database opens, then again after each write; the app reads them every

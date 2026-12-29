@@ -7,18 +7,10 @@
     xmlns:home="clr-namespace:D3B.App.ViewModels.Home"
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+    xmlns:stats="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:vm="clr-namespace:D3B.App.ViewModels"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
-        <Style Selector="TextBlock.KeyName">
-            <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="StackPanel.Keys">
-            <Setter Property="Orientation" Value="Horizontal" />
-            <Setter Property="Spacing" Value="3" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
         <Style Selector="Button.HomeRow">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -37,6 +29,25 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+        </Style>
+        <Style Selector="Button.Choice">
+            <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Height" Value="76" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="16,0" />
+        </Style>
+        <Style Selector="Button.Choice:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverColor}" />
+        </Style>
+        <Style Selector="Button.Choice.Selected">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeColor}" />
         </Style>
         <Style Selector="Border.CharacterCard">
             <Setter Property="Padding" Value="0" />
@@ -104,7 +115,7 @@
             <StackPanel
                 HorizontalAlignment="Stretch"
                 Margin="24,32"
-                MaxWidth="760"
+                MaxWidth="960"
                 Spacing="24">
 
                 <!--  Who it is, and where the host stands.  -->
@@ -298,230 +309,402 @@
                                     <Border
                                         Classes="Card CharacterCard"
                                         Classes.Dimmed="{Binding IsDimmed}"
-                                        Width="236">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <Button
-                                                Classes="CardFace"
-                                                Command="{Binding OpenCommand}"
-                                                ToolTip.Tip="{l:Tr HomeOpenCharacter}">
-                                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
-                                                    <Panel
-                                                        Grid.RowSpan="3"
-                                                        Margin="0,0,10,0"
-                                                        VerticalAlignment="Center">
-                                                        <c:Portrait
-                                                            Color="{Binding PortraitColor}"
-                                                            Head="{Binding Head}"
-                                                            Height="36"
-                                                            Initials="{Binding Initials}"
-                                                            IsDimmed="{Binding IsDimmed}"
-                                                            Radius="10"
-                                                            Width="36" />
-                                                        <Ellipse
-                                                            Fill="{Binding StateBrush}"
-                                                            Height="10"
-                                                            HorizontalAlignment="Right"
-                                                            IsVisible="{Binding IsOnline}"
-                                                            Margin="0,0,-2,-2"
-                                                            Stroke="{DynamicResource CardBackgroundColor}"
-                                                            StrokeThickness="1.5"
-                                                            VerticalAlignment="Bottom"
-                                                            Width="10" />
-                                                    </Panel>
-                                                    <TextBlock
-                                                        Classes="Bright"
-                                                        FontSize="12.5"
-                                                        FontWeight="SemiBold"
-                                                        Grid.Column="1"
-                                                        Text="{Binding Name}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock
-                                                        Classes="Dim"
-                                                        FontSize="11"
-                                                        Grid.Column="1"
-                                                        Grid.Row="1"
-                                                        Text="{Binding Detail}"
-                                                        TextTrimming="CharacterEllipsis"
-                                                        ToolTip.Tip="{Binding Detail}" />
-                                                    <StackPanel
-                                                        Grid.Column="1"
-                                                        Grid.Row="2"
-                                                        IsVisible="{Binding IsOnline}"
-                                                        Margin="0,2,0,0"
-                                                        Orientation="Horizontal"
-                                                        Spacing="5">
-                                                        <c:Icon
-                                                            Drawing="{StaticResource Nodes.Template}"
-                                                            Height="11"
-                                                            Tint="{DynamicResource ProfileTintColor}"
-                                                            VerticalAlignment="Center"
-                                                            Width="11" />
+                                        Width="312">
+                                        <StackPanel>
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Button
+                                                    Classes="CardFace"
+                                                    Command="{Binding OpenCommand}"
+                                                    ToolTip.Tip="{l:Tr HomeOpenCharacter}">
+                                                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                                                        <Panel
+                                                            Grid.RowSpan="2"
+                                                            Margin="0,0,10,0"
+                                                            VerticalAlignment="Center">
+                                                            <c:Portrait
+                                                                Color="{Binding PortraitColor}"
+                                                                Head="{Binding Head}"
+                                                                Height="40"
+                                                                Initials="{Binding Initials}"
+                                                                IsDimmed="{Binding IsDimmed}"
+                                                                Radius="10"
+                                                                Width="40" />
+                                                            <Ellipse
+                                                                Fill="{Binding StateBrush}"
+                                                                Height="10"
+                                                                HorizontalAlignment="Right"
+                                                                IsVisible="{Binding IsOnline}"
+                                                                Margin="0,0,-2,-2"
+                                                                Stroke="{DynamicResource CardBackgroundColor}"
+                                                                StrokeThickness="1.5"
+                                                                VerticalAlignment="Bottom"
+                                                                Width="10" />
+                                                        </Panel>
+                                                        <TextBlock
+                                                            Classes="Bright"
+                                                            FontSize="14"
+                                                            FontWeight="SemiBold"
+                                                            Grid.Column="1"
+                                                            Text="{Binding Name}"
+                                                            TextTrimming="CharacterEllipsis" />
                                                         <TextBlock
                                                             Classes="Muted"
-                                                            FontSize="11"
-                                                            Text="{Binding Profile}"
-                                                            TextTrimming="CharacterEllipsis" />
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Button>
-                                            <Button
-                                                AutomationProperties.Name="{Binding PlayTip}"
-                                                Classes="Tool Run"
-                                                Command="{Binding PlayOrPauseCommand}"
-                                                Grid.Column="1"
-                                                IsEnabled="{Binding CanPlayOrPause}"
+                                                            FontSize="12"
+                                                            Grid.Column="1"
+                                                            Grid.Row="1"
+                                                            Text="{Binding Detail}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            ToolTip.Tip="{Binding Detail}" />
+                                                    </Grid>
+                                                </Button>
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    IsVisible="{Binding IsOnline}"
+                                                    Margin="4,0,8,0"
+                                                    Orientation="Horizontal"
+                                                    Spacing="2"
+                                                    VerticalAlignment="Center">
+                                                    <Button
+                                                        AutomationProperties.Name="{Binding PlayTip}"
+                                                        Classes="Tool Run"
+                                                        Command="{Binding PlayOrPauseCommand}"
+                                                        IsEnabled="{Binding CanPlayOrPause}"
+                                                        ToolTip.ShowOnDisabled="True"
+                                                        ToolTip.Tip="{Binding PlayTip}">
+                                                        <Panel>
+                                                            <c:Icon Drawing="{StaticResource Run.Run}" IsVisible="{Binding !IsPlaying}" />
+                                                            <c:Icon Drawing="{StaticResource Run.Pause}" IsVisible="{Binding IsPlaying}" />
+                                                        </Panel>
+                                                    </Button>
+                                                    <Button
+                                                        AutomationProperties.Name="{l:Tr HomeStop}"
+                                                        Classes="Tool"
+                                                        Command="{Binding StopCommand}"
+                                                        IsVisible="{Binding CanStop}"
+                                                        ToolTip.Tip="{l:Tr HomeStop}">
+                                                        <c:Icon Drawing="{StaticResource Run.Stop}" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                            <StackPanel
                                                 IsVisible="{Binding IsOnline}"
-                                                Margin="4,0,8,0"
-                                                ToolTip.ShowOnDisabled="True"
-                                                ToolTip.Tip="{Binding PlayTip}"
-                                                VerticalAlignment="Center">
-                                                <Panel>
-                                                    <c:Icon Drawing="{StaticResource Run.Run}" IsVisible="{Binding !IsPlaying}" />
-                                                    <c:Icon Drawing="{StaticResource Run.Pause}" IsVisible="{Binding IsPlaying}" />
-                                                </Panel>
-                                            </Button>
-                                        </Grid>
+                                                Margin="12,0,12,12"
+                                                Spacing="4">
+                                                <TextBlock
+                                                    Classes="Muted"
+                                                    FontSize="12"
+                                                    Text="{Binding Profile}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Classes="Bright"
+                                                    FontSize="14"
+                                                    FontWeight="SemiBold"
+                                                    IsVisible="{Binding Worth, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Text="{Binding Worth}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    IsVisible="{Binding Figures, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Text="{Binding Figures}" />
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    Foreground="{DynamicResource PausedColor}"
+                                                    IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    MaxLines="3"
+                                                    Text="{Binding Problem}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="Wrap"
+                                                    ToolTip.Tip="{Binding Problem}" />
+                                            </StackPanel>
+                                        </StackPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
 
-                    <!--  What to make: a profile, a route, a zone. The settings and the project's folder are the activity bar's and File's.  -->
+                    <!--  What do you want to do? An activity, who, which profile, what to settle, and one button (D675).  -->
                     <StackPanel Spacing="8">
-                        <TextBlock Classes="GroupTitle" Text="{l:Tr HomeMake}" />
-                        <WrapPanel ItemSpacing="8" LineSpacing="8">
-                            <Button
-                                Classes="Outline"
-                                Command="{Binding Home.NewProfileCommand}"
-                                IsEnabled="{Binding IsRunning}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <c:Icon Drawing="{StaticResource Nodes.Template}" />
-                                    <TextBlock Text="{l:Tr HomeNewProfile}" />
+                        <TextBlock Classes="GroupTitle" Text="{l:Tr HomeWhat}" />
+                        <ItemsControl ItemsSource="{Binding Home.Launcher.Activities}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid ColumnSpacing="12" Columns="3" RowSpacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="home:HomeActivityViewModel">
+                                    <Button
+                                        Classes="Choice"
+                                        Classes.Selected="{Binding IsSelected}"
+                                        Command="{Binding ChooseCommand}">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                            <c:Icon
+                                                Drawing="{Binding Icon, Converter={x:Static c:DrawingOf.Instance}}"
+                                                Height="22"
+                                                VerticalAlignment="Center"
+                                                Width="22" />
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Classes="Bright"
+                                                    FontSize="14"
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding Name}" />
+                                                <TextBlock
+                                                    Classes="Muted"
+                                                    FontSize="12"
+                                                    Text="{Binding Detail}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border
+                            Classes="Card"
+                            IsVisible="{Binding Home.Launcher.IsOpen}"
+                            Margin="0,4,0,0"
+                            Name="LaunchPanel"
+                            Padding="16">
+                            <StackPanel DataContext="{Binding Home.Launcher}" Spacing="12">
+                                <Grid ColumnDefinitions="*,1.5*,Auto,Auto" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="4">
+                                    <TextBlock Classes="Muted" FontSize="12" Text="{l:Tr HomeCharacter}" />
+                                    <TextBlock Classes="Muted" FontSize="12" Grid.Column="1" Text="{l:Tr HomeProfile}" />
+                                    <ComboBox
+                                        AutomationProperties.Name="{l:Tr HomeCharacter}"
+                                        Grid.Row="1"
+                                        HorizontalAlignment="Stretch"
+                                        ItemsSource="{Binding Characters}"
+                                        SelectedItem="{Binding Character}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:BotViewModel">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <ComboBox
+                                        AutomationProperties.Name="{l:Tr HomeProfile}"
+                                        Grid.Column="1"
+                                        Grid.Row="1"
+                                        HorizontalAlignment="Stretch"
+                                        ItemsSource="{Binding Choices}"
+                                        SelectedItem="{Binding Profile}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ActivityChoiceViewModel">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button
+                                        Classes="Outline"
+                                        Command="{Binding EditCommand}"
+                                        Content="{l:Tr HomeSettle}"
+                                        Grid.Column="2"
+                                        Grid.Row="1"
+                                        IsVisible="{Binding CanEdit}"
+                                        ToolTip.Tip="{l:Tr HomeSettleTip}" />
+                                    <Button
+                                        Classes="Outline"
+                                        Command="{Binding NewCommand}"
+                                        Content="{l:Tr HomeNew}"
+                                        Grid.Column="3"
+                                        Grid.Row="1"
+                                        ToolTip.Tip="{l:Tr HomeNewTip}" />
+                                </Grid>
+                                <StackPanel IsVisible="{Binding Notes.Count}" Spacing="6">
+                                    <TextBlock Classes="Muted" FontSize="12" Text="{l:Tr HomeBefore}" />
+                                    <ItemsControl ItemsSource="{Binding Notes}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="home:DepartureNoteViewModel">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                    <Panel VerticalAlignment="Top">
+                                                        <c:Icon Drawing="{StaticResource Status.Warning}" IsVisible="{Binding IsProblem}" />
+                                                        <c:Icon Drawing="{StaticResource Status.Success}" IsVisible="{Binding !IsProblem}" />
+                                                    </Panel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </StackPanel>
-                            </Button>
-                            <Button
-                                Classes="Outline"
-                                Command="{Binding Home.NewRouteCommand}"
-                                IsEnabled="{Binding IsRunning}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <c:Icon Drawing="{StaticResource General.Vcs}" />
-                                    <TextBlock Text="{l:Tr HomeNewRoute}" />
-                                </StackPanel>
-                            </Button>
-                            <Button
-                                Classes="Outline"
-                                Command="{Binding Home.NewZoneCommand}"
-                                IsEnabled="{Binding IsRunning}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <c:Icon Drawing="{StaticResource Actions.SelectAll}" />
-                                    <TextBlock Text="{l:Tr HomeNewZone}" />
-                                </StackPanel>
-                            </Button>
-                        </WrapPanel>
+                                <TextBlock
+                                    Foreground="{DynamicResource PausedColor}"
+                                    IsVisible="{Binding HasRefusal}"
+                                    Text="{Binding Refusal}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    Classes="Primary"
+                                    Command="{Binding StartCommand}"
+                                    Content="{Binding StartText}"
+                                    HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
-                    <Border Classes="Card" Padding="12">
-                        <StackPanel Spacing="8">
-                            <TextBlock
-                                Classes="GroupTitle"
-                                Margin="8,4,0,0"
-                                Text="{l:Tr HomeRecent}" />
-                            <TextBlock
-                                Classes="Muted"
-                                IsVisible="{Binding Home.HasNoRecents}"
-                                Margin="8,0,8,8"
-                                Text="{l:Tr HomeNoRecent}"
-                                TextWrapping="Wrap" />
-                            <ItemsControl ItemsSource="{Binding Home.Recents}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="home:HomeRecentViewModel">
-                                        <Button
-                                            Classes="Ghost HomeRow"
-                                            Command="{Binding OpenCommand}">
-                                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                                <Border
-                                                    Background="{Binding KindTint}"
-                                                    Classes="Kind Large"
-                                                    Margin="0,0,10,0"
-                                                    VerticalAlignment="Center">
-                                                    <c:Icon
-                                                        Drawing="{Binding Icon, Converter={x:Static c:DrawingOf.Instance}}"
-                                                        Height="12"
-                                                        Tint="{Binding KindBrush}"
-                                                        Width="12" />
-                                                </Border>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <!--  What the last sessions gave and why they ended (D673, D675).  -->
+                    <StackPanel Spacing="8">
+                        <DockPanel>
+                            <Button
+                                Classes="Ghost"
+                                Command="{Binding ShowStatisticsCommand}"
+                                Content="{l:Tr HomeAllSessions}"
+                                DockPanel.Dock="Right" />
+                            <TextBlock Classes="GroupTitle" Text="{l:Tr HomeLast}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Border Classes="Card" Padding="16,8">
+                            <Panel>
+                                <TextBlock
+                                    Classes="Muted"
+                                    IsVisible="{Binding !Statistics.Latest.Count}"
+                                    Margin="0,8"
+                                    Text="{l:Tr HomeNoSession}"
+                                    TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding Statistics.Latest}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="stats:StatisticsRunViewModel">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,8">
+                                                <StackPanel Spacing="2">
                                                     <TextBlock
                                                         Classes="Bright"
-                                                        FontSize="12.5"
-                                                        Text="{Binding Name}"
+                                                        FontWeight="SemiBold"
+                                                        Text="{Binding Title}"
                                                         TextTrimming="CharacterEllipsis" />
                                                     <TextBlock
-                                                        Classes="Dim"
-                                                        FontSize="11"
-                                                        Text="{Binding Kind}" />
+                                                        Classes="Muted"
+                                                        FontSize="12"
+                                                        Text="{Binding Detail}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        FontSize="12"
+                                                        IsVisible="{Binding Best, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                        Text="{Binding BestLine}"
+                                                        TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Classes="EndReason"
+                                                        Classes.Failed="{Binding IsFailed}"
+                                                        FontSize="12"
+                                                        IsVisible="{Binding HasReason}"
+                                                        Text="{Binding Reason}"
+                                                        TextWrapping="Wrap"
+                                                        ToolTip.Tip="{Binding Reasons}" />
                                                 </StackPanel>
-                                                <TextBlock
-                                                    Classes="Dim Figures"
-                                                    FontSize="11"
-                                                    Grid.Column="2"
-                                                    Margin="8,0,0,0"
-                                                    Text="{Binding When}"
-                                                    VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock
+                                                        Classes="Bright"
+                                                        HorizontalAlignment="Right"
+                                                        IsVisible="{Binding HasWorth}"
+                                                        Text="{Binding Worth}"
+                                                        ToolTip.Tip="{Binding Best}" />
+                                                    <TextBlock
+                                                        Classes="Muted"
+                                                        FontSize="12"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding Figures}" />
+                                                </StackPanel>
                                             </Grid>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Panel>
+                        </Border>
+                    </StackPanel>
 
-                    <StackPanel Spacing="8">
-                        <TextBlock Classes="GroupTitle" Text="{l:Tr HomeShortcuts}" />
-                        <WrapPanel ItemSpacing="24" LineSpacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Classes="KeyName" Text="{l:Tr HomeSearch}" />
-                                <StackPanel Classes="Keys">
-                                    <Border Classes="Key">
-                                        <TextBlock Text="Ctrl" />
-                                    </Border>
-                                    <Border Classes="Key">
-                                        <TextBlock Text="K" />
-                                    </Border>
-                                </StackPanel>
+                    <!--  What to make on the world's map and what was changed last, for the advanced mode.  -->
+                    <StackPanel IsVisible="{Binding Layout.AdvancedTools}" Spacing="24">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="GroupTitle" Text="{l:Tr HomeMake}" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="8">
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding Home.NewProfileCommand}"
+                                    IsEnabled="{Binding IsRunning}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <c:Icon Drawing="{StaticResource Nodes.Template}" />
+                                        <TextBlock Text="{l:Tr HomeNewProfile}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding Home.NewRouteCommand}"
+                                    IsEnabled="{Binding IsRunning}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <c:Icon Drawing="{StaticResource General.Vcs}" />
+                                        <TextBlock Text="{l:Tr HomeNewRoute}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding Home.NewZoneCommand}"
+                                    IsEnabled="{Binding IsRunning}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <c:Icon Drawing="{StaticResource Actions.SelectAll}" />
+                                        <TextBlock Text="{l:Tr HomeNewZone}" />
+                                    </StackPanel>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <Border Classes="Card" Padding="12">
+                            <StackPanel Spacing="8">
+                                <TextBlock
+                                    Classes="GroupTitle"
+                                    Margin="8,4,0,0"
+                                    Text="{l:Tr HomeRecent}" />
+                                <TextBlock
+                                    Classes="Muted"
+                                    IsVisible="{Binding Home.HasNoRecents}"
+                                    Margin="8,0,8,8"
+                                    Text="{l:Tr HomeNoRecent}"
+                                    TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding Home.Recents}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="home:HomeRecentViewModel">
+                                            <Button
+                                                Classes="Ghost HomeRow"
+                                                Command="{Binding OpenCommand}">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <Border
+                                                        Background="{Binding KindTint}"
+                                                        Classes="Kind Large"
+                                                        Margin="0,0,10,0"
+                                                        VerticalAlignment="Center">
+                                                        <c:Icon
+                                                            Drawing="{Binding Icon, Converter={x:Static c:DrawingOf.Instance}}"
+                                                            Height="12"
+                                                            Tint="{Binding KindBrush}"
+                                                            Width="12" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock
+                                                            Classes="Bright"
+                                                            FontSize="12.5"
+                                                            Text="{Binding Name}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Classes="Dim"
+                                                            FontSize="11"
+                                                            Text="{Binding Kind}" />
+                                                    </StackPanel>
+                                                    <TextBlock
+                                                        Classes="Dim Figures"
+                                                        FontSize="11"
+                                                        Grid.Column="2"
+                                                        Margin="8,0,0,0"
+                                                        Text="{Binding When}"
+                                                        VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Classes="KeyName" Text="{l:Tr PanelSide}" />
-                                <StackPanel Classes="Keys">
-                                    <Border Classes="Key">
-                                        <TextBlock Text="Ctrl" />
-                                    </Border>
-                                    <Border Classes="Key">
-                                        <TextBlock Text="B" />
-                                    </Border>
-                                </StackPanel>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Classes="KeyName" Text="{l:Tr PanelBottom}" />
-                                <StackPanel Classes="Keys">
-                                    <Border Classes="Key">
-                                        <TextBlock Text="Ctrl" />
-                                    </Border>
-                                    <Border Classes="Key">
-                                        <TextBlock Text="J" />
-                                    </Border>
-                                </StackPanel>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Classes="KeyName" Text="{l:Tr HomePlay}" />
-                                <StackPanel Classes="Keys">
-                                    <Border Classes="Key">
-                                        <TextBlock Text="F5" />
-                                    </Border>
-                                </StackPanel>
-                            </StackPanel>
-                        </WrapPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </StackPanel>

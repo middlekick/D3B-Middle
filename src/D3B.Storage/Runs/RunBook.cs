@@ -1,3 +1,4 @@
+using D3B.Bot.Activities;
 using Microsoft.EntityFrameworkCore;
 
 namespace D3B.Storage.Runs;
@@ -20,6 +21,28 @@ public sealed class RunBook
     public RunBook(IDbContextFactory<StorageContext> contexts)
     {
         _contexts = contexts;
+    }
+
+    /// <summary>Ends the runs D3B was closed or cut before writing the end of, when they were last seen: as the database opens, no run goes on (D673).</summary>
+    /// <param name="cancellationToken">Stops the write.</param>
+    /// <returns>A task that completes once written.</returns>
+    public async Task CloseAsync(CancellationToken cancellationToken)
+    {
+        var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+        await using (context.ConfigureAwait(false))
+        {
+            var open = await context.Runs.Where(run => run.Outcome == null).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            foreach (var run in open)
+            {
+                run.EndedAt = run.LastAt;
+                run.Outcome = ActivityOutcome.Stopped;
+                run.Reasons = [RunReason.Of(ActivityRun.CutShort), .. run.Reasons];
+            }
+
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>Reads the runs again.</summary>

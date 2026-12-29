@@ -29,13 +29,13 @@ public sealed class StudioLayoutTests
     }
 
     [Fact]
-    public void TheStudioOpensOnTheCharactersAloneBesideTheEditor()
+    public void TheStudioOpensOnTheEditorAlone()
     {
         var layout = new StudioLayout();
 
-        Assert.Equal((true, SideView.Characters), (layout.IsSideOpen, layout.View));
+        Assert.Equal((false, SideView.Characters), (layout.IsSideOpen, layout.View));
         Assert.Equal((false, false, false), (layout.IsBottomOpen, layout.IsDetailsOpen, layout.AdvancedTools));
-        Assert.Equal((true, false, false), (layout.IsCharactersShown, layout.IsLibraryShown, layout.IsWorldShown));
+        Assert.Equal((false, false, false), (layout.IsCharactersShown, layout.IsLibraryShown, layout.IsWorldShown));
     }
 
     [Fact]

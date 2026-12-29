@@ -174,6 +174,7 @@ public sealed class StudioViewsTests : IAsyncDisposable
             var window = new MainWindow { DataContext = main, Width = 1440, Height = 900 };
 
             main.Refresh();
+            main.Layout.Show(StudioPanel.Side, true);
             main.Layout.Show(StudioPanel.Bottom, true);
             main.Layout.Show(StudioPanel.Details, true);
             window.Show();
@@ -199,9 +200,9 @@ public sealed class StudioViewsTests : IAsyncDisposable
             return (before, after);
         });
 
-        // 1440 less the window's edges, the activity bar and its margins, the side bar, the Details, their gaps and the right margin; then all of it but the activity bar (D513).
-        Assert.Equal(1440 - 2 - 45 - 300 - 5 - 340 - 5 - 5, widths.before.Width, 1);
-        Assert.Equal(1440 - 2 - 45 - 5, widths.after.Width, 1);
+        // 1440 less the window's edges, the menu and its margins, the side bar, the Details, their gaps and the right margin; then all of it but the menu (D675).
+        Assert.Equal(1440 - 2 - 173 - 300 - 5 - 340 - 5 - 5, widths.before.Width, 1);
+        Assert.Equal(1440 - 2 - 173 - 5, widths.after.Width, 1);
         Assert.True(widths.after.Height > widths.before.Height + 200);
     }
 
@@ -227,7 +228,7 @@ public sealed class StudioViewsTests : IAsyncDisposable
 
             var start = Lit();
 
-            // The side bar's toggle hides it; the bottom panel's and the Details' show theirs.
+            // Each shows its part.
             foreach (var toggle in toggles)
                 toggle.Command!.Execute(toggle.CommandParameter);
 
@@ -239,10 +240,10 @@ public sealed class StudioViewsTests : IAsyncDisposable
             return (start, pressed, version);
         });
 
-        // As next's (D531): the side bar shows at start, the bottom panel and the Details do not.
-        Assert.Equal([true, false, false], start);
-        Assert.Equal([false, true, true], pressed.Item1);
-        Assert.Equal((false, true, true), (pressed.IsSideOpen, pressed.IsBottomOpen, pressed.IsDetailsOpen));
+        // The studio opens on the editor alone (D675).
+        Assert.Equal([false, false, false], start);
+        Assert.Equal([true, true, true], pressed.Item1);
+        Assert.Equal((true, true, true), (pressed.IsSideOpen, pressed.IsBottomOpen, pressed.IsDetailsOpen));
         Assert.True(version);
     }
 

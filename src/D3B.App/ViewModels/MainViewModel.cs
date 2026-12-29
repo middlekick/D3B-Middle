@@ -227,6 +227,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsQuestsShown { get; private set; }
 
+    /// <summary>Gets whether the home page is the tab shown.</summary>
+    [ObservableProperty]
+    public partial bool IsHomeShown { get; private set; }
+
     /// <summary>Gets whether the prices' tab is the one shown.</summary>
     [ObservableProperty]
     public partial bool IsPricesShown { get; private set; }
@@ -282,7 +286,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Properties = new PropertiesViewModel(
             new CharacterPropertiesViewModel(localizer, _characterAccounts, BotOf, Characters.LineOf, OpenProfile, OpenCharacter),
             new AssetPropertiesViewModel(localizer) { RouteOf = Routes.Find, ZoneOf = Zones.Find });
-        Profiles = new ProfilesViewModel(localizer, Dialogs, Toasts) { Opened = OpenProfileTab, Closed = CloseProfileTab, Sequences = Sequences, WorldServices = () => Routes.Services, EditZone = EditZoneInWorld };
+        Profiles = new ProfilesViewModel(localizer, Dialogs, Toasts) { Opened = OpenProfileTab, Closed = CloseProfileTab, Sequences = Sequences, WorldServices = () => Routes.Services, EditZone = EditZoneInWorld, Target = TargetOfAProfile };
         Assets = new AssetsViewModel(localizer, Dialogs, Toasts, Profiles, preferences?.FoldedAssets, preferences?.LibraryByFolder ?? false)
         {
             ByFolderChanged = byFolder => _preferences?.RememberLibraryByFolder(byFolder),
@@ -340,6 +344,8 @@ internal sealed partial class MainViewModel : ObservableObject
             ProfileRequested = NewProfile,
             RouteRequested = () => Routes.CreateAsync(""),
             ZoneRequested = () => Zones.CreateAsync(""),
+            Launcher = new HomeLauncherViewModel(localizer, Bots, Profiles) { QuestsRequested = ShowQuests },
+            Statistics = Statistics,
             Notice = new CapturesNoticeViewModel(localizer, Settings, preferences) { SettingsRequested = () => ShowSettings(SettingsSection.Advanced) },
         };
         Selection.Changed += OnSelectionChanged;
@@ -426,6 +432,10 @@ internal sealed partial class MainViewModel : ObservableObject
         World.Route?.Sequencer.Follow();
         RunBlock.Refresh();
         Outliner.Refresh();
+
+        if (Editor.IsShown(HomeTab))
+            Statistics.RefreshLatest(services);
+
         Home.Refresh();
         Properties.Refresh(services);
         OnlineText = _localizer.Format("CharactersOnline", RunBlock.Online.Count);
@@ -750,8 +760,18 @@ internal sealed partial class MainViewModel : ObservableObject
 
         _tabsRestored = true;
 
-        if (_preferences?.Tabs is not { } tabs)
+        if (_preferences is not { } preferences)
             return;
+
+        // The first start, and one left with no tab, open on the home page, where to begin is said (D675); what was opened while
+        // the host started stays shown.
+        if (preferences.Tabs is not { Open.Count: > 0 } tabs)
+        {
+            if (Editor.IsEmpty)
+                ShowHome();
+
+            return;
+        }
 
         foreach (var key in tabs.Open)
             Reopen(key);
@@ -891,6 +911,7 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         if (property is nameof(EditorTabs.Selected))
         {
+            IsHomeShown = Editor.IsShown(HomeTab);
             IsStatisticsShown = Editor.IsShown(StatisticsTab);
             IsQuestsShown = Editor.IsShown(QuestsTab);
             IsPricesShown = Editor.IsShown(PricesTab);
@@ -1000,6 +1021,11 @@ internal sealed partial class MainViewModel : ObservableObject
 
         foreach (var line in Characters.Offline)
             yield return Command("CommandForgetCharacter", line.Key, (line.Name, line.Initials, line.Head, line.PortraitColor), () => _characterAccounts.AskForget(line.Key));
+    }
+
+    private BotViewModel? TargetOfAProfile()
+    {
+        return RunBlock?.Chosen is { IsConnected: true } chosen ? chosen : Bots.Items.FirstOrDefault(bot => bot.IsConnected);
     }
 
     private void Drive(CharacterKey key, Action act)

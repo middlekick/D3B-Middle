@@ -93,6 +93,7 @@ public sealed class MainWindowTests : IAsyncDisposable
                 var window = new MainWindow { DataContext = main };
 
                 main.Refresh();
+                main.Layout.ShowView(SideView.Characters);
                 window.Show();
                 Dispatcher.UIThread.RunJobs();
 

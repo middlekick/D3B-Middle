@@ -32,22 +32,22 @@ public sealed class DungeonsModule : IModule
         settings.Flag(s => s.Achievements, DungeonTexts.Text("Achievements")).Help(DungeonTexts.Text("AchievementsHelp"));
 
         settings.Section(DungeonTexts.Text("SectionBank"));
-        settings.Flag(s => s.GoOnFull, DungeonTexts.Text("GoOnFull")).Help(DungeonTexts.Text("GoOnFullHelp"));
-        settings.Flag(s => s.KeepEquipment, DungeonTexts.Text("KeepEquipment")).Help(DungeonTexts.Text("KeepEquipmentHelp")).VisibleWhen(s => !s.GoOnFull);
+        settings.Flag(s => s.GoOnFull, DungeonTexts.Text("GoOnFull")).Help(DungeonTexts.Text("GoOnFullHelp")).Advanced();
+        settings.Flag(s => s.KeepEquipment, DungeonTexts.Text("KeepEquipment")).Help(DungeonTexts.Text("KeepEquipmentHelp")).VisibleWhen(s => !s.GoOnFull).Advanced();
 
         settings.Section(DungeonTexts.Text("SectionCare"));
         settings.Number(s => s.LifeShare, DungeonTexts.Text("LifeShare"), 10, 100).Percent().Help(DungeonTexts.Text("LifeShareHelp"));
         settings.Choice(s => s.ChallengeReward, FightTexts.Text("ChallengeReward"), reward => FightTexts.Text($"ChallengeReward{reward}"))
-            .Help(FightTexts.Text("ChallengeRewardHelp"));
+            .Help(FightTexts.Text("ChallengeRewardHelp")).Advanced();
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}"))
             .Help(FightTexts.Text("ChallengesHelp"));
         settings.Challenges(s => s.ChosenChallenges, FightTexts.Text("ChosenChallenges"))
             .Required()
             .Help(FightTexts.Text("ChosenChallengesHelp"))
             .VisibleWhen(s => s.Challenges is ChallengePlay.Chosen);
-        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
+        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
         settings.Flag(s => s.CaptureSouls, DungeonTexts.Text("CaptureSouls")).Help(DungeonTexts.Text("CaptureSoulsHelp"));
-        settings.Flag(s => s.Mule, DungeonTexts.Text("Mule")).Help(DungeonTexts.Text("MuleHelp"));
+        settings.Flag(s => s.Mule, DungeonTexts.Text("Mule")).Help(DungeonTexts.Text("MuleHelp")).Advanced();
         settings.Flag(s => s.UseZaaps, DungeonTexts.Text("UseZaaps")).Help(DungeonTexts.Text("UseZaapsHelp")).Advanced();
         settings.Flag(s => s.RestartAfterFailure, DungeonTexts.Text("RestartAfterFailure")).Help(DungeonTexts.Text("RestartAfterFailureHelp")).Advanced();
 

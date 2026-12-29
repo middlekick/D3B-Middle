@@ -34,8 +34,8 @@ public sealed class HuntsModule : IModule
         settings.Number(s => s.LifeShare, HuntTexts.Text("LifeShare"), 10, 100).Percent().Help(HuntTexts.Text("LifeShareHelp"));
         settings.Items(s => s.Food, FightTexts.Text("Food"))
             .OfItemTypes([.. Food.Types])
-            .Help(FightTexts.Text("FoodHelp"));
-        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
+            .Help(FightTexts.Text("FoodHelp")).Advanced();
+        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
         settings.Flag(s => s.UseZaaps, HuntTexts.Text("UseZaaps")).Advanced();
     }
 

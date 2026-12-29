@@ -108,6 +108,7 @@ public sealed class AppPreferencesTests
 
         main.Settings.UseFrenchCommand.Execute(null);
         main.Layout.ToggleCommand.Execute(StudioPanel.Bottom);
+        main.Layout.ToggleCommand.Execute(StudioPanel.Side);
 
         var again = new MainViewModel(await TestHosts.RunningAsync(store.Host), new Localizer(Localizer.English), AppPreferences.Load(path));
 

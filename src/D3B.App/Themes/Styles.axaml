@@ -458,30 +458,37 @@
     <!--  The activity bar's entries (D513): an icon of 20 on a square of 36, the one pressed a rounded pill, as next's.  -->
     <Style Selector="Button.Activity">
         <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
-        <Setter Property="Width" Value="36" />
-        <Setter Property="Height" Value="36" />
-        <Setter Property="MinHeight" Value="36" />
-        <Setter Property="MinWidth" Value="36" />
-        <Setter Property="Padding" Value="0" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="Padding" Value="10,0" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Background" Value="{DynamicResource ClearColor}" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
-        <Setter Property="Opacity" Value="0.7" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.Activity:pointerover">
         <Setter Property="Background" Value="{DynamicResource HoverColor}" />
-        <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="Button.Activity.On">
         <Setter Property="Background" Value="{DynamicResource RaisedColor}" />
-        <Setter Property="Opacity" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style Selector="Button.Activity c|Icon">
-        <Setter Property="Width" Value="20" />
-        <Setter Property="Height" Value="20" />
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+    </Style>
+
+    <!--  Why a session ended, amber only when it failed (D673).  -->
+    <Style Selector="TextBlock.EndReason">
+        <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+    </Style>
+    <Style Selector="TextBlock.EndReason.Failed">
+        <Setter Property="Foreground" Value="{DynamicResource PausedColor}" />
     </Style>
 
     <!--  A side bar's or the panel's name in its header, small and muted, as next's (D531).  -->

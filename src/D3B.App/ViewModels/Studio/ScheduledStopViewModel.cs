@@ -71,7 +71,7 @@ internal sealed partial class ScheduledStopViewModel : ObservableObject
         var fighting = now - at < LongestFight ? running.Where(bot => bot.Bot.State.IsFighting).ToList() : [];
 
         foreach (var bot in running.Except(fighting))
-            bot.StopCommand.Execute(null);
+            bot.Bot.Activity?.Stop(scheduled: true);
 
         if (fighting.Count > 0)
         {

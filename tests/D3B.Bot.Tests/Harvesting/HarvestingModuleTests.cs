@@ -55,10 +55,10 @@ public sealed class HarvestingModuleTests
         var settings = Harvest().Settings.All;
 
         Assert.Equal(
-            ["AfterFight", "AfterLostFight", "AttackLeastMonsters", "AttackMonsters", "AttackMostMonsters", "AttackOnlyWinnable", "CaptureSouls", "CurrentTierOnly", "Excluded", "Food", "FullAt", "IsolatedMaps", "LowerTiersOnTheWay", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
+            ["AfterFight", "AfterLostFight", "AiFights", "AttackLeastMonsters", "AttackMonsters", "AttackMostMonsters", "AttackOnlyWinnable", "CaptureSouls", "ChallengeReward", "Challenges", "ChosenChallenges", "CurrentTierOnly", "Deposit", "Excluded", "Food", "FullAt", "Heal", "HealBelow", "IsolatedMaps", "KeepEquipment", "LowerTiersOnTheWay", "Mule", "OpenBags", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
-            ["AiFights", "Area", "ChallengeReward", "Challenges", "ChosenChallenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "KeepEquipment", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
+            ["Area", "DepositTo", "Jobs", "Mode", "Place", "Resources", "SubAreas", "Zone"],
             [.. settings.Where(setting => !setting.IsAdvanced).Select(setting => setting.Key).Order()]);
     }
 

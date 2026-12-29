@@ -317,6 +317,17 @@
                                                         FontSize="11"
                                                         Text="{Binding Detail}"
                                                         TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock FontSize="11" Text="{Binding Figures}" />
+                                                    <TextBlock
+                                                        Classes="EndReason"
+                                                        Classes.Failed="{Binding IsFailed}"
+                                                        FontSize="11"
+                                                        IsVisible="{Binding HasReason}"
+                                                        MaxLines="2"
+                                                        Text="{Binding Reason}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        TextWrapping="Wrap"
+                                                        ToolTip.Tip="{Binding Reasons}" />
                                                     <WrapPanel
                                                         Background="Transparent"
                                                         IsVisible="{Binding HasWorth}"

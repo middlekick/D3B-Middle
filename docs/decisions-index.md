@@ -1364,3 +1364,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D670](decisions/d670-smithmagic.md#d670-the-client-holds-what-smithmagic-is-reckoned-with-all-but-the-odds) The client holds what smithmagic is reckoned with, all but the odds (2026-12-30)
 - [D671](decisions/d670-smithmagic.md#d671-a-tab-says-which-runes-to-put-for-good-lines-or-for-the-job) A tab says which runes to put, for good lines or for the job (2026-12-30)
 - [D672](decisions/d670-smithmagic.md#d672-putting-the-runes-waits-for-a-capture-of-the-workshop) Putting the runes waits for a capture of the workshop (2026-12-30)
+
+## The light redesign, the check and the reasons (D673 to D676)
+
+- [D673](decisions/d673-light-redesign.md#d673-why-a-run-ended-is-kept-not-only-shouted) Why a run ended is kept, not only shouted (2026-12-30)
+- [D674](decisions/d673-light-redesign.md#d674-the-character-is-looked-at-before-it-leaves) The character is looked at before it leaves (2026-12-30)
+- [D675](decisions/d673-light-redesign.md#d675-the-home-page-is-where-an-activity-starts-and-the-menu-says-its-names) The home page is where an activity starts, and the menu says its names (2026-12-30)
+- [D676](decisions/d673-light-redesign.md#d676-a-form-opens-on-what-matters-and-starts-from-its-page) A form opens on what matters, and starts from its page (2026-12-30)

@@ -136,6 +136,7 @@ public sealed class StorageContext : DbContext
             run.HasKey(record => record.Id);
             run.Property(record => record.Items).HasConversion(items => RunJson.Write(items), json => RunJson.ReadItems(json), RunJson.ItemsComparer);
             run.Property(record => record.Jobs).HasConversion(jobs => RunJson.Write(jobs), json => RunJson.ReadJobs(json), RunJson.JobsComparer);
+            run.Property(record => record.Reasons).HasConversion(reasons => RunJson.Write(reasons), json => RunJson.ReadReasons(json), RunJson.ReasonsComparer).HasDefaultValueSql("'[]'");
         });
 
         modelBuilder.Entity<KeptVariable>(variable =>

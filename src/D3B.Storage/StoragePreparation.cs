@@ -97,6 +97,7 @@ internal sealed class StoragePreparation : IHostPreparation
             await _clues.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _quests.LoadAsync(cancellationToken).ConfigureAwait(false);
 
+            await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
             StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);
 

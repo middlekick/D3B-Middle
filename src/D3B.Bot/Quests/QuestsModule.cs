@@ -86,25 +86,25 @@ public sealed class QuestsModule : IModule
         settings.Quests(s => s.Quests, QuestTexts.Text("Quests")).Help(QuestTexts.Text("QuestsHelp")).VisibleWhen(s => s.Mode is not QuestMode.Almanax);
         settings.Rule(s => s.Mode is not QuestMode.Chosen || s.Categories.Count + s.Quests.Count > 0, QuestTexts.Text("RuleSomething"));
         settings.Flag(s => s.StartNew, QuestTexts.Text("StartNew")).Help(QuestTexts.Text("StartNewHelp"));
-        settings.Flag(s => s.TakeTogether, QuestTexts.Text("TakeTogether")).Help(QuestTexts.Text("TakeTogetherHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, StartNew: true });
-        settings.Flag(s => s.StartUnled, QuestTexts.Text("StartUnled")).Help(QuestTexts.Text("StartUnledHelp")).VisibleWhen(s => s is { Mode: QuestMode.Chosen, StartNew: true });
-        settings.Flag(s => s.UseGuide, QuestTexts.Text("UseGuide")).Help(QuestTexts.Text("UseGuideHelp")).VisibleWhen(s => s.Mode is QuestMode.Chosen);
-        settings.Choice(s => s.WhenBlocked, QuestTexts.Text("WhenBlocked"), then => QuestTexts.Text($"WhenBlocked{then}")).Help(QuestTexts.Text("WhenBlockedHelp")).VisibleWhen(s => s.Mode is not QuestMode.Almanax);
-        settings.Number(s => s.MostBlocked, QuestTexts.Text("MostBlocked"), 0, 20).Help(QuestTexts.Text("MostBlockedHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, WhenBlocked: QuestBlocking.Next });
+        settings.Flag(s => s.TakeTogether, QuestTexts.Text("TakeTogether")).Help(QuestTexts.Text("TakeTogetherHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, StartNew: true }).Advanced();
+        settings.Flag(s => s.StartUnled, QuestTexts.Text("StartUnled")).Help(QuestTexts.Text("StartUnledHelp")).VisibleWhen(s => s is { Mode: QuestMode.Chosen, StartNew: true }).Advanced();
+        settings.Flag(s => s.UseGuide, QuestTexts.Text("UseGuide")).Help(QuestTexts.Text("UseGuideHelp")).VisibleWhen(s => s.Mode is QuestMode.Chosen).Advanced();
+        settings.Choice(s => s.WhenBlocked, QuestTexts.Text("WhenBlocked"), then => QuestTexts.Text($"WhenBlocked{then}")).Help(QuestTexts.Text("WhenBlockedHelp")).VisibleWhen(s => s.Mode is not QuestMode.Almanax).Advanced();
+        settings.Number(s => s.MostBlocked, QuestTexts.Text("MostBlocked"), 0, 20).Help(QuestTexts.Text("MostBlockedHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, WhenBlocked: QuestBlocking.Next }).Advanced();
         settings.Number(s => s.MostLevel, QuestTexts.Text("MostLevel"), 1, 200);
-        settings.Number(s => s.LevelsAbove, QuestTexts.Text("LevelsAbove"), 0, 200).Help(QuestTexts.Text("LevelsAboveHelp"));
-        settings.Flag(s => s.UseBank, QuestTexts.Text("UseBank")).Help(QuestTexts.Text("UseBankHelp"));
+        settings.Number(s => s.LevelsAbove, QuestTexts.Text("LevelsAbove"), 0, 200).Help(QuestTexts.Text("LevelsAboveHelp")).Advanced();
+        settings.Flag(s => s.UseBank, QuestTexts.Text("UseBank")).Help(QuestTexts.Text("UseBankHelp")).Advanced();
 
         settings.Section(QuestTexts.Text("SectionFights"));
-        settings.Number(s => s.HuntMinutes, QuestTexts.Text("HuntMinutes"), 5, 600).Help(QuestTexts.Text("HuntMinutesHelp"));
+        settings.Number(s => s.HuntMinutes, QuestTexts.Text("HuntMinutes"), 5, 600).Help(QuestTexts.Text("HuntMinutesHelp")).Advanced();
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}")).Help(FightTexts.Text("ChallengesHelp"));
         settings.Challenges(s => s.ChosenChallenges, FightTexts.Text("ChosenChallenges"))
             .Required()
             .Help(FightTexts.Text("ChosenChallengesHelp"))
             .VisibleWhen(s => s.Challenges is ChallengePlay.Chosen);
-        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
-        settings.Flag(s => s.Heal, FightTexts.Text("Heal"));
-        settings.Number(s => s.HealBelow, FightTexts.Text("HealBelow"), 1, 99).Percent().VisibleWhen(s => s.Heal);
+        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
+        settings.Flag(s => s.Heal, FightTexts.Text("Heal")).Advanced();
+        settings.Number(s => s.HealBelow, FightTexts.Text("HealBelow"), 1, 99).Percent().VisibleWhen(s => s.Heal).Advanced();
         settings.Items(s => s.Food, FightTexts.Text("Food")).Help(FightTexts.Text("FoodHelp")).VisibleWhen(s => s.Heal).Advanced();
         settings.Flag(s => s.UseZaaps, QuestTexts.Text("UseZaaps")).Advanced();
 

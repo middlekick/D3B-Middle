@@ -6,13 +6,14 @@ using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Characters;
+using D3B.App.ViewModels.Statistics;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.Studio.Assets;
 
 namespace D3B.App.ViewModels.Home;
 
-/// <summary>The home page, the studio's first tab: the characters' cards, what makes a profile, a route or a zone, and the project's assets changed last (D406, D514).</summary>
+/// <summary>The home page, the studio's first tab: the characters' cards, what starts an activity, the last sessions, and for the advanced tools what makes a route or a zone and the assets changed last (D406, D514, D675).</summary>
 /// <remarks>
 /// <para>
 /// The world is not the first thing the studio shows: it appears once a route or a zone is selected (D406). What a person
@@ -42,6 +43,12 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets the project's assets changed last, the newest first.</summary>
     public ObservableCollection<HomeRecentViewModel> Recents { get; } = [];
+
+    /// <summary>Gets what starts an activity: "What do you want to do?" (D675).</summary>
+    public required HomeLauncherViewModel Launcher { get; init; }
+
+    /// <summary>Gets the statistics, whose last sessions the page shows (D675).</summary>
+    public required StatisticsViewModel Statistics { get; init; }
 
     /// <summary>Gets the notice that the game sessions are recorded, or <see langword="null"/> when there is none to give.</summary>
     public CapturesNoticeViewModel? Notice { get; init; }
@@ -90,6 +97,7 @@ internal sealed partial class HomeViewModel : ObservableObject
     public void Refresh()
     {
         Notice?.Refresh();
+        Launcher.Refresh();
         RefreshCharacters();
         RefreshRecents();
     }
@@ -122,6 +130,8 @@ internal sealed partial class HomeViewModel : ObservableObject
         foreach (var bot in _characters.Online)
         {
             var (state, canPlay, tip) = RunBlockViewModel.Read(bot, _localizer);
+            var last = Statistics.LastOf.GetValueOrDefault(bot.Bot.Key);
+            var running = bot.IsActivityRunning;
 
             wanted.Add(new HomeCharacterViewModel(_characters, bot.Bot.Key)
             {
@@ -131,7 +141,11 @@ internal sealed partial class HomeViewModel : ObservableObject
                 PlayTip = state is RunState.Playing ? _localizer["RunPause"] : tip,
                 Name = bot.Name,
                 Initials = bot.Initials,
-                Detail = bot.Step.Length > 0 ? bot.Step : bot.CardActivity,
+                Detail = running && bot.ActivityDoing.Length > 0 ? bot.ActivityDoing : bot.Step.Length > 0 ? bot.Step : bot.CardActivity,
+                CanStop = running,
+                Figures = running && last is { IsLive: true } ? last.Figures : "",
+                Worth = running && last is { IsLive: true } ? last.Worth : "",
+                Problem = bot.Error is { Length: > 0 } error ? error : bot.ActivityProblem.Length > 0 ? bot.ActivityProblem : running || last is not { IsFailed: true } ? "" : last.Reason,
                 Head = bot.Head,
                 PortraitColor = bot.PortraitColor,
                 StateBrush = OutlinerViewModel.StateOf(bot.PlayState),
@@ -151,7 +165,7 @@ internal sealed partial class HomeViewModel : ObservableObject
             });
         }
 
-        var signature = string.Join('\n', wanted.Select(row => string.Join('|', row.Key, row.Name, row.Detail, row.Head is not null, row.IsDimmed, (row.StateBrush as ISolidColorBrush)?.Color, row.Profile, row.IsPlaying, row.CanPlay, row.PlayTip)));
+        var signature = string.Join('\n', wanted.Select(row => string.Join('|', row.Key, row.Name, row.Detail, row.Head is not null, row.IsDimmed, (row.StateBrush as ISolidColorBrush)?.Color, row.Profile, row.IsPlaying, row.CanPlay, row.PlayTip, row.CanStop, row.Figures, row.Worth, row.Problem)));
 
         if (signature == _charactersSignature)
             return;

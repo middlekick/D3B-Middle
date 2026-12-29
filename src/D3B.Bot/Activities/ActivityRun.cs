@@ -61,6 +61,9 @@ public sealed class ActivityRun
     private bool _unloaded;
     private bool _stillFull;
     private bool _gaveUp;
+    private bool _scheduled;
+    private GameText? _reason;
+    private IReadOnlyList<GameText> _reasons = [];
     private int _fightsSeen;
     private readonly List<DateTimeOffset> _restartTimes = [];
 
@@ -111,6 +114,12 @@ public sealed class ActivityRun
     /// <remarks>Read once the run is over: the run writes it before it completes.</remarks>
     public bool GaveUp => IsOver && _gaveUp;
 
+    /// <summary>Gets what the statistics say of a run D3B closed before writing its end (D673).</summary>
+    public static GameText CutShort { get; } = GameText.Of(ActivityTexts.Text("Cut"));
+
+    /// <summary>Gets why the activity is over, then its restarts and what caused the last, for the statistics to keep; none for one simply done, or not over (D673).</summary>
+    public IReadOnlyList<GameText> Reasons => IsOver ? _reasons : [];
+
     /// <summary>Gets a task that completes once the activity is over, with how it ended.</summary>
     public Task<ActivityOutcome> Completion => _completion.Task;
 
@@ -124,6 +133,30 @@ public sealed class ActivityRun
         Title = title;
         StartedWith = bot.State;
         _startedAt = bot.Time.GetUtcNow();
+    }
+
+    /// <summary>Says why an activity failed: as it says it itself, else as its error does.</summary>
+    /// <param name="failure">The error.</param>
+    /// <returns>What to say, if anything.</returns>
+    internal static GameText? SayOf(Exception? failure)
+    {
+        return failure is ActivityException { Reason: { } reason } ? reason
+            : failure is { Message.Length: > 0 } ? GameText.Of(ActivityTexts.Text("Unexpected"), GameTextValue.Of(failure.Message))
+            : null;
+    }
+
+    private IEnumerable<GameText> ReasonsOf(ActivityRestart? restart)
+    {
+        if (_reason is { } reason)
+            yield return reason;
+
+        if (restart is null)
+            yield break;
+
+        yield return GameText.Of(ActivityTexts.Text("Restarted"), GameTextValue.Number(Restarts));
+
+        if (SayOf(restart.Cause) is { } cause)
+            yield return cause;
     }
 
     private static ActivityException NotUnloaded()
@@ -145,8 +178,11 @@ public sealed class ActivityRun
     }
 
     /// <summary>Stops the activity: the step in progress is cancelled, and no other starts.</summary>
-    public void Stop()
+    /// <param name="scheduled">Whether the stop the player planned asks it, rather than the player now.</param>
+    public void Stop(bool scheduled = false)
     {
+        Volatile.Write(ref _scheduled, scheduled);
+
         // Cancelled off the caller's thread: the step's code runs where its token's callbacks run.
         _ = _stop.CancelAsync();
     }
@@ -188,6 +224,15 @@ public sealed class ActivityRun
         _bot.Journal.Add(new ActivityStartedEntry(_bot.Time.GetUtcNow(), Activity.Name));
 
         var outcome = await LoopAsync().ConfigureAwait(false);
+
+        _reason = outcome switch
+        {
+            ActivityOutcome.Failed when _stillFull => GameText.Of(ActivityTexts.Text("NotUnloaded")),
+            ActivityOutcome.Failed => SayOf(Failure),
+            ActivityOutcome.Stopped => _reason ?? GameText.Of(ActivityTexts.Text(!_stop.IsCancellationRequested ? "StoppedByHost" : Volatile.Read(ref _scheduled) ? "StoppedOnSchedule" : "StoppedByHand")),
+            _ => null,
+        };
+        _reasons = [.. ReasonsOf(LastRestart)];
 
         BotLog.ActivityOver(_bot.Log, _bot.Key.CharacterId, Activity.Name, Steps, outcome);
         _bot.Journal.Add(new ActivityOverEntry(_bot.Time.GetUtcNow(), Activity.Name, Steps, outcome, Failure?.Message, _stillFull, _gaveUp));
@@ -368,7 +413,11 @@ public sealed class ActivityRun
             }
 
             if (response is InterruptionResponse.Stop)
+            {
+                _reason = note ?? GameText.Of(ActivityTexts.Text("StoppedBy" + cut));
+
                 return ActivityOutcome.Stopped;
+            }
 
             if (response is InterruptionResponse.Pause)
                 _bot.PauseAfterStep();

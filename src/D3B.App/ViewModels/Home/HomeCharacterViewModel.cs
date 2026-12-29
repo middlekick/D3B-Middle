@@ -49,6 +49,18 @@ internal sealed partial class HomeCharacterViewModel
     /// <summary>Gets what its button does, or why it cannot.</summary>
     public string PlayTip { get; init; } = "";
 
+    /// <summary>Gets whether it runs an activity, which its other button stops.</summary>
+    public bool CanStop { get; init; }
+
+    /// <summary>Gets how long its session has lasted and its fights, empty while it runs none (D675).</summary>
+    public string Figures { get; init; } = "";
+
+    /// <summary>Gets what its session brought in kamas, and by hour, empty when nothing says (D675).</summary>
+    public string Worth { get; init; } = "";
+
+    /// <summary>Gets why it stopped, did not start or began its activity anew, empty when all goes well (D675).</summary>
+    public string Problem { get; init; } = "";
+
     /// <summary>Gets whether its button does something: it plays, or play is allowed.</summary>
     public bool CanPlayOrPause => IsPlaying || CanPlay;
 
@@ -70,6 +82,16 @@ internal sealed partial class HomeCharacterViewModel
 
         run.Drive(Key);
         run.PlayOrPause();
+    }
+
+    [RelayCommand]
+    private void Stop()
+    {
+        if (_characters.RunBlock is not { } run)
+            return;
+
+        run.Drive(Key);
+        run.Stop();
     }
 
     [RelayCommand]

@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using D3B.Bot.Localization;
 
 namespace D3B.App.ViewModels.Settings;
@@ -23,9 +22,16 @@ internal sealed partial class SettingSectionViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasTitle))]
     public partial string? Title { get; private set; }
 
-    /// <summary>Gets whether any of its settings shows.</summary>
+    /// <summary>Gets whether any of its settings in view shows.</summary>
     [ObservableProperty]
-    public partial bool IsVisible { get; private set; } = true;
+    [NotifyPropertyChangedFor(nameof(IsVisible))]
+    public partial bool HasInView { get; private set; } = true;
+
+    /// <summary>Gets whether the category shows: a setting in view does, or the rare ones are asked for (D676).</summary>
+    public bool IsVisible => HasInView || ShowsAdvanced;
+
+    /// <summary>Gets how many of its rare settings may show.</summary>
+    public int AdvancedCount { get; private set; }
 
     /// <summary>Gets whether one of its settings differs from the behavior's, which the sections' bar marks (D330).</summary>
     [ObservableProperty]
@@ -33,30 +39,22 @@ internal sealed partial class SettingSectionViewModel : ObservableObject
 
     /// <summary>Gets whether a rare setting shows at all, so that the category has a fold.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAdvanced))]
+    [NotifyPropertyChangedFor(nameof(ShowsAdvanced), nameof(IsVisible))]
     public partial bool HasAdvanced { get; private set; }
 
     /// <summary>Gets how many rare settings that show differ from the behavior's, which the fold says and its dot marks.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasAdvancedChanges))]
     public partial int AdvancedChanged { get; private set; }
-
-    /// <summary>Gets what the fold says: "Advanced", and how many of its settings differ from the behavior's.</summary>
-    [ObservableProperty]
-    public partial string AdvancedText { get; private set; } = "";
 
     /// <summary>Gets or sets whether the hand opened the fold.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAdvanced))]
+    [NotifyPropertyChangedFor(nameof(ShowsAdvanced), nameof(IsVisible))]
     public partial bool IsAdvancedOpen { get; set; }
 
     /// <summary>Gets whether a rare setting has a problem, which opens the fold by itself so that none is hidden.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAdvanced))]
+    [NotifyPropertyChangedFor(nameof(ShowsAdvanced), nameof(IsVisible))]
     public partial bool HasAdvancedProblem { get; private set; }
-
-    /// <summary>Gets whether a rare setting differs from the behavior's.</summary>
-    public bool HasAdvancedChanges => AdvancedChanged > 0;
 
     /// <summary>Gets whether the rare settings show: the fold is open, or one of them has a problem.</summary>
     public bool ShowsAdvanced => HasAdvanced && (IsAdvancedOpen || HasAdvancedProblem);
@@ -75,7 +73,6 @@ internal sealed partial class SettingSectionViewModel : ObservableObject
         InView = [.. fields.Where(field => !field.Definition.IsAdvanced)];
         Advanced = [.. fields.Where(field => field.Definition.IsAdvanced)];
         Title = title?.In(editor.Localizer.Culture);
-        AdvancedText = editor.Localizer["ProfileAdvanced"];
     }
 
     /// <summary>Shows the section as its settings show.</summary>
@@ -83,21 +80,15 @@ internal sealed partial class SettingSectionViewModel : ObservableObject
     public void Update(SettingsEditor editor)
     {
         Title = _title?.In(editor.Localizer.Culture);
-        IsVisible = Fields.Any(field => field.IsVisible);
+        HasInView = InView.Any(field => field.IsVisible);
         HasChanges = Fields.Any(field => field.IsVisible && field.IsChanged);
 
         // A rare setting that does not show is not counted, as the editor's own count leaves it out.
         var shown = Advanced.Where(field => field.IsVisible).ToList();
 
+        AdvancedCount = shown.Count;
         HasAdvanced = shown.Count > 0;
         AdvancedChanged = shown.Count(field => field.IsChanged);
         HasAdvancedProblem = shown.Any(field => field.HasProblem || field.HasInputProblem);
-        AdvancedText = AdvancedChanged > 0 ? editor.Localizer.Plural("ProfileAdvancedChanged", AdvancedChanged) : editor.Localizer["ProfileAdvanced"];
-    }
-
-    [RelayCommand]
-    private void ToggleAdvanced()
-    {
-        IsAdvancedOpen = !IsAdvancedOpen;
     }
 }

@@ -383,14 +383,11 @@
   <data name="SettingNotWithin" xml:space="preserve">
     <value>Hors de « {0} »</value>
   </data>
-  <data name="ProfileAdvanced" xml:space="preserve">
-    <value>Avancé</value>
+  <data name="SettingsMoreChangedOne" xml:space="preserve">
+    <value>{0:N0} modifié</value>
   </data>
-  <data name="ProfileAdvancedChangedOne" xml:space="preserve">
-    <value>Avancé · {0:N0} changé</value>
-  </data>
-  <data name="ProfileAdvancedChangedOther" xml:space="preserve">
-    <value>Avancé · {0:N0} changés</value>
+  <data name="SettingsMoreChangedOther" xml:space="preserve">
+    <value>{0:N0} modifiés</value>
   </data>
   <data name="ProfileMapHintZone" xml:space="preserve">
     <value>Cliquez sur une zone pour la choisir.</value>
@@ -4378,5 +4375,113 @@
   </data>
   <data name="SmithmagicRune" xml:space="preserve">
     <value>+{0} {1} · poids {2}</value>
+  </data>
+  <data name="HomeWhat" xml:space="preserve">
+    <value>Que veux-tu faire ?</value>
+  </data>
+  <data name="HomeFight" xml:space="preserve">
+    <value>Farmer</value>
+  </data>
+  <data name="HomeFightDetail" xml:space="preserve">
+    <value>Combattre dans une zone, ou des monstres au choix</value>
+  </data>
+  <data name="HomeHarvest" xml:space="preserve">
+    <value>Récolter</value>
+  </data>
+  <data name="HomeHarvestDetail" xml:space="preserve">
+    <value>Monter un métier ou remplir la banque</value>
+  </data>
+  <data name="HomeDungeons" xml:space="preserve">
+    <value>Donjons</value>
+  </data>
+  <data name="HomeDungeonsDetail" xml:space="preserve">
+    <value>Un seul en boucle, ou une liste</value>
+  </data>
+  <data name="HomeQuests" xml:space="preserve">
+    <value>Quêtes et succès</value>
+  </data>
+  <data name="HomeQuestsDetail" xml:space="preserve">
+    <value>Quêtes, avis, succès, Almanax</value>
+  </data>
+  <data name="HomeHunts" xml:space="preserve">
+    <value>Chasses au trésor</value>
+  </data>
+  <data name="HomeHuntsDetail" xml:space="preserve">
+    <value>Une chasse après l'autre</value>
+  </data>
+  <data name="HomeSell" xml:space="preserve">
+    <value>Vendre</value>
+  </data>
+  <data name="HomeSellDetail" xml:space="preserve">
+    <value>Vider les sacs dans les hôtels de vente</value>
+  </data>
+  <data name="HomeCharacter" xml:space="preserve">
+    <value>Personnage</value>
+  </data>
+  <data name="HomeProfile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="HomeNew" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="HomeNewTip" xml:space="preserve">
+    <value>Créer un autre profil pour cette activité</value>
+  </data>
+  <data name="HomeSettle" xml:space="preserve">
+    <value>Réglages</value>
+  </data>
+  <data name="HomeSettleTip" xml:space="preserve">
+    <value>Changer ce que fait ce profil</value>
+  </data>
+  <data name="HomeBefore" xml:space="preserve">
+    <value>Avant de partir</value>
+  </data>
+  <data name="HomeStart" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="HomeStartOn" xml:space="preserve">
+    <value>Lancer sur {0}</value>
+  </data>
+  <data name="HomeNobody" xml:space="preserve">
+    <value>Aucun personnage connecté. Lance Dofus avec D3B ouvert.</value>
+  </data>
+  <data name="HomeBusy" xml:space="preserve">
+    <value>{0} est déjà occupé : {1}. Arrête-le d'abord.</value>
+  </data>
+  <data name="HomeNoProfile" xml:space="preserve">
+    <value>Pas encore de profil pour ça : « Nouveau » en crée un.</value>
+  </data>
+  <data name="HomeStop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="HomeLast" xml:space="preserve">
+    <value>Dernières sessions</value>
+  </data>
+  <data name="HomeAllSessions" xml:space="preserve">
+    <value>Tout voir</value>
+  </data>
+  <data name="HomeNoSession" xml:space="preserve">
+    <value>Rien pour l'instant. Chaque session sera résumée ici.</value>
+  </data>
+  <data name="StatisticsRunFights" xml:space="preserve">
+    <value>{0:N0} combats gagnés sur {1:N0}</value>
+  </data>
+  <data name="NavigationProfiles" xml:space="preserve">
+    <value>Mes profils</value>
+  </data>
+  <data name="NavigationAdvanced" xml:space="preserve">
+    <value>Mode avancé</value>
+  </data>
+  <data name="NavigationAdvancedTip" xml:space="preserve">
+    <value>Afficher la carte du monde, les routes et les outils techniques</value>
+  </data>
+  <data name="SettingsMore" xml:space="preserve">
+    <value>Plus de réglages ({0:N0})</value>
+  </data>
+  <data name="SettingsLess" xml:space="preserve">
+    <value>Moins de réglages</value>
+  </data>
+  <data name="ProfileStartTip" xml:space="preserve">
+    <value>Enregistrer ce profil et le lancer sur ce personnage</value>
   </data>
 </root>

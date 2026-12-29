@@ -70,6 +70,11 @@ public sealed class HomeViewTests : IAsyncDisposable
             Drawings.Draw(window, "home-fr");
             localizer.Use(Localizer.English);
             main.Refresh();
+            main.Layout.ToggleAdvancedTools();
+            Dispatcher.UIThread.RunJobs();
+
+            var advanced = Texts(home);
+
             main.Layout.ShowView(SideView.World);
             main.Outliner.Select(main.Outliner.Rows.Single(row => row.Key == "route:north"));
             Dispatcher.UIThread.RunJobs();
@@ -78,18 +83,21 @@ public sealed class HomeViewTests : IAsyncDisposable
 
             window.Close();
 
-            return (english, french, worldAtStart, shown);
+            return (english, french, advanced, worldAtStart, shown);
         });
 
         Assert.Contains("D3B Studio", result.english);
-        Assert.Contains("Make", result.english);
-        Assert.Contains("New route", result.english);
+        Assert.Contains("What do you want to do?", result.english);
         Assert.Contains("Aerafa", result.english);
-        Assert.Contains("North", result.english);
+
+        // The routes, the zones and what was changed last are the advanced mode's (D675).
+        Assert.DoesNotContain("New route", result.english);
+        Assert.Contains("Make", result.advanced);
+        Assert.Contains("New route", result.advanced);
+        Assert.Contains("North", result.advanced);
         Assert.DoesNotContain(result.english, text => text.StartsWith('[') && text.EndsWith(']'));
-        Assert.Contains("Créer", result.french);
-        Assert.Contains("Nouvelle route", result.french);
-        Assert.Contains("Récents", result.french);
+        Assert.Contains("Que veux-tu faire ?", result.french);
+        Assert.Contains("Dernières sessions", result.french);
         Assert.DoesNotContain(result.french, text => text.StartsWith('[') && text.EndsWith(']'));
         Assert.False(result.worldAtStart);
         Assert.Equal((true, false), result.shown);

@@ -42,42 +42,51 @@ public sealed class SettingsCategoriesTests
         Assert.False(what.HasAdvanced);
         Assert.Equal(["Place", "Area", "SubAreas"], Keys(where.InView));
         Assert.Equal(["IsolatedMaps", "SafeJourneys", "UseZaaps", "ZaapSaving"], Keys(where.Advanced));
-        Assert.Equal(["DepositTo", "Deposit", "KeepEquipment"], Keys(bank.InView));
-        Assert.Equal(["OwnBanking"], Keys(bank.Advanced));
-        Assert.Contains("AiFights", Keys(care.InView));
+        Assert.Equal(["DepositTo"], Keys(bank.InView));
+        Assert.Equal(["OwnBanking", "Deposit", "KeepEquipment"], Keys(bank.Advanced));
+
+        // Care and fights are settled once: the category shows with the rare settings alone (D676).
+        Assert.Empty(Keys(care.InView));
+        Assert.False(care.IsVisible);
+        Assert.Contains("AiFights", Keys(care.Advanced));
         Assert.Contains("AfterFight", Keys(care.Advanced));
+        editor.ToggleMore();
+        Assert.True(care.IsVisible);
         Assert.All(editor.Sections, section => Assert.Equal(section.Fields.Count, section.InView.Count + section.Advanced.Count));
     }
 
     [Fact]
-    public void AnAdvancedSettingThatDiffersFromTheModelIsCountedOnTheFoldAndItsCategoryIsMarked()
+    public void ARareSettingThatDiffersFromTheModelIsCountedOnTheButtonAndItsCategoryIsMarked()
     {
         var model = new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash] };
         var draft = new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash] };
         var editor = Edit(draft, model);
         var where = editor.Sections[1];
 
-        Assert.Equal((0, "Advanced", false), (where.AdvancedChanged, where.AdvancedText, where.HasChanges));
+        Assert.Equal((0, false), (where.AdvancedChanged, where.HasChanges));
+        Assert.DoesNotContain("changed", editor.MoreText, StringComparison.Ordinal);
         Assert.False(where.IsAdvancedOpen);
 
         ((NumberFieldViewModel)editor.FieldOf("ZaapSaving")!).Value = 12;
 
-        Assert.Equal((1, "Advanced · 1 changed", true), (where.AdvancedChanged, where.AdvancedText, where.HasChanges));
+        Assert.Equal((1, true), (where.AdvancedChanged, where.HasChanges));
+        Assert.EndsWith(") · 1 changed", editor.MoreText, StringComparison.Ordinal);
         Assert.Equal(1, editor.ChangedCount);
         Assert.False(where.IsAdvancedOpen);
 
         ((FlagFieldViewModel)editor.FieldOf("IsolatedMaps")!).Value = true;
 
-        Assert.Equal("Advanced · 2 changed", where.AdvancedText);
+        Assert.EndsWith(") · 2 changed", editor.MoreText, StringComparison.Ordinal);
 
         ((NumberFieldViewModel)editor.FieldOf("ZaapSaving")!).Value = model.ZaapSaving;
         ((FlagFieldViewModel)editor.FieldOf("IsolatedMaps")!).Value = false;
 
-        Assert.Equal((0, "Advanced", false), (where.AdvancedChanged, where.AdvancedText, where.HasChanges));
+        Assert.Equal((0, false), (where.AdvancedChanged, where.HasChanges));
+        Assert.DoesNotContain("changed", editor.MoreText, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void TheFoldIsNamedInFrenchAndCountsOnlyTheAdvancedSettingsThatShow()
+    public void TheButtonIsNamedInFrenchAndCountsOnlyTheRareSettingsThatShow()
     {
         var model = new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash], OwnBanking = true, FullAt = 80 };
         var draft = new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash], OwnBanking = true, FullAt = 60 };
@@ -85,13 +94,14 @@ public sealed class SettingsCategoriesTests
         var bank = editor.Sections[2];
 
         Assert.Equal("Banque", bank.Title);
-        Assert.Equal("Avancé · 1 changé", bank.AdvancedText);
+        Assert.EndsWith(") · 1 modifié", editor.MoreText, StringComparison.Ordinal);
+        Assert.StartsWith("Plus de réglages (", editor.MoreText, StringComparison.Ordinal);
 
         ((FlagFieldViewModel)editor.FieldOf("OwnBanking")!).Value = false;
 
         // The share of pods hides with the rule it belongs to and is no longer counted; the rule itself now differs from the model.
-        Assert.Equal(["OwnBanking"], Keys(bank.Advanced));
-        Assert.Equal("Avancé · 1 changé", bank.AdvancedText);
+        Assert.Equal(["OwnBanking", "Deposit", "KeepEquipment"], Keys(bank.Advanced));
+        Assert.EndsWith(") · 1 modifié", editor.MoreText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -124,11 +134,12 @@ public sealed class SettingsCategoriesTests
 
         Assert.False(where.ShowsAdvanced);
 
-        where.ToggleAdvancedCommand.Execute(null);
+        editor.ToggleMoreCommand.Execute(null);
 
         Assert.True(where.ShowsAdvanced);
+        Assert.Equal("Fewer settings", editor.MoreText);
 
-        where.ToggleAdvancedCommand.Execute(null);
+        editor.ToggleMoreCommand.Execute(null);
 
         Assert.False(where.ShowsAdvanced);
 

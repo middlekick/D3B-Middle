@@ -38,6 +38,9 @@ public sealed class RunRecord
     /// <summary>Gets or sets how the run ended, once it is over.</summary>
     public ActivityOutcome? Outcome { get; set; }
 
+    /// <summary>Gets or sets why the run ended, then what it warned of last, such as the quests it left aside (D673).</summary>
+    public List<RunReason> Reasons { get; set; } = [];
+
     /// <summary>Gets or sets the items the run brought, by item.</summary>
     public Dictionary<int, long> Items { get; set; } = [];
 

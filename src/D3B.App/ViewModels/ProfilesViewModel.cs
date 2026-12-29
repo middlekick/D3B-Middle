@@ -86,6 +86,9 @@ internal sealed partial class ProfilesViewModel : ObservableObject
     /// <summary>Gets or sets what opens a zone in the world's Zone tool, as the map beside a profile offers.</summary>
     public Action<string>? EditZone { get; set; }
 
+    /// <summary>Gets or sets the character a profile open starts on: the one chosen while it is connected, else the first connected (D676).</summary>
+    public Func<BotViewModel?> Target { get; set; } = () => null;
+
     /// <summary>Gets or sets the lists of steps, which a profile plays and its page opens (D386).</summary>
     public SequencesViewModel? Sequences { get; set; }
 
@@ -148,11 +151,14 @@ internal sealed partial class ProfilesViewModel : ObservableObject
             Sync(relabel);
     }
 
-    /// <summary>Reads the world again for the maps beside the profiles open: they show once the host runs, and follow the project's zones.</summary>
+    /// <summary>Reads the character the profiles open would start on, and the world again for the maps beside them: they show once the host runs, and follow the project's zones.</summary>
     public void RefreshMaps()
     {
         foreach (var item in _open)
+        {
             item.Map.Refresh();
+            item.RefreshTarget();
+        }
     }
 
     /// <summary>Gets the behaviors of the project a profile may play besides the activities: the lists of steps, and what the canvas will make (D386).</summary>

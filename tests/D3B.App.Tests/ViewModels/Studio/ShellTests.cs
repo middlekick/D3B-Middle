@@ -128,7 +128,7 @@ public sealed class ShellTests
         Run("Show or hide the advanced tools");
         Run("Show the statistics");
 
-        Assert.Equal((false, true, true), (main.Layout.IsSideOpen, main.Layout.IsDetailsOpen, main.Layout.AdvancedTools));
+        Assert.Equal((true, true, true), (main.Layout.IsSideOpen, main.Layout.IsDetailsOpen, main.Layout.AdvancedTools));
         Assert.True(main.IsStatisticsShown);
     }
 

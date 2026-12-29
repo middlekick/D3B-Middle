@@ -603,7 +603,7 @@ public sealed class ProfilesViewModelTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task ACategorysAdvancedFoldStaysOpenWhenAValueIsGivenBackAndTheEditorIsMadeAgain()
+    public async Task TheRareSettingsStayShownWhenAValueIsGivenBackAndTheEditorIsMadeAgain()
     {
         await _store.OpenedAsync();
         await _store.Assets.SaveProfileAsync("Lumberjack", TestStore.HarvestId, TestStore.Settings(new TestSettings { Job = TestReferences.Lumberjack, Walks = 42, Greeting = "Hi" }), TestContext.Current.CancellationToken);
@@ -618,14 +618,14 @@ public sealed class ProfilesViewModelTests : IAsyncDisposable
 
         var how = item.Editor!.Sections[2];
 
-        Assert.Equal(("Advanced · 1 changed", false), (how.AdvancedText, how.ShowsAdvanced));
+        Assert.Equal(("More settings (1) · 1 changed", false), (item.Editor.MoreText, how.ShowsAdvanced));
 
-        how.ToggleAdvancedCommand.Execute(null);
+        item.Editor.ToggleMoreCommand.Execute(null);
         Field<NumberFieldViewModel>(item, "Walks").ResetCommand.Execute(null);
 
-        // The editor was made again from the value given back: its sections are new, the fold the hand opened is kept.
+        // The editor was made again from the value given back: its sections are new, what the hand showed is kept.
         Assert.NotSame(how, item.Editor.Sections[2]);
         Assert.True(item.Editor.Sections[2].ShowsAdvanced);
-        Assert.False(item.Editor.Sections[0].IsAdvancedOpen);
+        Assert.Equal("Fewer settings · 1 changed", item.Editor.MoreText);
     }
 }

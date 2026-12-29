@@ -1,4 +1,5 @@
 using D3B.Bot.Activities;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,9 @@ namespace D3B.Storage.Runs;
 internal sealed class RunRecorder : BackgroundService
 {
     private static readonly TimeSpan _period = TimeSpan.FromSeconds(5);
+    // What a run warned of last, kept to this many: a tour may leave hundreds of quests aside.
+    private const int MostWarnings = 8;
+
     private static readonly TimeSpan _writeEvery = TimeSpan.FromMinutes(1);
 
     private readonly IDbContextFactory<StorageContext> _contexts;
@@ -53,6 +57,12 @@ internal sealed class RunRecorder : BackgroundService
         record.LastAt = run.EndedAt ?? now;
         record.EndedAt = run.EndedAt;
         record.Outcome = run.IsOver ? run.Completion.Result : null;
+
+        // A behavior's step gone, its report goes with it: what it warned of last is kept from the looks before.
+        if (run.Activity.Report is { } report)
+            tracked.Warnings = report.Warnings;
+
+        record.Reasons = [.. run.Reasons.Concat(tracked.Warnings.Take(MostWarnings)).Select(RunReason.Of)];
         record.Items = statistics?.Items.ToDictionary() ?? [];
         record.Banks = statistics?.Banks ?? 0;
         record.Protectors = statistics?.Fights.GetValueOrDefault(FightKind.Protector) ?? 0;
@@ -196,6 +206,8 @@ internal sealed class RunRecorder : BackgroundService
         public Dictionary<int, (int Level, long Experience)> Baseline { get; } = [];
 
         public Dictionary<int, int> Seen { get; } = [];
+
+        public IReadOnlyList<GameText> Warnings { get; set; } = [];
 
         public string? Signature { get; set; }
 

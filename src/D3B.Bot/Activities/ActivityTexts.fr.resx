@@ -50,4 +50,73 @@
   <data name="WarningFull" xml:space="preserve">
     <value>Plein : {0} pods sur {1}. Le profil continue sans banque.</value>
   </data>
+  <data name="StoppedByHand" xml:space="preserve">
+    <value>Arrêté par toi.</value>
+  </data>
+  <data name="StoppedOnSchedule" xml:space="preserve">
+    <value>Arrêté à l'heure prévue.</value>
+  </data>
+  <data name="StoppedByHost" xml:space="preserve">
+    <value>D3B a été fermé.</value>
+  </data>
+  <data name="StoppedByPlayer" xml:space="preserve">
+    <value>Arrêté : tu as repris la main sur le perso.</value>
+  </data>
+  <data name="StoppedByDisconnected" xml:space="preserve">
+    <value>Arrêté : le perso a été déconnecté.</value>
+  </data>
+  <data name="StoppedByFight" xml:space="preserve">
+    <value>Arrêté après un combat, comme le profil le demande.</value>
+  </data>
+  <data name="Restarted" xml:space="preserve">
+    <value>Relancé {0} fois tout seul. La dernière fois :</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>D3B a été fermé ou coupé avant la fin de la session.</value>
+  </data>
+  <data name="Unexpected" xml:space="preserve">
+    <value>Erreur imprévue : {0}</value>
+  </data>
+  <data name="DepartureFewKamas" xml:space="preserve">
+    <value>Seulement {0} kamas sur le perso : pas assez pour les zaaps. Prends-en à la banque ou vends quelque chose.</value>
+  </data>
+  <data name="DepartureKamas" xml:space="preserve">
+    <value>{0} kamas pour les zaaps</value>
+  </data>
+  <data name="DepartureFull" xml:space="preserve">
+    <value>Sacs remplis à {0} %. Vide-les à la banque avant de partir.</value>
+  </data>
+  <data name="DepartureLoad" xml:space="preserve">
+    <value>Sacs remplis à {0} %</value>
+  </data>
+  <data name="DepartureLife" xml:space="preserve">
+    <value>Vie à {0} %. Soigne-toi ou attends qu'elle remonte.</value>
+  </data>
+  <data name="DepartureStone" xml:space="preserve">
+    <value>Pierre d'âme sur le perso</value>
+  </data>
+  <data name="DepartureNoStone" xml:space="preserve">
+    <value>Capture d'âmes demandée, mais aucune pierre d'âme sur le perso. Prends-en une à la banque ou achète-la.</value>
+  </data>
+  <data name="DepartureKeys" xml:space="preserve">
+    <value>Clefs et niveau bons pour les donjons</value>
+  </data>
+  <data name="DepartureNoKey" xml:space="preserve">
+    <value>{0} : il manque « {1} ». Prends-la à la banque, achète-la, ou prends le trousseau de clefs.</value>
+  </data>
+  <data name="DepartureDungeonLevel" xml:space="preserve">
+    <value>{0} : conseillé à partir du niveau {1}.</value>
+  </data>
+  <data name="DepartureJobs" xml:space="preserve">
+    <value>Métiers assez hauts pour les ressources</value>
+  </data>
+  <data name="DepartureJobLevel" xml:space="preserve">
+    <value>{0} : il faut {1} niveau {2}. Elle sera laissée de côté.</value>
+  </data>
+  <data name="DepartureWay" xml:space="preserve">
+    <value>Zone accessible depuis ta position</value>
+  </data>
+  <data name="DepartureNoWay" xml:space="preserve">
+    <value>Aucun chemin vers la zone depuis ta position : il manque peut-être un zaap, une quête, une clef ou l'abonnement.</value>
+  </data>
 </root>

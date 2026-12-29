@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Characters;
+using D3B.App.ViewModels.Home;
 using D3B.Bot.Activities;
 using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
@@ -54,6 +55,7 @@ internal sealed partial class BotViewModel : ObservableObject
     private readonly Action<CharacterKey>? _showJournal;
     private readonly Action<CharacterKey>? _showMap;
     private readonly Toasts? _toasts;
+    private Task<IReadOnlyList<DepartureNoteViewModel>>? _departure;
     private readonly Action<BotViewModel>? _choose;
     private readonly GameTextFormatter _says;
     private readonly GameIcons? _icons;
@@ -580,6 +582,58 @@ internal sealed partial class BotViewModel : ObservableObject
         Refresh();
     }
 
+    /// <summary>Plays a profile or an activity with its defaults, chosen on a page, and keeps it chosen (D675).</summary>
+    /// <param name="choice">What to play, one of <see cref="Activities"/>.</param>
+    public void Start(ActivityChoiceViewModel choice)
+    {
+        if (IsActivityRunning)
+            return;
+
+        // The player's hand, or a pause after a fight, may have been left: the activity would start, then wait.
+        if (IsPaused)
+            Bot.Resume();
+
+        SelectedActivity = choice;
+        Start();
+    }
+
+    /// <summary>Plays a profile of the project just saved (D676).</summary>
+    /// <param name="profileId">The profile's id.</param>
+    public void Start(string profileId)
+    {
+        RefreshChoices();
+
+        if (Activities.FirstOrDefault(choice => choice.Profile?.Id == profileId) is { } saved)
+            Start(saved);
+    }
+
+    /// <summary>Looks at the character before a profile starts, on the caller's thread (D674).</summary>
+    /// <param name="choice">What is about to play.</param>
+    /// <returns>What to say, the problems first.</returns>
+    public IReadOnlyList<DepartureNoteViewModel> CheckDeparture(ActivityChoiceViewModel choice)
+    {
+        if (choice.Definition is not { } definition)
+            return [];
+
+        var settings = choice.Profile is { } profile && _assets?.Find<BehaviorAsset>(profile.Behavior) is { } behavior
+            ? definition.Settings.Read(ProfileForms.SettingsOf(behavior, profile.Values)).Settings
+            : definition.Settings.CreateDefault();
+
+        return [.. Departure.Check(Bot, definition, settings, _services).Select(note => new DepartureNoteViewModel(_says.Say(note.Text), note.IsProblem))];
+    }
+
+    // The check of a start is made off the UI's thread, and said at the refresh that finds it done.
+    private void SayDeparture()
+    {
+        if (_departure is not { IsCompleted: true } over)
+            return;
+
+        _departure = null;
+
+        if (over.IsCompletedSuccessfully && over.Result.Where(note => note.IsProblem).Select(note => note.Text).ToList() is { Count: > 0 } problems)
+            _toasts?.Show(new Toast(Name + "\n" + string.Join("\n", problems), Tone.Warning));
+    }
+
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start()
     {
@@ -615,6 +669,7 @@ internal sealed partial class BotViewModel : ObservableObject
         {
             _startedRun = run;
             _startedChoice = choice;
+            _departure = Task.Run(() => CheckDeparture(choice));
         }
     }
 
@@ -634,6 +689,7 @@ internal sealed partial class BotViewModel : ObservableObject
         {
             _startedRun = Bot.StartActivity(definition.Create(_services, settings));
             _startedChoice = choice;
+            _departure = Task.Run(() => CheckDeparture(choice));
             Error = null;
         }
         catch (Exception exception)
@@ -817,6 +873,8 @@ internal sealed partial class BotViewModel : ObservableObject
 
     private void Announce(CharacterState state)
     {
+        SayDeparture();
+
         var run = Bot.Activity;
         var running = run is { IsOver: false };
 

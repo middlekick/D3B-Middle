@@ -8,6 +8,7 @@ using D3B.App.Controls.WorldMaps;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Settings;
+using D3B.App.ViewModels.Studio;
 using D3B.App.Views;
 using D3B.Bot.Activities;
 using D3B.Bot.Harvesting;
@@ -96,6 +97,7 @@ public sealed class ProfileMapViewTests : IAsyncDisposable
             main.Routes.Use(TestRouteWorld.Services(assets));
             window.Show();
             main.Refresh();
+            main.Layout.Show(StudioPanel.Side, true);
             main.OpenProfile(main.Profiles.Items.Single(profile => profile.Name == "In a zone").Id);
             main.Refresh();
             Dispatcher.UIThread.RunJobs();

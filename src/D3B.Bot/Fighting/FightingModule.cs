@@ -80,17 +80,17 @@ public sealed class FightingModule : IModule
 
         // Going on full (D578) leaves the rest of the banking out.
         settings.Section(FightTexts.Text("SectionBank"));
-        settings.Flag(s => s.GoOnFull, FightTexts.Text("GoOnFull")).Help(FightTexts.Text("GoOnFullHelp"));
+        settings.Flag(s => s.GoOnFull, FightTexts.Text("GoOnFull")).Help(FightTexts.Text("GoOnFullHelp")).Advanced();
         settings.Flag(s => s.OwnBanking, FightTexts.Text("OwnBanking")).Help(FightTexts.Text("OwnBankingHelp")).Advanced().VisibleWhen(s => !s.GoOnFull);
         settings.Number(s => s.FullAt, FightTexts.Text("FullAt"), 50, 100).Percent().Advanced().VisibleWhen(s => s.OwnBanking && !s.GoOnFull);
-        settings.Choice(s => s.Deposit, FightTexts.Text("Deposit"), deposit => FightTexts.Text($"Deposit{deposit}")).VisibleWhen(s => !s.GoOnFull);
-        settings.Flag(s => s.KeepEquipment, FightTexts.Text("KeepEquipment")).Help(FightTexts.Text("KeepEquipmentHelp")).VisibleWhen(s => !s.GoOnFull);
+        settings.Choice(s => s.Deposit, FightTexts.Text("Deposit"), deposit => FightTexts.Text($"Deposit{deposit}")).VisibleWhen(s => !s.GoOnFull).Advanced();
+        settings.Flag(s => s.KeepEquipment, FightTexts.Text("KeepEquipment")).Help(FightTexts.Text("KeepEquipmentHelp")).VisibleWhen(s => !s.GoOnFull).Advanced();
 
         settings.Section(FightTexts.Text("SectionCare"));
-        settings.Flag(s => s.Heal, FightTexts.Text("Heal"));
+        settings.Flag(s => s.Heal, FightTexts.Text("Heal")).Advanced();
         settings.Number(s => s.HealBelow, FightTexts.Text("HealBelow"), 10, 95)
             .Percent()
-            .VisibleWhen(s => s.Heal);
+            .VisibleWhen(s => s.Heal).Advanced();
         settings.Items(s => s.Food, FightTexts.Text("Food"))
             .Ordered()
             .OfItemTypes([.. Food.Types])
@@ -99,24 +99,24 @@ public sealed class FightingModule : IModule
             .VisibleWhen(s => s.Heal);
 
         settings.Flag(s => s.FarmAnomalyFragments, FightTexts.Text("FarmAnomalyFragments"))
-            .Help(FightTexts.Text("FarmAnomalyFragmentsHelp"));
+            .Help(FightTexts.Text("FarmAnomalyFragmentsHelp")).Advanced();
 
-        settings.Flag(s => s.CaptureMounts, FightTexts.Text("CaptureMounts")).Help(FightTexts.Text("CaptureMountsHelp"));
-        settings.Flag(s => s.CaptureDragodindes, FightTexts.Text("CaptureDragodindes")).VisibleWhen(s => s.CaptureMounts);
-        settings.Flag(s => s.CaptureMuldos, FightTexts.Text("CaptureMuldos")).VisibleWhen(s => s.CaptureMounts);
-        settings.Flag(s => s.CaptureVolkornes, FightTexts.Text("CaptureVolkornes")).VisibleWhen(s => s.CaptureMounts);
-        settings.Flag(s => s.CaptureSouls, FightTexts.Text("CaptureSouls")).Help(FightTexts.Text("CaptureSoulsHelp"));
+        settings.Flag(s => s.CaptureMounts, FightTexts.Text("CaptureMounts")).Help(FightTexts.Text("CaptureMountsHelp")).Advanced();
+        settings.Flag(s => s.CaptureDragodindes, FightTexts.Text("CaptureDragodindes")).VisibleWhen(s => s.CaptureMounts).Advanced();
+        settings.Flag(s => s.CaptureMuldos, FightTexts.Text("CaptureMuldos")).VisibleWhen(s => s.CaptureMounts).Advanced();
+        settings.Flag(s => s.CaptureVolkornes, FightTexts.Text("CaptureVolkornes")).VisibleWhen(s => s.CaptureMounts).Advanced();
+        settings.Flag(s => s.CaptureSouls, FightTexts.Text("CaptureSouls")).Help(FightTexts.Text("CaptureSoulsHelp")).Advanced();
 
         settings.Choice(s => s.ChallengeReward, FightTexts.Text("ChallengeReward"), reward => FightTexts.Text($"ChallengeReward{reward}"))
-            .Help(FightTexts.Text("ChallengeRewardHelp"));
+            .Help(FightTexts.Text("ChallengeRewardHelp")).Advanced();
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}"))
             .Help(FightTexts.Text("ChallengesHelp"));
         settings.Challenges(s => s.ChosenChallenges, FightTexts.Text("ChosenChallenges"))
             .Required()
             .Help(FightTexts.Text("ChosenChallengesHelp"))
             .VisibleWhen(s => s.Challenges is ChallengePlay.Chosen);
-        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp"));
-        settings.Flag(s => s.Mule, FightTexts.Text("Mule")).Help(FightTexts.Text("MuleHelp"));
+        settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
+        settings.Flag(s => s.Mule, FightTexts.Text("Mule")).Help(FightTexts.Text("MuleHelp")).Advanced();
         settings.Choice(s => s.AfterLostFight, FightTexts.Text("AfterLostFight"), after => FightTexts.Text($"AfterLostFight{after}"))
             .Help(FightTexts.Text("AfterLostFightHelp"))
             .Advanced();

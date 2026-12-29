@@ -123,17 +123,17 @@ public sealed class HarvestingModule : IModule
             .Advanced()
             .VisibleWhen(s => s.OwnBanking && s.DepositTo is not HarvestDepositPlace.GoOnFull);
         settings.Choice(s => s.Deposit, HarvestTexts.Text("Deposit"), deposit => HarvestTexts.Text(deposit is HarvestDeposit.Harvest ? "DepositHarvest" : "DepositAll"))
-            .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull);
+            .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull).Advanced();
         settings.Flag(s => s.KeepEquipment, HarvestTexts.Text("KeepEquipment"))
             .Help(HarvestTexts.Text("KeepEquipmentHelp"))
-            .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull);
+            .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull).Advanced();
 
         settings.Section(HarvestTexts.Text("SectionCare"));
-        settings.Flag(s => s.OpenBags, HarvestTexts.Text("OpenBags")).Help(HarvestTexts.Text("OpenBagsHelp"));
-        settings.Flag(s => s.Heal, HarvestTexts.Text("Heal"));
+        settings.Flag(s => s.OpenBags, HarvestTexts.Text("OpenBags")).Help(HarvestTexts.Text("OpenBagsHelp")).Advanced();
+        settings.Flag(s => s.Heal, HarvestTexts.Text("Heal")).Advanced();
         settings.Number(s => s.HealBelow, HarvestTexts.Text("HealBelow"), 10, 95)
             .Percent()
-            .VisibleWhen(s => s.Heal);
+            .VisibleWhen(s => s.Heal).Advanced();
         settings.Items(s => s.Food, HarvestTexts.Text("Food"))
             .Ordered()
             .OfItemTypes([.. Food.Types])
@@ -141,18 +141,18 @@ public sealed class HarvestingModule : IModule
             .Advanced()
             .VisibleWhen(s => s.Heal);
 
-        settings.Flag(s => s.AiFights, HarvestTexts.Text("AiFights")).Help(HarvestTexts.Text("AiFightsHelp"));
+        settings.Flag(s => s.AiFights, HarvestTexts.Text("AiFights")).Help(HarvestTexts.Text("AiFightsHelp")).Advanced();
         settings.Choice(s => s.ChallengeReward, HarvestTexts.Text("ChallengeReward"), reward => HarvestTexts.Text($"ChallengeReward{reward}"))
             .Help(HarvestTexts.Text("ChallengeRewardHelp"))
-            .VisibleWhen(s => s.AiFights);
+            .VisibleWhen(s => s.AiFights).Advanced();
         settings.Choice(s => s.Challenges, HarvestTexts.Text("Challenges"), play => HarvestTexts.Text($"Challenges{play}"))
             .Help(HarvestTexts.Text("ChallengesHelp"))
-            .VisibleWhen(s => s.AiFights);
+            .VisibleWhen(s => s.AiFights).Advanced();
         settings.Challenges(s => s.ChosenChallenges, HarvestTexts.Text("ChosenChallenges"))
             .Required()
             .Help(HarvestTexts.Text("ChosenChallengesHelp"))
-            .VisibleWhen(s => s.AiFights && s.Challenges is ChallengePlay.Chosen);
-        settings.Flag(s => s.Mule, HarvestTexts.Text("Mule")).Help(HarvestTexts.Text("MuleHelp")).VisibleWhen(s => s.AiFights);
+            .VisibleWhen(s => s.AiFights && s.Challenges is ChallengePlay.Chosen).Advanced();
+        settings.Flag(s => s.Mule, HarvestTexts.Text("Mule")).Help(HarvestTexts.Text("MuleHelp")).VisibleWhen(s => s.AiFights).Advanced();
 
         // The groups attacked on the way (D604): the AI's fights alone, so shown only while it plays them.
         settings.Monsters(s => s.AttackMonsters, HarvestTexts.Text("AttackMonsters"))

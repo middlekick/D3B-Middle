@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using D3B.Bot.Characters;
 
 namespace D3B.App.ViewModels.Statistics;
 
@@ -20,6 +21,24 @@ internal sealed record StatisticsRunViewModel(string Title, string Character, st
 {
     /// <summary>Gets what the run's second line says: the character and when.</summary>
     public string Detail => Character + " · " + Span;
+
+    /// <summary>Gets the character, by its account and id.</summary>
+    public CharacterKey Key { get; init; }
+
+    /// <summary>Gets how long it lasted and the fights won and lost, such as "2 h 05 · 214 of 215 fights won".</summary>
+    public string Figures { get; init; } = "";
+
+    /// <summary>Gets why it ended, or an empty text for one simply done or going on (D673).</summary>
+    public string Reason { get; init; } = "";
+
+    /// <summary>Gets everything it said of its end, a line each: its restarts, what it left aside.</summary>
+    public string Reasons { get; init; } = "";
+
+    /// <summary>Gets the items that brought the most, on one line.</summary>
+    public string BestLine => Best.Replace("\n", " · ", StringComparison.Ordinal);
+
+    /// <summary>Gets whether anything says why it ended.</summary>
+    public bool HasReason => Reason.Length > 0;
 
     /// <summary>Gets whether the session is worth something known.</summary>
     public bool HasWorth => Worth.Length > 0;

@@ -8,6 +8,7 @@ using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Characters;
 using D3B.App.ViewModels.Settings;
+using D3B.App.ViewModels.Studio;
 using D3B.App.Views;
 using D3B.Bot.Activities;
 using D3B.Bot.Harvesting;
@@ -123,7 +124,7 @@ public sealed class HarvestViewsTests : IAsyncDisposable
             main.OpenProfile(main.Profiles.Items.Single(profile => profile.Name == "Ash and chestnut").Id);
             Dispatcher.UIThread.RunJobs();
 
-            // The rare settings are folded, the fold says how many differ from the model; the rest of the test reads them all.
+            // The rare settings are hidden, their button says how many differ from the model; the rest of the test reads them all.
             var folded = Texts(window);
 
             ProfileFolds.Open(main);
@@ -162,9 +163,10 @@ public sealed class HarvestViewsTests : IAsyncDisposable
         });
 
         Assert.DoesNotContain("Own banking rules", folded);
-        Assert.Contains(folded, text => text.StartsWith("Advanced · ", StringComparison.Ordinal) && text.EndsWith(" changed", StringComparison.Ordinal));
+        Assert.Contains(folded, text => text.StartsWith("More settings (", StringComparison.Ordinal) && text.EndsWith(" changed", StringComparison.Ordinal));
         Assert.Contains("What", folded);
-        Assert.Contains("Care and fights", folded);
+        Assert.DoesNotContain("Care and fights", folded);
+        Assert.Contains("Care and fights", english);
 
         // Each tile's resource, and its profession beside the level.
         Assert.Equal(4, icons);
@@ -356,6 +358,7 @@ public sealed class HarvestViewsTests : IAsyncDisposable
             var french = new List<string>();
 
             main.Refresh();
+            main.Layout.Show(StudioPanel.Side, true);
             window.Show();
             Dispatcher.UIThread.RunJobs();
             english.AddRange(Texts(window));
