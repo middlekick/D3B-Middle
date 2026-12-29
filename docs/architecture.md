@@ -606,7 +606,11 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`QuestProgress`), `FinishedQuests` and `NpcDialog.Marks` hold what the server says. Its report counts the quests done and warns of
   each set aside. `QuestGates` (D648) judges at one moment which quests the character may start: a `QuestGate` holds its `QuestAccess`,
   the quests to do first, what closes it and the start that fits, from `Criterion.Evaluate` and `Criterion.Unmet`; the tab says it under
-  each name. What an NPC asks for and the bags lack is hunted where `DropPlanner` ranks it (D649).
+  each name. What an NPC asks for and the bags lack is hunted where `DropPlanner` ranks it (D649). One quest is finished before the next
+  (D662): `QuestActivity.Agenda` says where it is, `QuestBlock` what stopped each quest set aside. `QuestGuide` finds and keeps a
+  quest's `GuidePage`, its `GuideStop`s the places of a step the pack does not place, and a `DungeonActivity` plays a boss's dungeon
+  (D663). `QuestBook` holds the lessons (`QuestLesson`, D664) and the notices (`WantedNotice`, D665) that `QuestLearner` takes from every
+  session.
 - **The treasure hunts** (D658 to D661), in `D3B.Bot.TreasureHunts`, registered by `HuntsModule` after the quests': `HuntActivity`,
   "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps
   straight ahead of a flag, `ClueDrawings` over the pack's `MapDrawings` which of them show a clue, `ClueBook` where one was found
@@ -617,7 +621,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
 - **The quests' tab** (D647), in `D3B.App.ViewModels.Quests`: `QuestsViewModel`, a tab of the editor, lists the pack's two achievement
   catalogs and its quests (`QuestTab`), a `QuestRowViewModel` each, filed under `QuestGroupViewModel` zones and `QuestBandViewModel`
   levels. The rows are built once a language; their standing is read again when the bot's state holds other sets. The ticked ones
-  are played by `BotViewModel.Play`, from a `ProfileAsset` never written, or open a new profile.
+  are played by `BotViewModel.Play`, from a `ProfileAsset` never written, or open a new profile. `QuestRunViewModel` reads the agenda of
+  the activity a profile plays (`BotActivity.Played`), with a `QuestBlockViewModel` per quest stuck; a `QuestCourseViewModel` ticks a category
+  (D666).
 - **The maps' graphics** (D138), in `D3B.Bot.Interactives`: `GraphicSkills`, one per host, holds what the server said the
   elements of each graphic offer, every skill seen, none for an element that offers none; `GraphicLearner`, an observer of
   the game connections registered by the bots module, teaches it from every map's information any bot receives, by the
@@ -1243,6 +1249,8 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   (element, skill, resource), none for a map that holds none, written when they change, not at each harvest, and read back
   before the host starts as offering their skills (table `Sightings`, migration `RegrowthFloorAndSightings`).
 - **The clues' places** (`ClueRecorder`, D660): `ClueBook`, a row per clue and map (table `Clues`, migration `Clues`).
+- **The quests' lessons and notices** (`QuestRecorder`, D664, D665): `QuestBook`, a row per objective (table `QuestLessons`) and per quest
+  (table `WantedNotices`, migration `QuestLessons`).
 - **The average prices** (`PriceRecorder`, D654): `PriceBook` by day, each item's price as JSON, the last 30 days kept.
 - **The banks last read** (`BankRecorder`, D623): `BankLedger` by account, how many of each item its bank held as JSON and when a
   bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for

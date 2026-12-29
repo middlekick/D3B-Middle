@@ -81,7 +81,7 @@
     <value>Misiones una a una</value>
   </data>
   <data name="QuestsHelp" xml:space="preserve">
-    <value>Junto a cada una: automática, el bot lo hace todo; parcial, va adonde lleva la misión y prueba lo que hay; manual, te la deja a ti.</value>
+    <value>Junto a cada una: automática, el bot lo hace todo; parcial, busca el lugar de una etapa, si hace falta en la guía; manual, necesita tu ayuda. Para los avisos de búsqueda: solo los marcados, todos si no hay ninguno.</value>
   </data>
   <data name="RuleSomething" xml:space="preserve">
     <value>Elige al menos una categoría o una misión.</value>
@@ -91,12 +91,6 @@
   </data>
   <data name="StartNewHelp" xml:space="preserve">
     <value>Desmarcado, solo continúa las misiones que el personaje ya tiene.</value>
-  </data>
-  <data name="StartPartial" xml:space="preserve">
-    <value>También las parciales</value>
-  </data>
-  <data name="StartPartialHelp" xml:space="preserve">
-    <value>Algunas pueden pararse a medias y esperarte: el bot dice entonces lo que queda por hacer.</value>
   </data>
   <data name="MostLevel" xml:space="preserve">
     <value>Nivel máximo de las misiones</value>
@@ -123,16 +117,16 @@
     <value>misiones automáticas</value>
   </data>
   <data name="FigurePartial" xml:space="preserve">
-    <value>misiones parciales</value>
+    <value>misiones con la guía</value>
   </data>
   <data name="FigureManual" xml:space="preserve">
     <value>para ti</value>
   </data>
   <data name="MessageChosen" xml:space="preserve">
-    <value>El bot empieza las misiones cuyas condiciones se cumplen, hace lo que puede y dice lo que aparta.</value>
+    <value>Una misión cada vez, hasta el final. El bot coge aquellas cuyas etapas tienen todas una pista, primero sus requisitos.</value>
   </data>
   <data name="MessageWanted" xml:space="preserve">
-    <value>El bot recorre los tablones de las milicias, toma los avisos del nivel del personaje y caza a cada monstruo.</value>
+    <value>Un aviso cada vez: cogerlo, cazar a su monstruo, entregarlo y luego el siguiente.</value>
   </data>
   <data name="MessageAlmanax" xml:space="preserve">
     <value>El bot pide en el templo la ofrenda del día, saca sus objetos de las bolsas o del banco, reza en el altar de la estación y vuelve.</value>
@@ -262,5 +256,68 @@
   </data>
   <data name="DoingGather" xml:space="preserve">
     <value>Combate por lo que pide «{0}»: {1}/{2} {3}</value>
+  </data>
+  <data name="StartUnled" xml:space="preserve">
+    <value>Misiones parciales</value>
+  </data>
+  <data name="StartUnledHelp" xml:space="preserve">
+    <value>Al menos una etapa no tiene pista: el bot se parará y te pedirá ayuda. Desmarcado, solo coge misiones cuyas etapas llevan todas a algún sitio.</value>
+  </data>
+  <data name="UseGuide" xml:space="preserve">
+    <value>Leer la guía « Dofus pour les noobs »</value>
+  </data>
+  <data name="UseGuideHelp" xml:space="preserve">
+    <value>Cuando el juego no dice dónde se hace una etapa, el bot lee la página de esa misión en el sitio y toma las posiciones y los nombres, una página cada vez. La página se queda en tu PC.</value>
+  </data>
+  <data name="WhenBlocked" xml:space="preserve">
+    <value>Cuando una misión se bloquea</value>
+  </data>
+  <data name="WhenBlockedHelp" xml:space="preserve">
+    <value>El bot coge una misión cada vez y la lleva hasta el final. Si espera, te deja el personaje: haz la etapa, aprende cómo y continúa.</value>
+  </data>
+  <data name="WhenBlockedWait" xml:space="preserve">
+    <value>Esperar mi ayuda</value>
+  </data>
+  <data name="WhenBlockedNext" xml:space="preserve">
+    <value>Pasar a la siguiente</value>
+  </data>
+  <data name="MostBlocked" xml:space="preserve">
+    <value>Misiones bloqueadas toleradas</value>
+  </data>
+  <data name="MostBlockedHelp" xml:space="preserve">
+    <value>Más allá de ese número de misiones cogidas y bloqueadas, el bot no coge ninguna más.</value>
+  </data>
+  <data name="TakeTogether" xml:space="preserve">
+    <value>Coger juntos los avisos de un mismo tablón</value>
+  </data>
+  <data name="TakeTogetherHelp" xml:space="preserve">
+    <value>Menos viajes, pero varias misiones abiertas a la vez. Desmarcado: coger, cazar, entregar y luego la siguiente.</value>
+  </data>
+  <data name="HuntMinutes" xml:space="preserve">
+    <value>Minutos buscando un monstruo</value>
+  </data>
+  <data name="HuntMinutesHelp" xml:space="preserve">
+    <value>Pasado ese tiempo sin encontrarlo, su misión queda bloqueada.</value>
+  </data>
+  <data name="DoingGuide" xml:space="preserve">
+    <value>« {0} »: lee la guía</value>
+  </data>
+  <data name="DoingDungeon" xml:space="preserve">
+    <value>« {0} »: hace la mazmorra {1}</value>
+  </data>
+  <data name="DoingWait" xml:space="preserve">
+    <value>Espera a que hagas la etapa de « {0} »</value>
+  </data>
+  <data name="DoingHeld" xml:space="preserve">
+    <value>Demasiadas misiones bloqueadas para coger otra</value>
+  </data>
+  <data name="AsideNoGuide" xml:space="preserve">
+    <value>« {0} »: una etapa no tiene lugar conocido y la guía no dice nada</value>
+  </data>
+  <data name="AsideDungeon" xml:space="preserve">
+    <value>« {0} »: no se pudo hacer la mazmorra {1}</value>
+  </data>
+  <data name="AsideNoKey" xml:space="preserve">
+    <value>« {0} »: falta la llave de la mazmorra {1}</value>
   </data>
 </root>

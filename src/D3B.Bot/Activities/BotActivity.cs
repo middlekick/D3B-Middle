@@ -107,6 +107,10 @@ public abstract class BotActivity
     /// <remarks>No by default: an activity restarted begins anew (<see cref="Restart"/>), which it must allow. A failure that <see cref="ActivityException.IsFinal"/> still ends it.</remarks>
     public virtual bool RestartsAfterFailure => false;
 
+    /// <summary>Gets the activity that plays now, for one that is made of others.</summary>
+    /// <remarks>Itself by default. Read from another thread than the activity's.</remarks>
+    public virtual BotActivity Played => this;
+
     /// <summary>Gets until when the activity waits on purpose, such as for its resources to grow back, which the run does not take for no progress (D519).</summary>
     /// <remarks>Read from another thread than the activity's while it runs. None by default.</remarks>
     public virtual DateTimeOffset? WaitingUntil => null;

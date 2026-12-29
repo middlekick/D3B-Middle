@@ -81,7 +81,7 @@
     <value>Quêtes une par une</value>
   </data>
   <data name="QuestsHelp" xml:space="preserve">
-    <value>À côté de chacune : automatique, le bot fait tout ; partielle, il va où la quête mène et essaie ce qui s'y trouve ; manuelle, il te la laisse.</value>
+    <value>À côté de chacune : automatique, le bot fait tout ; partielle, il cherche le lieu d'une étape, au besoin dans le guide ; manuelle, il a besoin de ton aide. Pour les avis de recherche : ceux cochés seulement, tous si aucun ne l'est.</value>
   </data>
   <data name="RuleSomething" xml:space="preserve">
     <value>Choisis au moins une catégorie ou une quête.</value>
@@ -91,12 +91,6 @@
   </data>
   <data name="StartNewHelp" xml:space="preserve">
     <value>Décoché, seules les quêtes que le perso a déjà sont continuées.</value>
-  </data>
-  <data name="StartPartial" xml:space="preserve">
-    <value>Quêtes partielles aussi</value>
-  </data>
-  <data name="StartPartialHelp" xml:space="preserve">
-    <value>Certaines peuvent s'arrêter en route et t'attendre : le bot dit alors ce qu'il reste à faire.</value>
   </data>
   <data name="MostLevel" xml:space="preserve">
     <value>Niveau maximum des quêtes</value>
@@ -123,16 +117,16 @@
     <value>quêtes automatiques</value>
   </data>
   <data name="FigurePartial" xml:space="preserve">
-    <value>quêtes partielles</value>
+    <value>quêtes avec le guide</value>
   </data>
   <data name="FigureManual" xml:space="preserve">
     <value>laissées à toi</value>
   </data>
   <data name="MessageChosen" xml:space="preserve">
-    <value>Le bot commence les quêtes dont les conditions sont remplies, fait ce qu'il peut et dit ce qu'il met de côté.</value>
+    <value>Une quête à la fois, jusqu'au bout. Le bot prend celles dont chaque étape a une piste, avec leurs prérequis d'abord.</value>
   </data>
   <data name="MessageWanted" xml:space="preserve">
-    <value>Le bot fait le tour des panneaux des milices, prend les avis du niveau du perso, puis chasse chaque monstre.</value>
+    <value>Un avis à la fois : le prendre, chasser son monstre, le ramener, puis le suivant.</value>
   </data>
   <data name="MessageAlmanax" xml:space="preserve">
     <value>Le bot demande au temple l'offrande du jour, prend ses objets dans les sacs ou en banque, prie à l'autel de la saison et revient.</value>
@@ -262,5 +256,68 @@
   </data>
   <data name="DoingGather" xml:space="preserve">
     <value>Combat pour ce que « {0} » demande : {1}/{2} {3}</value>
+  </data>
+  <data name="StartUnled" xml:space="preserve">
+    <value>Quêtes partielles</value>
+  </data>
+  <data name="StartUnledHelp" xml:space="preserve">
+    <value>Une étape au moins n'a aucune piste : le bot s'arrêtera et te demandera de l'aide. Décoché, il ne prend que les quêtes dont chaque étape mène quelque part.</value>
+  </data>
+  <data name="UseGuide" xml:space="preserve">
+    <value>Lire le guide « Dofus pour les noobs »</value>
+  </data>
+  <data name="UseGuideHelp" xml:space="preserve">
+    <value>Quand le jeu ne dit pas où se fait une étape, le bot lit la page de cette quête sur le site et y prend les positions et les noms, une page à la fois. La page reste sur ton PC.</value>
+  </data>
+  <data name="WhenBlocked" xml:space="preserve">
+    <value>Quand une quête bloque</value>
+  </data>
+  <data name="WhenBlockedHelp" xml:space="preserve">
+    <value>Le bot prend une quête à la fois et la mène au bout. S'il attend, il te laisse le perso : fais l'étape, il apprend comment et continue.</value>
+  </data>
+  <data name="WhenBlockedWait" xml:space="preserve">
+    <value>Attendre mon aide</value>
+  </data>
+  <data name="WhenBlockedNext" xml:space="preserve">
+    <value>Passer à la suivante</value>
+  </data>
+  <data name="MostBlocked" xml:space="preserve">
+    <value>Quêtes bloquées tolérées</value>
+  </data>
+  <data name="MostBlockedHelp" xml:space="preserve">
+    <value>Au-delà de ce nombre de quêtes prises et bloquées, le bot n'en prend plus d'autre.</value>
+  </data>
+  <data name="TakeTogether" xml:space="preserve">
+    <value>Prendre ensemble les avis d'un même panneau</value>
+  </data>
+  <data name="TakeTogetherHelp" xml:space="preserve">
+    <value>Moins de trajets, mais plusieurs quêtes ouvertes à la fois. Décoché : prendre, chasser, ramener, puis la suivante.</value>
+  </data>
+  <data name="HuntMinutes" xml:space="preserve">
+    <value>Minutes à chercher un monstre</value>
+  </data>
+  <data name="HuntMinutesHelp" xml:space="preserve">
+    <value>Passé ce temps sans le trouver, sa quête est bloquée.</value>
+  </data>
+  <data name="DoingGuide" xml:space="preserve">
+    <value>« {0} » : lit le guide</value>
+  </data>
+  <data name="DoingDungeon" xml:space="preserve">
+    <value>« {0} » : fait le donjon {1}</value>
+  </data>
+  <data name="DoingWait" xml:space="preserve">
+    <value>Attend que tu fasses l'étape de « {0} »</value>
+  </data>
+  <data name="DoingHeld" xml:space="preserve">
+    <value>Trop de quêtes bloquées pour en prendre une autre</value>
+  </data>
+  <data name="AsideNoGuide" xml:space="preserve">
+    <value>« {0} » : une étape n'a pas de lieu connu et le guide n'en dit rien</value>
+  </data>
+  <data name="AsideDungeon" xml:space="preserve">
+    <value>« {0} » : le donjon {1} n'a pas pu être fait</value>
+  </data>
+  <data name="AsideNoKey" xml:space="preserve">
+    <value>« {0} » : il manque la clé du donjon {1}</value>
   </data>
 </root>

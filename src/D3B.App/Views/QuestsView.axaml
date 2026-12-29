@@ -112,6 +112,12 @@
                             Content="{l:Tr QuestsQuests}" />
                         <Button
                             Classes="Seg"
+                            Classes.On="{Binding IsWanted}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:QuestTab.Wanted}"
+                            Content="{l:Tr QuestsWanted}" />
+                        <Button
+                            Classes="Seg"
                             Classes.On="{Binding IsQuestAchievements}"
                             Command="{Binding ShowTabCommand}"
                             CommandParameter="{x:Static vm:QuestTab.QuestAchievements}"
@@ -157,6 +163,91 @@
                     Classes="Filter"
                     Content="{l:Tr QuestsOnlyAutomatic}"
                     IsChecked="{Binding OnlyAutomatic}" />
+                <Button
+                    Classes="Dd"
+                    IsVisible="{Binding IsQuests}"
+                    ToolTip.Tip="{l:Tr QuestsCoursesTip}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{l:Tr QuestsCourses}" VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Courses}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:QuestCourseViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding PickCommand}"
+                                                Content="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Classes="Dd" IsVisible="{Binding PlaysQuests}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{l:Tr QuestsOptions}" VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" Padding="12" Width="380">
+                                <StackPanel Spacing="10">
+                                    <CheckBox
+                                        Classes="Filter"
+                                        Content="{l:Tr QuestsWaits}"
+                                        IsChecked="{Binding Waits}"
+                                        ToolTip.Tip="{l:Tr QuestsWaitsTip}" />
+                                    <CheckBox
+                                        Classes="Filter"
+                                        Content="{l:Tr QuestsUsesGuide}"
+                                        IsChecked="{Binding UsesGuide}"
+                                        ToolTip.Tip="{l:Tr QuestsUsesGuideTip}" />
+                                    <CheckBox
+                                        Classes="Filter"
+                                        Content="{l:Tr QuestsTakesUnled}"
+                                        IsChecked="{Binding TakesUnled}"
+                                        IsVisible="{Binding !IsWanted}"
+                                        ToolTip.Tip="{l:Tr QuestsTakesUnledTip}" />
+                                    <CheckBox
+                                        Classes="Filter"
+                                        Content="{l:Tr QuestsTakesTogether}"
+                                        IsChecked="{Binding TakesTogether}"
+                                        IsVisible="{Binding IsWanted}"
+                                        ToolTip.Tip="{l:Tr QuestsTakesTogetherTip}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding IsWanted}">
+                                        <TextBlock Classes="Dim" Text="{l:Tr QuestsHuntMinutes}" VerticalAlignment="Center" />
+                                        <NumericUpDown
+                                            AutomationProperties.Name="{l:Tr QuestsHuntMinutes}"
+                                            ClipValueToMinMax="True"
+                                            FormatString="0"
+                                            Grid.Column="1"
+                                            Increment="5"
+                                            Maximum="600"
+                                            Minimum="5"
+                                            Value="{Binding HuntMinutes}"
+                                            Width="124" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
                 <StackPanel
                     IsVisible="{Binding IsMonsters}"
                     Orientation="Horizontal"
@@ -191,8 +282,20 @@
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                     <Button
                         Classes="Outline"
+                        Command="{Binding PickMineCommand}"
+                        Content="{l:Tr QuestsPickMine}"
+                        IsVisible="{Binding IsWanted}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding PickAllCommand}"
+                        Content="{l:Tr QuestsPickBoard}"
+                        IsVisible="{Binding IsWanted}"
+                        ToolTip.Tip="{l:Tr QuestsPickAllTip}" />
+                    <Button
+                        Classes="Outline"
                         Command="{Binding PickAllCommand}"
                         Content="{l:Tr QuestsPickAll}"
+                        IsVisible="{Binding !IsWanted}"
                         ToolTip.Tip="{l:Tr QuestsPickAllTip}" />
                     <Button
                         Classes="Outline"
@@ -215,6 +318,98 @@
             DockPanel.Dock="Top"
             IsVisible="{Binding !HasCharacter}">
             <TextBlock Text="{l:Tr QuestsNobody}" TextWrapping="Wrap" />
+        </Border>
+        <Border
+            Background="{DynamicResource AccentSoftColor}"
+            BorderBrush="{DynamicResource BorderColor}"
+            BorderThickness="0,0,0,1"
+            DataContext="{Binding Run}"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding IsOn}"
+            Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="Bright" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        IsVisible="{Binding Step, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Text="{Binding Step}"
+                        TextWrapping="Wrap" />
+                    <TextBlock Classes="Dim" Text="{Binding Doing}" TextWrapping="Wrap" />
+                    <TextBlock
+                        Classes="Dim"
+                        IsVisible="{Binding ToBring, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Text="{Binding ToBring}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                    <Border Classes="Badge Warn" HorizontalAlignment="Right" IsVisible="{Binding IsWaiting}">
+                        <TextBlock Text="{l:Tr QuestsWaitsForYou}" />
+                    </Border>
+                    <Button
+                        Classes="Link"
+                        Click="OnGuideClick"
+                        HorizontalAlignment="Right"
+                        IsVisible="{Binding HasGuide}">
+                        <TextBlock Text="{l:Tr QuestsOpenGuide}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border
+            BorderBrush="{DynamicResource BorderColor}"
+            BorderThickness="0,0,1,0"
+            DataContext="{Binding Run}"
+            DockPanel.Dock="Left"
+            IsVisible="{Binding IsOn}"
+            Width="270">
+            <ScrollViewer>
+                <StackPanel Margin="12" Spacing="14">
+                    <StackPanel IsVisible="{Binding HasBlocked}" Spacing="6">
+                        <TextBlock Classes="GroupTitle" Text="{l:Tr QuestsBlocked}" />
+                        <ItemsControl ItemsSource="{Binding Blocked}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:QuestBlockViewModel">
+                                    <Border Classes="Plate" Classes.Warned="{Binding IsAwaited}" Margin="0,0,0,6" Padding="10,8">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                FontSize="11"
+                                                Text="{Binding Reason}"
+                                                TextWrapping="Wrap" />
+                                            <WrapPanel ItemSpacing="12" LineSpacing="4">
+                                                <Button Classes="Link" Command="{Binding RetryCommand}">
+                                                    <TextBlock Text="{l:Tr QuestsRetry}" />
+                                                </Button>
+                                                <Button
+                                                    Classes="Link"
+                                                    Command="{Binding ShowCommand}"
+                                                    IsVisible="{Binding IsUnderWay}"
+                                                    ToolTip.Tip="{l:Tr QuestsShowYouTip}">
+                                                    <TextBlock Text="{l:Tr QuestsShowYou}" />
+                                                </Button>
+                                                <Button Classes="Link" Command="{Binding PassCommand}" IsVisible="{Binding IsAwaited}">
+                                                    <TextBlock Text="{l:Tr QuestsPass}" />
+                                                </Button>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding HasNext}" Spacing="6">
+                        <TextBlock Classes="GroupTitle" Text="{l:Tr QuestsNext}" />
+                        <ItemsControl ItemsSource="{Binding Next}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Margin="0,2" Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
         <Grid ColumnDefinitions="250,*">
             <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
@@ -273,7 +468,7 @@
                                     Classes.Done="{Binding IsDone}"
                                     Classes.Picked="{Binding IsPicked}">
                                     <StackPanel>
-                                        <Grid ColumnDefinitions="24,*,64,104,112,28" ColumnSpacing="8">
+                                        <Grid ColumnDefinitions="24,*,56,136,112,28" ColumnSpacing="8">
                                             <CheckBox
                                                 AutomationProperties.Name="{Binding Name}"
                                                 IsChecked="{Binding IsPicked}"
@@ -292,6 +487,12 @@
                                                     Text="{Binding Name}"
                                                     TextTrimming="CharacterEllipsis"
                                                     ToolTip.Tip="{Binding Name}" />
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    IsVisible="{Binding HasDetail}"
+                                                    Text="{Binding Detail}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip.Tip="{Binding Detail}" />
                                                 <TextBlock
                                                     Classes="Aside"
                                                     IsVisible="{Binding HasNote}"
@@ -322,28 +523,34 @@
                                                 Classes="Tool"
                                                 Command="{Binding ToggleCommand}"
                                                 Grid.Column="5"
-                                                IsVisible="{Binding HasParts}"
+                                                IsVisible="{Binding CanOpen}"
                                                 ToolTip.Tip="{l:Tr QuestsShowParts}">
                                                 <c:Icon Drawing="{StaticResource General.ChevronDown}" />
                                             </Button>
                                         </Grid>
                                         <ItemsControl
                                             IsVisible="{Binding IsOpen}"
-                                            ItemsSource="{Binding Parts}"
+                                            ItemsSource="{Binding Shown}"
                                             Margin="32,4,0,6">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:QuestPartViewModel">
-                                                    <Grid ColumnDefinitions="16,*,104,148" ColumnSpacing="8" Margin="0,2">
+                                                    <Grid ColumnDefinitions="16,*,136,148" ColumnSpacing="8" Margin="0,2">
                                                         <c:Icon
                                                             Classes="Small"
                                                             Drawing="{StaticResource Status.Success}"
                                                             IsVisible="{Binding IsDone}"
                                                             VerticalAlignment="Center" />
+                                                        <c:Icon
+                                                            Classes="Small"
+                                                            Drawing="{StaticResource General.ChevronRight}"
+                                                            IsVisible="{Binding IsCurrent}"
+                                                            VerticalAlignment="Center" />
                                                         <TextBlock
                                                             Classes="Dim"
+                                                            Classes.Bright="{Binding IsCurrent}"
                                                             Grid.Column="1"
                                                             Text="{Binding Name}"
-                                                            TextTrimming="CharacterEllipsis" />
+                                                            TextWrapping="Wrap" />
                                                         <TextBlock
                                                             Classes="Aside"
                                                             Grid.Column="2"

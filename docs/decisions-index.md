@@ -1344,3 +1344,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D659](decisions/d658-treasure-hunts.md#d659-a-clue-is-found-by-what-the-client-draws-on-its-maps-no-site-asked) A clue is found by what the client draws on its maps, no site asked (2026-12-29)
 - [D660](decisions/d658-treasure-hunts.md#d660-a-clue-the-player-finds-is-known-there-from-then-on) A clue the player finds is known there from then on (2026-12-29)
 - [D661](decisions/d658-treasure-hunts.md#d661-the-activity-takes-flags-digs-and-fights-and-asks-for-what-it-does-not-know) The activity takes, flags, digs and fights, and asks for what it does not know (2026-12-29)
+
+## The quests, one at a time and with a guide (D662 to D666)
+
+- [D662](decisions/d662-quests-one-at-a-time.md#d662-one-quest-is-finished-before-another-is-taken-and-a-blocked-one-waits-for-the-player) One quest is finished before another is taken, and a blocked one waits for the player (2026-12-29)
+- [D663](decisions/d662-quests-one-at-a-time.md#d663-the-guides-page-says-where-a-step-without-a-place-is-met-and-the-server-alone-says-it-is) The guide's page says where a step without a place is met, and the server alone says it is (2026-12-29)
+- [D664](decisions/d662-quests-one-at-a-time.md#d664-a-step-the-player-does-is-learned-by-watching) A step the player does is learned by watching (2026-12-29)
+- [D665](decisions/d662-quests-one-at-a-time.md#d665-the-notices-are-chosen-one-by-one-and-a-board-is-learned-as-one-of-its-notices-is-accepted) The notices are chosen one by one, and a board is learned as one of its notices is accepted (2026-12-29)
+- [D666](decisions/d662-quests-one-at-a-time.md#d666-the-tab-says-what-is-played-what-comes-next-and-what-is-stuck) The tab says what is played, what comes next and what is stuck (2026-12-29)

@@ -6,6 +6,7 @@ using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Runs;
+using D3B.Storage.Quests;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
@@ -57,6 +58,12 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the maps the treasure hunts' clues were found on (D660).</summary>
     public DbSet<KeptClue> Clues => Set<KeptClue>();
+
+    /// <summary>Gets how the quests' objectives were met (D664).</summary>
+    public DbSet<KeptLesson> Lessons => Set<KeptLesson>();
+
+    /// <summary>Gets where the wanted notices learned hang (D665).</summary>
+    public DbSet<KeptNotice> Notices => Set<KeptNotice>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -157,6 +164,20 @@ public sealed class StorageContext : DbContext
         {
             clue.ToTable("Clues");
             clue.HasKey(kept => new { kept.ClueId, kept.MapId });
+        });
+
+        modelBuilder.Entity<KeptLesson>(lesson =>
+        {
+            lesson.ToTable("QuestLessons");
+            lesson.HasKey(kept => kept.ObjectiveId);
+            lesson.Property(kept => kept.ObjectiveId).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<KeptNotice>(notice =>
+        {
+            notice.ToTable("WantedNotices");
+            notice.HasKey(kept => kept.QuestId);
+            notice.Property(kept => kept.QuestId).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KnownCharacter>(character =>

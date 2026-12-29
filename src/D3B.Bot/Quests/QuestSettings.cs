@@ -12,14 +12,31 @@ public sealed class QuestSettings
     /// <summary>Gets or sets the categories whose quests are done, when <see cref="Mode"/> is <see cref="QuestMode.Chosen"/>.</summary>
     public IReadOnlyList<int> Categories { get; set; } = [];
 
-    /// <summary>Gets or sets the quests done beside them, when <see cref="Mode"/> is <see cref="QuestMode.Chosen"/>.</summary>
+    /// <summary>Gets or sets the quests done beside them, when <see cref="Mode"/> is <see cref="QuestMode.Chosen"/>; the only notices taken, when it is <see cref="QuestMode.Wanted"/>, or none for all.</summary>
     public IReadOnlyList<int> Quests { get; set; } = [];
 
     /// <summary>Gets or sets whether new quests are started, rather than only those the character has already.</summary>
     public bool StartNew { get; set; } = true;
 
-    /// <summary>Gets or sets whether the quests done in part only are started too: the bot tries what stands where they lead.</summary>
-    public bool StartPartial { get; set; } = true;
+    /// <summary>Gets or sets whether the quests with a step that has no lead at all are started too: the bot stops there and asks for help (D662).</summary>
+    /// <remarks>Named anew in Test 14: the value kept by older profiles, on by default, left their quests half done.</remarks>
+    public bool StartUnled { get; set; }
+
+    /// <summary>Gets or sets what is done once a quest taken cannot go on without the player (D662).</summary>
+    public QuestBlocking WhenBlocked { get; set; } = QuestBlocking.Wait;
+
+    /// <summary>Gets or sets how many quests taken may be blocked for another to be started, when <see cref="WhenBlocked"/> is <see cref="QuestBlocking.Next"/>.</summary>
+    public int MostBlocked { get; set; } = 1;
+
+    /// <summary>Gets or sets whether the guide's pages are read for the steps the game's tables do not place (D663).</summary>
+    public bool UseGuide { get; set; } = true;
+
+    /// <summary>Gets or sets whether the notices chosen of a board are taken in one visit, rather than one at a time (D665).</summary>
+    public bool TakeTogether { get; set; }
+
+    /// <summary>Gets or sets how many minutes a monster is hunted without being found before its quest is set aside.</summary>
+    /// <remarks>Groups come back within minutes, measured; a notice's monster may take longer.</remarks>
+    public int HuntMinutes { get; set; } = 45;
 
     /// <summary>Gets or sets the highest level of a quest.</summary>
     public int MostLevel { get; set; } = 200;
@@ -58,7 +75,7 @@ public sealed class QuestSettings
     {
         return Mode switch
         {
-            QuestMode.Wanted => quest.CategoryId is QuestCategory.Wanted,
+            QuestMode.Wanted => quest.CategoryId is QuestCategory.Wanted && (Quests.Count is 0 || Quests.Contains(quest.Id)),
             QuestMode.Almanax => quest.CategoryId is QuestCategory.Almanax,
             _ => Quests.Contains(quest.Id) || Categories.Contains(quest.CategoryId),
         };

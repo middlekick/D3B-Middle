@@ -8,6 +8,7 @@ namespace D3B.App.ViewModels.Quests;
 internal sealed partial class QuestRowViewModel : ObservableObject
 {
     private readonly Action _picked;
+    private readonly Func<QuestRowViewModel, IReadOnlyList<QuestPartViewModel>>? _stepsOf;
 
     /// <summary>Gets the quest's or the achievement's id.</summary>
     public int Id { get; }
@@ -40,6 +41,20 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     public required bool IsOffered { get; init; }
 
     /// <summary>Gets whether it has parts to show.</summary>
+    /// <summary>Gets what else is known of it, shown under its name: a notice's monster, its zones and its board; null for none.</summary>
+    public string? Detail { get; init; }
+
+    public bool HasDetail => Detail is not null;
+
+    /// <summary>Gets or sets whether a manual one may be ticked: the player said the bot may stop and ask for help.</summary>
+    public bool TakesManual { get; set; }
+
+    /// <summary>Gets what it asks for, as its opened row lists it: its parts, or its steps, read when it opens.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<QuestPartViewModel> Shown { get; private set; } = [];
+
+    public bool CanOpen => HasParts || _stepsOf is not null;
+
     public bool HasParts => Parts.Count > 0;
 
     /// <summary>Gets whether the bot does it alone.</summary>
@@ -86,7 +101,7 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     public bool HasNote => Note is not null;
 
     /// <summary>Gets whether it can be ticked: neither finished nor closed, and the bot does some of what is left of it.</summary>
-    public bool CanPick => IsOffered && Standing is not (QuestStanding.Done or QuestStanding.Closed) && (!HasParts || Parts.Any(part => !part.IsDone && part.Automation is not QuestAutomation.Manual));
+    public bool CanPick => IsOffered && (TakesManual || Automation is not QuestAutomation.Manual) && Standing is not (QuestStanding.Done or QuestStanding.Closed) && (!HasParts || Parts.Any(part => !part.IsDone && (TakesManual || part.Automation is not QuestAutomation.Manual)));
 
     /// <summary>Initializes a new instance of the <see cref="QuestRowViewModel"/> class.</summary>
     /// <param name="id">Its id.</param>
@@ -95,7 +110,8 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     /// <param name="level">Its level.</param>
     /// <param name="automation">How much of it the bot does.</param>
     /// <param name="picked">Hears that it was ticked or not.</param>
-    public QuestRowViewModel(int id, int categoryId, string name, int level, QuestAutomation automation, Action picked)
+    /// <param name="stepsOf">Reads its steps, once its row opens; <see langword="null"/> when its parts are what it lists.</param>
+    public QuestRowViewModel(int id, int categoryId, string name, int level, QuestAutomation automation, Action picked, Func<QuestRowViewModel, IReadOnlyList<QuestPartViewModel>>? stepsOf = null)
     {
         Id = id;
         CategoryId = categoryId;
@@ -103,6 +119,7 @@ internal sealed partial class QuestRowViewModel : ObservableObject
         Level = level;
         Automation = automation;
         _picked = picked;
+        _stepsOf = stepsOf;
     }
 
     /// <summary>Says where the character stands with it; one with nothing left for the bot is no longer ticked.</summary>
@@ -122,6 +139,14 @@ internal sealed partial class QuestRowViewModel : ObservableObject
 
         if (!CanPick)
             IsPicked = false;
+
+        Read();
+    }
+
+    private void Read()
+    {
+        if (IsOpen)
+            Shown = _stepsOf?.Invoke(this) ?? Parts;
     }
 
     partial void OnIsPickedChanged(bool value)
@@ -133,5 +158,6 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     private void Toggle()
     {
         IsOpen = !IsOpen;
+        Read();
     }
 }

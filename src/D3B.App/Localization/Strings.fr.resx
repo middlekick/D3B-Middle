@@ -4172,4 +4172,151 @@
   <data name="StopFinishingFights" xml:space="preserve">
     <value>Fin des combats en cours…</value>
   </data>
+  <data name="QuestsWanted" xml:space="preserve">
+    <value>Avis de recherche</value>
+  </data>
+  <data name="QuestsEveryBoard" xml:space="preserve">
+    <value>Tous les panneaux</value>
+  </data>
+  <data name="QuestsBoardUnknown" xml:space="preserve">
+    <value>Panneau inconnu</value>
+  </data>
+  <data name="QuestsBoardToOpen" xml:space="preserve">
+    <value>panneau à montrer</value>
+  </data>
+  <data name="QuestsBoardToOpenTip" xml:space="preserve">
+    <value>Le bot ne sait pas où cet avis est affiché. Accepte-le une fois en jeu avec D3B ouvert : il retient son panneau, pour tous tes personnages.</value>
+  </data>
+  <data name="QuestsTipNotice" xml:space="preserve">
+    <value>Pris à son panneau, son monstre cherché dans sa zone, puis ramené à la milice.</value>
+  </data>
+  <data name="QuestsPrey" xml:space="preserve">
+    <value>{0}, niveau {1}</value>
+  </data>
+  <data name="QuestsStandingDeliver" xml:space="preserve">
+    <value>à ramener</value>
+  </data>
+  <data name="QuestsPickMine" xml:space="preserve">
+    <value>Tous ceux de mon niveau</value>
+  </data>
+  <data name="QuestsPickBoard" xml:space="preserve">
+    <value>Tous ceux de ce panneau</value>
+  </data>
+  <data name="QuestsToBring" xml:space="preserve">
+    <value>À prévoir d'après le guide : {0}</value>
+  </data>
+  <data name="QuestStepSee" xml:space="preserve">
+    <value>Aller voir {0}</value>
+  </data>
+  <data name="QuestStepReturn" xml:space="preserve">
+    <value>Retourner voir {0}</value>
+  </data>
+  <data name="QuestStepBringSouls" xml:space="preserve">
+    <value>Apporter à {0} : {1} × âme de {2}</value>
+  </data>
+  <data name="QuestStepEscort" xml:space="preserve">
+    <value>Ramener le prisonnier ou la personne escortée</value>
+  </data>
+  <data name="QuestStepShow" xml:space="preserve">
+    <value>Montrer à {0} : {1} × {2}</value>
+  </data>
+  <data name="QuestStepBring" xml:space="preserve">
+    <value>Apporter à {0} : {1} × {2}</value>
+  </data>
+  <data name="QuestStepDiscoverSubArea" xml:space="preserve">
+    <value>Découvrir la zone : {0}</value>
+  </data>
+  <data name="QuestStepBeat" xml:space="preserve">
+    <value>Vaincre {0} × {1}</value>
+  </data>
+  <data name="QuestStepCraft" xml:space="preserve">
+    <value>Fabriquer : {0}</value>
+  </data>
+  <data name="QuestStepOther" xml:space="preserve">
+    <value>Une étape d'un autre genre</value>
+  </data>
+  <data name="QuestLeadAutomatic" xml:space="preserve">
+    <value>le bot la finit</value>
+  </data>
+  <data name="QuestLeadGuide" xml:space="preserve">
+    <value>avec le guide</value>
+  </data>
+  <data name="QuestLeadPartial" xml:space="preserve">
+    <value>le bot la tente</value>
+  </data>
+  <data name="QuestLeadManual" xml:space="preserve">
+    <value>besoin de ton aide</value>
+  </data>
+  <data name="QuestLeadTipAutomatic" xml:space="preserve">
+    <value>Le jeu dit où se trouve chacune de ses étapes.</value>
+  </data>
+  <data name="QuestLeadTipGuide" xml:space="preserve">
+    <value>Le jeu ne dit pas où se trouve une de ses étapes : le bot lit les positions sur Dofus pour les Noobs, puis les essaie.</value>
+  </data>
+  <data name="QuestLeadTipPartial" xml:space="preserve">
+    <value>Le bot sait où aller pour chaque étape et la tente : un donjon à gagner avec sa clef, ou une étape qu'il reconnaît en essayant.</value>
+  </data>
+  <data name="QuestLeadTipManual" xml:space="preserve">
+    <value>Une de ses étapes n'a aucune piste : une fabrication, ou un lieu que rien n'indique. Coche « Prendre aussi les quêtes partielles » dans les options pour la prendre quand même.</value>
+  </data>
+  <data name="QuestsCourses" xml:space="preserve">
+    <value>Parcours</value>
+  </data>
+  <data name="QuestsCoursesTip" xml:space="preserve">
+    <value>Coche toutes les quêtes d'une zone pour lesquelles le bot a une piste, à la place de ce qui est coché.</value>
+  </data>
+  <data name="QuestsOptions" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="QuestsWaits" xml:space="preserve">
+    <value>Bloqué, attendre mon aide</value>
+  </data>
+  <data name="QuestsWaitsTip" xml:space="preserve">
+    <value>Décoché, il laisse au plus une quête bloquée et passe à la suivante.</value>
+  </data>
+  <data name="QuestsUsesGuide" xml:space="preserve">
+    <value>Lire le guide « Dofus pour les Noobs »</value>
+  </data>
+  <data name="QuestsUsesGuideTip" xml:space="preserve">
+    <value>Une page par quête, lue depuis ton ordinateur quand le jeu ne dit pas où se trouve une étape.</value>
+  </data>
+  <data name="QuestsTakesUnled" xml:space="preserve">
+    <value>Prendre aussi les quêtes partielles</value>
+  </data>
+  <data name="QuestsTakesUnledTip" xml:space="preserve">
+    <value>Le bot s'arrêtera et te demandera de l'aide.</value>
+  </data>
+  <data name="QuestsTakesTogether" xml:space="preserve">
+    <value>Prendre ensemble les avis cochés d'un même panneau</value>
+  </data>
+  <data name="QuestsTakesTogetherTip" xml:space="preserve">
+    <value>Décoché, il en prend un, le finit, puis revient pour le suivant.</value>
+  </data>
+  <data name="QuestsHuntMinutes" xml:space="preserve">
+    <value>Minutes de recherche par monstre</value>
+  </data>
+  <data name="QuestsWaitsForYou" xml:space="preserve">
+    <value>t'attend</value>
+  </data>
+  <data name="QuestsOpenGuide" xml:space="preserve">
+    <value>Ouvrir la page du guide</value>
+  </data>
+  <data name="QuestsBlocked" xml:space="preserve">
+    <value>Bloquées</value>
+  </data>
+  <data name="QuestsNext" xml:space="preserve">
+    <value>À suivre</value>
+  </data>
+  <data name="QuestsRetry" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="QuestsShowYou" xml:space="preserve">
+    <value>Je te montre</value>
+  </data>
+  <data name="QuestsShowYouTip" xml:space="preserve">
+    <value>Le bot attend que tu fasses l'étape en jeu, puis retient comment elle se fait.</value>
+  </data>
+  <data name="QuestsPass" xml:space="preserve">
+    <value>Passer</value>
+  </data>
 </root>

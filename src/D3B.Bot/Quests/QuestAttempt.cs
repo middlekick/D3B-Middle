@@ -32,6 +32,27 @@ internal sealed class QuestAttempt
     /// <summary>Gets or sets the fights lost.</summary>
     public int Lost { get; set; }
 
+    /// <summary>Gets or sets how many times a monster of the quest's own was attacked (D663).</summary>
+    public int Attacks { get; set; }
+
+    /// <summary>Gets or sets how many times the dungeon that holds its monster was gone through (D663).</summary>
+    public int Runs { get; set; }
+
+    /// <summary>Gets or sets where the guide leads; null until it is to be read.</summary>
+    public IReadOnlyList<IReadOnlySet<long>>? Guided { get; set; }
+
+    /// <summary>Gets or sets the guide's page, once read.</summary>
+    public GuidePage? Page { get; set; }
+
+    /// <summary>Gets or sets how many journeys the guide led to.</summary>
+    public int Journeys { get; set; }
+
+    /// <summary>Gets or sets the NPCs the guide names.</summary>
+    public IReadOnlySet<int> Named { get; set; } = new HashSet<int>();
+
+    /// <summary>Gets or sets how the objective was met before, by the player or another character (D664).</summary>
+    public QuestLesson? Lesson { get; set; }
+
     /// <summary>Gets or sets the hunt for its monster, once begun.</summary>
     public FightActivity? Hunt { get; set; }
 

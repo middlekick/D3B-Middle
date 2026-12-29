@@ -12,6 +12,7 @@ using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
 using D3B.Bot.Prices;
 using D3B.Bot.Settings;
+using D3B.Bot.Quests;
 using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
 using D3B.Data;
@@ -91,6 +92,10 @@ public sealed class BotsModule : IModule
         // Whoever puts a hunt's flags, a stage dug right teaches where its clues are (D660).
         bot.Services.TryAddSingleton<ClueBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new ClueLearner(services.GetRequiredService<ClueBook>()));
+
+        // Whoever does a quest's step, by hand or not, teaches it to the other characters, and whoever reads a notice where it hangs (D664, D665).
+        bot.Services.TryAddSingleton<QuestBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new QuestLearner(services.GetRequiredService<QuestBook>(), () => services.GetRequiredService<GameTables>().Quests, services.GetRequiredService<TimeProvider>()));
 
         // Whoever plays, every map teaches which NPCs stand on it, and every dialog where its replies lead, by ids: the server sends no text (D383).
         bot.Services.TryAddSingleton<KnownNpcs>();

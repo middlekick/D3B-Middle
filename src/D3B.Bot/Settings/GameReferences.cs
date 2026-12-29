@@ -112,7 +112,7 @@ public sealed class GameReferences
         _achievements = new Lazy<IReadOnlyList<GameReference>>(() => achievements is null ? [] : [.. achievements.Achievements.ToArray().Select(achievement => new GameReference(achievement.Id, achievement.NameId, achievement.Level))]);
         _quests = new Lazy<IReadOnlyList<GameReference>>(() => quests is null ? [] : [.. quests.Quests.ToArray().Select(quest => new GameReference(quest.Id, quest.NameId, quest.Level))]);
         _questCatalog = quests;
-        _questPlanner = new Lazy<QuestPlanner?>(() => quests is null ? null : new QuestPlanner(quests, atlas));
+        _questPlanner = new Lazy<QuestPlanner?>(() => quests is null ? null : new QuestPlanner(quests, atlas, dungeons: dungeons));
         _questCategories = new Lazy<IReadOnlyList<GameReference>>(() => quests is null ? [] : [.. quests.Categories.ToArray().Select(category => new GameReference(category.Id, category.NameId, null))]);
         _maps = new Lazy<ILookup<int, long>>(() => atlas.Positions.ToArray()
             .Where(position => graph?.Contains(position.MapId) ?? true)

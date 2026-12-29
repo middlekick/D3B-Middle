@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using D3B.Bot.Characters;
+using D3B.Data.Dungeons;
 using D3B.Data.Quests;
 using D3B.Data.World;
 using D3B.Engine.Criteria;
@@ -10,24 +11,33 @@ namespace D3B.Bot.Quests;
 /// <summary>What the client's tables say of doing a quest: how much of it the bot does, where its people and its monsters are (D645).</summary>
 public sealed class QuestPlanner
 {
+    private const int MostRooms = 25;
+
     private readonly QuestCatalog _quests;
-    private readonly FrozenSet<int> _onNotices;
+    private readonly QuestBook _book;
+    private readonly FrozenDictionary<int, int> _dungeons;
     private readonly FrozenDictionary<int, int[]> _lairs;
     private readonly FrozenDictionary<(int X, int Y), long[]> _places;
+    private readonly FrozenSet<long> _outdoors;
     private readonly FrozenDictionary<int, (int QuestId, int Index)> _objectives;
     private readonly ConcurrentDictionary<int, Criterion> _criteria = new();
+
+    /// <summary>Gets whether the guide's page is counted on for what the game's tables do not place (D663).</summary>
+    public bool UsesGuide { get; init; } = true;
 
     /// <summary>Initializes a new instance of the <see cref="QuestPlanner"/> class.</summary>
     /// <param name="quests">The pack's quests.</param>
     /// <param name="atlas">The pack's atlas.</param>
-    /// <param name="notices">The notices of the militias' boards; null, those measured.</param>
-    public QuestPlanner(QuestCatalog quests, WorldAtlas atlas, IReadOnlyList<WantedNotice>? notices = null)
+    /// <param name="book">What was learned of quests; null, the notices measured alone.</param>
+    /// <param name="dungeons">The pack's dungeons, where the monsters of no open sub-area are; null for none.</param>
+    public QuestPlanner(QuestCatalog quests, WorldAtlas atlas, QuestBook? book = null, DungeonCatalog? dungeons = null)
     {
         ArgumentNullException.ThrowIfNull(quests);
         ArgumentNullException.ThrowIfNull(atlas);
 
         _quests = quests;
-        _onNotices = (notices ?? WantedNotice.Measured).Select(notice => notice.QuestId).ToFrozenSet();
+        _book = book ?? new QuestBook();
+        _dungeons = dungeons is null ? FrozenDictionary<int, int>.Empty : Inhabitants(dungeons, atlas);
 
         var positions = atlas.Positions.ToArray();
 
@@ -39,6 +49,7 @@ public sealed class QuestPlanner
             .SelectMany(subArea => atlas.MonstersOf(subArea).ToArray().Select(monster => (Monster: monster, SubArea: subArea.Id)))
             .GroupBy(lair => lair.Monster, lair => lair.SubArea)
             .ToFrozenDictionary(lairs => lairs.Key, lairs => lairs.Distinct().ToArray());
+        _outdoors = positions.Where(position => position.WorldMap >= 0).Select(position => position.MapId).ToFrozenSet();
         _objectives = quests.Quests.ToArray()
             .SelectMany(quest => quests.ObjectivesOf(quest).ToArray().Select((objective, index) => (objective.Id, Place: (quest.Id, index))))
             .DistinctBy(objective => objective.Id)
@@ -121,14 +132,59 @@ public sealed class QuestPlanner
         return _lairs.TryGetValue(monsterId, out var lairs) ? lairs : [];
     }
 
+    /// <summary>Gets the dungeon a monster is met in, the easiest of several (D663).</summary>
+    /// <param name="monsterId">The monster.</param>
+    /// <returns>The dungeon's id; null when none holds it.</returns>
+    public int? DungeonOf(int monsterId)
+    {
+        return _dungeons.TryGetValue(monsterId, out var dungeon) ? dungeon : null;
+    }
+
+    /// <summary>Gets the maps at a position, those of every world map that has it.</summary>
+    /// <param name="x">The column.</param>
+    /// <param name="y">The row.</param>
+    /// <returns>The maps; empty when no map is there.</returns>
+    public IReadOnlyList<long> MapsAt(int x, int y)
+    {
+        return _places.TryGetValue((x, y), out var maps) ? maps : [];
+    }
+
+    /// <summary>Orders the maps where a guide's stops lead, the likeliest first (D663).</summary>
+    /// <param name="stops">The stops, in the order they are tried.</param>
+    /// <returns>For each stop the maps its NPCs are known on, then those under the sky; after them all, the rooms that share their positions.</returns>
+    public IReadOnlyList<IReadOnlySet<long>> PlacesOf(IEnumerable<GuideStop> stops)
+    {
+        ArgumentNullException.ThrowIfNull(stops);
+
+        var places = new List<IReadOnlySet<long>>();
+        var rooms = new List<IReadOnlySet<long>>();
+
+        foreach (var stop in stops)
+        {
+            var there = MapsAt(stop.X, stop.Y);
+
+            places.Add(there.Intersect(stop.Npcs.SelectMany(npc => _quests.MapsOfNpc(npc))).ToHashSet());
+            places.Add(there.Where(_outdoors.Contains).ToHashSet());
+
+            // A position many rooms share, as the origin does, leads nowhere in particular.
+            if (there.Where(map => !_outdoors.Contains(map)).ToHashSet() is { Count: <= MostRooms } inside)
+                rooms.Add(inside);
+        }
+
+        return [.. places.Concat(rooms).Where(maps => maps.Count > 0)];
+    }
+
     /// <summary>Gets the maps an objective may be met on, by the surest first.</summary>
     /// <param name="quest">The quest.</param>
     /// <param name="objective">One of its objectives.</param>
     /// <param name="day">The day, whose season chooses the temple's hall for the Almanax (D646).</param>
-    /// <returns>The sets of maps to look in, one after the other: the objective's own, those its NPC is known on, then those at its coordinates.</returns>
+    /// <returns>The sets of maps to look in, one after the other: the one it was met on before, the objective's own, those its NPC is known on, then those at its coordinates.</returns>
     public IReadOnlyList<IReadOnlySet<long>> PlacesOf(in Quest quest, in QuestObjective objective, DateTimeOffset day)
     {
         var places = new List<IReadOnlySet<long>>();
+
+        if (_book.LessonOf(objective.Id) is { } lesson)
+            places.Add(new HashSet<long> { lesson.MapId });
 
         if (objective.MapId > 0)
             places.Add(new HashSet<long> { objective.MapId });
@@ -147,23 +203,10 @@ public sealed class QuestPlanner
 
     /// <summary>Tells how much of a quest the bot does by itself.</summary>
     /// <param name="quest">The quest.</param>
-    /// <returns>The least of its objectives'; manual too for a dungeon's quest, and for one that nothing the bot knows of starts.</returns>
+    /// <returns>The least of its objectives'; partial at best for one that only the guide says where to start.</returns>
     public QuestAutomation AutomationOf(in Quest quest)
     {
-        if (quest.IsDungeon || quest.ObjectiveCount is 0 || !StartsByItself(quest))
-            return QuestAutomation.Manual;
-
-        var least = QuestAutomation.Automatic;
-
-        foreach (var objective in _quests.ObjectivesOf(quest))
-        {
-            var automation = AutomationOf(quest, objective);
-
-            if (automation < least)
-                least = automation;
-        }
-
-        return least;
+        return AutomationOf(quest, UsesGuide);
     }
 
     /// <summary>Tells how much of an objective the bot does by itself.</summary>
@@ -172,24 +215,86 @@ public sealed class QuestPlanner
     /// <returns>How much.</returns>
     public QuestAutomation AutomationOf(in Quest quest, in QuestObjective objective)
     {
-        if (PreyOf(quest, objective) is > 0 and var prey)
-            return LairsOf(prey).Count > 0 ? QuestAutomation.Automatic : QuestAutomation.Manual;
+        return AutomationOf(quest, objective, UsesGuide);
+    }
 
-        var placed = PlacesOf(quest, objective, default).Count > 0;
+    /// <summary>Tells whether a quest has a step, or its start, that the guide alone may place (D663).</summary>
+    /// <param name="quest">The quest.</param>
+    /// <returns>Whether its page is to be read before it is taken.</returns>
+    public bool NeedsGuide(in Quest quest)
+    {
+        return UsesGuide && AutomationOf(quest, false) is QuestAutomation.Manual && AutomationOf(quest, true) is not QuestAutomation.Manual;
+    }
 
-        return objective.Kind switch
+    private static FrozenDictionary<int, int> Inhabitants(DungeonCatalog dungeons, WorldAtlas atlas)
+    {
+        var subAreas = atlas.SubAreas.ToArray().ToDictionary(subArea => subArea.Id);
+        var found = new Dictionary<int, int>();
+
+        foreach (var dungeon in dungeons.Dungeons.ToArray().OrderBy(dungeon => dungeon.MinLevel).ThenBy(dungeon => dungeon.Id))
         {
-            QuestObjectiveKind.See or QuestObjectiveKind.Show or QuestObjectiveKind.Bring or QuestObjectiveKind.Return => placed ? QuestAutomation.Automatic : QuestAutomation.Manual,
-            QuestObjectiveKind.DiscoverMap => objective.MapId > 0 ? QuestAutomation.Automatic : QuestAutomation.Manual,
-            QuestObjectiveKind.DiscoverSubArea => QuestAutomation.Automatic,
-            QuestObjectiveKind.Free or QuestObjectiveKind.Escort => placed ? QuestAutomation.Partial : QuestAutomation.Manual,
-            _ => QuestAutomation.Manual,
-        };
+            foreach (var boss in dungeons.BossesOf(dungeon))
+                found.TryAdd(boss, dungeon.Id);
+        }
+
+        // A boss is its own dungeon's before it is a guest of another's sub-area.
+        foreach (var dungeon in dungeons.Dungeons.ToArray().OrderBy(dungeon => dungeon.MinLevel).ThenBy(dungeon => dungeon.Id))
+        {
+            foreach (var id in dungeons.SubAreasOf(dungeon))
+            {
+                if (!subAreas.TryGetValue(id, out var subArea))
+                    continue;
+
+                foreach (var monster in atlas.MonstersOf(subArea))
+                    found.TryAdd(monster, dungeon.Id);
+            }
+        }
+
+        return found.ToFrozenDictionary();
+    }
+
+    private QuestAutomation AutomationOf(in Quest quest, bool usesGuide)
+    {
+        // A notice's board and the Almanax's temple are the bot's own: no page of the guide opens them.
+        var isGuided = usesGuide && quest.CategoryId is not (QuestCategory.Almanax or QuestCategory.Wanted);
+
+        if (quest.ObjectiveCount is 0)
+            return QuestAutomation.Manual;
+
+        var least = StartsByItself(quest) ? QuestAutomation.Automatic : isGuided ? QuestAutomation.Partial : QuestAutomation.Manual;
+
+        foreach (var objective in _quests.ObjectivesOf(quest))
+        {
+            var automation = AutomationOf(quest, objective, isGuided);
+
+            if (automation < least)
+                least = automation;
+        }
+
+        return least;
+    }
+
+    private QuestAutomation AutomationOf(in Quest quest, in QuestObjective objective, bool isGuided)
+    {
+        if (PreyOf(quest, objective) is > 0 and var prey)
+            return LairsOf(prey).Count > 0 ? QuestAutomation.Automatic : isGuided || DungeonOf(prey) is not null ? QuestAutomation.Partial : QuestAutomation.Manual;
+
+        if (objective.Kind is QuestObjectiveKind.DiscoverSubArea || (objective.IsPlaced && _book.LessonOf(objective.Id) is not null))
+            return QuestAutomation.Automatic;
+
+        if (!objective.IsPlaced)
+            return QuestAutomation.Manual;
+
+        var isSure = objective.Kind is QuestObjectiveKind.DiscoverMap ? objective.MapId > 0 : objective.IsTalk;
+
+        return PlacesOf(quest, objective, default).Count is 0 ? (isGuided ? QuestAutomation.Partial : QuestAutomation.Manual)
+            : isSure ? QuestAutomation.Automatic
+            : QuestAutomation.Partial;
     }
 
     private bool StartsByItself(in Quest quest)
     {
-        if (_onNotices.Contains(quest.Id))
+        if (_book.Notices.ContainsKey(quest.Id))
             return true;
 
         foreach (var start in _quests.StartsOf(quest))

@@ -53,7 +53,7 @@ public sealed class QuestsViewTests : IAsyncDisposable
             foreach (var tab in Enum.GetValues<QuestTab>())
             {
                 main.Quests.ShowTabCommand.Execute(tab);
-                main.Quests.Rows.FirstOrDefault(row => row.HasParts)?.ToggleCommand.Execute(null);
+                main.Quests.Rows.FirstOrDefault(row => row.CanOpen)?.ToggleCommand.Execute(null);
                 main.Quests.PickAllCommand.Execute(null);
                 main.Refresh();
                 Dispatcher.UIThread.RunJobs();
@@ -70,9 +70,9 @@ public sealed class QuestsViewTests : IAsyncDisposable
             return shown;
         }, TestContext.Current.CancellationToken);
 
-        Assert.All(texts.Values, shown => Assert.Contains("Toutes les zones", shown));
+        Assert.All(texts, shown => Assert.Contains(shown.Key is QuestTab.Wanted ? "Tous les panneaux" : "Toutes les zones", shown.Value));
         Assert.Contains("terminé", texts[QuestTab.Quests]);
-        Assert.Contains("manuelle", texts[QuestTab.Quests]);
+        Assert.Contains("besoin de ton aide", texts[QuestTab.Quests]);
         Assert.Contains("1 / 2 quêtes", texts[QuestTab.QuestAchievements]);
         Assert.Contains("1 coché", texts[QuestTab.Monsters]);
         Assert.All(texts.Values.SelectMany(shown => shown), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));

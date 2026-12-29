@@ -45,6 +45,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "Where the treasure hunts' clues were found could not be recorded")]
     public static partial void CluesFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "What was learned of the quests could not be recorded")]
+    public static partial void QuestsFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: started profile {Profile} on its connection")]
     public static partial void StartedOnConnection(ILogger logger, long character, string profile);
 

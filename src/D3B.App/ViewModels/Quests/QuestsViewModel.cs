@@ -29,6 +29,11 @@ internal sealed partial class QuestsViewModel : ObservableObject
 {
     private const int LastLevel = 200;
     private const int BandWidth = 50;
+    private const int UnknownBoard = 0;
+    private const int MostZones = 3;
+
+    // The courses offered, by the game's own categories: Incarnam, Astrub, both alignments, and Frigost.
+    private static readonly int[] _courses = [19, 3, 9, 10, 27];
 
     private readonly BotsViewModel _bots;
     private readonly ProfilesViewModel _profiles;
@@ -40,6 +45,10 @@ internal sealed partial class QuestsViewModel : ObservableObject
     private GameTables? _tables;
     private GameTexts? _texts;
     private QuestPlanner? _planner;
+    private QuestBook? _book;
+    private GameWorld? _world;
+    private GameTextFormatter? _says;
+    private object? _notices;
     private CultureInfo? _culture;
     private CharacterKey? _chosen;
     private (object? Bot, object? Finished, object? Active, object? Achievements, object? Level) _said;
@@ -54,6 +63,33 @@ internal sealed partial class QuestsViewModel : ObservableObject
     /// <summary>Gets the bands of levels, every level first.</summary>
     public IReadOnlyList<QuestBandViewModel> Bands { get; }
 
+    /// <summary>Gets where the character's quests are.</summary>
+    public QuestRunViewModel Run { get; }
+
+    /// <summary>Gets the ready-made courses.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<QuestCourseViewModel> Courses { get; private set; } = [];
+
+    /// <summary>Gets or sets whether the bot waits for the player once a quest is blocked, rather than going on to the next.</summary>
+    [ObservableProperty]
+    public partial bool Waits { get; set; } = true;
+
+    /// <summary>Gets or sets whether the quests with a step that has no lead may be ticked and taken.</summary>
+    [ObservableProperty]
+    public partial bool TakesUnled { get; set; }
+
+    /// <summary>Gets or sets whether the guide's pages are read.</summary>
+    [ObservableProperty]
+    public partial bool UsesGuide { get; set; } = true;
+
+    /// <summary>Gets or sets whether the notices ticked of one board are taken together.</summary>
+    [ObservableProperty]
+    public partial bool TakesTogether { get; set; }
+
+    /// <summary>Gets or sets how many minutes a notice's monster is looked for.</summary>
+    [ObservableProperty]
+    public partial decimal? HuntMinutes { get; set; } = new QuestSettings().HuntMinutes;
+
     /// <summary>Gets the character whose quests show, or <see langword="null"/> when none is in game.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCharacter))]
@@ -61,7 +97,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
     /// <summary>Gets what is listed.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsMonsters), nameof(IsQuests), nameof(IsQuestAchievements))]
+    [NotifyPropertyChangedFor(nameof(IsMonsters), nameof(IsQuests), nameof(IsQuestAchievements), nameof(IsWanted), nameof(PlaysQuests))]
     public partial QuestTab Tab { get; private set; }
 
     /// <summary>Gets the zones or regions of what is listed, every one first.</summary>
@@ -130,6 +166,10 @@ internal sealed partial class QuestsViewModel : ObservableObject
     /// <summary>Gets whether the quests' achievements are listed.</summary>
     public bool IsQuestAchievements => Tab is QuestTab.QuestAchievements;
 
+    public bool IsWanted => Tab is QuestTab.Wanted;
+
+    public bool PlaysQuests => Tab is not QuestTab.Monsters;
+
     private QuestBandViewModel Band => Bands.First(band => band.IsSelected);
 
     private IReadOnlyList<QuestRowViewModel> All => _rows.GetValueOrDefault(Tab) ?? [];
@@ -146,6 +186,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         _bots = bots;
         _profiles = profiles;
         _toasts = toasts;
+        Run = new QuestRunViewModel(localizer);
         MostMonsters = preferences?.AchievementMonsters ?? new FightSettings().MostMonsters;
         _preferences = preferences;
         Bands = [new QuestBandViewModel(0, int.MaxValue, Keep) { IsSelected = true }, .. Enumerable.Range(0, LastLevel / BandWidth).Select(band => new QuestBandViewModel((band * BandWidth) + 1, (band + 1) * BandWidth, Keep))];
@@ -161,8 +202,14 @@ internal sealed partial class QuestsViewModel : ObservableObject
             _tables = services.GetService<GameTables>();
             _texts = services.GetService<GameTexts>();
 
-            if (_tables is not null && services.GetService<GameWorld>() is { } world)
-                _planner = services.GetService<QuestPlanner>() ?? new QuestPlanner(_tables.Quests, world.Atlas);
+            _world = services.GetService<GameWorld>();
+            _says = new GameTextFormatter(Localizer, _world, _texts, _tables);
+
+            if (_tables is not null && _world is not null)
+            {
+                _book = services.GetService<QuestBook>() ?? new QuestBook();
+                _planner = services.GetService<QuestPlanner>() ?? new QuestPlanner(_tables.Quests, _world.Atlas, _book, _tables.Dungeons);
+            }
 
             IsAvailable = _planner is not null;
         }
@@ -170,10 +217,12 @@ internal sealed partial class QuestsViewModel : ObservableObject
         if (_planner is null || _tables is null)
             return;
 
-        var relabelled = !Localizer.Culture.Equals(_culture);
+        // A notice learned moves from the unknown board to its own.
+        var relabelled = !Localizer.Culture.Equals(_culture) || !ReferenceEquals(_notices, _book!.Notices);
 
         if (relabelled)
         {
+            _notices = _book!.Notices;
             _culture = Localizer.Culture;
             Bands[0].Name = Localizer["QuestsEveryLevel"];
             Read(_tables, _planner);
@@ -192,6 +241,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         }
 
         ReadPlay();
+        ReadRun();
     }
 
     private static QuestAutomation Together(IReadOnlyCollection<QuestAutomation> parts)
@@ -224,7 +274,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         var picked = _rows.ToDictionary(pair => pair.Key, pair => pair.Value.Where(row => row.IsPicked).Select(row => row.Id).ToHashSet());
         var shown = _groups.ToDictionary(pair => pair.Key, pair => pair.Value.FirstOrDefault(group => group.IsSelected)?.Id);
 
-        void Keep(QuestTab tab, IEnumerable<QuestRowViewModel> rows, IEnumerable<(int Id, int NameId)> categories)
+        void Keep(QuestTab tab, IEnumerable<QuestRowViewModel> rows, IEnumerable<(int Id, string Name)> categories)
         {
             IReadOnlyList<QuestRowViewModel> all = [.. rows.OrderBy(row => row.Level).ThenBy(row => row.Name, StringComparer.Create(Localizer.Culture, true))];
             var held = all.Select(row => row.CategoryId).ToHashSet();
@@ -233,9 +283,9 @@ internal sealed partial class QuestsViewModel : ObservableObject
             _rows[tab] = all;
             _groups[tab] =
             [
-                new QuestGroupViewModel(null, Localizer["QuestsEveryZone"], List) { IsSelected = chosen is null },
+                new QuestGroupViewModel(null, Localizer[tab is QuestTab.Wanted ? "QuestsEveryBoard" : "QuestsEveryZone"], List) { IsSelected = chosen is null },
                 .. categories.Where(category => held.Contains(category.Id))
-                    .Select(category => new QuestGroupViewModel(category.Id, Name(category.NameId, category.Id), List) { IsSelected = category.Id == chosen })
+                    .Select(category => new QuestGroupViewModel(category.Id, category.Name, List) { IsSelected = category.Id == chosen })
                     .OrderBy(group => group.Name, StringComparer.Create(Localizer.Culture, true)),
             ];
 
@@ -251,7 +301,12 @@ internal sealed partial class QuestsViewModel : ObservableObject
         try
         {
             Keep(QuestTab.Monsters, tables.Achievements.Achievements.ToArray().Select(achievement => MonstersRow(tables, planner, achievement)), Categories(tables.Achievements));
-            Keep(QuestTab.Quests, tables.Quests.Quests.ToArray().Select(quest => QuestRow(planner, quest)), tables.Quests.Categories.ToArray().Select(category => (category.Id, category.NameId)));
+            Keep(QuestTab.Quests, tables.Quests.Quests.ToArray().Where(quest => quest.CategoryId is not QuestCategory.Wanted).Select(quest => QuestRow(planner, quest)), tables.Quests.Categories.ToArray().Select(category => (category.Id, Name(category.NameId, category.Id))));
+
+            var boards = _book!.Notices.Values.Select(notice => notice.MapId).Distinct().Order().Select((mapId, index) => (MapId: mapId, Id: index + 1)).ToDictionary(board => board.MapId, board => board.Id);
+            var names = BoardNames(boards.Keys);
+
+            Keep(QuestTab.Wanted, tables.Quests.Quests.ToArray().Where(quest => quest.CategoryId is QuestCategory.Wanted).Select(quest => NoticeRow(tables, planner, quest, boards, names)), [.. boards.Select(board => (board.Value, names[board.Key])), (UnknownBoard, Localizer["QuestsBoardUnknown"])]);
             Keep(QuestTab.QuestAchievements, tables.QuestAchievements.Achievements.ToArray().Select(achievement => QuestsRow(tables, planner, achievement)), Categories(tables.QuestAchievements));
         }
         finally
@@ -260,36 +315,141 @@ internal sealed partial class QuestsViewModel : ObservableObject
         }
 
         Groups = _groups[Tab];
+        Courses = [.. _courses.Where(id => _rows[QuestTab.Quests].Any(row => row.CategoryId == id)).Select(id => new QuestCourseViewModel(id, _groups[QuestTab.Quests].First(group => group.Id == id).Name, PickCourse))];
     }
 
-    private static IEnumerable<(int Id, int NameId)> Categories(AchievementCatalog achievements)
+    private IEnumerable<(int Id, string Name)> Categories(AchievementCatalog achievements)
     {
-        return achievements.Categories.ToArray().Select(category => (category.Id, category.NameId));
+        return achievements.Categories.ToArray().Select(category => (category.Id, Name(category.NameId, category.Id)));
     }
 
-    private QuestRowViewModel Row(int id, int categoryId, int nameId, int level, QuestAutomation automation, List<QuestPartViewModel> parts)
+    private string SubAreaName(int subAreaId)
+    {
+        return _world!.Atlas.TryGetSubArea(subAreaId, out var subArea) ? Name(subArea.NameId, subAreaId) : $"#{subAreaId}";
+    }
+
+    // A militia may hang one on each floor of its house: several maps share a position, and are numbered.
+    private Dictionary<long, string> BoardNames(IEnumerable<long> maps)
+    {
+        return maps.GroupBy(map => _world!.Atlas.TryGetPosition(map, out var position) ? $"{SubAreaName(position.SubAreaId)} [{position.X},{position.Y}]" : $"#{map}")
+            .SelectMany(same => same.Order().Select((map, index) => (Map: map, Name: same.Count() > 1 ? $"{same.Key} · {index + 1}" : same.Key)))
+            .ToDictionary(board => board.Map, board => board.Name);
+    }
+
+    private string QuestName(int id)
+    {
+        return _tables!.Quests.TryGetQuest(id, out var quest) ? Name(quest.NameId, id) : $"#{id}";
+    }
+
+    private string MonsterName(int id)
+    {
+        return _tables!.Monsters.TryGetMonster(id, out var monster) ? Name(monster.NameId, id) : $"#{id}";
+    }
+
+    private string ItemName(int id)
+    {
+        return _tables!.Items.TryGetItem(id, out var item) ? Name(item.NameId, id) : $"#{id}";
+    }
+
+    private string NpcName(int id)
+    {
+        return _tables!.Npcs.TryGetNpc(id, out var npc) ? Name(npc.NameId, id) : $"#{id}";
+    }
+
+    // An objective in the player's words: the game's own when it is a text, a sentence of its kind else.
+    private string StepName(in QuestObjective objective)
+    {
+        return objective.Kind switch
+        {
+            QuestObjectiveKind.Free or QuestObjectiveKind.DiscoverMap => Name(objective.Target, objective.Id),
+            QuestObjectiveKind.See or QuestObjectiveKind.Return => Localizer.Format($"QuestStep{objective.Kind}", NpcName(objective.Target)),
+            QuestObjectiveKind.Show or QuestObjectiveKind.Bring => Localizer.Format($"QuestStep{objective.Kind}", NpcName(objective.Target), objective.Count, ItemName(objective.Detail)),
+            QuestObjectiveKind.BringSouls => Localizer.Format("QuestStepBringSouls", NpcName(objective.Target), Math.Max(1, objective.Count), MonsterName(objective.Detail)),
+            QuestObjectiveKind.Escort => Localizer["QuestStepEscort"],
+            QuestObjectiveKind.DiscoverSubArea => Localizer.Format("QuestStepDiscoverSubArea", SubAreaName(objective.Target)),
+            QuestObjectiveKind.Beat or QuestObjectiveKind.BeatAtOnce or QuestObjectiveKind.BeatOnMap => Localizer.Format("QuestStepBeat", Math.Max(1, objective.Detail), MonsterName(objective.Target)),
+            QuestObjectiveKind.Craft => Localizer.Format("QuestStepCraft", ItemName(objective.Target)),
+            _ => Localizer["QuestStepOther"],
+        };
+    }
+
+    private string StepName(int questId, int objectiveId)
+    {
+        if (!_tables!.Quests.TryGetQuest(questId, out var quest))
+            return "";
+
+        // Waiting for the player, the activity has no step of its own under way.
+        if (objectiveId is 0 && Character is { } character && character.Bot.State.Quests.TryGetValue(questId, out var progress))
+            objectiveId = progress.Objectives.FirstOrDefault();
+
+        return Array.Find(_tables.Quests.ObjectivesOf(quest).ToArray(), objective => objective.Id == objectiveId) is { Id: > 0 } objective ? StepName(objective) : "";
+    }
+
+    // Read when the row opens: over a thousand quests have several steps each.
+    private List<QuestPartViewModel> Steps(QuestRowViewModel row)
+    {
+        if (!_tables!.Quests.TryGetQuest(row.Id, out var quest))
+            return [];
+
+        var state = Character?.Bot.State;
+        var steps = new List<QuestPartViewModel>();
+
+        foreach (var objective in _tables.Quests.ObjectivesOf(quest))
+        {
+            var progress = state is null ? null : _planner!.ProgressOf(state, objective.Id);
+            var automation = _planner!.AutomationOf(quest, objective);
+            var step = new QuestPartViewModel([], StepName(objective), automation, Localizer[automation is QuestAutomation.Partial && QuestPlanner.PreyOf(quest, objective) is 0 && _planner.NeedsGuide(quest) ? "QuestLeadGuide" : $"QuestLead{automation}"]);
+
+            step.IsDone = row.IsDone || progress > 0;
+            step.IsCurrent = progress is 0;
+            steps.Add(step);
+        }
+
+        return steps;
+    }
+
+    private QuestRowViewModel NoticeRow(GameTables tables, QuestPlanner planner, in Quest quest, Dictionary<long, int> boards, Dictionary<long, string> names)
+    {
+        var board = _book!.Notices.TryGetValue(quest.Id, out var notice) ? boards[notice.MapId] : UnknownBoard;
+        var automation = notice is null ? QuestAutomation.Manual : planner.AutomationOf(quest);
+        var level = tables.Monsters.TryGetMonster(quest.WantedMonsterId, out var monster) && tables.Monsters.GradesOf(monster) is [var grade, ..] ? grade.Level : 0;
+        var lairs = planner.LairsOf(quest.WantedMonsterId);
+        var zones = string.Join(", ", lairs.Take(MostZones).Select(SubAreaName)) + (lairs.Count > MostZones ? "…" : "");
+
+        return new QuestRowViewModel(quest.Id, board, Name(quest.NameId, quest.Id), quest.Level, automation, ReadPicked, Steps)
+        {
+            LevelText = Localizer.Format("QuestsLevel", quest.Level),
+            AutomationText = Localizer[notice is null ? "QuestsBoardToOpen" : $"QuestLead{automation}"],
+            AutomationTip = Localizer[notice is null ? "QuestsBoardToOpenTip" : "QuestsTipNotice"],
+            Detail = string.Join(" · ", new[] { quest.WantedMonsterId > 0 ? Localizer.Format("QuestsPrey", MonsterName(quest.WantedMonsterId), level) : "", zones, notice is null ? "" : names[notice.MapId] }.Where(part => part.Length > 0)),
+            IsOffered = notice is not null,
+        };
+    }
+
+    private QuestRowViewModel Row(int id, int categoryId, int nameId, int level, QuestAutomation automation, List<QuestPartViewModel> parts, bool isQuest, bool needsGuide = false)
     {
         // The Almanax's quest is the one the temple's keeper offers that day, not one of the player's choosing (D646).
         var isAlmanax = parts.Count is 0 && categoryId is QuestCategory.Almanax;
 
-        return new QuestRowViewModel(id, categoryId, Name(nameId, id), level, automation, ReadPicked)
+        return new QuestRowViewModel(id, categoryId, Name(nameId, id), level, automation, ReadPicked, isQuest && parts.Count is 0 ? Steps : null)
         {
             LevelText = Localizer.Format("QuestsLevel", level),
-            AutomationText = Localizer[$"QuestAutomation{automation}"],
-            AutomationTip = Localizer[isAlmanax ? "QuestsAlmanaxTip" : $"QuestsTip{automation}"],
+            AutomationText = Localizer[needsGuide ? "QuestLeadGuide" : (isQuest ? "QuestLead" : "QuestAutomation") + automation],
+            AutomationTip = Localizer[isAlmanax ? "QuestsAlmanaxTip" : needsGuide ? "QuestLeadTipGuide" : (isQuest ? "QuestLeadTip" : "QuestsTip") + automation],
             Parts = parts,
-            IsOffered = !isAlmanax && automation is not QuestAutomation.Manual,
+            TakesManual = isQuest && TakesUnled,
+            IsOffered = !isAlmanax,
         };
     }
 
-    private QuestPartViewModel Part(IReadOnlyList<int> quests, string name, QuestAutomation automation)
+    private QuestPartViewModel Part(IReadOnlyList<int> quests, string name, QuestAutomation automation, bool isQuest)
     {
-        return new QuestPartViewModel(quests, name, automation, Localizer[$"QuestAutomation{automation}"]);
+        return new QuestPartViewModel(quests, name, automation, Localizer[(isQuest ? "QuestLead" : "QuestAutomation") + automation]);
     }
 
     private QuestRowViewModel QuestRow(QuestPlanner planner, in Quest quest)
     {
-        return Row(quest.Id, quest.CategoryId, quest.NameId, quest.Level, planner.AutomationOf(quest), []);
+        return Row(quest.Id, quest.CategoryId, quest.NameId, quest.Level, planner.AutomationOf(quest), [], true, planner.AutomationOf(quest) is QuestAutomation.Partial && planner.NeedsGuide(quest));
     }
 
     private QuestRowViewModel MonstersRow(GameTables tables, QuestPlanner planner, in Achievement achievement)
@@ -304,10 +464,10 @@ internal sealed partial class QuestsViewModel : ObservableObject
             // A monster that lives on no open map is a dungeon's, where this hunt does not go (D644).
             var name = tables.Monsters.TryGetMonster(objective.MonsterId, out var monster) ? Name(monster.NameId, monster.Id) : $"#{objective.MonsterId}";
 
-            parts.Add(Part([], name, planner.LairsOf(objective.MonsterId).Count > 0 ? QuestAutomation.Automatic : QuestAutomation.Manual));
+            parts.Add(Part([], name, planner.LairsOf(objective.MonsterId).Count > 0 ? QuestAutomation.Automatic : QuestAutomation.Manual, false));
         }
 
-        return Row(achievement.Id, achievement.CategoryId, achievement.NameId, achievement.Level, Together([.. parts.Select(part => part.Automation)]), parts);
+        return Row(achievement.Id, achievement.CategoryId, achievement.NameId, achievement.Level, Together([.. parts.Select(part => part.Automation)]), parts, false);
     }
 
     private QuestRowViewModel QuestsRow(GameTables tables, QuestPlanner planner, in Achievement achievement)
@@ -320,12 +480,12 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
             // A quest the pack leaves out is an event's, which the bot does not start.
             if (quests.Count is 0)
-                parts.Add(Part([.. objective], $"#{objective.First()}", QuestAutomation.Manual));
+                parts.Add(Part([.. objective], $"#{objective.First()}", QuestAutomation.Manual, true));
             else
-                parts.Add(Part([.. objective], string.Join(" / ", quests.Select(quest => Name(quest.NameId, quest.Id)).Distinct()), quests.Max(quest => planner.AutomationOf(quest))));
+                parts.Add(Part([.. objective], string.Join(" / ", quests.Select(quest => Name(quest.NameId, quest.Id)).Distinct()), quests.Max(quest => planner.AutomationOf(quest)), true));
         }
 
-        return Row(achievement.Id, achievement.CategoryId, achievement.NameId, achievement.Level, Together([.. parts.Select(part => part.Automation)]), parts);
+        return Row(achievement.Id, achievement.CategoryId, achievement.NameId, achievement.Level, Together([.. parts.Select(part => part.Automation)]), parts, true);
     }
 
     private void ReadCharacters()
@@ -359,13 +519,21 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
                 var done = row.Parts.Count(part => part.IsDone);
                 var standing = !known ? QuestStanding.Unknown
-                    : (tab is QuestTab.Quests ? state!.FinishedQuests : state!.FinishedAchievements).Contains(row.Id) ? QuestStanding.Done
-                    : (tab is QuestTab.Quests ? state.Quests.ContainsKey(row.Id) : done > 0) ? QuestStanding.UnderWay
+                    : (IsListed(tab) ? state!.FinishedQuests : state!.FinishedAchievements).Contains(row.Id) ? QuestStanding.Done
+                    : (IsListed(tab) ? state.Quests.ContainsKey(row.Id) : done > 0) ? QuestStanding.UnderWay
                     : QuestStanding.ToDo;
 
-                if (standing is QuestStanding.ToDo && tab is QuestTab.Quests && _tables!.Quests.TryGetQuest(row.Id, out var quest) && row.CategoryId is not QuestCategory.Almanax)
+                if (standing is QuestStanding.ToDo && IsListed(tab) && _tables!.Quests.TryGetQuest(row.Id, out var quest) && row.CategoryId is not QuestCategory.Almanax)
                 {
                     SayGate(row, gates!.GateOf(quest));
+
+                    continue;
+                }
+
+                // A notice whose monster is beaten is to be brought back.
+                if (tab is QuestTab.Wanted && standing is QuestStanding.UnderWay && IsToDeliver(state!, row.Id))
+                {
+                    row.Say(standing, Localizer["QuestsStandingDeliver"]);
 
                     continue;
                 }
@@ -377,14 +545,33 @@ internal sealed partial class QuestsViewModel : ObservableObject
         Show();
     }
 
+    private static bool IsListed(QuestTab tab)
+    {
+        return tab is QuestTab.Quests or QuestTab.Wanted;
+    }
+
+    private bool IsToDeliver(CharacterState state, int questId)
+    {
+        if (!_tables!.Quests.TryGetQuest(questId, out var quest) || state.Quests[questId].Objectives is not { IsEmpty: false } active)
+            return false;
+
+        foreach (var objective in _tables.Quests.ObjectivesOf(quest))
+        {
+            if (active.Contains(objective.Id) && QuestPlanner.PreyOf(quest, objective) > 0)
+                return false;
+        }
+
+        return true;
+    }
+
+    private void ReadRun()
+    {
+        Run.Refresh(Character is { IsActivityRunning: true } character ? character.Bot.Activity?.Activity.Played as QuestActivity : null, _says!, QuestName, StepName, ItemName);
+    }
+
     // What stands before a quest not begun: the quests to finish first, or what keeps it closed (D648).
     private void SayGate(QuestRowViewModel row, QuestGate gate)
     {
-        string QuestName(int id)
-        {
-            return _tables!.Quests.TryGetQuest(id, out var quest) ? Name(quest.NameId, id) : $"#{id}";
-        }
-
         var standing = gate.Access switch { QuestAccess.Waiting => QuestStanding.Waiting, QuestAccess.Closed => QuestStanding.Closed, _ => QuestStanding.ToDo };
         var note = gate switch
         {
@@ -431,7 +618,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
                 && !(HidesDone && row.IsDone)
                 && !(OnlyAutomatic && !row.IsAutomatic)
                 && !(OnlyOpen && (row.IsBarred || row.IsDone))
-                && (query.Length is 0 || IsNamed(row.Name) || row.Parts.Any(part => IsNamed(part.Name))))
+                && (query.Length is 0 || IsNamed(row.Name) || row.Parts.Any(part => IsNamed(part.Name)) || (row.Detail is { } detail && IsNamed(detail))))
                 .OrderBy(Rank),
         ];
         ReadPicked();
@@ -479,11 +666,23 @@ internal sealed partial class QuestsViewModel : ObservableObject
         }
 
         // An achievement stands for the quests it still asks for that the bot does some of.
-        IReadOnlyList<int> quests = Tab is QuestTab.Quests
+        IReadOnlyList<int> quests = IsListed(Tab)
             ? [.. picked.Select(row => row.Id)]
             : [.. picked.SelectMany(row => row.Parts).Where(part => !part.IsDone && part.Automation is not QuestAutomation.Manual).SelectMany(part => part.Quests).Distinct()];
 
-        return (QuestsModule.ActivityId, new QuestSettings { Mode = QuestMode.Chosen, Quests = quests }, Localizer["QuestsQuests"]);
+        var chosen = new QuestSettings
+        {
+            Mode = IsWanted ? QuestMode.Wanted : QuestMode.Chosen,
+            Quests = quests,
+            WhenBlocked = Waits ? QuestBlocking.Wait : QuestBlocking.Next,
+            StartUnled = TakesUnled,
+            UseGuide = UsesGuide,
+            TakeTogether = IsWanted && TakesTogether,
+        };
+
+        chosen.HuntMinutes = (int)(HuntMinutes ?? chosen.HuntMinutes);
+
+        return (QuestsModule.ActivityId, chosen, Localizer[IsWanted ? "QuestsWanted" : "QuestsQuests"]);
     }
 
     private ActivityChoiceViewModel? ActivityOf(string id)
@@ -525,6 +724,15 @@ internal sealed partial class QuestsViewModel : ObservableObject
             _preferences?.RememberAchievementMonsters((int)most);
     }
 
+    partial void OnTakesUnledChanged(bool value)
+    {
+        foreach (var row in _rows.Where(pair => pair.Key is not QuestTab.Monsters).SelectMany(pair => pair.Value))
+            row.TakesManual = value;
+
+        // Said again, each tells whether it may be ticked.
+        Stand(Character?.Bot.State);
+    }
+
     partial void OnHidesDoneChanged(bool value)
     {
         Show();
@@ -553,6 +761,24 @@ internal sealed partial class QuestsViewModel : ObservableObject
     private void PickAll()
     {
         Pick(Rows.Where(row => row.CanPick), true);
+    }
+
+    /// <summary>Ticks the notices the character's level opens, whichever their board (D665).</summary>
+    [RelayCommand]
+    private void PickMine()
+    {
+        var level = Character?.Bot.State.Level ?? LastLevel;
+
+        Pick(All.Where(row => row.CanPick && row.Level <= level), true);
+    }
+
+    private void PickCourse(int categoryId)
+    {
+        ShowTab(QuestTab.Quests);
+        Keep(Bands[0]);
+        Pick(All, false);
+        Pick(All.Where(row => row.CategoryId == categoryId && row.CanPick), true);
+        List(Groups.First(group => group.Id == categoryId));
     }
 
     [RelayCommand(CanExecute = nameof(HasPicked))]

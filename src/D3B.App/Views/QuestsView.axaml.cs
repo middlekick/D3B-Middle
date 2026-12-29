@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using D3B.App.ViewModels.Quests;
 
 namespace D3B.App.Views;
 
@@ -10,6 +11,12 @@ internal sealed partial class QuestsView : UserControl
     public QuestsView()
     {
         InitializeComponent();
+    }
+
+    private async void OnGuideClick(object? sender, RoutedEventArgs e)
+    {
+        if ((DataContext as QuestsViewModel)?.Run.Guide is { } page && TopLevel.GetTopLevel(this)?.Launcher is { } launcher)
+            await launcher.LaunchUriAsync(page);
     }
 
     private void OnMenuRowClick(object? sender, RoutedEventArgs e)

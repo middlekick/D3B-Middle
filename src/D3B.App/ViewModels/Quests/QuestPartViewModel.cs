@@ -22,6 +22,10 @@ internal sealed partial class QuestPartViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsDone { get; set; }
 
+    /// <summary>Gets or sets whether it is the step the character is at.</summary>
+    [ObservableProperty]
+    public partial bool IsCurrent { get; set; }
+
     /// <summary>Initializes a new instance of the <see cref="QuestPartViewModel"/> class.</summary>
     /// <param name="quests">The quests any of which meets it; none for a monster.</param>
     /// <param name="name">Its name.</param>

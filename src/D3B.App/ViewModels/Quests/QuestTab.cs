@@ -9,6 +9,9 @@ internal enum QuestTab
     /// <summary>The quests, by zone.</summary>
     Quests,
 
+    /// <summary>The militias' wanted notices, one by one (D665).</summary>
+    Wanted,
+
     /// <summary>The achievements that ask for quests finished, by zone.</summary>
     QuestAchievements,
 }

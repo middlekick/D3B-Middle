@@ -7,6 +7,7 @@ using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Runs;
+using D3B.Storage.Quests;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
@@ -41,9 +42,10 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly BankRecorder _banks;
     private readonly PriceRecorder _prices;
     private readonly ClueRecorder _clues;
+    private readonly QuestRecorder _quests;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ClueRecorder clues, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ClueRecorder clues, QuestRecorder quests, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -58,6 +60,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _banks = banks;
         _prices = prices;
         _clues = clues;
+        _quests = quests;
         _log = log;
     }
 
@@ -92,6 +95,7 @@ internal sealed class StoragePreparation : IHostPreparation
 
             await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _clues.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _quests.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
             StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);

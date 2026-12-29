@@ -18,9 +18,11 @@ using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
+using D3B.Data.Npcs;
 using D3B.Data.Packs;
 using D3B.Data.Spells;
 using D3B.Data.Tests;
+using D3B.Data.Texts;
 using D3B.Data.TreasureHunts;
 using D3B.Data.World;
 using D3B.Engine.Maps;
@@ -132,6 +134,7 @@ internal sealed class TestPlay : IAsyncDisposable
 
     /// <summary>The zone of quests that ask for others (D648).</summary>
     public const int ChainZoneId = 22;
+    public const int GuidedZoneId = 23;
 
     /// <summary>A quest that asks for <see cref="ZoneQuestId"/> finished.</summary>
     public const int NextQuestId = 904;
@@ -144,6 +147,16 @@ internal sealed class TestPlay : IAsyncDisposable
 
     /// <summary>A quest that asks for nothing.</summary>
     public const int FreeQuestId = 907;
+
+    /// <summary>A quest whose one step says in words what to do, and names no place.</summary>
+    public const int GuidedQuestId = 908;
+
+    /// <summary>A quest that asks for the boss of <see cref="DungeonId"/>.</summary>
+    public const int BossQuestId = 909;
+    public const int BeastQuestId = 910;
+    public const int GuidedObjectiveId = 9_080;
+    public const int BossObjectiveId = 9_090;
+    public const int BeastObjectiveId = 9_100;
     public const int NextObjectiveId = 9_041;
     public const int DuringObjectiveId = 9_051;
     public const int FreeObjectiveId = 9_071;
@@ -246,6 +259,8 @@ internal sealed class TestPlay : IAsyncDisposable
 
     public GameTables Tables { get; }
 
+    public GameTexts Texts { get; }
+
     public GraphicPlaces Places { get; }
 
     public Bots Bots { get; }
@@ -270,6 +285,7 @@ internal sealed class TestPlay : IAsyncDisposable
         Maps = new GameMaps(_pack);
         World = new GameWorld(_pack);
         Tables = new GameTables(_pack);
+        Texts = new GameTexts(_pack);
         Places = new GraphicPlaces(_pack, World);
         _logs = LoggerFactory.Create(logging => logging.AddProvider(new FakeLoggerProvider(Log)).SetMinimumLevel(LogLevel.Debug));
         // The wait between two steps is a test's own to ask for: the others drive their steps by the server's answers alone.
@@ -468,6 +484,9 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = DuringQuestId, NameId = 54_006, CategoryId = ChainZoneId, Level = 6, FirstObjective = 7, ObjectiveCount = 1, FirstStart = 3, StartCount = 1 },
                 new() { Id = BlockedQuestId, NameId = 54_007, CategoryId = ChainZoneId, Level = 7, FirstObjective = 8, ObjectiveCount = 1, FirstStart = 4, StartCount = 1 },
                 new() { Id = FreeQuestId, NameId = 54_008, CategoryId = ChainZoneId, Level = 9, FirstObjective = 9, ObjectiveCount = 1, FirstStart = 5, StartCount = 1 },
+                new() { Id = GuidedQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 10, ObjectiveCount = 1, FirstStart = 6, StartCount = 1 },
+                new() { Id = BossQuestId, NameId = 54_031, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 11, ObjectiveCount = 1, FirstStart = 7, StartCount = 1 },
+                new() { Id = BeastQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 12, ObjectiveCount = 1, FirstStart = 8, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -481,10 +500,13 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = DuringObjectiveId, StepId = 96, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = 9_061, StepId = 97, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = FreeObjectiveId, StepId = 98, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = GuidedObjectiveId, StepId = 99, Kind = QuestObjectiveKind.Free, Target = 54_032, X = nowhere, Y = nowhere },
+                new() { Id = BossObjectiveId, StepId = 100, Kind = QuestObjectiveKind.Beat, Target = MuldoId, Detail = 1, X = nowhere, Y = nowhere },
+                new() { Id = BeastObjectiveId, StepId = 101, Kind = QuestObjectiveKind.BeatAtOnce, Target = ArchmonsterId, Detail = 1, X = nowhere, Y = nowhere },
             },
-            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 6).ToArray(),
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + CraftQuestId, "PL>5" },
-            new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(QuestCategory.Almanax, 54_022) });
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 9).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + CraftQuestId, "PL>5", "PL>5", "PL>5", "PL>5" },
+            new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(GuidedZoneId, 54_033), new(QuestCategory.Almanax, 54_022) });
     }
 
     private static DungeonCatalog Dungeons(bool dungeonArea)
@@ -492,14 +514,14 @@ internal sealed class TestPlay : IAsyncDisposable
         return new DungeonCatalog(
             new Dungeon[]
             {
-                new(DungeonId, 52_011, 20, 30, InsideMapId, InsideMapId, true, 0, 2, 0, 1, 0, 0, 0, 0),
-                new(HighDungeonId, 52_012, 201, 201, InsideMapId, InsideMapId, false, 2, 0, 1, 1, 0, 0, 0, 0),
-                new(OtherDungeonId, 52_013, 1, 1, InsideMapId, InsideMapId, false, 2, 1, 2, 1, 0, 0, 0, dungeonArea ? 1 : 0),
-                new(FarDungeonId, 52_014, 1, 1, AwayZaapMapId, AwayZaapMapId, false, 3, 0, 3, 0, 0, 0, dungeonArea ? 1 : 0, 0),
+                new(DungeonId, 52_011, 20, 30, InsideMapId, InsideMapId, true, 0, 2, 0, 1, 0, 1, 0, 0),
+                new(HighDungeonId, 52_012, 201, 201, InsideMapId, InsideMapId, false, 2, 0, 1, 1, 1, 0, 0, 0),
+                new(OtherDungeonId, 52_013, 1, 1, InsideMapId, InsideMapId, false, 2, 1, 2, 1, 1, 0, 0, dungeonArea ? 1 : 0),
+                new(FarDungeonId, 52_014, 1, 1, AwayZaapMapId, AwayZaapMapId, false, 3, 0, 3, 0, 1, 0, dungeonArea ? 1 : 0, 0),
             },
             new[] { OtherInsideMapId, NorthMapId, EastMapId },
             new DungeonObject[] { new(DungeonKeyId, 1), new(DungeonKeyId, 1), new(DungeonKeyId, 1) },
-            Array.Empty<int>(),
+            new[] { MuldoId },
             dungeonArea ? new[] { SubAreaId } : [],
             new[] { KeyReplyId },
             new[] { KeyringReplyId },
@@ -544,6 +566,8 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(AchievementCatalog.EntryName, Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
             writer.Add(QuestCatalog.EntryName, Quests());
+            writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, Array.Empty<NpcText>(), Array.Empty<NpcText>()));
+            writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034], ["Cendre", "L'Épée oubliée", "Pépé Ronchon"]));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));
             writer.Add(MapDrawings.EntryName, MapDrawings.Of(new Dictionary<long, int[]> { [NorthMapId] = [CandleGraphic], [EastMapId] = [CandleGraphic] }));
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(

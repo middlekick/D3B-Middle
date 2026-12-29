@@ -61,6 +61,18 @@ internal static class TestWalks
         connection.Server(TestPlay.Information(cell, mapId));
     }
 
+    /// <summary>Advances the clock until something holds.</summary>
+    public static async Task AdvanceUntilAsync(FakeTimeProvider time, Func<bool> holds)
+    {
+        for (var turn = 0; turn < 2_000 && !holds(); turn++)
+        {
+            time.Advance(TimeSpan.FromMilliseconds(500));
+            await Task.Delay(2, TestContext.Current.CancellationToken);
+        }
+
+        Assert.True(holds());
+    }
+
     /// <summary>Moves the clock until a behavior is over, whenever each of its delays started.</summary>
     public static async Task<T> AdvanceUntilDoneAsync<T>(FakeTimeProvider time, Task<T> task)
     {

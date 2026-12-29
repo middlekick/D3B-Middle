@@ -45,4 +45,7 @@ public readonly struct QuestObjective
 
     /// <summary>Gets whether it takes items the character must hold: <see cref="Count"/> of <see cref="Detail"/>.</summary>
     public bool TakesItems => Kind is QuestObjectiveKind.Show or QuestObjectiveKind.Bring;
+
+    /// <summary>Gets whether it is met at a place, by whom or what stands there, rather than by a fight or a craft.</summary>
+    public bool IsPlaced => Kind is QuestObjectiveKind.Free or QuestObjectiveKind.Escort or QuestObjectiveKind.See or QuestObjectiveKind.Show or QuestObjectiveKind.Bring or QuestObjectiveKind.Return or QuestObjectiveKind.DiscoverMap;
 }

@@ -8,6 +8,7 @@ using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
 using D3B.Protocol.Game;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace D3B.App.Tests.ViewModels.Quests;
@@ -80,8 +81,8 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             // The quest to craft, the one that asks for it and the notice of a board unknown are the player's, the offering the keeper's;
             // those that wait for another come after those that wait for none (D648).
-            Assert.Equal([TestPlay.FreeQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
-            Assert.Equal("4 ticked", page.PickedText);
+            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
+            Assert.Equal("7 ticked", page.PickedText);
             Assert.True(page.PlayCommand.CanExecute(null));
 
             page.PlayCommand.Execute(null);
@@ -224,6 +225,116 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
             Assert.Contains($"\"achievements\":[{TestPlay.AchievementId}]", written, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("\"mostMonsters\":3", written, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("\"challenges\":\"hard\"", written, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    [Fact]
+    public Task ANoticeSaysItsPreyAndItsBoardAndOneLearnedLeavesTheUnknownBoard()
+    {
+        return OnTheUIThreadAsync(async () =>
+        {
+            var (main, connection, bot) = await OpenedAsync();
+            var page = main.Quests;
+
+            page.ShowTabCommand.Execute(QuestTab.Wanted);
+
+            var row = Assert.Single(page.Rows);
+
+            Assert.Equal((TestPlay.NoticeQuestId, "board to show", false), (row.Id, row.AutomationText, row.CanPick));
+            Assert.Equal("0 / 1", page.Groups[^1].Count);
+            Assert.Equal("Unknown board", page.Groups[^1].Name);
+
+            _host!.Services.GetRequiredService<QuestBook>().Learn(new WantedNotice(TestPlay.InsideMapId, TestPlay.ChestElementId, TestPlay.NoticeQuestId));
+            main.Refresh();
+            row = Assert.Single(page.Rows);
+
+            Assert.True(row.CanPick);
+            Assert.NotNull(row.Detail);
+            Assert.NotEqual("Unknown board", page.Groups[^1].Name);
+
+            page.PickMineCommand.Execute(null);
+            page.HuntMinutes = 20;
+            page.TakesTogether = true;
+            page.MakeProfileCommand.Execute(null);
+
+            var written = Assert.IsType<ProfileViewModel>(main.Profiles.Editing).Editor!.Write()!.Replace(" ", "", StringComparison.Ordinal);
+
+            Assert.Contains("\"mode\":\"wanted\"", written, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains($"\"quests\":[{TestPlay.NoticeQuestId}]", written, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("\"huntMinutes\":20", written, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("\"takeTogether\":true", written, StringComparison.OrdinalIgnoreCase);
+
+            connection.Server(new QuestStartedEvent { QuestId = TestPlay.NoticeQuestId });
+            await bot.ProcessedAsync();
+            main.ShowQuests();
+            main.Refresh();
+
+            Assert.Equal(QuestStanding.UnderWay, row.Standing);
+        });
+    }
+
+    [Fact]
+    public Task AQuestWithNoLeadIsTickedOnlyOnceThePlayerAcceptsToHelpAndItsRowOpensOnItsSteps()
+    {
+        return OnTheUIThreadAsync(async () =>
+        {
+            var (main, _, _) = await OpenedAsync();
+            var page = main.Quests;
+
+            page.ShowTabCommand.Execute(QuestTab.Quests);
+
+            var craft = Row(page, TestPlay.CraftQuestId);
+
+            Assert.Equal(("needs your help", false), (craft.AutomationText, craft.CanPick));
+            Assert.Empty(craft.Shown);
+            craft.ToggleCommand.Execute(null);
+            Assert.StartsWith("Craft: ", Assert.Single(craft.Shown).Name, StringComparison.Ordinal);
+
+            page.TakesUnled = true;
+            Assert.True(craft.CanPick);
+            craft.IsPicked = true;
+            page.TakesUnled = false;
+            Assert.False(craft.IsPicked);
+        });
+    }
+
+    [Fact]
+    public Task TheQuestPlayedShowsItsStepWhatStopsItAndWhatThePlayerMayAsk()
+    {
+        return OnTheUIThreadAsync(async () =>
+        {
+            var (main, connection, bot) = await OpenedAsync();
+            var page = main.Quests;
+
+            Assert.False(page.Run.IsOn);
+
+            connection.Server(new QuestStartedEvent { QuestId = TestPlay.CraftQuestId });
+            connection.Server(new QuestDetailsEvent { Quest = new ActiveQuest { QuestId = TestPlay.CraftQuestId, Step = new QuestStep { StepId = 94, Objectives = { new QuestStepObjective { ObjectiveId = TestPlay.CraftObjectiveId, Active = true } } } } });
+            await bot.ProcessedAsync();
+            main.Refresh();
+            page.ShowTabCommand.Execute(QuestTab.Quests);
+            page.TakesUnled = true;
+            Row(page, TestPlay.CraftQuestId).IsPicked = true;
+            page.PlayCommand.Execute(null);
+
+            var run = bot.Activity!;
+
+            await TestWalks.AdvanceUntilAsync(_play.Time, () => run.Activity.Played is QuestActivity { Agenda.IsWaiting: true });
+            main.Refresh();
+
+            Assert.True(page.Run.IsOn);
+            Assert.True(page.Run.IsWaiting);
+            Assert.StartsWith("Craft: ", page.Run.Step, StringComparison.Ordinal);
+            Assert.NotEmpty(page.Run.Title);
+
+            var blocked = Assert.Single(page.Run.Blocked);
+
+            Assert.True(blocked.IsAwaited);
+            Assert.Contains("craft by hand", blocked.Reason, StringComparison.Ordinal);
+            blocked.PassCommand.Execute(null);
+            await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion);
+            main.Refresh();
+            Assert.False(page.Run.IsOn);
         });
     }
 

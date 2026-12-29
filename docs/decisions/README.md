@@ -206,3 +206,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [What each map of a zone gives (D653)](d653-zone-resources.md): 1 decision, 2 KB.
 - [Prices, what to farm, and a planned stop (D654 to D657)](d654-prices-farming.md): 4 decisions, 3 KB.
 - [The treasure hunts (D658 to D661)](d658-treasure-hunts.md): 4 decisions, 4 KB.
+- [The quests, one at a time and with a guide (D662 to D666)](d662-quests-one-at-a-time.md): 5 decisions, 5 KB.

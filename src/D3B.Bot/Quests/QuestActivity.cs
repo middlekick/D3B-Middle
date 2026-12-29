@@ -1,8 +1,11 @@
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
+using D3B.Bot.Inventory;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
@@ -12,6 +15,7 @@ using D3B.Bot.Movement;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
 using D3B.Data;
+using D3B.Data.Dungeons;
 using D3B.Data.Quests;
 using D3B.Data.World;
 using D3B.Engine.Criteria;
@@ -24,7 +28,8 @@ namespace D3B.Bot.Quests;
 /// <remarks>
 /// Each step does one thing for one objective of one quest: a journey, a talk, an element, a step of a hunt, which is a
 /// <see cref="FightActivity"/> of its own for the one monster. Whether it met the objective is the server's word alone. What the bot
-/// cannot do is set aside with its reason, and the next quest follows; nothing left, the activity ends.
+/// cannot do is set aside with its reason, said in the journal too. One quest is done at a time, to its end: the next is taken once
+/// none under way can go on, and a quest it took that cannot is waited for, until the player does its step (D662).
 /// </remarks>
 public sealed class QuestActivity : BotActivity
 {
@@ -34,11 +39,21 @@ public sealed class QuestActivity : BotActivity
     private const int MostAsked = 3;
     private const int MostLost = 2;
 
-    // Measured on none of the owner's bounties: groups come back within minutes (9g), a notice's monster may take longer.
-    private static readonly TimeSpan _mostHunt = TimeSpan.FromMinutes(45);
+    private const int MostListed = 60;
+
+    // The attacks on a quest's own monsters for one objective, several groups or a server that answers nothing included.
+    private const int MostAttacks = 12;
+
+    // The journeys a guide's page is worth for one step: past them, what it says of it is not what the bot can do.
+    private const int MostGuided = 40;
+
+    // How long a wait for the player lasts before the activity looks again: what he does ends it at once.
+    private static readonly TimeSpan _helpDelay = TimeSpan.FromSeconds(10);
 
     // The server says an objective met in the millisecond of what met it, measured; this leaves it a slow answer.
     private static readonly TimeSpan _metDelay = TimeSpan.FromSeconds(2);
+
+    private static readonly TimeSpan _restStep = TimeSpan.FromSeconds(10);
 
     private readonly QuestSettings _settings;
     private readonly GameWorld _world;
@@ -46,7 +61,9 @@ public sealed class QuestActivity : BotActivity
     private readonly BankingPreferences _banking;
     private readonly QuestCatalog _quests;
     private readonly QuestPlanner _planner;
-    private readonly FrozenDictionary<int, WantedNotice> _notices;
+    private readonly QuestBook _book;
+    private readonly QuestGuide? _guide;
+    private readonly ConcurrentQueue<Action> _requests = [];
     private readonly Lazy<FrozenSet<int>> _doors;
     private readonly BusyWait _busy = new();
     private readonly RecoveryLadder _bankings = new();
@@ -55,12 +72,24 @@ public sealed class QuestActivity : BotActivity
     private readonly Dictionary<int, int> _asked = [];
     private readonly HashSet<int> _followed = [];
     private readonly Dictionary<int, QuestProgress> _asideAt = [];
+    private readonly Dictionary<int, Func<CharacterState, bool>> _until = [];
+    private readonly HashSet<int> _passed = [];
+    private readonly Dictionary<int, GuidePage> _pages = [];
+    private readonly Dictionary<int, int> _targets = [];
     private readonly HashSet<int> _loot = [];
     private HashSet<int> _wanted = [];
     private QuestGates? _gates;
     private QuestAttempt? _attempt;
     private GameText _doing = GameText.Of(QuestTexts.Text("DoingStart"));
     private volatile ActivityReport? _report;
+    private volatile QuestAgenda _agenda = new();
+    private ImmutableHashSet<int>? _before;
+    private ImmutableArray<int> _next = [];
+    private DungeonActivity? _delve;
+    private RecentItems<JournalEntry>? _journal;
+    private TimeProvider _time = TimeProvider.System;
+    private int _target;
+    private int _awaited;
     private bool _offered;
     private int _done;
 
@@ -85,29 +114,38 @@ public sealed class QuestActivity : BotActivity
     /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
 
-    private QuestAutomation Least => _settings.StartPartial ? QuestAutomation.Partial : QuestAutomation.Automatic;
+    /// <inheritdoc/>
+    public override int? DungeonInside => Volatile.Read(ref _delve)?.DungeonInside;
+
+    /// <summary>Gets where the activity is, for the quests' page (D662).</summary>
+    public QuestAgenda Agenda => _agenda;
+
+    // A step with no lead at all would stop the quest half done: such a quest is taken only when the profile says so.
+    private QuestAutomation Least => _settings.StartUnled ? QuestAutomation.Manual : QuestAutomation.Partial;
+
+    private bool Waits => _settings is { WhenBlocked: QuestBlocking.Wait, Mode: not QuestMode.Almanax };
 
     /// <summary>Initializes a new instance of the <see cref="QuestActivity"/> class.</summary>
     /// <param name="settings">The profile's settings.</param>
     /// <param name="world">The pack's world.</param>
     /// <param name="tables">The pack's tables.</param>
     /// <param name="banking">The app's banking preferences.</param>
-    /// <param name="notices">The notices of the militias' boards; null, those measured.</param>
-    public QuestActivity(QuestSettings settings, GameWorld world, GameTables tables, BankingPreferences? banking = null, IReadOnlyList<WantedNotice>? notices = null)
+    /// <param name="book">What was learned of quests; null, the notices measured alone.</param>
+    /// <param name="guide">Who reads the quests' guide; null for none.</param>
+    public QuestActivity(QuestSettings settings, GameWorld world, GameTables tables, BankingPreferences? banking = null, QuestBook? book = null, QuestGuide? guide = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(tables);
-
-        notices ??= WantedNotice.Measured;
 
         _settings = settings;
         _world = world;
         _tables = tables;
         _banking = banking ?? new BankingPreferences();
         _quests = tables.Quests;
-        _planner = new QuestPlanner(_quests, world.Atlas, notices);
-        _notices = notices.ToFrozenDictionary(notice => notice.QuestId);
+        _book = book ?? new QuestBook();
+        _guide = settings.UseGuide ? guide : null;
+        _planner = new QuestPlanner(_quests, world.Atlas, _book, tables.Dungeons) { UsesGuide = _guide is not null };
         _doors = new Lazy<FrozenSet<int>>(() => world.Graph.Transitions.ToArray().Where(transition => transition.Type is WorldTransitionType.Interactive).Select(transition => transition.ElementId).ToFrozenSet());
         Publish(_doing);
     }
@@ -137,38 +175,100 @@ public sealed class QuestActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        _journal = context.Actor.Journal;
+        _time = context.Time;
+
+        while (_requests.TryDequeue(out var request))
+            request();
+
+        // The player has the character: whatever keeps it busy is his.
+        if (_awaited > 0 && await WaitForPlayerAsync(context, cancellationToken).ConfigureAwait(false))
+            return true;
+
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false) || context.State is not { MapId: not null } state)
             return true;
+
+        // Those the character had already are not the activity's to wait for.
+        if (_before is null && (state.Quests.Count > 0 || state.FinishedQuests.Count > 0))
+            _before = [.. state.Quests.Keys];
 
         var gates = _gates = QuestGates.Of(_quests, _planner, _tables.Breeds, state, context.Time.GetUtcNow(), Least);
 
         _wanted = Wanted(state, gates);
         CountDone(context);
 
-        // What is offered where the character stands is taken first, a board's notices in one visit; then what another quest under
-        // way opens, and would close once done (D648).
-        var toStart = Startable(state, gates);
+        // A dungeon entered is gone through to its door, though what the quest asked of it is done.
+        if (_delve is { DungeonInside: not null })
+        {
+            if (_attempt is { ObjectiveId: > 0 } pursued && IsActive(state, pursued.QuestId, pursued.ObjectiveId) && _quests.TryGetQuest(pursued.QuestId, out var delved))
+                await PursueAsync(context, delved, ObjectiveOf(delved, pursued.ObjectiveId), cancellationToken).ConfigureAwait(false);
+            else
+                await LeaveDungeonAsync(context, cancellationToken).ConfigureAwait(false);
 
-        if (toStart.Find(quest => StartMapOf(quest) == state.MapId) is { Id: > 0 } here)
+            return true;
+        }
+
+        var toStart = Queue(state, gates);
+        var blocked = Blocked(state);
+        var started = blocked.Count(id => _before?.Contains(id) is not true);
+
+        // One quest at a time, to its end (D662). Two come before it goes on: the other notices of the board it stands at, when the
+        // profile takes them together, and what another quest under way opens, and would close once done (D648).
+        if (_settings.TakeTogether && toStart.Find(quest => _book.Notices.TryGetValue(quest.Id, out var notice) && notice.MapId == state.MapId) is { Id: > 0 } here)
             await StartAsync(context, here, cancellationToken).ConfigureAwait(false);
         else if (toStart.Find(quest => gates.IsOnlyDuringAnother(quest)) is { Id: > 0 } during)
             await StartAsync(context, during, cancellationToken).ConfigureAwait(false);
+        else if (Waits && started > 0)
+            Await(blocked.First(id => _before?.Contains(id) is not true));
         else if (Current(state) is { Id: > 0 } current)
             await PursueAsync(context, current, cancellationToken).ConfigureAwait(false);
-        else if (toStart is [var next, ..])
+        else if (toStart is [var next, ..] && (Waits || started <= _settings.MostBlocked))
             await StartAsync(context, next, cancellationToken).ConfigureAwait(false);
         else if (_settings is { Mode: QuestMode.Almanax, StartNew: true } && !_offered)
             await AskOfferingAsync(context, cancellationToken).ConfigureAwait(false);
+        else if (Waits && blocked.Count > 0)
+            Await(blocked[0]);
         else
-            return Over(state, gates);
+            return Over(state, gates, toStart.Count > 0);
 
         return true;
+    }
+
+    /// <summary>Asks the activity to try again a quest it set aside, once the player saw to what stopped it.</summary>
+    /// <param name="questId">The quest.</param>
+    public void Retry(int questId)
+    {
+        _requests.Enqueue(() => Reopen(questId));
+    }
+
+    /// <summary>Asks the activity to wait while the player does a step, which it learns by watching (D664).</summary>
+    /// <param name="questId">The quest.</param>
+    public void WaitFor(int questId)
+    {
+        _requests.Enqueue(() =>
+        {
+            _passed.Remove(questId);
+            Await(questId);
+        });
+    }
+
+    /// <summary>Asks the activity to leave a blocked quest as it is, and to go on to the others.</summary>
+    /// <param name="questId">The quest.</param>
+    public void Pass(int questId)
+    {
+        _requests.Enqueue(() =>
+        {
+            _passed.Add(questId);
+            _awaited = _awaited == questId ? 0 : _awaited;
+        });
     }
 
     /// <inheritdoc/>
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
         _busy.Reset();
+
+        _delve?.OnInterrupted(reason);
 
         return _attempt?.Hunt?.OnInterrupted(reason) ?? InterruptionResponse.Resume;
     }
@@ -179,16 +279,28 @@ public sealed class QuestActivity : BotActivity
         if (ending is { } end)
             _loot.UnionWith(end.Items.Keys);
 
-        if (_attempt is not { Hunt: { } hunt } attempt)
+        var delve = _delve;
+
+        delve?.OnFightOver(ending, response);
+
+        if (_attempt is not { } attempt || (delve is null && attempt.Hunt is null))
             return response;
 
         // The hunt regains its life after a loss; lost twice, its quest is set aside rather than the activity ended.
-        hunt.OnFightOver(ending, response);
+        attempt.Hunt?.OnFightOver(ending, response);
 
-        if (ending is { Outcome: FightOutcome.Lost } && ++attempt.Lost >= MostLost && _quests.TryGetQuest(attempt.QuestId, out var quest))
-            Shut(attempt.ObjectiveId, GameText.Of(QuestTexts.Text("AsideLost"), NameOf(quest)));
-        else if (ending is { Outcome: FightOutcome.Won })
+        if (ending is { Outcome: FightOutcome.Lost })
+        {
+            // A dungeon left after a loss is entered again from its door: what is known of the run is gone with it.
+            Volatile.Write(ref _delve, null);
+
+            if (++attempt.Lost >= MostLost && _quests.TryGetQuest(attempt.QuestId, out var quest))
+                Shut(attempt.ObjectiveId, GameText.Of(QuestTexts.Text("AsideLost"), NameOf(quest)));
+        }
+        else if (ending is { Outcome: FightOutcome.Won } && delve is null)
+        {
             attempt.Lost = 0;
+        }
 
         return InterruptionResponse.Resume;
     }
@@ -205,6 +317,7 @@ public sealed class QuestActivity : BotActivity
         _busy.Reset();
         _bankings.Reset();
         _attempt = null;
+        Volatile.Write(ref _delve, null);
     }
 
     /// <inheritdoc/>
@@ -212,7 +325,8 @@ public sealed class QuestActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(state);
 
-        return state.MaxWeight > 0 && state.Weight * 100L >= (long)_banking.FullAt * state.MaxWeight;
+        // The way out of a dungeon is its end: a full character goes on to it, as a dungeon's own run does.
+        return DungeonInside is null && state.MaxWeight > 0 && state.Weight * 100L >= (long)_banking.FullAt * state.MaxWeight;
     }
 
     /// <inheritdoc/>
@@ -222,6 +336,14 @@ public sealed class QuestActivity : BotActivity
 
         // The quests' own objects are of types the bank refuses; what an objective asks for stays in the bags.
         return _loot.Contains(stack.ItemId) && _tables.Items.IsDeposited(stack.ItemId) && !_tables.Items.IsEquipment(stack.ItemId) && !IsAskedFor(stack.ItemId);
+    }
+
+    /// <inheritdoc/>
+    public override bool Keeps(InventoryItem stack)
+    {
+        ArgumentNullException.ThrowIfNull(stack);
+
+        return _delve?.Keeps(stack) ?? false;
     }
 
     /// <inheritdoc/>
@@ -315,16 +437,72 @@ public sealed class QuestActivity : BotActivity
         }
 
         // A quest set aside that moved on since, by the player or by another quest, is taken up again.
-        foreach (var id in _aside.Keys.Where(state.Quests.ContainsKey).ToList())
+        foreach (var id in _aside.Keys.Where(id => MovedOn(state, id)).ToList())
+            Reopen(id);
+    }
+
+    // Whether what stopped a quest is over: its step or its objectives changed, or what was missing is there.
+    private bool MovedOn(CharacterState state, int questId)
+    {
+        if (!state.Quests.TryGetValue(questId, out var progress))
+            return state.FinishedQuests.Contains(questId);
+
+        return (!_asideAt.TryAdd(questId, progress) && (_asideAt[questId].StepId != progress.StepId || !_asideAt[questId].Objectives.SequenceEqual(progress.Objectives)))
+            || progress.Objectives.Any(objective => _until.TryGetValue(objective, out var isThere) && isThere(state));
+    }
+
+    private void Reopen(int questId)
+    {
+        _aside.Remove(questId);
+        _asideAt.Remove(questId);
+        _passed.Remove(questId);
+        _asked.Remove(questId);
+        _awaited = _awaited == questId ? 0 : _awaited;
+
+        if (_attempt?.QuestId == questId)
+            _attempt = null;
+
+        if (!_quests.TryGetQuest(questId, out var quest))
+            return;
+
+        foreach (var objective in _quests.ObjectivesOf(quest))
         {
-            var progress = state.Quests[id];
-
-            if (_asideAt.TryAdd(id, progress) || (_asideAt[id].StepId == progress.StepId && _asideAt[id].Objectives.SequenceEqual(progress.Objectives)))
-                continue;
-
-            _asideAt.Remove(id);
-            _aside.Remove(id);
+            _shut.Remove(objective.Id);
+            _until.Remove(objective.Id);
         }
+    }
+
+    // The quests under way that wait for the player, those he passed over aside.
+    private List<int> Blocked(CharacterState state)
+    {
+        return [.. _aside.Keys.Where(id => _wanted.Contains(id) && state.Quests.ContainsKey(id) && !_passed.Contains(id))];
+    }
+
+    private void Await(int questId)
+    {
+        _awaited = questId;
+        PublishAgain();
+    }
+
+    // Leaves the character to the player until the quest moves on: false once it did, or he asked for something else.
+    private async Task<bool> WaitForPlayerAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        var awaited = _awaited;
+
+        bool IsOver(CharacterState state)
+        {
+            return MovedOn(state, awaited) || !(state.Quests.ContainsKey(awaited) || state.FinishedQuests.Contains(awaited)) || !_requests.IsEmpty;
+        }
+
+        Publish(_aside.TryGetValue(awaited, out var reason) ? reason : GameText.Of(QuestTexts.Text("DoingWait"), _quests.TryGetQuest(awaited, out var quest) ? NameOf(quest) : GameTextValue.Number(awaited)));
+
+        if (!await context.WaitUntilAsync(IsOver, _helpDelay, cancellationToken).ConfigureAwait(false))
+            return true;
+
+        if (_requests.IsEmpty)
+            Reopen(awaited);
+
+        return false;
     }
 
     // The quest to go on with: the one under way, else the lowest of those the character has.
@@ -345,29 +523,49 @@ public sealed class QuestActivity : BotActivity
         return found.OrderBy(quest => found.Exists(other => _planner.IsOpenedBy(other, quest))).ThenBy(quest => quest.Level).FirstOrDefault();
     }
 
-    private List<Quest> Startable(CharacterState state, QuestGates gates)
+    // The quests to take, in order: each chosen one behind those it asks for, the chain begun first until it is done (D662).
+    private List<Quest> Queue(CharacterState state, QuestGates gates)
     {
+        _targets.Clear();
+        _next = [];
+
         if (!_settings.StartNew || _settings.Mode is QuestMode.Almanax)
             return [];
 
-        var found = new List<(Quest Quest, bool IsSure)>();
+        var targets = new List<(Quest Quest, QuestGate Gate)>();
 
         foreach (var quest in _quests.Quests.Span)
         {
-            if (!_wanted.Contains(quest.Id) || !IsWithinLevel(quest, state) || _aside.ContainsKey(quest.Id) || state.Quests.ContainsKey(quest.Id) || state.FinishedQuests.Contains(quest.Id) || _planner.AutomationOf(quest) < Least)
-                continue;
-
-            // What the bot cannot answer, an alignment for one, is tried last: the NPC or the board says no.
-            if (gates.GateOf(quest).Access is var access and (QuestAccess.Open or QuestAccess.Unsure))
-                found.Add((quest, access is QuestAccess.Open));
+            if (_settings.Includes(quest) && IsLeft(state, quest) && gates.GateOf(quest) is { Access: not QuestAccess.Closed } gate && !gate.First.Any(_aside.ContainsKey))
+                targets.Add((quest, gate));
         }
 
-        return [.. found.OrderByDescending(pair => pair.IsSure).ThenBy(pair => _planner.AsksForAnother(pair.Quest)).ThenBy(pair => pair.Quest.CategoryId).ThenBy(pair => pair.Quest.Level).ThenBy(pair => pair.Quest.Id).Select(pair => pair.Quest)];
+        // What the bot cannot answer, an alignment for one, is tried last: the NPC or the board says no.
+        var ordered = targets.OrderBy(target => target.Quest.Id != _target)
+            .ThenBy(target => target.Gate.Access is QuestAccess.Unsure)
+            .ThenBy(target => _planner.AsksForAnother(target.Quest))
+            .ThenBy(target => target.Quest.CategoryId)
+            .ThenBy(target => target.Quest.Level)
+            .ThenBy(target => target.Quest.Id);
+        var queue = new List<Quest>();
+
+        foreach (var (quest, gate) in ordered)
+        {
+            foreach (var id in gate.First.Append(quest.Id))
+            {
+                if (_quests.TryGetQuest(id, out var step) && IsLeft(state, step) && _targets.TryAdd(id, quest.Id))
+                    queue.Add(step);
+            }
+        }
+
+        _next = [.. queue.Take(MostListed).Select(quest => quest.Id)];
+
+        return queue.FindAll(quest => gates.GateOf(quest).Access is QuestAccess.Open or QuestAccess.Unsure);
     }
 
-    private long StartMapOf(in Quest quest)
+    private bool IsLeft(CharacterState state, in Quest quest)
     {
-        return _notices.TryGetValue(quest.Id, out var notice) ? notice.MapId : StartOf(quest).MapId;
+        return IsWithinLevel(quest, state) && !_aside.ContainsKey(quest.Id) && !state.Quests.ContainsKey(quest.Id) && !state.FinishedQuests.Contains(quest.Id) && _planner.AutomationOf(quest) >= Least;
     }
 
     // Of several starts, the one the criterion allows this character.
@@ -379,7 +577,13 @@ public sealed class QuestActivity : BotActivity
     private QuestAttempt AttemptAt(int questId, int objectiveId)
     {
         if (_attempt is not { } attempt || attempt.QuestId != questId || attempt.ObjectiveId != objectiveId)
+        {
             _attempt = attempt = new QuestAttempt(questId, objectiveId);
+
+            // A dungeon not entered yet was the last objective's.
+            if (_delve is { DungeonInside: null })
+                Volatile.Write(ref _delve, null);
+        }
 
         return attempt;
     }
@@ -388,9 +592,25 @@ public sealed class QuestActivity : BotActivity
     {
         var attempt = AttemptAt(quest.Id, 0);
 
+        attempt.Guided ??= [];
+        _target = _targets.GetValueOrDefault(quest.Id, quest.Id);
+
+        // A quest whose steps the guide alone places is taken once its page was read, and leads somewhere (D663).
+        if (_planner.NeedsGuide(quest) && attempt.Guided.Count is 0)
+        {
+            attempt.Guided = await ReadGuideAsync(context, quest, attempt, cancellationToken).ConfigureAwait(false);
+
+            if (attempt.Guided.Count is 0 && !_settings.StartUnled)
+            {
+                SetAside(quest, "AsideNoGuide");
+
+                return;
+            }
+        }
+
         Publish(GameText.Of(QuestTexts.Text("DoingTake"), NameOf(quest)));
 
-        if (_notices.TryGetValue(quest.Id, out var notice))
+        if (_book.Notices.TryGetValue(quest.Id, out var notice))
         {
             if (context.State.MapId == notice.MapId)
                 await TakeNoticeAsync(context, quest, notice, cancellationToken).ConfigureAwait(false);
@@ -401,6 +621,13 @@ public sealed class QuestActivity : BotActivity
         }
 
         var start = StartOf(quest);
+
+        if (start.NpcId <= 0)
+        {
+            await SeekStartAsync(context, attempt, quest, cancellationToken).ConfigureAwait(false);
+
+            return;
+        }
 
         if (!context.State.Npcs.Values.Any(npc => npc.NpcId == start.NpcId))
         {
@@ -414,6 +641,54 @@ public sealed class QuestActivity : BotActivity
 
         if (attempt.Talks >= MostTalks && !context.State.Quests.ContainsKey(quest.Id))
             SetAside(quest, "AsideNotOffered");
+    }
+
+    // The game's tables name no one who starts it: the guide's first position is where, and whoever stands there is asked.
+    private async Task SeekStartAsync(BotContext context, QuestAttempt attempt, Quest quest, CancellationToken cancellationToken)
+    {
+        var places = attempt.Guided!;
+        var state = context.State;
+
+        if (state.MapId is { } mapId && places.Any(maps => maps.Contains(mapId)) && NextNpc(state, attempt, mapId) is { } npc)
+        {
+            await TalkAsync(context, attempt, npc.NpcId, mark => mark.Type is NpcReplyMark.StartsQuest && mark.Ids.Contains(quest.Id), now => now.Quests.ContainsKey(quest.Id), cancellationToken).ConfigureAwait(false);
+
+            return;
+        }
+
+        if (!await GoAsync(context, attempt, places, cancellationToken).ConfigureAwait(false))
+            SetAside(quest, "AsideNoNpc");
+    }
+
+    // Those the lesson or the guide names first; then as the server numbers a map's NPCs, downwards: the jailers measured are their map's first.
+    private static MapNpc? NextNpc(CharacterState state, QuestAttempt attempt, long mapId)
+    {
+        return state.Npcs.Values
+            .OrderByDescending(npc => npc.NpcId == attempt.Lesson?.NpcId)
+            .ThenByDescending(npc => attempt.Named.Contains(npc.NpcId))
+            .ThenByDescending(npc => npc.ActorId)
+            .FirstOrDefault(npc => attempt.Met.Add((mapId, npc.ActorId)));
+    }
+
+    // Where the guide leads, from the stop the character stands at: the steps before it are behind.
+    private async Task<IReadOnlyList<IReadOnlySet<long>>> ReadGuideAsync(BotContext context, Quest quest, QuestAttempt attempt, CancellationToken cancellationToken)
+    {
+        if (_guide is null || quest.CategoryId is QuestCategory.Almanax or QuestCategory.Wanted)
+            return [];
+
+        Publish(GameText.Of(QuestTexts.Text("DoingGuide"), NameOf(quest)));
+
+        if (await _guide.FindAsync(quest, cancellationToken).ConfigureAwait(false) is not { } page)
+            return [];
+
+        attempt.Page = page;
+        _pages[quest.Id] = page;
+        attempt.Named = page.Stops.SelectMany(stop => stop.Npcs).ToHashSet();
+
+        var here = attempt.ObjectiveId > 0 && context.State.MapId is { } mapId ? Math.Max(0, page.Stops.ToList().FindIndex(stop => _planner.MapsAt(stop.X, stop.Y).Contains(mapId))) : 0;
+
+        // Where a quest starts is its first position; its steps are tried from where the one before was met.
+        return _planner.PlacesOf(attempt.ObjectiveId > 0 ? page.Stops.Skip(here).Concat(page.Stops.Take(here)) : page.Stops.Take(1));
     }
 
     // As the client words it, measured on 47 notices: the notice's element used, the quest asked for, and the notice left.
@@ -446,6 +721,8 @@ public sealed class QuestActivity : BotActivity
     private async Task AskOfferingAsync(BotContext context, CancellationToken cancellationToken)
     {
         var attempt = AttemptAt(0, 0);
+
+        attempt.Guided ??= [];
 
         Publish(GameText.Of(QuestTexts.Text("DoingOffering")));
 
@@ -504,8 +781,7 @@ public sealed class QuestActivity : BotActivity
             }
         }
 
-        _aside[quest.Id] = reason;
-        Publish(_doing);
+        PutAside(quest.Id, reason);
     }
 
     private QuestObjective ObjectiveOf(in Quest quest, int id)
@@ -544,9 +820,20 @@ public sealed class QuestActivity : BotActivity
         var attempt = AttemptAt(quest.Id, objective.Id);
         var places = _planner.PlacesOf(quest, objective, context.Time.GetLocalNow());
 
-        if (QuestPlanner.PreyOf(quest, objective) is > 0 and var prey)
+        attempt.Lesson ??= _book.LessonOf(objective.Id);
+
+        // The guide is read once the game's own places are spent, or when they name none (D663).
+        var prey = QuestPlanner.PreyOf(quest, objective);
+        var isGuided = prey > 0 ? _planner.LairsOf(prey).Count is 0 && _planner.DungeonOf(prey) is null : objective.IsPlaced;
+
+        if (attempt.Guided is null && isGuided && places.All(maps => maps.All(attempt.Visited.Contains)))
+            attempt.Guided = await ReadGuideAsync(context, quest, attempt, cancellationToken).ConfigureAwait(false);
+
+        places = [.. places, .. attempt.Guided ?? []];
+
+        if (prey > 0)
         {
-            await HuntAsync(context, quest, objective, attempt, prey, cancellationToken).ConfigureAwait(false);
+            await HuntAsync(context, quest, objective, attempt, prey, places, cancellationToken).ConfigureAwait(false);
         }
         else if (objective.IsTalk && objective.Kind is not QuestObjectiveKind.BringSouls)
         {
@@ -566,22 +853,47 @@ public sealed class QuestActivity : BotActivity
         }
     }
 
-    private static GameText ManualReason(in Quest quest, in QuestObjective objective)
+    private GameText ManualReason(in Quest quest, in QuestObjective objective)
     {
+        if (QuestPlanner.PreyOf(quest, objective) is > 0 and var prey)
+            return GameText.Of(QuestTexts.Text("AsideNoLair"), NameOf(quest), GameTextValue.Named(_tables.Monsters.TryGetMonster(prey, out var monster) ? monster.NameId : 0));
+
         // Only a free text or a map to discover says in words what to do; the others are told by their kind.
         return objective.Kind is QuestObjectiveKind.Free or QuestObjectiveKind.DiscoverMap
             ? GameText.Of(QuestTexts.Text("AsideManual"), NameOf(quest), GameTextValue.Named(objective.Target))
             : GameText.Of(QuestTexts.Text($"Aside{(objective.Kind is QuestObjectiveKind.Craft or QuestObjectiveKind.BringSouls ? objective.Kind : QuestObjectiveKind.Free)}"), NameOf(quest));
     }
 
-    private async Task HuntAsync(BotContext context, Quest quest, QuestObjective objective, QuestAttempt attempt, int prey, CancellationToken cancellationToken)
+    private async Task HuntAsync(BotContext context, Quest quest, QuestObjective objective, QuestAttempt attempt, int prey, IReadOnlyList<IReadOnlySet<long>> places, CancellationToken cancellationToken)
     {
         var name = GameTextValue.Named(_tables.Monsters.TryGetMonster(prey, out var monster) ? monster.NameId : 0);
         var lairs = _planner.LairsOf(prey);
 
         if (lairs.Count is 0)
         {
-            Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideNoLair"), NameOf(quest), name));
+            if (_planner.DungeonOf(prey) is { } id && _tables.Dungeons.TryGetDungeon(id, out var dungeon))
+            {
+                await DelveAsync(context, quest, objective, attempt, dungeon, cancellationToken).ConfigureAwait(false);
+
+                return;
+            }
+
+            // A quest's own monster lives nowhere the client says: it stands where the guide leads, or someone there sends it. It is
+            // attacked there and then: many stand in rooms the hunts keep out of.
+            if (attempt.Attacks < MostAttacks && context.State.MonsterGroups.Values.Any(group => MapFight.Allows(group, [prey], 1, int.MaxValue)))
+            {
+                Publish(GameText.Of(QuestTexts.Text("DoingHunt"), NameOf(quest), name));
+
+                if (await RestAsync(context, cancellationToken).ConfigureAwait(false))
+                    return;
+
+                attempt.Attacks++;
+                await MapFight.FightAsync(context, [prey], 1, int.MaxValue, cancellationToken).ConfigureAwait(false);
+
+                return;
+            }
+
+            await TryPlaceAsync(context, quest, objective, attempt, places, cancellationToken).ConfigureAwait(false);
 
             return;
         }
@@ -596,6 +908,108 @@ public sealed class QuestActivity : BotActivity
 
         if (!await StepHuntAsync(context, attempt, attempt.Hunt, cancellationToken).ConfigureAwait(false))
             Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideNotFound"), NameOf(quest), name));
+    }
+
+    // True while the character eats or regains its life before a fight no other activity prepares.
+    private async Task<bool> RestAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+
+        if (!_settings.Heal || context.Life is not { } life || state.MaxLife is not { } most || life * 100L >= (long)most * _settings.HealBelow)
+            return false;
+
+        if (Food.StackToEat(state, _settings.Food, _tables.Items, ImmutableHashSet<int>.Empty) is { } food && await context.UseObjectsAsync(food.Uid, food.Quantity, cancellationToken).ConfigureAwait(false) is ObjectUseOutcome.Used)
+            await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
+        else
+            await context.WaitUntilAsync(_ => false, _restStep, cancellationToken).ConfigureAwait(false);
+
+        return true;
+    }
+
+    // The dungeon's own activity goes to its door, through its rooms and out again (D663): one run, tried again after one loss.
+    private async Task DelveAsync(BotContext context, Quest quest, QuestObjective objective, QuestAttempt attempt, Dungeon dungeon, CancellationToken cancellationToken)
+    {
+        var name = GameTextValue.Named(dungeon.NameId);
+
+        Publish(GameText.Of(QuestTexts.Text("DoingDungeon"), NameOf(quest), name));
+
+        if (_delve is null)
+        {
+            if (!DungeonActivity.CarriesKey(context.State, _tables.Dungeons, dungeon) && await FetchKeyAsync(context, attempt, dungeon, cancellationToken).ConfigureAwait(false))
+                return;
+
+            Volatile.Write(ref _delve, new DungeonActivity(
+                new DungeonSettings
+                {
+                    Dungeons = [dungeon.Id],
+                    Runs = 1,
+                    LifeShare = _settings.Heal ? Math.Max(_settings.HealBelow, new DungeonSettings().LifeShare) : 1,
+                    UseZaaps = _settings.UseZaaps,
+                    GoOnFull = true,
+                    Challenges = _settings.Challenges,
+                    ChosenChallenges = _settings.ChosenChallenges,
+                    IgnoreSummons = _settings.IgnoreSummons,
+                    RestartAfterFailure = false,
+                },
+                _tables,
+                _banking));
+        }
+
+        try
+        {
+            if (await _delve!.StepAsync(context, cancellationToken).ConfigureAwait(false))
+                return;
+
+            // Gone through, and the quest asks for it still: a monster that was not there, tried once more.
+            Volatile.Write(ref _delve, null);
+
+            if (++attempt.Runs >= MostLost)
+                Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideDungeon"), NameOf(quest), name));
+        }
+        catch (ActivityException exception)
+        {
+            Volatile.Write(ref _delve, null);
+
+            if (exception.Reason is { } reason)
+                Note(reason);
+
+            if (DungeonActivity.CarriesKey(context.State, _tables.Dungeons, dungeon))
+            {
+                Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideDungeon"), NameOf(quest), name));
+            }
+            else
+            {
+                Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideNoKey"), NameOf(quest), name));
+                _until[objective.Id] = state => DungeonActivity.CarriesKey(state, _tables.Dungeons, dungeon);
+            }
+        }
+    }
+
+    private async Task<bool> FetchKeyAsync(BotContext context, QuestAttempt attempt, Dungeon dungeon, CancellationToken cancellationToken)
+    {
+        foreach (var key in _tables.Dungeons.ObjectsOf(dungeon).ToArray())
+        {
+            if (Carried(context.State, key.ItemId) < key.Quantity && attempt.Fetched.Add(key.ItemId))
+                return await FetchAsync(context, key.ItemId, key.Quantity, cancellationToken).ConfigureAwait(false);
+        }
+
+        return false;
+    }
+
+    private async Task LeaveDungeonAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!await _delve!.StepAsync(context, cancellationToken).ConfigureAwait(false))
+                Volatile.Write(ref _delve, null);
+        }
+        catch (ActivityException exception)
+        {
+            Volatile.Write(ref _delve, null);
+
+            if (exception.Reason is { } reason)
+                Note(reason);
+        }
     }
 
     private FightActivity HuntFor(IReadOnlyList<int> monsters, IReadOnlyList<int> subAreas, int least)
@@ -623,9 +1037,9 @@ public sealed class QuestActivity : BotActivity
     }
 
     // False once the hunt lasted too long with nothing, or cannot go on.
-    private static async Task<bool> StepHuntAsync(BotContext context, QuestAttempt attempt, FightActivity hunt, CancellationToken cancellationToken)
+    private async Task<bool> StepHuntAsync(BotContext context, QuestAttempt attempt, FightActivity hunt, CancellationToken cancellationToken)
     {
-        if (context.Time.GetUtcNow() - attempt.HuntSince > _mostHunt)
+        if (context.Time.GetUtcNow() - attempt.HuntSince > TimeSpan.FromMinutes(_settings.HuntMinutes))
             return false;
 
         try
@@ -688,7 +1102,10 @@ public sealed class QuestActivity : BotActivity
             return true;
 
         foreach (var objective in missing.Where(objective => attempt.Hunt is null || DroppersOf(context, objective.Detail).Count > 0))
+        {
             Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideMissing"), NameOf(quest), GameTextValue.Number(objective.Count - Carried(context.State, objective.Detail)), GameTextValue.Item(objective.Detail)));
+            _until[objective.Id] = state => Carried(state, objective.Detail) >= objective.Count;
+        }
 
         return true;
     }
@@ -786,10 +1203,20 @@ public sealed class QuestActivity : BotActivity
 
         if (state.MapId is { } mapId && places.Any(maps => maps.Contains(mapId)) && !attempt.Visited.Contains(mapId))
         {
-            // The jailers measured are their map's first NPC, and the server numbers a map's NPCs downwards.
-            if (state.Npcs.Values.OrderByDescending(npc => npc.ActorId).FirstOrDefault(npc => attempt.Met.Add((mapId, npc.ActorId))) is { } npc)
+            if (NextNpc(state, attempt, mapId) is { } npc)
             {
                 await TalkAsync(context, attempt, npc.NpcId, Meets(context, quest, objective), now => !IsActive(now, quest.Id, objective.Id), cancellationToken).ConfigureAwait(false);
+
+                return;
+            }
+
+            // The element that met it before is used whatever it is, a door or a craft's: the player showed it.
+            if (attempt.Lesson is { ElementId: > 0 and var shown } && state.Elements.TryGetValue(shown, out var taught) && taught.EnabledSkills is [var skill, ..] && attempt.Used.Add(shown))
+            {
+                await context.UseAsync(shown, skill.SkillId, cancellationToken).ConfigureAwait(false);
+
+                if (!await IsMetAsync(context, quest, objective, cancellationToken).ConfigureAwait(false) && context.State.IsInDialog)
+                    await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
 
                 return;
             }
@@ -821,16 +1248,16 @@ public sealed class QuestActivity : BotActivity
         return context.WaitUntilAsync(state => !IsActive(state, quest.Id, objective.Id), _metDelay, cancellationToken);
     }
 
-    // Goes to the nearest map left to look on, the surest places first: false once none is.
-    private static async Task<bool> GoAsync(BotContext context, QuestAttempt attempt, IReadOnlyList<IReadOnlySet<long>> places, CancellationToken cancellationToken)
+    // Goes to the nearest map left to look on, the surest places first: false once none is, the guide's among them.
+    private async Task<bool> GoAsync(BotContext context, QuestAttempt attempt, IReadOnlyList<IReadOnlySet<long>> places, CancellationToken cancellationToken)
     {
         if (context.State.MapId is { } here && places.Any(maps => maps.Contains(here)))
             attempt.Visited.Add(here);
 
         var left = places.Select(maps => maps.Where(map => !attempt.Visited.Contains(map)).ToHashSet()).FirstOrDefault(maps => maps.Count > 0);
 
-        if (left is null)
-            return false;
+        if (left is null || (attempt.Page is not null && ++attempt.Journeys > MostGuided))
+            return attempt.Guided is null && _guide is not null;
 
         switch (await context.TravelAsync(left, cancellationToken).ConfigureAwait(false))
         {
@@ -862,6 +1289,14 @@ public sealed class QuestActivity : BotActivity
             isMarked |= dialog.Marks.Any(wanted);
 
             // An NPC often offers the next quest as it ends one: taken there and then when it is wanted too.
+            // What the player answered here is answered again, though the server marks the reply for something else.
+            if (!dialog.Marks.Any(wanted) && attempt.Lesson is { } lesson && lesson.NpcId == npcId && dialog.Replies.FirstOrDefault(reply => lesson.Replies.Contains(reply) && !given.Contains(reply)) is > 0 and var shown)
+            {
+                given.Add(shown);
+
+                return shown;
+            }
+
             var reply = Reply(attempt, dialog, wanted, given, mark => mark.Type is NpcReplyMark.StartsQuest && mark.Ids.Any(id => IsTaken(context.State, id)));
 
             if (reply is { } next)
@@ -879,10 +1314,11 @@ public sealed class QuestActivity : BotActivity
             attempt.Talks = MostTalks;
     }
 
+    // Taken as it is offered only when nothing else is under way, and nothing of it is still to be looked up (D662).
     private bool IsTaken(CharacterState state, int questId)
     {
-        return _settings.StartNew && _wanted.Contains(questId) && !_aside.ContainsKey(questId) && !state.Quests.ContainsKey(questId)
-            && _quests.TryGetQuest(questId, out var quest) && IsWithinLevel(quest, state) && _planner.AutomationOf(quest) >= Least;
+        return _settings.StartNew && _wanted.Contains(questId) && !state.Quests.Keys.Any(id => _wanted.Contains(id) && !_passed.Contains(id))
+            && _quests.TryGetQuest(questId, out var quest) && IsLeft(state, quest) && (_settings.StartUnled || !_planner.NeedsGuide(quest));
     }
 
     // The reply the server marks for what is sought; else one that does nothing but go on, the least given first: a branch not tried
@@ -945,12 +1381,25 @@ public sealed class QuestActivity : BotActivity
 
     private void SetAside(in Quest quest, string key)
     {
-        _aside[quest.Id] = GameText.Of(QuestTexts.Text(key), NameOf(quest));
+        PutAside(quest.Id, GameText.Of(QuestTexts.Text(key), NameOf(quest)));
         _attempt = null;
-        Publish(_doing);
     }
 
-    private bool Over(CharacterState state, QuestGates gates)
+    // Said in the journal as well: the card's list goes with the activity.
+    private void PutAside(int questId, GameText reason)
+    {
+        _aside[questId] = reason;
+        _asideAt.Remove(questId);
+        Note(reason);
+        PublishAgain();
+    }
+
+    private void Note(GameText text)
+    {
+        _journal?.Add(new ActivityNoteEntry(_time.GetUtcNow(), Name, text));
+    }
+
+    private bool Over(CharacterState state, QuestGates gates, bool isHeld)
     {
         // Of the quests chosen one by one, each left untouched says why; a zone's would be too many.
         foreach (var id in _settings.Quests)
@@ -962,9 +1411,15 @@ public sealed class QuestActivity : BotActivity
                 _aside[id] = gate.Reason(quest, _quests);
         }
 
-        Publish(GameText.Of(QuestTexts.Text(_settings.Mode is QuestMode.Almanax && _done is 0 && _aside.Count is 0 ? "DoingNoOffering" : "DoingOver")));
+        _attempt = null;
+        Publish(GameText.Of(QuestTexts.Text(isHeld ? "DoingHeld" : _settings.Mode is QuestMode.Almanax && _done is 0 && _aside.Count is 0 ? "DoingNoOffering" : "DoingOver")));
 
         return false;
+    }
+
+    private void PublishAgain()
+    {
+        Publish(_doing);
     }
 
     private void Publish(GameText doing)
@@ -979,6 +1434,18 @@ public sealed class QuestActivity : BotActivity
                 new ActivityCount(GameText.Counted(QuestTexts.Text("CountAsideOne"), QuestTexts.Text("CountAsideMany"), _aside.Count)),
             ],
             Warnings = [.. _aside.Values],
+        };
+
+        var questId = _awaited > 0 ? _awaited : _attempt?.QuestId ?? 0;
+
+        _agenda = new QuestAgenda
+        {
+            QuestId = questId,
+            ObjectiveId = _attempt?.ObjectiveId ?? 0,
+            IsWaiting = _awaited > 0,
+            Next = _next,
+            Blocked = [.. _aside.Select(pair => new QuestBlock(pair.Key, pair.Value, _followed.Contains(pair.Key)))],
+            Guide = _pages.GetValueOrDefault(questId),
         };
     }
 }

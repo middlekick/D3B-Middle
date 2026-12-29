@@ -7,8 +7,10 @@ using D3B.Bot.Settings;
 using D3B.Core.Modules;
 using D3B.Data;
 using D3B.Data.Quests;
+using D3B.Data.Texts;
 using D3B.Data.World;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Quests;
 
@@ -25,7 +27,14 @@ public sealed class QuestsModule : IModule
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.AddSingleton(provider => new QuestPlanner(provider.GetRequiredService<GameTables>().Quests, provider.GetRequiredService<GameWorld>().Atlas));
+        services.TryAddSingleton<QuestBook>();
+        services.AddSingleton(provider => new QuestPlanner(provider.GetRequiredService<GameTables>().Quests, provider.GetRequiredService<GameWorld>().Atlas, provider.GetRequiredService<QuestBook>(), provider.GetRequiredService<GameTables>().Dungeons));
+        services.AddSingleton(provider => new QuestGuide(
+            new HttpClient { Timeout = TimeSpan.FromSeconds(20) },
+            provider.GetRequiredService<GameTables>(),
+            provider.GetRequiredService<GameTexts>(),
+            provider.GetRequiredService<TimeProvider>(),
+            QuestGuide.DefaultDirectory));
         services.AddActivity<QuestActivity, QuestSettings>(ActivityId, QuestTexts.Text("Name"), Describe);
     }
 
@@ -74,15 +83,20 @@ public sealed class QuestsModule : IModule
         settings.Section(QuestTexts.Text("SectionWhat"));
         settings.Choice(s => s.Mode, QuestTexts.Text("Mode"), mode => QuestTexts.Text($"Mode{mode}")).Help(QuestTexts.Text("ModeHelp"));
         settings.QuestCategories(s => s.Categories, QuestTexts.Text("Categories")).Help(QuestTexts.Text("CategoriesHelp")).VisibleWhen(s => s.Mode is QuestMode.Chosen);
-        settings.Quests(s => s.Quests, QuestTexts.Text("Quests")).Help(QuestTexts.Text("QuestsHelp")).VisibleWhen(s => s.Mode is QuestMode.Chosen);
+        settings.Quests(s => s.Quests, QuestTexts.Text("Quests")).Help(QuestTexts.Text("QuestsHelp")).VisibleWhen(s => s.Mode is not QuestMode.Almanax);
         settings.Rule(s => s.Mode is not QuestMode.Chosen || s.Categories.Count + s.Quests.Count > 0, QuestTexts.Text("RuleSomething"));
         settings.Flag(s => s.StartNew, QuestTexts.Text("StartNew")).Help(QuestTexts.Text("StartNewHelp"));
-        settings.Flag(s => s.StartPartial, QuestTexts.Text("StartPartial")).Help(QuestTexts.Text("StartPartialHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, StartNew: true });
+        settings.Flag(s => s.TakeTogether, QuestTexts.Text("TakeTogether")).Help(QuestTexts.Text("TakeTogetherHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, StartNew: true });
+        settings.Flag(s => s.StartUnled, QuestTexts.Text("StartUnled")).Help(QuestTexts.Text("StartUnledHelp")).VisibleWhen(s => s is { Mode: QuestMode.Chosen, StartNew: true });
+        settings.Flag(s => s.UseGuide, QuestTexts.Text("UseGuide")).Help(QuestTexts.Text("UseGuideHelp")).VisibleWhen(s => s.Mode is QuestMode.Chosen);
+        settings.Choice(s => s.WhenBlocked, QuestTexts.Text("WhenBlocked"), then => QuestTexts.Text($"WhenBlocked{then}")).Help(QuestTexts.Text("WhenBlockedHelp")).VisibleWhen(s => s.Mode is not QuestMode.Almanax);
+        settings.Number(s => s.MostBlocked, QuestTexts.Text("MostBlocked"), 0, 20).Help(QuestTexts.Text("MostBlockedHelp")).VisibleWhen(s => s is { Mode: not QuestMode.Almanax, WhenBlocked: QuestBlocking.Next });
         settings.Number(s => s.MostLevel, QuestTexts.Text("MostLevel"), 1, 200);
         settings.Number(s => s.LevelsAbove, QuestTexts.Text("LevelsAbove"), 0, 200).Help(QuestTexts.Text("LevelsAboveHelp"));
         settings.Flag(s => s.UseBank, QuestTexts.Text("UseBank")).Help(QuestTexts.Text("UseBankHelp"));
 
         settings.Section(QuestTexts.Text("SectionFights"));
+        settings.Number(s => s.HuntMinutes, QuestTexts.Text("HuntMinutes"), 5, 600).Help(QuestTexts.Text("HuntMinutesHelp"));
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}")).Help(FightTexts.Text("ChallengesHelp"));
         settings.Challenges(s => s.ChosenChallenges, FightTexts.Text("ChosenChallenges"))
             .Required()

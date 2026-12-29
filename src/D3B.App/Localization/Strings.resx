@@ -4172,4 +4172,151 @@
   <data name="StopFinishingFights" xml:space="preserve">
     <value>Finishing the fights under way…</value>
   </data>
+  <data name="QuestsWanted" xml:space="preserve">
+    <value>Wanted notices</value>
+  </data>
+  <data name="QuestsEveryBoard" xml:space="preserve">
+    <value>Every board</value>
+  </data>
+  <data name="QuestsBoardUnknown" xml:space="preserve">
+    <value>Unknown board</value>
+  </data>
+  <data name="QuestsBoardToOpen" xml:space="preserve">
+    <value>board to show</value>
+  </data>
+  <data name="QuestsBoardToOpenTip" xml:space="preserve">
+    <value>The bot does not know where this notice hangs. Accept it once in game with D3B open: it remembers its board, for every character.</value>
+  </data>
+  <data name="QuestsTipNotice" xml:space="preserve">
+    <value>Taken at its board, its monster looked for where it lives, then brought back to the militia.</value>
+  </data>
+  <data name="QuestsPrey" xml:space="preserve">
+    <value>{0}, level {1}</value>
+  </data>
+  <data name="QuestsStandingDeliver" xml:space="preserve">
+    <value>to bring back</value>
+  </data>
+  <data name="QuestsPickMine" xml:space="preserve">
+    <value>All of my level</value>
+  </data>
+  <data name="QuestsPickBoard" xml:space="preserve">
+    <value>All of this board</value>
+  </data>
+  <data name="QuestsToBring" xml:space="preserve">
+    <value>To bring, says the guide: {0}</value>
+  </data>
+  <data name="QuestStepSee" xml:space="preserve">
+    <value>Go and see {0}</value>
+  </data>
+  <data name="QuestStepReturn" xml:space="preserve">
+    <value>Go back to {0}</value>
+  </data>
+  <data name="QuestStepBringSouls" xml:space="preserve">
+    <value>Bring {0}: {1} × soul of {2}</value>
+  </data>
+  <data name="QuestStepEscort" xml:space="preserve">
+    <value>Bring back the prisoner or whom you escort</value>
+  </data>
+  <data name="QuestStepShow" xml:space="preserve">
+    <value>Show {0}: {1} × {2}</value>
+  </data>
+  <data name="QuestStepBring" xml:space="preserve">
+    <value>Bring {0}: {1} × {2}</value>
+  </data>
+  <data name="QuestStepDiscoverSubArea" xml:space="preserve">
+    <value>Discover the area: {0}</value>
+  </data>
+  <data name="QuestStepBeat" xml:space="preserve">
+    <value>Beat {0} × {1}</value>
+  </data>
+  <data name="QuestStepCraft" xml:space="preserve">
+    <value>Craft: {0}</value>
+  </data>
+  <data name="QuestStepOther" xml:space="preserve">
+    <value>Another kind of step</value>
+  </data>
+  <data name="QuestLeadAutomatic" xml:space="preserve">
+    <value>the bot finishes it</value>
+  </data>
+  <data name="QuestLeadGuide" xml:space="preserve">
+    <value>with the guide</value>
+  </data>
+  <data name="QuestLeadPartial" xml:space="preserve">
+    <value>the bot tries it</value>
+  </data>
+  <data name="QuestLeadManual" xml:space="preserve">
+    <value>needs your help</value>
+  </data>
+  <data name="QuestLeadTipAutomatic" xml:space="preserve">
+    <value>The game says where each of its steps is.</value>
+  </data>
+  <data name="QuestLeadTipGuide" xml:space="preserve">
+    <value>The game does not say where one of its steps is: the bot reads the positions on Dofus pour les Noobs, then tries them.</value>
+  </data>
+  <data name="QuestLeadTipPartial" xml:space="preserve">
+    <value>The bot knows where each step is, and tries it: a dungeon to win with its key, or a step it recognises by trying.</value>
+  </data>
+  <data name="QuestLeadTipManual" xml:space="preserve">
+    <value>One of its steps has no lead: a craft, or a place nobody says. Tick “Quests it cannot finish alone” in the options to take it all the same.</value>
+  </data>
+  <data name="QuestsCourses" xml:space="preserve">
+    <value>Courses</value>
+  </data>
+  <data name="QuestsCoursesTip" xml:space="preserve">
+    <value>Ticks every quest of a zone the bot has a lead for, instead of what is ticked.</value>
+  </data>
+  <data name="QuestsOptions" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="QuestsWaits" xml:space="preserve">
+    <value>Blocked, wait for my help</value>
+  </data>
+  <data name="QuestsWaitsTip" xml:space="preserve">
+    <value>Unticked, it leaves one quest blocked at most and goes on to the next.</value>
+  </data>
+  <data name="QuestsUsesGuide" xml:space="preserve">
+    <value>Read the guide “Dofus pour les Noobs”</value>
+  </data>
+  <data name="QuestsUsesGuideTip" xml:space="preserve">
+    <value>One page per quest, read from your computer when the game does not say where a step is.</value>
+  </data>
+  <data name="QuestsTakesUnled" xml:space="preserve">
+    <value>Quests it cannot finish alone</value>
+  </data>
+  <data name="QuestsTakesUnledTip" xml:space="preserve">
+    <value>The bot will stop and ask for your help.</value>
+  </data>
+  <data name="QuestsTakesTogether" xml:space="preserve">
+    <value>Take the ticked notices of a board together</value>
+  </data>
+  <data name="QuestsTakesTogetherTip" xml:space="preserve">
+    <value>Unticked, it takes one, finishes it, then comes back for the next.</value>
+  </data>
+  <data name="QuestsHuntMinutes" xml:space="preserve">
+    <value>Minutes of search per monster</value>
+  </data>
+  <data name="QuestsWaitsForYou" xml:space="preserve">
+    <value>waits for you</value>
+  </data>
+  <data name="QuestsOpenGuide" xml:space="preserve">
+    <value>Open the guide's page</value>
+  </data>
+  <data name="QuestsBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="QuestsNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="QuestsRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="QuestsShowYou" xml:space="preserve">
+    <value>I'll show you</value>
+  </data>
+  <data name="QuestsShowYouTip" xml:space="preserve">
+    <value>The bot waits while you do the step in game, then remembers how it is done.</value>
+  </data>
+  <data name="QuestsPass" xml:space="preserve">
+    <value>Skip</value>
+  </data>
 </root>

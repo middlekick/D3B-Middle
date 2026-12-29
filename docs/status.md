@@ -68,11 +68,14 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **A planned stop** (D657): every character stopped after a while, its fight finished, then the computer shut down if asked.
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
-  first (D648), and the items an NPC asks for are fought for where they drop (D649).
+  first (D648), and the items an NPC asks for are fought for where they drop (D649). One quest at a time, to its end (D662), a guide's page
+  read for the steps the game does not place, a boss's dungeon played (D663), and what the player shows learned (D664), the notices'
+  boards too (D665). Tested, not yet seen in game.
 - **The monsters' achievements** (D644): a mode of the fights goes where most of the monsters the achievements still ask for live, and
   wins a challenge against each.
 - **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished
-  ones marked, the ticked ones played at once or made a profile of.
+  ones marked, the ticked ones played at once or made a profile of. It shows the quest played, its step, those that follow and those
+  stuck, and lists the notices by board (D666).
 - **The zaaps' discovery** (D499): an activity with no setting, "Discover the zaaps", that walks to every activated zaap
   within reach the character does not know, the nearest first, and ends once none is left, each given up named on its card.
 - **Published**: the installer and updates through Velopack (D171); the client build's pack, schema and mapping as the release

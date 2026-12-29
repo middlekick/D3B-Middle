@@ -1,0 +1,89 @@
+using System.Collections.Immutable;
+
+namespace D3B.Bot.Quests;
+
+/// <summary>What was learned of quests by watching them done: how each objective was met, and which notice hangs where (D664, D665).</summary>
+/// <remarks>Read and written from any thread. The storage keeps it from one run to the next.</remarks>
+public sealed class QuestBook
+{
+    private readonly Lock _lock = new();
+    private readonly Dictionary<int, QuestLesson> _lessons = [];
+    private ImmutableDictionary<int, WantedNotice> _notices;
+
+    /// <summary>Gets the notices known, by the quest each starts: those measured, and those learned.</summary>
+    public IReadOnlyDictionary<int, WantedNotice> Notices => Volatile.Read(ref _notices);
+
+    /// <summary>Raised when an objective was met in a way not known yet.</summary>
+    public event Action<QuestLesson>? LessonLearned;
+
+    /// <summary>Raised when a notice was read where none was known.</summary>
+    public event Action<WantedNotice>? NoticeLearned;
+
+    /// <summary>Initializes a new instance of the <see cref="QuestBook"/> class.</summary>
+    /// <param name="notices">The notices it begins with; null, those measured.</param>
+    public QuestBook(IReadOnlyList<WantedNotice>? notices = null)
+    {
+        _notices = (notices ?? WantedNotice.Measured).ToImmutableDictionary(notice => notice.QuestId);
+    }
+
+    /// <summary>Gets how an objective was met last.</summary>
+    /// <param name="objectiveId">The objective.</param>
+    /// <returns>The lesson; null when it was never seen met.</returns>
+    public QuestLesson? LessonOf(int objectiveId)
+    {
+        lock (_lock)
+            return _lessons.GetValueOrDefault(objectiveId);
+    }
+
+    /// <summary>Learns how an objective was met: the last way seen replaces the one before.</summary>
+    /// <param name="lesson">The lesson.</param>
+    public void Learn(QuestLesson lesson)
+    {
+        if (Remember(lesson))
+            LessonLearned?.Invoke(lesson);
+    }
+
+    /// <summary>Learns where a notice hangs.</summary>
+    /// <param name="notice">The notice.</param>
+    public void Learn(WantedNotice notice)
+    {
+        if (Remember(notice))
+            NoticeLearned?.Invoke(notice);
+    }
+
+    /// <summary>Takes a lesson back from the storage, telling nobody.</summary>
+    /// <param name="lesson">The lesson.</param>
+    /// <returns>Whether it was not known.</returns>
+    public bool Remember(QuestLesson lesson)
+    {
+        ArgumentNullException.ThrowIfNull(lesson);
+
+        lock (_lock)
+        {
+            if (lesson.Equals(_lessons.GetValueOrDefault(lesson.ObjectiveId)))
+                return false;
+
+            _lessons[lesson.ObjectiveId] = lesson;
+
+            return true;
+        }
+    }
+
+    /// <summary>Takes a notice back from the storage, telling nobody.</summary>
+    /// <param name="notice">The notice.</param>
+    /// <returns>Whether it was not known.</returns>
+    public bool Remember(WantedNotice notice)
+    {
+        ArgumentNullException.ThrowIfNull(notice);
+
+        lock (_lock)
+        {
+            if (notice.Equals(_notices.GetValueOrDefault(notice.QuestId)))
+                return false;
+
+            Volatile.Write(ref _notices, _notices.SetItem(notice.QuestId, notice));
+
+            return true;
+        }
+    }
+}

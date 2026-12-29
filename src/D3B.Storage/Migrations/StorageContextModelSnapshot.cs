@@ -296,6 +296,45 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Prices", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Quests.KeptLesson", b =>
+                {
+                    b.Property<int>("ObjectiveId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ElementId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("MapId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("NpcId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Replies")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ObjectiveId");
+
+                    b.ToTable("QuestLessons", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Quests.KeptNotice", b =>
+                {
+                    b.Property<int>("QuestId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ElementId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("MapId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("QuestId");
+
+                    b.ToTable("WantedNotices", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Runs.RunRecord", b =>
                 {
                     b.Property<int>("Id")

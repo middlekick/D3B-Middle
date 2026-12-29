@@ -81,7 +81,7 @@
     <value>Quests one by one</value>
   </data>
   <data name="QuestsHelp" xml:space="preserve">
-    <value>Beside each: automatic, the bot does it all; partial, it goes where the quest leads and tries what is there; manual, it leaves it to you.</value>
+    <value>Beside each: automatic, the bot does it all; partial, it looks for a step's place, in the guide if need be; manual, it needs your help. For the wanted notices: those ticked alone, all when none is.</value>
   </data>
   <data name="RuleSomething" xml:space="preserve">
     <value>Choose at least one category or one quest.</value>
@@ -91,12 +91,6 @@
   </data>
   <data name="StartNewHelp" xml:space="preserve">
     <value>Unticked, only the quests the character has already are gone on with.</value>
-  </data>
-  <data name="StartPartial" xml:space="preserve">
-    <value>Partial quests too</value>
-  </data>
-  <data name="StartPartialHelp" xml:space="preserve">
-    <value>Some may stop half-way, waiting for you: the bot then says what is left to do.</value>
   </data>
   <data name="MostLevel" xml:space="preserve">
     <value>Highest quest level</value>
@@ -123,16 +117,16 @@
     <value>automatic quests</value>
   </data>
   <data name="FigurePartial" xml:space="preserve">
-    <value>partial quests</value>
+    <value>quests with the guide</value>
   </data>
   <data name="FigureManual" xml:space="preserve">
     <value>left to you</value>
   </data>
   <data name="MessageChosen" xml:space="preserve">
-    <value>The bot starts the quests whose conditions are met, does what it can and says what it sets aside.</value>
+    <value>One quest at a time, to its end. The bot takes those whose every step has a lead, what they ask for first before them.</value>
   </data>
   <data name="MessageWanted" xml:space="preserve">
-    <value>The bot goes round the militias' boards, takes the notices of the character's level, then hunts each monster.</value>
+    <value>One notice at a time: take it, hunt its monster, bring it back, then the next.</value>
   </data>
   <data name="MessageAlmanax" xml:space="preserve">
     <value>The bot asks the temple for the offering of the day, takes its items from the bags or the bank, prays at the season's altar and comes back.</value>
@@ -262,5 +256,68 @@
   </data>
   <data name="DoingGather" xml:space="preserve">
     <value>Fights for what "{0}" asks for: {1}/{2} {3}</value>
+  </data>
+  <data name="StartUnled" xml:space="preserve">
+    <value>Quests with a step the bot cannot find too</value>
+  </data>
+  <data name="StartUnledHelp" xml:space="preserve">
+    <value>Some step has no lead: the bot will stop there and ask you for help. Unticked, it only takes quests whose every step leads somewhere.</value>
+  </data>
+  <data name="UseGuide" xml:space="preserve">
+    <value>Read the guide « Dofus pour les noobs »</value>
+  </data>
+  <data name="UseGuideHelp" xml:space="preserve">
+    <value>When the game does not say where a step is, the bot reads that quest's page on the site for its positions and names, one page at a time. The page stays on your computer.</value>
+  </data>
+  <data name="WhenBlocked" xml:space="preserve">
+    <value>When a quest is blocked</value>
+  </data>
+  <data name="WhenBlockedHelp" xml:space="preserve">
+    <value>The bot takes one quest at a time and does it to its end. Waiting, it leaves you the character: do the step, it learns how and goes on.</value>
+  </data>
+  <data name="WhenBlockedWait" xml:space="preserve">
+    <value>Wait for my help</value>
+  </data>
+  <data name="WhenBlockedNext" xml:space="preserve">
+    <value>Go on to the next</value>
+  </data>
+  <data name="MostBlocked" xml:space="preserve">
+    <value>Blocked quests allowed</value>
+  </data>
+  <data name="MostBlockedHelp" xml:space="preserve">
+    <value>Beyond that many quests taken and blocked, the bot takes no other.</value>
+  </data>
+  <data name="TakeTogether" xml:space="preserve">
+    <value>Take a board's notices together</value>
+  </data>
+  <data name="TakeTogetherHelp" xml:space="preserve">
+    <value>Fewer journeys, but several quests open at once. Unticked: take, hunt, bring back, then the next.</value>
+  </data>
+  <data name="HuntMinutes" xml:space="preserve">
+    <value>Minutes to look for a monster</value>
+  </data>
+  <data name="HuntMinutesHelp" xml:space="preserve">
+    <value>Past that time without finding it, its quest is blocked.</value>
+  </data>
+  <data name="DoingGuide" xml:space="preserve">
+    <value>“{0}”: reads the guide</value>
+  </data>
+  <data name="DoingDungeon" xml:space="preserve">
+    <value>“{0}”: does the dungeon {1}</value>
+  </data>
+  <data name="DoingWait" xml:space="preserve">
+    <value>Waits for you to do the step of “{0}”</value>
+  </data>
+  <data name="DoingHeld" xml:space="preserve">
+    <value>Too many quests blocked to take another</value>
+  </data>
+  <data name="AsideNoGuide" xml:space="preserve">
+    <value>“{0}”: a step has no place, and the guide says nothing of it</value>
+  </data>
+  <data name="AsideDungeon" xml:space="preserve">
+    <value>“{0}”: the dungeon {1} could not be done</value>
+  </data>
+  <data name="AsideNoKey" xml:space="preserve">
+    <value>“{0}”: the key of the dungeon {1} is missing</value>
   </data>
 </root>

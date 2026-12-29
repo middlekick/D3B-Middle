@@ -114,6 +114,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override bool RestartsAfterFailure => _visit?.Current?.RestartsAfterFailure ?? false;
 
     /// <inheritdoc/>
+    public override BotActivity Played => _visit?.Current?.Played ?? this;
+
+    /// <inheritdoc/>
     public override DateTimeOffset? WaitingUntil => _visit?.Current?.WaitingUntil;
 
     /// <inheritdoc/>
