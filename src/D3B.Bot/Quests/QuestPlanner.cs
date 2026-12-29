@@ -1,6 +1,9 @@
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using D3B.Bot.Characters;
 using D3B.Data.Quests;
 using D3B.Data.World;
+using D3B.Engine.Criteria;
 
 namespace D3B.Bot.Quests;
 
@@ -11,6 +14,8 @@ public sealed class QuestPlanner
     private readonly FrozenSet<int> _onNotices;
     private readonly FrozenDictionary<int, int[]> _lairs;
     private readonly FrozenDictionary<(int X, int Y), long[]> _places;
+    private readonly FrozenDictionary<int, (int QuestId, int Index)> _objectives;
+    private readonly ConcurrentDictionary<int, Criterion> _criteria = new();
 
     /// <summary>Initializes a new instance of the <see cref="QuestPlanner"/> class.</summary>
     /// <param name="quests">The pack's quests.</param>
@@ -34,6 +39,10 @@ public sealed class QuestPlanner
             .SelectMany(subArea => atlas.MonstersOf(subArea).ToArray().Select(monster => (Monster: monster, SubArea: subArea.Id)))
             .GroupBy(lair => lair.Monster, lair => lair.SubArea)
             .ToFrozenDictionary(lairs => lairs.Key, lairs => lairs.Distinct().ToArray());
+        _objectives = quests.Quests.ToArray()
+            .SelectMany(quest => quests.ObjectivesOf(quest).ToArray().Select((objective, index) => (objective.Id, Place: (quest.Id, index))))
+            .DistinctBy(objective => objective.Id)
+            .ToFrozenDictionary(objective => objective.Id, objective => objective.Place);
         _places = positions.GroupBy(position => ((int)position.X, (int)position.Y), position => position.MapId).ToFrozenDictionary(maps => maps.Key, maps => maps.ToArray());
     }
 
@@ -44,6 +53,64 @@ public sealed class QuestPlanner
     public static int PreyOf(in Quest quest, in QuestObjective objective)
     {
         return objective.IsFight ? objective.Target : quest.WantedMonsterId > 0 && objective.Kind is QuestObjectiveKind.Free && objective.MapId is 0 ? quest.WantedMonsterId : 0;
+    }
+
+    /// <summary>Gets what a quest asks of who starts it.</summary>
+    /// <param name="quest">The quest.</param>
+    /// <returns>Its criterion, parsed once.</returns>
+    public Criterion CriterionOf(in Quest quest)
+    {
+        return _criteria.GetOrAdd(quest.Id, id => Criterion.Parse(_quests.CriterionOf(id)));
+    }
+
+    /// <summary>Tells whether a quest asks for another one, done or under way: those that do not come first (D648).</summary>
+    /// <param name="quest">The quest.</param>
+    /// <returns>Whether it does.</returns>
+    public bool AsksForAnother(in Quest quest)
+    {
+        var text = _quests.CriterionOf(quest.Id);
+
+        return text.Contains("Qf=", StringComparison.Ordinal) || text.Contains("Qa=", StringComparison.Ordinal) || text.Contains("QF>", StringComparison.Ordinal);
+    }
+
+    /// <summary>Tells whether a quest opens while another one is under way.</summary>
+    /// <param name="quest">The quest.</param>
+    /// <param name="other">The other one.</param>
+    /// <returns>Whether its criterion asks for the other under way.</returns>
+    public bool IsOpenedBy(in Quest quest, in Quest other)
+    {
+        return _quests.CriterionOf(quest.Id).Split('&', '|', '(', ')').Contains($"Qa={other.Id}");
+    }
+
+    /// <summary>Gets the quest an objective is of.</summary>
+    /// <param name="objectiveId">The objective.</param>
+    /// <returns>The quest's id; null when no quest of the pack has it.</returns>
+    public int? QuestOf(int objectiveId)
+    {
+        return _objectives.TryGetValue(objectiveId, out var place) ? place.QuestId : null;
+    }
+
+    /// <summary>Tells where a character is with an objective (D648).</summary>
+    /// <param name="state">The character.</param>
+    /// <param name="objectiveId">The objective.</param>
+    /// <returns>Below 0 before it, 0 while it is to be met, above 0 once past it; null when the server has not said.</returns>
+    public int? ProgressOf(CharacterState state, int objectiveId)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        if (!_objectives.TryGetValue(objectiveId, out var place))
+            return null;
+
+        if (!state.Quests.TryGetValue(place.QuestId, out var progress))
+            return state.FinishedQuests.Contains(place.QuestId) ? 1 : -1;
+
+        if (progress.Objectives.IsEmpty)
+            return null;
+
+        // The server shows a step's objectives as they come: one not shown yet is after those it shows.
+        return progress.Objectives.Contains(objectiveId) ? 0
+            : place.Index < progress.Objectives.Max(id => _objectives.TryGetValue(id, out var shown) ? shown.Index : 0) ? 1
+            : -1;
     }
 
     /// <summary>Gets the sub-areas a monster lives in, dungeons aside.</summary>

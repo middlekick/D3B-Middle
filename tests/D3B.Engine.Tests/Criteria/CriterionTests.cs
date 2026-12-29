@@ -146,4 +146,35 @@ public sealed class CriterionTests
         Assert.Equal(CriterionAnswer.True, Answer("HS!7", new CriterionFacts { States = [] }));
         Assert.Equal(CriterionAnswer.Unknown, Answer("HS!7", new CriterionFacts()));
     }
+
+    [Fact]
+    public void AQuestsStartAsksTheQuestsTheObjectivesTheClassAndTheAchievements()
+    {
+        // The criterion of a quest its NPC refused, then offered once the objective was met (D648).
+        const string during = "(Qa=1959&Qo>13855)|Qf=1959";
+
+        var facts = new CriterionFacts { FinishedQuests = new HashSet<int> { 2009 }, ActiveQuests = new HashSet<int> { 1959 }, FinishedAchievements = new HashSet<int> { 586 }, Breed = 21, ObjectiveProgress = _ => 0 };
+
+        Assert.Equal(CriterionAnswer.False, Answer(during, facts));
+        Assert.Equal(CriterionAnswer.True, Answer(during, facts with { ObjectiveProgress = _ => 1 }));
+        Assert.Equal(CriterionAnswer.Unknown, Answer(during, facts with { ObjectiveProgress = _ => null }));
+        Assert.Equal(CriterionAnswer.True, Answer("Qf=2009&PG=21&OA=586&QF>2009,0", facts));
+        Assert.Equal(CriterionAnswer.False, Answer("Qf=2009&PG=1", facts));
+
+        // What a monster drops for an objective, while it is under way (D649).
+        Assert.Equal(CriterionAnswer.True, Answer("Qa=1959&Qo<13781", facts));
+        Assert.Equal(CriterionAnswer.True, Answer("Qo=13781", facts));
+        Assert.Equal(CriterionAnswer.False, Answer("Qa=1959&Qo<13781", facts with { ObjectiveProgress = _ => 1 }));
+        Assert.Equal(CriterionAnswer.Unknown, Answer("PG=1", new CriterionFacts()));
+    }
+
+    [Fact]
+    public void WhatKeepsACriterionFromBeingMetIsWhatFailsOfTheNearestAlternative()
+    {
+        var facts = new CriterionFacts { Level = 20, FinishedQuests = new HashSet<int>(), Breed = 21 };
+
+        Assert.Equal([new CriterionCondition("Qf", '=', 7), new CriterionCondition("PL", '>', 29)], Criterion.Parse("Qf=7&PL>29&PL>9").Unmet(facts));
+        Assert.Equal([new CriterionCondition("Qf", '=', 8)], Criterion.Parse("(Qf=7&PG=2)|(Qf=8&PG=21)").Unmet(facts));
+        Assert.Empty(Criterion.Parse("PL>9").Unmet(facts));
+    }
 }

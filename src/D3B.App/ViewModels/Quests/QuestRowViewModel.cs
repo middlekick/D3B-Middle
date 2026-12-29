@@ -50,12 +50,20 @@ internal sealed partial class QuestRowViewModel : ObservableObject
 
     /// <summary>Gets where the character stands with it.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDone), nameof(IsUnderWay))]
+    [NotifyPropertyChangedFor(nameof(IsDone), nameof(IsUnderWay), nameof(IsBarred))]
     public partial QuestStanding Standing { get; private set; }
 
     /// <summary>Gets where the character stands, in words; how many of its quests are done, for an achievement under way.</summary>
     [ObservableProperty]
     public partial string StandingText { get; private set; } = "";
+
+    /// <summary>Gets which quests come first, or why it cannot begin (D648); <see langword="null"/> when nothing stands before it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNote))]
+    public partial string? Note { get; private set; }
+
+    /// <summary>Gets the quests the bot does before it, in their order (D648).</summary>
+    public IReadOnlyList<int> First { get; private set; } = [];
 
     /// <summary>Gets or sets whether it is ticked, for the bot to do.</summary>
     [ObservableProperty]
@@ -71,8 +79,14 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     /// <summary>Gets whether the character is on it.</summary>
     public bool IsUnderWay => Standing is QuestStanding.UnderWay;
 
-    /// <summary>Gets whether it can be ticked: not finished, and the bot does some of what is left of it.</summary>
-    public bool CanPick => IsOffered && !IsDone && (!HasParts || Parts.Any(part => !part.IsDone && part.Automation is not QuestAutomation.Manual));
+    /// <summary>Gets whether it waits for others or is closed to the character.</summary>
+    public bool IsBarred => Standing is QuestStanding.Waiting or QuestStanding.Closed;
+
+    /// <summary>Gets whether something is said of what comes before it.</summary>
+    public bool HasNote => Note is not null;
+
+    /// <summary>Gets whether it can be ticked: neither finished nor closed, and the bot does some of what is left of it.</summary>
+    public bool CanPick => IsOffered && Standing is not (QuestStanding.Done or QuestStanding.Closed) && (!HasParts || Parts.Any(part => !part.IsDone && part.Automation is not QuestAutomation.Manual));
 
     /// <summary>Initializes a new instance of the <see cref="QuestRowViewModel"/> class.</summary>
     /// <param name="id">Its id.</param>
@@ -94,8 +108,12 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     /// <summary>Says where the character stands with it; one with nothing left for the bot is no longer ticked.</summary>
     /// <param name="standing">Where it stands.</param>
     /// <param name="text">The same, in words.</param>
-    public void Say(QuestStanding standing, string text)
+    /// <param name="note">Which quests come first, or why it cannot begin.</param>
+    /// <param name="first">The quests the bot does before it.</param>
+    public void Say(QuestStanding standing, string text, string? note = null, IReadOnlyList<int>? first = null)
     {
+        Note = note;
+        First = first ?? [];
         Standing = standing;
         StandingText = text;
 

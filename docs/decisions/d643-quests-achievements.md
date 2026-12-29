@@ -81,3 +81,60 @@ A part of [the decisions](README.md); each decision has one line in [the index](
 - **Rejected**: the lists of the profile editor made richer, since a profile says nothing of a character's progress; a view of the
   side bar, too narrow for the rows; a progress monster by monster, which the server gives only when asked, a category at a time.
 - Drawn with the real pack and tested on the fake game; not seen in game.
+
+## D648: A quest waits for those it asks for, which the bot does first, and those that ask for none come first
+
+*2026-12-29, the owner of this copy: some quests are not available for want of others finished before.*
+
+- **What was wrong**, read in that day's capture: an NPC was talked to four times for a quest it did not offer, whose criterion,
+  `(Qa=1959&Qo>13855)|Qf=1959`, asks for an objective of another quest. The bot could not answer `Qo` and tried. The same NPC
+  offered it ten seconds after the objective was met.
+- **Answered now, for the quests' starts alone**: an objective passed or under way (`Qo`), the class (`PG`), an achievement (`OA`),
+  a quest finished once (`QF`). `BT=1` is taken as true: the character finished 14 quests that ask it. A map asked for (`Pm`) is the
+  start's, not the character's: a quest with a start for each class has its own chosen.
+- **`QuestGates`** says of a quest that it is open, unsure, waiting for others or closed. Waiting, it names the whole chain in
+  order; closed, the quest or the condition that keeps it so. Of alternatives, the one with the fewest conditions failing is told.
+- **The chain comes with the quest chosen**, whatever its zone. The order: the sure before the unsure, those that ask for no quest,
+  then the zone and the level. A quest open only while another is under way is started before that one goes on. An NPC that offers
+  the next one wanted as it ends another is taken at its word.
+- **The talks.** A reply that only goes on may be given again to reach a branch not tried; an NPC with nothing left to say is left
+  at once rather than after four talks. A quest set aside is taken up again when its progress moves.
+- **The tab** says under each name which come first or what keeps it closed; the closed ones have no tick, and the footer counts the
+  quests that come along. A box keeps only those open.
+- **Checked** on the capture: the bot's six quests begun and the next six judged as the server did, the subscription apart, which a
+  capture's replay does not give. Of the quests finished, none contradicts the criteria read.
+- **Not known**: alignments, server dates and the like, tried last as before.
+
+## D649: What a quest's NPC asks for is fought for where it drops
+
+*2026-12-29, asked by the owner of this copy, for the quests that ask to gather and bring back.*
+
+- **How.** What the bags lack comes from the bank when it holds it all, else from a hunt: the monsters that drop it, in the sub-area
+  that brings the most per fight (D624), hunted as D645's monsters are. All the step's items are gathered before going
+  back to the NPC, the hunt drawn again as each is complete.
+- **The conditions.** Most of these items drop only while their objective is under way: `Qa=1981&Qo<13781`. `Qo<` is therefore true of
+  the objective itself, as nothing would ever drop otherwise.
+- **Never a dungeon's sub-area**, though its monsters rank it first: Cindy Cah's crates come from the hideout outside.
+- **It gives up** after 45 minutes without one more item, or two fights lost in a row, saying how many lack.
+- **Left out**: what is crafted, bought or harvested. Of the steps with items of the quests the bot does, 58 drop within reach of a level 104
+  character and 207 do not, the character's to bring; what it holds is used.
+- **Rejected**: the goals of the fights' own mode (D623), which attack every group of the place and count the bank.
+- Tested on the fake game and the places read on the real pack; not seen in game.
+
+## D650: The achievements' hunt goes where their monsters are, and leaves a place that never shows them
+
+*2026-12-29, the owner of this copy: some monsters' achievements seem broken; and a choice of the most monsters per fight.*
+
+- **What was wrong**, read in that day's capture: the bot went through 154 maps in three runs and attacked nothing. The game lists
+  monsters in sub-areas where they are never met: of the Rocky Roads' fifteen, four were seen in 78 maps; of the Arak-haï woods'
+  eleven, four in 39. The longest lists held the most monsters sought, so they ranked first, and were toured without end.
+- **The rank** of a place that hunts chosen monsters is now scaled by their share of its usual ones, archmonsters and quests'
+  monsters apart. On the real pack, places where four of four are sought come first.
+- **`MonsterCensus`** counts the monsters met. A sub-area that showed a hundred without the one sought, or that was gone through
+  whole, is left for the next; the hunt ends when none is left. A place the player chose is not left after one tour, its groups coming back.
+- **On the way** a group holding one sought is attacked on any map no higher than the character: it had walked past some.
+- **Never a dungeon's sub-area**, as D649.
+- **The tab plays for every challenge**, as the given profile did: it played for the easy ones alone, and a fight with no challenge won counts for nothing.
+- **The most monsters per fight** is chosen in the tab, 1 to 8, and remembered; the setting is no longer an advanced one in the profile.
+- **Rejected**: what was learnt kept from one run to the next, the rank being enough to avoid most of these places.
+- Tested on the fake game, the ranks read on the real pack; not seen in game.

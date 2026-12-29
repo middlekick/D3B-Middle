@@ -75,7 +75,7 @@
     <value>Zones et catégories</value>
   </data>
   <data name="CategoriesHelp" xml:space="preserve">
-    <value>Le jeu range ses quêtes par zone : toutes celles des zones choisies sont faites, les plus basses d'abord.</value>
+    <value>Le jeu range ses quêtes par zone : toutes celles des zones choisies sont faites, celles sans prérequis d'abord. Une quête à finir avant l'une d'elles est faite aussi.</value>
   </data>
   <data name="Quests" xml:space="preserve">
     <value>Quêtes une par une</value>
@@ -244,5 +244,23 @@
   </data>
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Toujours en train de marcher après deux minutes, même remis en ordre.</value>
+  </data>
+  <data name="AsideWaits" xml:space="preserve">
+    <value>« {0} » attend que « {1} » soit terminée</value>
+  </data>
+  <data name="AsideBlocked" xml:space="preserve">
+    <value>« {0} » demande d'abord « {1} », que le bot ne peut pas faire pour l'instant</value>
+  </data>
+  <data name="AsideLevel" xml:space="preserve">
+    <value>« {0} » s'ouvre au niveau {1}</value>
+  </data>
+  <data name="AsideClass" xml:space="preserve">
+    <value>« {0} » est réservée à une autre classe</value>
+  </data>
+  <data name="AsideCondition" xml:space="preserve">
+    <value>« {0} » : une condition pour la commencer n'est pas remplie</value>
+  </data>
+  <data name="DoingGather" xml:space="preserve">
+    <value>Combat pour ce que « {0} » demande : {1}/{2} {3}</value>
   </data>
 </root>

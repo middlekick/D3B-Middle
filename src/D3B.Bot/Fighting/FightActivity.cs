@@ -71,6 +71,7 @@ public sealed class FightActivity : BotActivity
     private readonly HashSet<int> _met = [];
     private readonly HashSet<int> _said = [];
     private readonly AchievementHunt? _achievements;
+    private readonly MonsterCensus _census = new();
     private Dictionary<int, long> _held = [];
     private Dictionary<int, int> _lacking = [];
     private HashSet<int>? _setAside;
@@ -241,17 +242,15 @@ public sealed class FightActivity : BotActivity
 
         var current = CurrentOf(context);
 
-        if (current.Ground.Maps.ContainsKey(mapId))
+        if (HuntsOn(context.State, current.Ground, mapId) && GroupTo(context) is { } group)
         {
-            if (GroupTo(context) is { } group)
-            {
-                await AttackAsync(context, group, cancellationToken).ConfigureAwait(false);
+            await AttackAsync(context, group, cancellationToken).ConfigureAwait(false);
 
-                return true;
-            }
-
-            current.Visited.Add(mapId);
+            return true;
         }
+
+        if (current.Ground.Maps.ContainsKey(mapId))
+            current.Visited.Add(mapId);
 
         await GoOnAsync(context, current, cancellationToken).ConfigureAwait(false);
 
@@ -447,7 +446,12 @@ public sealed class FightActivity : BotActivity
         {
             var ranking = _settings.Mode is FightMode.Items
                 ? DropPlanner.Rank(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, WorldTravel.FactsOf(state, context.Time.GetUtcNow()), subscribed, _lacking)
-                : HuntingGround.Rank(_hunt, _atlas, _graph, _tables.Monsters, level, subscribed);
+                : HuntingGround.Rank(_hunt, _atlas, _graph, _tables.Monsters, level, subscribed, _census.Lacks);
+
+            // A dungeon's sub-area shows no group on its maps, only the fights of its rooms (D649, D650).
+            if (_achievements is not null)
+                ranking = [.. ranking.Where(place => !_tables.Dungeons.SubAreas.Span.Contains(place.SubAreaId))];
+
             var ids = ranking.Count is 0
                 ? []
                 : PlaceRotation.Draw(ranking, [ranking[0].SubAreaId], _settings.Rotation, SubAreaReach.Of(context, _atlas), _random);
@@ -585,9 +589,14 @@ public sealed class FightActivity : BotActivity
         }
 
         _unread = 0;
+
+        if (context.State.MapId is { } map && _atlas.TryGetPosition(map, out var position))
+            _census.Count(position.SubAreaId, map, context.State.MonsterGroups.Values);
+
         _achieved = context.State.FinishedAchievements.Count - _achievedBefore.Value;
 
-        if (_hunt.Monsters.Count == hunt.Missing.Count && _current is not null)
+        // The place is left once none of its own is missing, or those the game lists there were never met (D650).
+        if (_hunt.Monsters.Count == hunt.Missing.Count && _current is { } at && Holds(at, context.State.Level ?? 1))
             return true;
 
         _hunt = _settings.Seeking(hunt.Missing);
@@ -611,11 +620,20 @@ public sealed class FightActivity : BotActivity
         return true;
     }
 
+    // Whether the activity attacks the groups of a map: its ground's, and for the achievements, whose monsters live here and there,
+    // those of any map on the way in a place the activity chose (D650).
+    private bool HuntsOn(CharacterState state, HuntingGround ground, long mapId)
+    {
+        return ground.Maps.ContainsKey(mapId)
+            || (_achievements is not null && _settings.Place is FightPlace.Automatic && _atlas.TryGetPosition(mapId, out var position)
+                && _atlas.TryGetSubArea(position.SubAreaId, out var subArea) && subArea.Level <= (state.Level ?? 1));
+    }
+
     // Whether a monster still asked for lives in a ground, one the character's level lets it hunt.
     private bool Holds(FightRotationZone zone, int level)
     {
         return zone.Ground.SubAreas.Any(id => _atlas.TryGetSubArea(id, out var subArea)
-            && _atlas.MonstersOf(subArea).ToArray().Any(monster => _hunt.Monsters.Contains(monster) && HuntingGround.Hunted(_tables.Monsters, monster) && HuntingGround.WorthOf(_tables.Monsters, monster, level) > 0));
+            && _atlas.MonstersOf(subArea).ToArray().Any(monster => _hunt.Monsters.Contains(monster) && !_settings.Excluded.Contains(monster) && !_census.Lacks(id, monster) && HuntingGround.Hunted(_tables.Monsters, monster) && HuntingGround.WorthOf(_tables.Monsters, monster, level) > 0));
     }
 
     // Every goal is judged, a met one too, since it may lack again; each unmet one is said once a run.
@@ -780,7 +798,7 @@ public sealed class FightActivity : BotActivity
         // Measured (D256, 9g5): a journey crossed maps of the zone holding groups the activity attacks; it stops on the first.
         bool Attackable(CharacterState state)
         {
-            return state.MapId is { } map && ground.Maps.ContainsKey(map) && GroupTo(context) is not null;
+            return state.MapId is { } map && HuntsOn(state, ground, map) && GroupTo(context) is not null;
         }
 
         switch (await context.TravelAsync(sought, Attackable, cancellationToken).ConfigureAwait(false))
@@ -819,6 +837,14 @@ public sealed class FightActivity : BotActivity
     private async Task RotateAsync(BotContext context, FightRotationZone current, CancellationToken cancellationToken)
     {
         var here = context.State.MapId;
+
+        // A place the activity chose is not gone through twice for a monster never met there; one the player chose is, its groups
+        // coming back (D650).
+        if (_achievements is not null && _settings.Place is FightPlace.Automatic)
+        {
+            foreach (var subArea in current.Ground.SubAreas)
+                _census.Tour(subArea);
+        }
 
         current.Visited.Clear();
         _skipped.Clear();

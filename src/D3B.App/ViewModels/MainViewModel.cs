@@ -279,7 +279,7 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
-        Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts);
+        Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
         Bottom.Problems.OpenFolder = folder => OpenFolder?.Invoke(folder);

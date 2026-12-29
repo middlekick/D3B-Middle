@@ -2,6 +2,8 @@ using D3B.Bot.Activities;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.Monsters;
+using D3B.Data.World;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Fighting;
@@ -13,7 +15,7 @@ public sealed class FightForAchievementsTests : IAsyncDisposable
     private const long OthersId = -4;
     private const int GroupCell = 412;
 
-    private readonly TestPlay _play = new();
+    private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
 
     public ValueTask DisposeAsync()
     {
@@ -88,6 +90,74 @@ public sealed class FightForAchievementsTests : IAsyncDisposable
         connection.Server(Progress(larvaMet: true, archmonsterMet: false));
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
+    }
+
+    [Fact]
+    public async Task APlaceThatShowsAHundredOtherMonstersIsNotGoneThroughForOneListedThere()
+    {
+        var (connection, bot) = await _play.EnterAsync(GroupCell);
+        var shown = new MapActorShownEvent();
+
+        shown.Actors.AddRange(Enumerable.Range(0, MonsterCensus.Enough).Select(index => Group(OthersId - index, GroupCell, TestPlay.MuldoId)));
+        connection.Server(shown);
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Activity());
+
+        Assert.IsType<AchievementCategoryRequest>(await connection.SentAsync(1));
+        connection.Server(Progress(larvaMet: false, archmonsterMet: false));
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+    }
+
+    [Fact]
+    public async Task AGroupHoldingAMissingMonsterIsAttackedOnAMapOutsideThePlaceToo()
+    {
+        // The inside of a house is no map of the ground.
+        var (connection, bot) = await _play.EnterAsync(GroupCell, TestPlay.InsideMapId);
+
+        connection.Server(new MapActorShownEvent { Actors = { Group(LarvaeId, GroupCell, TestPlay.LarvaId) } });
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Activity());
+
+        Assert.IsType<AchievementCategoryRequest>(await connection.SentAsync(1));
+        connection.Server(Progress(larvaMet: false, archmonsterMet: false));
+
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = LarvaeId }, await connection.SentAsync(2));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public void ThePlaceWhereMostMonstersAreSoughtComesBeforeTheOneThatListsTheMost()
+    {
+        const int road = 30;
+        const int field = 31;
+        int[] roads = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        int[] fields = [1, 2];
+        var monsters = new MonsterCatalog(
+            roads.Select(id => new Monster { Id = id, FirstGrade = id - 1, GradeCount = 1 }).ToArray(),
+            roads.Select(_ => new MonsterGrade { Grade = 1, Level = 5 }).ToArray(),
+            Array.Empty<MonsterSpell>(),
+            Array.Empty<byte>(),
+            Array.Empty<MonsterRatio>(),
+            Array.Empty<MonsterRace>(),
+            Array.Empty<MonsterRace>());
+        MapPosition[] positions = [new(10, 0, 0, road, 1, 0, 0), new(11, 1, 0, field, 1, 0, 0)];
+        var graph = new WorldGraph(positions.Select(position => new WorldVertex(position.MapId, 1)).ToArray(), Array.Empty<WorldEdge>(), Array.Empty<WorldTransition>(), Array.Empty<string>());
+        var atlas = new WorldAtlas(
+            positions,
+            new[] { new SubArea(road, 0, 1, 1, SubArea.NoZaap, true, 0, 0, 0, roads.Length), new SubArea(field, 0, 1, 1, SubArea.NoZaap, true, 0, 0, roads.Length, fields.Length) },
+            new[] { new Area(1, 0, 0) },
+            Array.Empty<Waypoint>(),
+            Array.Empty<int>(),
+            (int[])[.. roads, .. fields]);
+        var settings = new FightSettings { Mode = FightMode.Achievements, Monsters = [1, 2, 3] };
+
+        Assert.Equal([field, road], HuntingGround.Rank(settings, atlas, graph, monsters, 12, subscribed: true).Select(place => place.SubAreaId));
+        Assert.Equal([road], HuntingGround.Rank(settings, atlas, graph, monsters, 12, subscribed: true, (subArea, _) => subArea is field).Select(place => place.SubAreaId));
     }
 
     [Fact]

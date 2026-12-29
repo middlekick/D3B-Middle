@@ -140,8 +140,9 @@ public sealed class HuntingGround
     /// <param name="monsters">The pack's monsters, at their grades' levels.</param>
     /// <param name="level">The character's level.</param>
     /// <param name="subscribed">Whether the character's account is subscribed, which opens the sub-areas a basic account cannot enter.</param>
+    /// <param name="lacks">Whether a sub-area was seen to lack a monster the game lists there; nothing known when none is given (D650).</param>
     /// <returns>The sub-areas holding a monster worth hunting, those with at least <see cref="LeastMapsShown"/> maps on a world map first, each by its worth, then the nearest to the character's level.</returns>
-    public static IReadOnlyList<RotationCandidate> Rank(FightSettings settings, WorldAtlas atlas, WorldGraph graph, MonsterCatalog monsters, int level, bool subscribed)
+    public static IReadOnlyList<RotationCandidate> Rank(FightSettings settings, WorldAtlas atlas, WorldGraph graph, MonsterCatalog monsters, int level, bool subscribed, Func<int, int, bool>? lacks = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(atlas);
@@ -153,11 +154,24 @@ public sealed class HuntingGround
         return RankBy(atlas, graph, level, subscribed, subArea =>
         {
             var worth = 0.0;
+            var listed = 0;
+            var sought = 0;
 
             foreach (var monster in atlas.MonstersOf(subArea))
             {
-                if (!excluded.Contains(monster) && (!ChosenMonsters.Only(settings) || ChosenMonsters.Holds(settings, monsters, monster)) && Hunted(monsters, monster))
+                if (!Hunted(monsters, monster) || lacks?.Invoke(subArea.Id, monster) is true)
+                    continue;
+
+                var isSought = !ChosenMonsters.Only(settings) || ChosenMonsters.Holds(settings, monsters, monster);
+
+                // Archmonsters and quests' monsters are listed beside the usual ones, and hardly ever met.
+                if (isSought || (monsters.TryGetMonster(monster, out var kind) && (kind.Properties & (MonsterProperties.IsMiniBoss | MonsterProperties.IsQuestMonster)) is 0))
+                    listed++;
+
+                if (isSought && !excluded.Contains(monster))
                 {
+                    sought++;
+
                     var own = WorthOf(monsters, monster, level);
 
                     // An achievement's monster counts as much as another, however far below the character: only its number matters (D644).
@@ -165,7 +179,9 @@ public sealed class HuntingGround
                 }
             }
 
-            return worth;
+            // Measured (D650): the longest lists name monsters never met there, eleven of the Rocky Roads' fifteen; and among many
+            // others, those sought are in fewer groups. Their share of the list scales what they are worth.
+            return ChosenMonsters.Only(settings) && listed > 0 ? worth * sought / listed : worth;
         });
     }
 

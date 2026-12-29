@@ -52,7 +52,7 @@ public sealed class FightingModule : IModule
             .Help(FightTexts.Text("ExcludedHelp"))
             .Advanced();
         settings.Number(s => s.LeastMonsters, FightTexts.Text("LeastMonsters"), 1, 8).Unit(FightTexts.Text("MonstersUnit")).Advanced();
-        settings.Number(s => s.MostMonsters, FightTexts.Text("MostMonsters"), 1, 8).Unit(FightTexts.Text("MonstersUnit")).Advanced();
+        settings.Number(s => s.MostMonsters, FightTexts.Text("MostMonsters"), 1, 8).Unit(FightTexts.Text("MonstersUnit"));
 
         settings.Section(FightTexts.Text("SectionWhere"));
         settings.Choice(s => s.Place, FightTexts.Text("Place"), place => FightTexts.Text($"Place{place}")).Help(FightTexts.Text("PlaceHelp"));

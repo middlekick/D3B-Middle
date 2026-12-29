@@ -3902,6 +3902,12 @@
   <data name="QuestsHideDone" xml:space="preserve">
     <value>Hide the finished ones</value>
   </data>
+  <data name="QuestsMostMonsters" xml:space="preserve">
+    <value>Monsters per fight, at most</value>
+  </data>
+  <data name="QuestsMostMonstersTip" xml:space="preserve">
+    <value>Larger groups are left alone. The other fight settings are in the profile: "Make a profile", then change them.</value>
+  </data>
   <data name="QuestsOnlyAutomatic" xml:space="preserve">
     <value>Automatic only</value>
   </data>
@@ -3979,5 +3985,56 @@
   </data>
   <data name="QuestsEmpty" xml:space="preserve">
     <value>Nothing matches these filters.</value>
+  </data>
+  <data name="QuestsOnlyOpen" xml:space="preserve">
+    <value>Open to me only</value>
+  </data>
+  <data name="QuestsOnlyOpenTip" xml:space="preserve">
+    <value>Hides the finished ones, those that wait for another quest and those closed to the character.</value>
+  </data>
+  <data name="QuestsStandingWaiting" xml:space="preserve">
+    <value>waiting</value>
+  </data>
+  <data name="QuestsStandingClosed" xml:space="preserve">
+    <value>closed</value>
+  </data>
+  <data name="QuestsAfterOne" xml:space="preserve">
+    <value>after {0:N0} quest</value>
+  </data>
+  <data name="QuestsAfterOther" xml:space="preserve">
+    <value>after {0:N0} quests</value>
+  </data>
+  <data name="QuestsPickedBeforeOne" xml:space="preserve">
+    <value>+ {0:N0} quest to do before</value>
+  </data>
+  <data name="QuestsPickedBeforeOther" xml:space="preserve">
+    <value>+ {0:N0} quests to do before</value>
+  </data>
+  <data name="QuestsNoteFirst" xml:space="preserve">
+    <value>First: {0}</value>
+  </data>
+  <data name="QuestsNoteBlocked" xml:space="preserve">
+    <value>Needs first: {0}</value>
+  </data>
+  <data name="QuestsNoteLevel" xml:space="preserve">
+    <value>Opens at level {0}</value>
+  </data>
+  <data name="QuestsNoteClass" xml:space="preserve">
+    <value>Another class's quest</value>
+  </data>
+  <data name="QuestsNoteSubscription" xml:space="preserve">
+    <value>For subscribers</value>
+  </data>
+  <data name="QuestsNoteJob" xml:space="preserve">
+    <value>Asks for a higher profession</value>
+  </data>
+  <data name="QuestsNoteItem" xml:space="preserve">
+    <value>Asks for an item you lack, or one you hold closes it</value>
+  </data>
+  <data name="QuestsNoteOther" xml:space="preserve">
+    <value>A condition to begin it is not met</value>
+  </data>
+  <data name="QuestsNoteUnsure" xml:space="preserve">
+    <value>One condition the bot cannot check, such as an alignment</value>
   </data>
 </root>

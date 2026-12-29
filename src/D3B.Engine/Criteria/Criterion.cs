@@ -58,6 +58,16 @@ public sealed class Criterion
         return _root?.Evaluate(facts) ?? CriterionAnswer.Unknown;
     }
 
+    /// <summary>Gets the conditions that keep the criterion from being met: every one that fails, and of alternatives that all fail, those of the one nearest to be met (D648).</summary>
+    /// <param name="facts">What the bot knows.</param>
+    /// <returns>The conditions; none unless it answers <see cref="CriterionAnswer.False"/>.</returns>
+    public IReadOnlyList<CriterionCondition> Unmet(CriterionFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+
+        return _root is not null && _root.Evaluate(facts) is CriterionAnswer.False ? [.. _root.Unmet(facts)] : [];
+    }
+
     /// <inheritdoc/>
     public override string ToString()
     {
@@ -69,6 +79,9 @@ public sealed class Criterion
         public abstract bool IsAnswerable { get; }
 
         public abstract CriterionAnswer Evaluate(CriterionFacts facts);
+
+        /// <summary>Gets the conditions that fail, for a node that fails.</summary>
+        public abstract IReadOnlyList<CriterionCondition> Unmet(CriterionFacts facts);
     }
 
     private sealed class All : Node
@@ -99,6 +112,11 @@ public sealed class Criterion
             }
 
             return answer;
+        }
+
+        public override IReadOnlyList<CriterionCondition> Unmet(CriterionFacts facts)
+        {
+            return [.. _nodes.Where(node => node.Evaluate(facts) is CriterionAnswer.False).SelectMany(node => node.Unmet(facts))];
         }
     }
 
@@ -131,6 +149,11 @@ public sealed class Criterion
 
             return answer;
         }
+
+        public override IReadOnlyList<CriterionCondition> Unmet(CriterionFacts facts)
+        {
+            return _nodes.Select(node => node.Unmet(facts)).MinBy(unmet => unmet.Count) ?? [];
+        }
     }
 
     private sealed class Condition : Node
@@ -152,6 +175,11 @@ public sealed class Criterion
         {
             return CriterionCodes.Answer(facts, _code, _comparison, _arguments);
         }
+
+        public override IReadOnlyList<CriterionCondition> Unmet(CriterionFacts facts)
+        {
+            return [new CriterionCondition(_code, _comparison, CriterionCodes.TryParse(_arguments[0], out var value) ? value : null)];
+        }
     }
 
     private sealed class Unread : Node
@@ -163,6 +191,11 @@ public sealed class Criterion
         public override CriterionAnswer Evaluate(CriterionFacts facts)
         {
             return CriterionAnswer.Unknown;
+        }
+
+        public override IReadOnlyList<CriterionCondition> Unmet(CriterionFacts facts)
+        {
+            return [];
         }
     }
 

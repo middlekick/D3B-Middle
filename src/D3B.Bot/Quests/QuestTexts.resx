@@ -75,7 +75,7 @@
     <value>Zones and categories</value>
   </data>
   <data name="CategoriesHelp" xml:space="preserve">
-    <value>The game files its quests by zone: every quest of those chosen is done, the lowest first.</value>
+    <value>The game files its quests by zone: every quest of those chosen is done, those that ask for no other first. A quest to finish before one of them is done too.</value>
   </data>
   <data name="Quests" xml:space="preserve">
     <value>Quests one by one</value>
@@ -244,5 +244,23 @@
   </data>
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Still walking after two minutes, even once put back in order.</value>
+  </data>
+  <data name="AsideWaits" xml:space="preserve">
+    <value>"{0}" waits for "{1}" to be finished</value>
+  </data>
+  <data name="AsideBlocked" xml:space="preserve">
+    <value>"{0}" needs "{1}" first, which the bot cannot do for now</value>
+  </data>
+  <data name="AsideLevel" xml:space="preserve">
+    <value>"{0}" opens at level {1}</value>
+  </data>
+  <data name="AsideClass" xml:space="preserve">
+    <value>"{0}" is another class's</value>
+  </data>
+  <data name="AsideCondition" xml:space="preserve">
+    <value>"{0}": a condition to start it is not met</value>
+  </data>
+  <data name="DoingGather" xml:space="preserve">
+    <value>Fights for what "{0}" asks for: {1}/{2} {3}</value>
   </data>
 </root>

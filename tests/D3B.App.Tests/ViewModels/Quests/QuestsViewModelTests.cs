@@ -78,9 +78,10 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             page.PickAllCommand.Execute(null);
 
-            // The quest to craft and the notice of a board unknown are the player's, the offering the keeper's.
-            Assert.Equal([TestPlay.ZoneQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
-            Assert.Equal("1 ticked", page.PickedText);
+            // The quest to craft, the one that asks for it and the notice of a board unknown are the player's, the offering the keeper's;
+            // those that wait for another come after those that wait for none (D648).
+            Assert.Equal([TestPlay.FreeQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
+            Assert.Equal("4 ticked", page.PickedText);
             Assert.True(page.PlayCommand.CanExecute(null));
 
             page.PlayCommand.Execute(null);
@@ -96,6 +97,40 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             run.Stop();
             await run.Completion;
+        });
+    }
+
+    [Fact]
+    public Task AQuestSaysWhichComesFirstAndTicksThatOneAlong()
+    {
+        return OnTheUIThreadAsync(async () =>
+        {
+            var (main, connection, bot) = await OpenedAsync();
+            var page = main.Quests;
+
+            page.ShowTabCommand.Execute(QuestTab.Quests);
+
+            var next = Row(page, TestPlay.NextQuestId);
+            var blocked = Row(page, TestPlay.BlockedQuestId);
+
+            Assert.Equal((QuestStanding.Waiting, "after 1 quest", "First: #900"), (next.Standing, next.StandingText, next.Note));
+            Assert.Equal((QuestStanding.Closed, "Needs first: #903", false), (blocked.Standing, blocked.Note, blocked.CanPick));
+
+            next.IsPicked = true;
+
+            Assert.Equal("1 ticked + 1 quest to do before", page.PickedText);
+
+            page.OnlyOpen = true;
+
+            Assert.DoesNotContain(page.Rows, row => row.IsBarred);
+
+            connection.Server(new QuestFinishedEvent { QuestId = TestPlay.ZoneQuestId });
+            await bot.ProcessedAsync();
+            main.Refresh();
+
+            Assert.Equal((QuestStanding.ToDo, null), (next.Standing, next.Note));
+            Assert.Contains(next, page.Rows);
+            Assert.Equal("1 ticked", page.PickedText);
         });
     }
 
@@ -177,13 +212,18 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             page.Query = "";
             page.PickAllCommand.Execute(null);
+            page.MostMonsters = 3;
             page.MakeProfileCommand.Execute(null);
 
             var profile = Assert.IsType<ProfileViewModel>(main.Profiles.Editing);
 
             // The first of the name is given with the app.
             Assert.Equal("Monster achievements 2", profile.EditName);
-            Assert.Contains($"\"achievements\":[{TestPlay.AchievementId}]", profile.Editor!.Write()!.Replace(" ", "", StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
+            var written = profile.Editor!.Write()!.Replace(" ", "", StringComparison.Ordinal);
+
+            Assert.Contains($"\"achievements\":[{TestPlay.AchievementId}]", written, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("\"mostMonsters\":3", written, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("\"challenges\":\"hard\"", written, StringComparison.OrdinalIgnoreCase);
         });
     }
 

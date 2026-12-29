@@ -128,6 +128,24 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int NoticeQuestId = 901;
     public const int OfferingQuestId = 902;
     public const int CraftQuestId = 903;
+
+    /// <summary>The zone of quests that ask for others (D648).</summary>
+    public const int ChainZoneId = 22;
+
+    /// <summary>A quest that asks for <see cref="ZoneQuestId"/> finished.</summary>
+    public const int NextQuestId = 904;
+
+    /// <summary>A quest open only while <see cref="NextQuestId"/> is under way.</summary>
+    public const int DuringQuestId = 905;
+
+    /// <summary>A quest that asks for <see cref="CraftQuestId"/>, which the bot cannot do.</summary>
+    public const int BlockedQuestId = 906;
+
+    /// <summary>A quest that asks for nothing.</summary>
+    public const int FreeQuestId = 907;
+    public const int NextObjectiveId = 9_041;
+    public const int DuringObjectiveId = 9_051;
+    public const int FreeObjectiveId = 9_071;
     public const int BringObjectiveId = 9_001;
     public const int LastObjectiveId = 9_002;
     public const int PreyObjectiveId = 9_011;
@@ -235,11 +253,11 @@ internal sealed class TestPlay : IAsyncDisposable
     {
     }
 
-    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false)
+    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool dungeonArea = true)
     {
         var path = _directory.Combine("data-3.pack");
 
-        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap));
+        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, dungeonArea));
         _pack = GamePack.Open(path);
         Maps = new GameMaps(_pack);
         World = new GameWorld(_pack);
@@ -256,6 +274,12 @@ internal sealed class TestPlay : IAsyncDisposable
     public static TestPlay ThroughAnNpc()
     {
         return new TestPlay([], [new NpcWay(InsideMapId, WayNpcId, new[] { WayReplyId, WayLastReplyId }.ToFrozenSet(), NorthMapId)], []);
+    }
+
+    /// <summary>A play whose sub-area no dungeon names, where the items a quest asks for are fought for (D649).</summary>
+    public static TestPlay WithAnOpenSubArea()
+    {
+        return new TestPlay([], [], [], dungeonArea: false);
     }
 
     /// <summary>A play whose first map has cells in a second roleplay zone, the character's own being the first (D424); the second leaves east from the first of its cells, and is entered from east by a map action from <see cref="EastOtherZoneActionCell"/> (D425).</summary>
@@ -432,6 +456,10 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = NoticeQuestId, NameId = 54_002, CategoryId = QuestCategory.Wanted, Level = 12, WantedMonsterId = LarvaId, FirstObjective = 2, ObjectiveCount = 2, FirstStart = 1 },
                 new() { Id = OfferingQuestId, NameId = 54_003, CategoryId = QuestCategory.Almanax, Level = 10, Repeats = true, FirstObjective = 4, ObjectiveCount = 1, FirstStart = 1 },
                 new() { Id = CraftQuestId, NameId = 54_004, CategoryId = QuestZoneId, Level = 10, FirstObjective = 5, ObjectiveCount = 1, FirstStart = 1, StartCount = 1 },
+                new() { Id = NextQuestId, NameId = 54_005, CategoryId = ChainZoneId, Level = 5, FirstObjective = 6, ObjectiveCount = 1, FirstStart = 2, StartCount = 1 },
+                new() { Id = DuringQuestId, NameId = 54_006, CategoryId = ChainZoneId, Level = 6, FirstObjective = 7, ObjectiveCount = 1, FirstStart = 3, StartCount = 1 },
+                new() { Id = BlockedQuestId, NameId = 54_007, CategoryId = ChainZoneId, Level = 7, FirstObjective = 8, ObjectiveCount = 1, FirstStart = 4, StartCount = 1 },
+                new() { Id = FreeQuestId, NameId = 54_008, CategoryId = ChainZoneId, Level = 9, FirstObjective = 9, ObjectiveCount = 1, FirstStart = 5, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -441,33 +469,37 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = JailObjectiveId, StepId = 92, Kind = QuestObjectiveKind.Escort, Target = 54_011, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = OfferingObjectiveId, StepId = 93, Kind = QuestObjectiveKind.Bring, Target = 1_625, Detail = Ash, Count = 3, X = 4, Y = -18 },
                 new() { Id = CraftObjectiveId, StepId = 94, Kind = QuestObjectiveKind.Craft, Target = Ash, X = nowhere, Y = nowhere },
+                new() { Id = NextObjectiveId, StepId = 95, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = DuringObjectiveId, StepId = 96, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = 9_061, StepId = 97, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = FreeObjectiveId, StepId = 98, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
             },
-            new QuestStart[] { new(InsideMapId, WayNpcId), new(InsideMapId, WayNpcId) },
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "" },
-            new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(QuestCategory.Almanax, 54_022) });
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 6).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + CraftQuestId, "PL>5" },
+            new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(QuestCategory.Almanax, 54_022) });
     }
 
-    private static DungeonCatalog Dungeons()
+    private static DungeonCatalog Dungeons(bool dungeonArea)
     {
         return new DungeonCatalog(
             new Dungeon[]
             {
                 new(DungeonId, 52_011, 20, 30, InsideMapId, InsideMapId, true, 0, 2, 0, 1, 0, 0, 0, 0),
                 new(HighDungeonId, 52_012, 201, 201, InsideMapId, InsideMapId, false, 2, 0, 1, 1, 0, 0, 0, 0),
-                new(OtherDungeonId, 52_013, 1, 1, InsideMapId, InsideMapId, false, 2, 1, 2, 1, 0, 0, 0, 1),
-                new(FarDungeonId, 52_014, 1, 1, AwayZaapMapId, AwayZaapMapId, false, 3, 0, 3, 0, 0, 0, 1, 0),
+                new(OtherDungeonId, 52_013, 1, 1, InsideMapId, InsideMapId, false, 2, 1, 2, 1, 0, 0, 0, dungeonArea ? 1 : 0),
+                new(FarDungeonId, 52_014, 1, 1, AwayZaapMapId, AwayZaapMapId, false, 3, 0, 3, 0, 0, 0, dungeonArea ? 1 : 0, 0),
             },
             new[] { OtherInsideMapId, NorthMapId, EastMapId },
             new DungeonObject[] { new(DungeonKeyId, 1), new(DungeonKeyId, 1), new(DungeonKeyId, 1) },
             Array.Empty<int>(),
-            new[] { SubAreaId },
+            dungeonArea ? new[] { SubAreaId } : [],
             new[] { KeyReplyId },
             new[] { KeyringReplyId },
             new[] { ConfirmReplyId },
             new[] { DungeonExitReplyId });
     }
 
-    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap)
+    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool dungeonArea)
     {
         var cells = Enumerable.Range(0, MapData.CellCount).Select(cell => blocked.Contains(cell) ? Wall() : Walkable(cell, otherZone.Contains(cell) ? 2 : 1, ledge.Contains(cell) ? LedgeFloor : 0, ledge.Length > 0 && cell == StairCell ? 1 : 0)).ToArray();
         var open = Enumerable.Range(0, MapData.CellCount).Select(cell => Walkable(cell)).ToArray();
@@ -500,7 +532,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new IconTable(IconSize, Enum.GetValues<GameGlyph>().Where(glyph => glyph is not GameGlyph.None).Select(glyph => (int)glyph).ToArray(), Enum.GetValues<GameGlyph>().Where(glyph => glyph is not GameGlyph.None).SelectMany(_ => Disc(0xFF, 0xFF, 0xFF)).ToArray())));
             writer.Add(SpellCatalog.EntryName, Spells());
             writer.Add(ChallengeCatalog.EntryName, Challenges());
-            writer.Add(DungeonCatalog.EntryName, Dungeons());
+            writer.Add(DungeonCatalog.EntryName, Dungeons(dungeonArea));
             writer.Add(AchievementCatalog.EntryName, Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
             writer.Add(QuestCatalog.EntryName, Quests());

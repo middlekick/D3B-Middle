@@ -601,9 +601,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   its objectives are met, the sub-areas a monster lives in. `QuestAttempt` holds what was tried for the objective under way, its hunt
   among it, a `FightActivity`. `WantedNotice` and `AlmanaxTemple` hold what the tables lack. `CharacterState.Quests`
   (`QuestProgress`), `FinishedQuests` and `NpcDialog.Marks` hold what the server says. Its report counts the quests done and warns of
-  each set aside.
+  each set aside. `QuestGates` (D648) judges at one moment which quests the character may start: a `QuestGate` holds its `QuestAccess`,
+  the quests to do first, what closes it and the start that fits, from `Criterion.Evaluate` and `Criterion.Unmet`; the tab says it under
+  each name. What an NPC asks for and the bags lack is hunted where `DropPlanner` ranks it (D649).
 - **The achievements' monsters** (D644): `FightMode.Achievements` of the fight activity, `AchievementHunt` asking the server which are
-  missing, from the pack's `AchievementCatalog` and `CharacterState.FinishedAchievements`.
+  missing, from the pack's `AchievementCatalog` and `CharacterState.FinishedAchievements`. `MonsterCensus` (D650) counts the monsters
+  met in each sub-area, for `HuntingGround.Rank` to leave those that never show the ones sought.
 - **The quests' tab** (D647), in `D3B.App.ViewModels.Quests`: `QuestsViewModel`, a tab of the editor, lists the pack's two achievement
   catalogs and its quests (`QuestTab`), a `QuestRowViewModel` each, filed under `QuestGroupViewModel` zones and `QuestBandViewModel`
   levels. The rows are built once a language; their standing is read again when the bot's state holds other sets. The ticked ones

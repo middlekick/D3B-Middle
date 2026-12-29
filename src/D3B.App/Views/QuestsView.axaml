@@ -50,6 +50,9 @@
         <Style Selector="Border.QuestRow.Picked">
             <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
         </Style>
+        <Style Selector="Border.QuestRow.Barred TextBlock.QuestName">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+        </Style>
         <Style Selector="Border.QuestRow.Done TextBlock.QuestName">
             <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
         </Style>
@@ -146,8 +149,29 @@
                     IsEnabled="{Binding HasCharacter}" />
                 <CheckBox
                     Classes="Filter"
+                    Content="{l:Tr QuestsOnlyOpen}"
+                    IsChecked="{Binding OnlyOpen}"
+                    IsEnabled="{Binding HasCharacter}"
+                    ToolTip.Tip="{l:Tr QuestsOnlyOpenTip}" />
+                <CheckBox
+                    Classes="Filter"
                     Content="{l:Tr QuestsOnlyAutomatic}"
                     IsChecked="{Binding OnlyAutomatic}" />
+                <StackPanel
+                    IsVisible="{Binding IsMonsters}"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    ToolTip.Tip="{l:Tr QuestsMostMonstersTip}">
+                    <TextBlock Classes="Dim" Text="{l:Tr QuestsMostMonsters}" VerticalAlignment="Center" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr QuestsMostMonsters}"
+                        ClipValueToMinMax="True"
+                        FormatString="0"
+                        Maximum="8"
+                        Minimum="1"
+                        Value="{Binding MostMonsters}"
+                        Width="124" />
+                </StackPanel>
             </WrapPanel>
         </Border>
         <Border
@@ -245,6 +269,7 @@
                             <DataTemplate x:DataType="vm:QuestRowViewModel">
                                 <Border
                                     Classes="QuestRow"
+                                    Classes.Barred="{Binding IsBarred}"
                                     Classes.Done="{Binding IsDone}"
                                     Classes.Picked="{Binding IsPicked}">
                                     <StackPanel>
@@ -261,13 +286,19 @@
                                                 IsVisible="{Binding IsDone}"
                                                 Margin="2,0,0,0"
                                                 VerticalAlignment="Center" />
-                                            <TextBlock
-                                                Classes="QuestName"
-                                                Grid.Column="1"
-                                                Text="{Binding Name}"
-                                                TextTrimming="CharacterEllipsis"
-                                                ToolTip.Tip="{Binding Name}"
-                                                VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Classes="QuestName"
+                                                    Text="{Binding Name}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip.Tip="{Binding Name}" />
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    IsVisible="{Binding HasNote}"
+                                                    Text="{Binding Note}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip.Tip="{Binding Note}" />
+                                            </StackPanel>
                                             <TextBlock
                                                 Classes="Aside"
                                                 Grid.Column="2"

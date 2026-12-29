@@ -60,7 +60,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   largest lots first, each at the lowest price shown for its size and never under a share of the average price; a dry run says
   what would be sold.
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
-  of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason.
+  of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
+  first (D648), and the items an NPC asks for are fought for where they drop (D649).
 - **The monsters' achievements** (D644): a mode of the fights goes where most of the monsters the achievements still ask for live, and
   wins a challenge against each.
 - **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished
@@ -145,8 +146,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   path, and the guild chest's journey keeps no path as no chest.
 - The sale in the auction houses (D642): the protocol measured on the owner's own sales, the activity tested on the fake game only. To
   look at in game: the client's own leaving withheld as the house turns to sell, an object the server refuses to sell.
-- The quests and the achievements (D643 to D647): the protocol measured on the owner's captures but for the Almanax, both activities tested on the
-  fake game only. To look at in game: a notice's monster brought back, an offering from its start to its end, the halls' altars, an
+- The quests and the achievements (D643 to D650): the protocol measured on the owner's captures but for the Almanax. The bot finished eight quests in
+  game on 2026-12-29; the prerequisites, the items fought for and the place of the achievements' hunt (D648 to D650) are tested on the fake game only. To look at in game: a notice's monster brought back, an offering from its start to its end, the halls' altars, an
   achievement's category asked again after a win.
 - The transfer between the bank and the guild's chest (D550 to D552): measured on the owner's captures (the player's takes out of
   the bank and the chest), tested on the fake game only. First run in game on 2026-11-25, from the chest to the bank: the rounds as the pods allow, and a run stopped while carrying then a chest closed under the takes, both fixed (D563). Seen in game after the fixes at 15:50 UTC: from the chest to the bank, the bags emptied first (D564), 176,234 objects of 54 items in 68 rounds, done. To look at in game: the way from the bank to the chest, a take

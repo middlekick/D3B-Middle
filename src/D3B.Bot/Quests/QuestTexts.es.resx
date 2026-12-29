@@ -75,7 +75,7 @@
     <value>Zonas y categorías</value>
   </data>
   <data name="CategoriesHelp" xml:space="preserve">
-    <value>El juego clasifica sus misiones por zona: se hacen todas las de las zonas elegidas, primero las más bajas.</value>
+    <value>El juego clasifica sus misiones por zona: se hacen todas las de las zonas elegidas, primero las que no piden otra. Una misión que haya que terminar antes también se hace.</value>
   </data>
   <data name="Quests" xml:space="preserve">
     <value>Misiones una a una</value>
@@ -244,5 +244,23 @@
   </data>
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Sigue caminando tras dos minutos, incluso tras volver a ponerlo en orden.</value>
+  </data>
+  <data name="AsideWaits" xml:space="preserve">
+    <value>«{0}» espera a que «{1}» esté terminada</value>
+  </data>
+  <data name="AsideBlocked" xml:space="preserve">
+    <value>«{0}» pide antes «{1}», que el bot no puede hacer por ahora</value>
+  </data>
+  <data name="AsideLevel" xml:space="preserve">
+    <value>«{0}» se abre en el nivel {1}</value>
+  </data>
+  <data name="AsideClass" xml:space="preserve">
+    <value>«{0}» es de otra clase</value>
+  </data>
+  <data name="AsideCondition" xml:space="preserve">
+    <value>«{0}»: no se cumple una condición para empezarla</value>
+  </data>
+  <data name="DoingGather" xml:space="preserve">
+    <value>Combate por lo que pide «{0}»: {1}/{2} {3}</value>
   </data>
 </root>

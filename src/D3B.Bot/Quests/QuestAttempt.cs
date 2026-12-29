@@ -14,8 +14,8 @@ internal sealed class QuestAttempt
     /// <summary>Gets the maps gone through, or that no journey reached.</summary>
     public HashSet<long> Visited { get; } = [];
 
-    /// <summary>Gets the replies given, by the question they answered.</summary>
-    public HashSet<(int? MessageId, int ReplyId)> Replies { get; } = [];
+    /// <summary>Gets how many times each reply that does nothing but go on was given, by the question it answers; 0 for one only seen.</summary>
+    public Dictionary<(int? MessageId, int ReplyId), int> Replies { get; } = [];
 
     /// <summary>Gets the NPCs of the current map talked to, by their actors.</summary>
     public HashSet<(long MapId, int ActorId)> Met { get; } = [];
@@ -35,7 +35,16 @@ internal sealed class QuestAttempt
     /// <summary>Gets or sets the hunt for its monster, once begun.</summary>
     public FightActivity? Hunt { get; set; }
 
-    /// <summary>Gets or sets when the hunt began.</summary>
+    /// <summary>Gets or sets what the hunt is for: the items still missing, none for a monster to beat (D649).</summary>
+    public IReadOnlyList<int> Sought { get; set; } = [];
+
+    /// <summary>Gets or sets how many of the items sought the character held at the last step (D649).</summary>
+    public int Gathered { get; set; }
+
+    /// <summary>Gets the items the bank was asked for (D649).</summary>
+    public HashSet<int> Fetched { get; } = [];
+
+    /// <summary>Gets or sets when the hunt began, or last brought an item.</summary>
     public DateTimeOffset HuntSince { get; set; }
 
     /// <summary>Initializes a new instance of the <see cref="QuestAttempt"/> class.</summary>

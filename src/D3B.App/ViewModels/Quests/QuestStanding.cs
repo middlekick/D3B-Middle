@@ -12,6 +12,12 @@ internal enum QuestStanding
     /// <summary>Under way.</summary>
     UnderWay,
 
+    /// <summary>Not begun, and waiting for other quests the bot does first (D648).</summary>
+    Waiting,
+
+    /// <summary>Not begun, and closed to this character for now: its level, its class, or a quest the bot cannot do (D648).</summary>
+    Closed,
+
     /// <summary>Finished.</summary>
     Done,
 }

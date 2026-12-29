@@ -43,9 +43,14 @@ internal static class CriterionCodes
             "PC" => facts.Cell is { } cell ? Compare(cell, comparison, arguments) : AnyCell(comparison, arguments),
             "HS" => Among(facts.States, comparison, arguments),
 
-            // Not among the codes known: a journey or a drop is judged without the quests (D645).
+            // Not among the codes known: a journey or a drop is judged without the quests (D645, D648).
             "Qf" => Among(facts.FinishedQuests, comparison, arguments),
             "Qa" => Among(facts.ActiveQuests, comparison, arguments),
+            "QF" => comparison is '>' && arguments is [var quest, "0"] ? Among(facts.FinishedQuests, '=', [quest]) : CriterionAnswer.Unknown,
+            "Qo" => Reached(facts.ObjectiveProgress, comparison, arguments),
+            "OA" => Among(facts.FinishedAchievements, comparison, arguments),
+            "PG" => Compare(facts.Breed, comparison, arguments),
+            "BT" => Compare(facts.StartFlag, comparison, arguments),
             _ => CriterionAnswer.Unknown,
         };
     }
@@ -102,6 +107,17 @@ internal static class CriterionCodes
         };
     }
 
+    // An objective equal to the one asked is under way, one above is past it: an NPC refused a quest five minutes before the
+    // objective its criterion names was met, and offered it ten seconds after (D648).
+    private static CriterionAnswer Reached(Func<int, int?>? progress, char comparison, IReadOnlyList<string> arguments)
+    {
+        if (progress is null || arguments is not [var text] || !TryParse(text, out var objective) || progress((int)objective) is not { } at)
+            return CriterionAnswer.Unknown;
+
+        // Below an objective is up to it, itself under way: what the monsters drop for one drops under that condition (D649).
+        return Compare(comparison is '<' ? Math.Min(at, 1) - 1 : at, comparison, ["0"]);
+    }
+
     private static CriterionAnswer AnyCell(char comparison, IReadOnlyList<string> arguments)
     {
         // The cell is chosen later: a condition some cell of a map meets counts as met.
@@ -120,7 +136,7 @@ internal static class CriterionCodes
         return met is { } value ? Of(value) : CriterionAnswer.Unknown;
     }
 
-    private static bool TryParse(string text, out long value)
+    public static bool TryParse(string text, out long value)
     {
         return long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
     }

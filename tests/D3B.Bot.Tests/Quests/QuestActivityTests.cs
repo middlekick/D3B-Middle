@@ -104,15 +104,9 @@ public sealed class QuestActivityTests : IAsyncDisposable
         Assert.Contains("was not found", Warning(activity), StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task ANoticesMonsterIsAttackedAndTwoFightsLostSetItAside()
+    private static MapActorShownEvent Larva(long group, int cell)
     {
-        const int cell = 412;
-        const long group = -3;
-
-        var (connection, bot) = await _play.EnterAsync(cell);
-
-        connection.Server(new MapActorShownEvent
+        return new MapActorShownEvent
         {
             Actors =
             {
@@ -123,7 +117,75 @@ public sealed class QuestActivityTests : IAsyncDisposable
                     Information = new ActorInformation { Roleplay = new RoleplayActor { MonsterGroup = new MonsterGroupActor { Monsters = new MonsterGroup { Main = new GroupMonster { MonsterId = TestPlay.LarvaId, Grade = 1, Level = 10 } } } } },
                 },
             },
-        });
+        };
+    }
+
+    // Two ashes held of the five asked for, a group that drops them beside the character.
+    private static async Task<(TestConnection Connection, BotActor Bot, QuestActivity Activity)> LackingAshesAsync(TestPlay play, long group)
+    {
+        const int cell = 412;
+
+        var (connection, bot) = await play.EnterAsync(cell);
+
+        connection.Server(Larva(group, cell));
+        connection.Server(new QuestListEvent { Active = { new ActiveQuest { QuestId = TestPlay.ZoneQuestId } } });
+        connection.Server(Details(TestPlay.ZoneQuestId, 90, TestPlay.BringObjectiveId));
+        connection.Server(new ObjectAddedEvent { Object = Ashes(2) });
+        play.Bots.Ledger.Remember(TestPlay.Key.AccountId, ImmutableDictionary<int, long>.Empty, DateTimeOffset.UnixEpoch);
+        await bot.ProcessedAsync();
+
+        return (connection, bot, new QuestActivity(new QuestSettings { Categories = [TestPlay.QuestZoneId], Heal = false }, play.World, play.Tables));
+    }
+
+    [Fact]
+    public async Task WhatDropsOnlyInADungeonIsNotFoughtFor()
+    {
+        var (connection, bot, activity) = await LackingAshesAsync(_play, -3);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, bot.StartActivity(activity).Completion));
+        Assert.Empty(connection.Sent);
+        Assert.Contains("missing", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WhatAnNpcAsksForIsFoughtForWhereItDropsAndNoLongerOnceHeld()
+    {
+        const long group = -3;
+
+        await using var play = TestPlay.WithAnOpenSubArea();
+
+        var (connection, bot, activity) = await LackingAshesAsync(play, group);
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = group }, await TestWalks.SentAsync(play, connection, 1));
+
+        var doing = activity.Report!.Doing;
+
+        Assert.StartsWith("Fights for what", doing.Format.In(_english), StringComparison.Ordinal);
+        Assert.Equal([2L, 5L], doing.Values.Skip(1).Take(2).Select(value => value.Id));
+
+        run.Stop();
+        await run.Completion;
+
+        // The bags hold them all: the NPC is sought instead, whom no way of the test's world leads to from here.
+        connection.Server(new ObjectAddedEvent { Object = Ashes(5) });
+        await bot.ProcessedAsync();
+        run = bot.StartActivity(activity);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.DoesNotContain(connection.Sent.Skip(1), sent => sent is AttackMonsterRequest);
+        Assert.DoesNotContain("missing", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ANoticesMonsterIsAttackedAndTwoFightsLostSetItAside()
+    {
+        const int cell = 412;
+        const long group = -3;
+
+        var (connection, bot) = await _play.EnterAsync(cell);
+
+        connection.Server(Larva(group, cell));
         connection.Server(new QuestListEvent { Active = { new ActiveQuest { QuestId = TestPlay.NoticeQuestId } } });
         connection.Server(Details(TestPlay.NoticeQuestId, 92, TestPlay.PreyObjectiveId));
         await bot.ProcessedAsync();
@@ -212,6 +274,121 @@ public sealed class QuestActivityTests : IAsyncDisposable
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Contains("does not offer", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AQuestChosenHasTheOneItAsksForDoneFirstAndIsTakenAsItsNpcOffersItAtOnce()
+    {
+        var (connection, bot) = await InsideAsync();
+        var activity = Activity(new QuestSettings { Quests = [TestPlay.NextQuestId] });
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
+        Asked(connection, TestPlay.WayActorId, Reply(5, (NpcReplyMark.StartsQuest, TestPlay.ZoneQuestId)));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 5 }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.ZoneQuestId });
+        connection.Server(Details(TestPlay.ZoneQuestId, 91, TestPlay.LastObjectiveId));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        // As it ends the first, the NPC offers the next, beside a reply that turns it down.
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 3));
+        Asked(connection, TestPlay.WayActorId, Reply(6, (NpcReplyMark.MeetsObjectives, TestPlay.LastObjectiveId)));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 6 }, await TestWalks.SentAsync(_play, connection, 4));
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.ZoneQuestId, ObjectiveId = TestPlay.LastObjectiveId });
+        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.ZoneQuestId });
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 2, Replies = { Reply(7), Reply(8, (NpcReplyMark.StartsQuest, TestPlay.NextQuestId)) } });
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 8 }, await TestWalks.SentAsync(_play, connection, 5));
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.NextQuestId });
+        connection.Server(Details(TestPlay.NextQuestId, 95, TestPlay.NextObjectiveId));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 6));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public async Task ABranchOfTheTalkNotTriedIsReachedAgainAndAnNpcWithNothingLeftToSayIsLeftAtOnce()
+    {
+        var (connection, bot) = await InsideAsync();
+        var activity = Activity(new QuestSettings { Quests = [TestPlay.FreeQuestId] });
+        var run = bot.StartActivity(activity);
+        var sent = 0;
+
+        foreach (var branch in new[] { 7, 8 })
+        {
+            Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, ++sent));
+            Asked(connection, TestPlay.WayActorId, Reply(6));
+            Assert.Equal(new NpcDialogReplyRequest { ReplyId = 6 }, await TestWalks.SentAsync(_play, connection, ++sent));
+            connection.Server(new NpcDialogQuestionEvent { MessageId = 2, Replies = { Reply(7), Reply(8) } });
+            Assert.Equal(new NpcDialogReplyRequest { ReplyId = branch }, await TestWalks.SentAsync(_play, connection, ++sent));
+            connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        }
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(sent, connection.Sent.Count);
+        Assert.Contains("does not offer", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AQuestOpenOnlyDuringAnotherIsStartedBeforeTheOtherGoesOn()
+    {
+        var (connection, bot) = await InsideAsync();
+
+        connection.Server(new QuestListEvent { Finished = { new FinishedQuest { QuestId = TestPlay.ZoneQuestId, Times = 1 } }, Active = { new ActiveQuest { QuestId = TestPlay.NextQuestId } } });
+        connection.Server(Details(TestPlay.NextQuestId, 95, TestPlay.NextObjectiveId));
+        await bot.ProcessedAsync();
+
+        var activity = Activity(new QuestSettings { Categories = [TestPlay.ChainZoneId] });
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
+        Assert.StartsWith("Goes to take", activity.Report!.Doing.Format.In(_english), StringComparison.Ordinal);
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public async Task AQuestThatNeedsOneTheBotCannotDoSaysWhich()
+    {
+        var (connection, bot) = await InsideAsync();
+        var activity = Activity(new QuestSettings { Quests = [TestPlay.BlockedQuestId] });
+
+        Assert.Equal(ActivityOutcome.Done, await bot.StartActivity(activity).Completion);
+        Assert.Empty(connection.Sent);
+        Assert.Contains("which the bot cannot do", Warning(activity), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AGateNamesTheWholeChainOfQuestsToDoFirst()
+    {
+        var (connection, bot) = await InsideAsync();
+
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.NoticeQuestId });
+        await bot.ProcessedAsync();
+
+        var quests = _play.Tables.Quests;
+        var planner = new QuestPlanner(quests, _play.World.Atlas);
+
+        QuestGate Of(int id, CharacterState state)
+        {
+            Assert.True(quests.TryGetQuest(id, out var quest));
+
+            return QuestGates.Of(quests, planner, _play.Tables.Breeds, state, DateTimeOffset.UnixEpoch, QuestAutomation.Partial).GateOf(quest);
+        }
+
+        var state = bot.State;
+
+        Assert.Equal((QuestAccess.Open, TestPlay.InsideMapId), (Of(TestPlay.FreeQuestId, state).Access, Of(TestPlay.FreeQuestId, state).Start.MapId));
+        Assert.Equal([TestPlay.ZoneQuestId, TestPlay.NextQuestId], Of(TestPlay.DuringQuestId, state).First);
+        Assert.Equal((QuestAccess.Closed, TestPlay.CraftQuestId), (Of(TestPlay.BlockedQuestId, state).Access, Of(TestPlay.BlockedQuestId, state).BlockedBy));
+
+        // Once the quest it needs under way is finished, it is closed for good.
+        Assert.Equal(QuestAccess.Closed, Of(TestPlay.DuringQuestId, state with { FinishedQuests = [TestPlay.ZoneQuestId, TestPlay.NextQuestId] }).Access);
+        Assert.Equal(QuestAccess.Closed, Of(TestPlay.FreeQuestId, state with { Level = 3 }).Access);
+        Assert.Equal('>', Of(TestPlay.FreeQuestId, state with { Level = 3 }).Unmet!.Value.Comparison);
     }
 
     [Fact]

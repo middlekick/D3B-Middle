@@ -3,9 +3,11 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
+using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
+using D3B.Bot.Fights;
 using D3B.Bot.Quests;
 using D3B.Data;
 using D3B.Data.Achievements;
@@ -31,6 +33,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
     private readonly BotsViewModel _bots;
     private readonly ProfilesViewModel _profiles;
     private readonly Toasts _toasts;
+    private readonly AppPreferences? _preferences;
     private readonly Dictionary<QuestTab, IReadOnlyList<QuestRowViewModel>> _rows = [];
     private readonly Dictionary<QuestTab, IReadOnlyList<QuestGroupViewModel>> _groups = [];
     private IServiceProvider? _services;
@@ -39,7 +42,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
     private QuestPlanner? _planner;
     private CultureInfo? _culture;
     private CharacterKey? _chosen;
-    private (object? Bot, object? Finished, object? Active, object? Achievements) _said;
+    private (object? Bot, object? Finished, object? Active, object? Achievements, object? Level) _said;
     private bool _picking;
 
     /// <summary>Gets the app's texts.</summary>
@@ -81,6 +84,14 @@ internal sealed partial class QuestsViewModel : ObservableObject
     /// <summary>Gets or sets whether only those the bot does alone show.</summary>
     [ObservableProperty]
     public partial bool OnlyAutomatic { get; set; }
+
+    /// <summary>Gets or sets whether only those the character may begin or go on with show (D648).</summary>
+    [ObservableProperty]
+    public partial bool OnlyOpen { get; set; }
+
+    /// <summary>Gets or sets the most monsters a group attacked for the achievements holds (D650).</summary>
+    [ObservableProperty]
+    public partial decimal? MostMonsters { get; set; }
 
     /// <summary>Gets how many are ticked, in words.</summary>
     [ObservableProperty]
@@ -128,12 +139,15 @@ internal sealed partial class QuestsViewModel : ObservableObject
     /// <param name="bots">The characters.</param>
     /// <param name="profiles">The profiles, one of which may be made of the ticked ones.</param>
     /// <param name="toasts">Says what was started.</param>
-    public QuestsViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles, Toasts toasts)
+    /// <param name="preferences">What the app remembers, or <see langword="null"/> to remember nothing.</param>
+    public QuestsViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles, Toasts toasts, AppPreferences? preferences = null)
     {
         Localizer = localizer;
         _bots = bots;
         _profiles = profiles;
         _toasts = toasts;
+        MostMonsters = preferences?.AchievementMonsters ?? new FightSettings().MostMonsters;
+        _preferences = preferences;
         Bands = [new QuestBandViewModel(0, int.MaxValue, Keep) { IsSelected = true }, .. Enumerable.Range(0, LastLevel / BandWidth).Select(band => new QuestBandViewModel((band * BandWidth) + 1, (band + 1) * BandWidth, Keep))];
     }
 
@@ -168,7 +182,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         ReadCharacters();
 
         var state = Character?.Bot.State;
-        var said = (Character, state?.FinishedQuests, state?.Quests, state?.FinishedAchievements);
+        var said = (Character, state?.FinishedQuests, state?.Quests, state?.FinishedAchievements, (state?.Level, state?.Spells.Count));
 
         // The state's sets are immutable: the same ones say the same thing.
         if (relabelled || !Equals(said, _said))
@@ -185,6 +199,19 @@ internal sealed partial class QuestsViewModel : ObservableObject
         return parts.Count is 0 || parts.All(part => part is QuestAutomation.Manual) ? QuestAutomation.Manual
             : parts.All(part => part is QuestAutomation.Automatic) ? QuestAutomation.Automatic
             : QuestAutomation.Partial;
+    }
+
+    // Those to go on with, then those open, those that ask for no other first; the finished ones last (D648).
+    private int Rank(QuestRowViewModel row)
+    {
+        return row.Standing switch
+        {
+            QuestStanding.UnderWay => 0,
+            QuestStanding.Waiting => 3,
+            QuestStanding.Closed => 4,
+            QuestStanding.Done => 5,
+            _ => row.HasNote ? 2 : 1,
+        };
     }
 
     private string Name(int nameId, int id)
@@ -321,6 +348,8 @@ internal sealed partial class QuestsViewModel : ObservableObject
         // Every character has begun a quest by its first minute: an empty list is one the server has not sent yet.
         var known = state is not null && (state.FinishedQuests.Count > 0 || state.Quests.Count > 0 || state.FinishedAchievements.Count > 0);
 
+        var gates = known && _tables is not null && _planner is not null ? QuestGates.Of(_tables.Quests, _planner, _tables.Breeds, state!, DateTimeOffset.UtcNow, QuestAutomation.Partial) : null;
+
         foreach (var (tab, rows) in _rows)
         {
             foreach (var row in rows)
@@ -334,11 +363,44 @@ internal sealed partial class QuestsViewModel : ObservableObject
                     : (tab is QuestTab.Quests ? state.Quests.ContainsKey(row.Id) : done > 0) ? QuestStanding.UnderWay
                     : QuestStanding.ToDo;
 
+                if (standing is QuestStanding.ToDo && tab is QuestTab.Quests && _tables!.Quests.TryGetQuest(row.Id, out var quest) && row.CategoryId is not QuestCategory.Almanax)
+                {
+                    SayGate(row, gates!.GateOf(quest));
+
+                    continue;
+                }
+
                 row.Say(standing, standing is QuestStanding.UnderWay && row.HasParts ? Localizer.Format("QuestsParts", done, row.Parts.Count) : Localizer[$"QuestsStanding{standing}"]);
             }
         }
 
         Show();
+    }
+
+    // What stands before a quest not begun: the quests to finish first, or what keeps it closed (D648).
+    private void SayGate(QuestRowViewModel row, QuestGate gate)
+    {
+        string QuestName(int id)
+        {
+            return _tables!.Quests.TryGetQuest(id, out var quest) ? Name(quest.NameId, id) : $"#{id}";
+        }
+
+        var standing = gate.Access switch { QuestAccess.Waiting => QuestStanding.Waiting, QuestAccess.Closed => QuestStanding.Closed, _ => QuestStanding.ToDo };
+        var note = gate switch
+        {
+            { Access: QuestAccess.Open } => null,
+            { Access: QuestAccess.Unsure } => Localizer["QuestsNoteUnsure"],
+            { Access: QuestAccess.Waiting } => Localizer.Format("QuestsNoteFirst", string.Join(" → ", gate.First.Select(QuestName))),
+            { BlockedBy: > 0 } => Localizer.Format("QuestsNoteBlocked", QuestName(gate.BlockedBy)),
+            { Unmet: { Code: "PL", Value: { } level } } => Localizer.Format("QuestsNoteLevel", level + 1),
+            { Unmet.Code: "PG" } => Localizer["QuestsNoteClass"],
+            { Unmet.Code: "PZ" } => Localizer["QuestsNoteSubscription"],
+            { Unmet.Code: "PJ" or "Pj" } => Localizer["QuestsNoteJob"],
+            { Unmet.Code: "PO" } => Localizer["QuestsNoteItem"],
+            _ => Localizer["QuestsNoteOther"],
+        };
+
+        row.Say(standing, standing is QuestStanding.Waiting ? Localizer.Plural("QuestsAfter", gate.First.Count) : Localizer[$"QuestsStanding{standing}"], note, gate.First);
     }
 
     private void Show()
@@ -368,7 +430,9 @@ internal sealed partial class QuestsViewModel : ObservableObject
             .. rows.Where(row => (category is null || row.CategoryId == category)
                 && !(HidesDone && row.IsDone)
                 && !(OnlyAutomatic && !row.IsAutomatic)
-                && (query.Length is 0 || IsNamed(row.Name) || row.Parts.Any(part => IsNamed(part.Name)))),
+                && !(OnlyOpen && (row.IsBarred || row.IsDone))
+                && (query.Length is 0 || IsNamed(row.Name) || row.Parts.Any(part => IsNamed(part.Name))))
+                .OrderBy(Rank),
         ];
         ReadPicked();
     }
@@ -382,6 +446,13 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
         HasPicked = picked > 0;
         PickedText = picked is 0 ? Localizer["QuestsNonePicked"] : Localizer.Plural("QuestsPicked", picked);
+
+        // The quests to do before those ticked come with them (D648).
+        var ticked = All.Where(row => row.IsPicked).ToList();
+        var before = ticked.SelectMany(row => row.First).Distinct().Count(id => !ticked.Exists(row => row.Id == id));
+
+        if (before > 0)
+            PickedText += " " + Localizer.Plural("QuestsPickedBefore", before);
     }
 
     private void ReadPlay()
@@ -398,7 +469,14 @@ internal sealed partial class QuestsViewModel : ObservableObject
         var picked = All.Where(row => row.IsPicked).ToList();
 
         if (Tab is QuestTab.Monsters)
-            return (FightingModule.ActivityId, new FightSettings { Mode = FightMode.Achievements, Achievements = [.. picked.Select(row => row.Id)] }, Localizer["QuestsMonsters"]);
+        {
+            // An achievement counts only a fight a challenge was won in: all of them are played for, as the given profile does (D644).
+            var settings = new FightSettings { Mode = FightMode.Achievements, Achievements = [.. picked.Select(row => row.Id)], Challenges = ChallengePlay.Hard };
+
+            settings.MostMonsters = (int)(MostMonsters ?? settings.MostMonsters);
+
+            return (FightingModule.ActivityId, settings, Localizer["QuestsMonsters"]);
+        }
 
         // An achievement stands for the quests it still asks for that the bot does some of.
         IReadOnlyList<int> quests = Tab is QuestTab.Quests
@@ -441,7 +519,18 @@ internal sealed partial class QuestsViewModel : ObservableObject
         Show();
     }
 
+    partial void OnMostMonstersChanged(decimal? value)
+    {
+        if (value is { } most)
+            _preferences?.RememberAchievementMonsters((int)most);
+    }
+
     partial void OnHidesDoneChanged(bool value)
+    {
+        Show();
+    }
+
+    partial void OnOnlyOpenChanged(bool value)
     {
         Show();
     }

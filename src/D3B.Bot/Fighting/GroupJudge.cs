@@ -171,9 +171,15 @@ public static class GroupJudge
         };
     }
 
-    private static int? BreedOf(CharacterState state, BreedCatalog breeds)
+    /// <summary>Gets a character's class, which no message the readable protocol names gives out of fights.</summary>
+    /// <param name="state">The character.</param>
+    /// <param name="breeds">The pack's breeds.</param>
+    /// <returns>The breed whose spells the server listed most of; null before it listed any.</returns>
+    public static int? BreedOf(CharacterState state, BreedCatalog breeds)
     {
-        // No message the readable protocol names gives the breed out of fights; the spells the server lists do.
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(breeds);
+
         int? breed = null;
         var most = 0;
 

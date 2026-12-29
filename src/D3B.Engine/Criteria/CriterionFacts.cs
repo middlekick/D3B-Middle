@@ -41,6 +41,18 @@ public sealed record CriterionFacts
     /// <summary>Gets the quests the character has under way (<c>Qa</c>), given only where a quest's start is judged (D645).</summary>
     public IReadOnlySet<int>? ActiveQuests { get; init; }
 
+    /// <summary>Gets the achievements the character finished (<c>OA</c>), given only where a quest's start is judged (D648).</summary>
+    public IReadOnlySet<int>? FinishedAchievements { get; init; }
+
+    /// <summary>Gets where the character is with a quest's objective (<c>Qo</c>): below 0 before it, 0 at it, above 0 past it, or not known (D648).</summary>
+    public Func<int, int?>? ObjectiveProgress { get; init; }
+
+    /// <summary>Gets the character's class (<c>PG</c>), by its breed's id, given only where a quest's start is judged (D648).</summary>
+    public int? Breed { get; init; }
+
+    /// <summary>Gets the value of <c>BT</c>, which only the quests' starts ask, always for 1 (D648).</summary>
+    public int? StartFlag { get; init; }
+
     /// <summary>Gets the states a fighter is in, which a spell level's criterion asks of its caster (<c>HS</c>).</summary>
     public IReadOnlyCollection<int>? States { get; init; }
 }
