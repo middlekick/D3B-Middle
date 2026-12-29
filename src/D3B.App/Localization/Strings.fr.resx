@@ -4319,4 +4319,64 @@
   <data name="QuestsPass" xml:space="preserve">
     <value>Passer</value>
   </data>
+  <data name="Smithmagic" xml:space="preserve">
+    <value>Forgemagie</value>
+  </data>
+  <data name="CommandShowSmithmagic" xml:space="preserve">
+    <value>Afficher la forgemagie</value>
+  </data>
+  <data name="SmithmagicBetter" xml:space="preserve">
+    <value>Bons jets</value>
+  </data>
+  <data name="SmithmagicLearn" xml:space="preserve">
+    <value>Expérience du métier</value>
+  </data>
+  <data name="SmithmagicPercent" xml:space="preserve">
+    <value>Objectif (%)</value>
+  </data>
+  <data name="SmithmagicPercentTip" xml:space="preserve">
+    <value>Jusqu'où monter chaque ligne : 0 pour le jet minimum de l'objet, 100 pour le jet parfait.</value>
+  </data>
+  <data name="SmithmagicHelp" xml:space="preserve">
+    <value>D3B calcule le poids des lignes et dit quelles runes poser, les plus lourdes d'abord. Il ne les pose pas encore lui-même : il lui faut d'abord un enregistrement de l'atelier.</value>
+  </data>
+  <data name="SmithmagicNone" xml:space="preserve">
+    <value>Aucun équipement à forgemager sur le personnage connecté.</value>
+  </data>
+  <data name="SmithmagicItemDetail" xml:space="preserve">
+    <value>Niv. {0} · {1} {2}</value>
+  </data>
+  <data name="SmithmagicWorn" xml:space="preserve">
+    <value>équipé</value>
+  </data>
+  <data name="SmithmagicExotic" xml:space="preserve">
+    <value>exotique</value>
+  </data>
+  <data name="SmithmagicRange" xml:space="preserve">
+    <value>{0} à {1}</value>
+  </data>
+  <data name="SmithmagicWeight" xml:space="preserve">
+    <value>Poids {0} sur {1} au jet parfait</value>
+  </data>
+  <data name="SmithmagicWeightTip" xml:space="preserve">
+    <value>Le poids de la ligne : sa valeur multipliée par le poids d'un point.</value>
+  </data>
+  <data name="SmithmagicAimTip" xml:space="preserve">
+    <value>Décocher pour laisser la ligne telle quelle.</value>
+  </data>
+  <data name="SmithmagicReached" xml:space="preserve">
+    <value>Toutes les lignes cochées sont à l'objectif, à la plus petite rune près.</value>
+  </data>
+  <data name="SmithmagicPlan" xml:space="preserve">
+    <value>{0} runes à poser si toutes passent, environ {1} kamas. Certaines échoueront : prévoir plus.</value>
+  </data>
+  <data name="SmithmagicTraining" xml:space="preserve">
+    <value>La rune qui donne le plus de poids par kama sur cet objet. L'expérience augmente avec le poids.</value>
+  </data>
+  <data name="SmithmagicNoTraining" xml:space="preserve">
+    <value>Aucune place pour une rune au prix connu : prendre un autre objet, ou attendre que les prix soient lus.</value>
+  </data>
+  <data name="SmithmagicRune" xml:space="preserve">
+    <value>+{0} {1} · poids {2}</value>
+  </data>
 </root>

@@ -415,7 +415,12 @@ public static class CharacterEvents
 
     private static InventoryItem Stack(InventoryObject item)
     {
-        return new InventoryItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity, item.Position);
+        var effects = item.Item.Effects.Where(effect => effect.Value is not 0).GroupBy(effect => effect.EffectId);
+
+        return new InventoryItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity, item.Position)
+        {
+            Effects = effects.ToImmutableSortedDictionary(group => group.Key, group => group.Sum(effect => effect.Value)),
+        };
     }
 
     private static OpenAuctionHouse Opened(AuctionHouse house, bool isSelling)

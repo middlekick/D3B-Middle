@@ -820,7 +820,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 21 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647, D659):
+- A pack of format 22 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647, D659, D670):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -832,6 +832,7 @@ Built at step 2 (D24 to D33):
     (`BankCatalog`), each read once by `GameTables`; items and jobs name their icon;
   - the weapons, each with its fight fields and effects, and the zone of each type of weapon as the client writes it
     (`WeaponCatalog`, D219), read once by `GameTables`;
+  - what each equipment may be rolled with and what each smithmagic rune gives (`ItemLineCatalog`, D670);
   - the treasure hunts' clues by name (`ClueCatalog`) and the graphics each map is drawn with, its margins left out (`MapDrawings`, D659);
   - the quests, their objectives and where they start (`QuestCatalog`, D643), the achievements that ask for monsters and those that
     ask for quests (`AchievementCatalog`, D647);

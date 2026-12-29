@@ -1,0 +1,76 @@
+using System.Collections.Immutable;
+using D3B.Bot.Characters;
+using D3B.Bot.Smithmagic;
+using D3B.Bot.Tests.Runtime;
+
+namespace D3B.Bot.Tests.Smithmagic;
+
+/// <summary>What the runes are reckoned with (D670), on an amulet of 41 to 60 of vitality, an action point and a penalty.</summary>
+public sealed class RuneBookTests : IAsyncDisposable
+{
+    private static readonly HashSet<int> _none = [];
+
+    private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
+    private readonly RuneBook _runes;
+
+    public RuneBookTests()
+    {
+        _runes = new RuneBook(_play.Tables);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _play.DisposeAsync();
+    }
+
+    private static InventoryItem Amulet(params (int Effect, int Value)[] effects)
+    {
+        return new InventoryItem(1, TestPlay.Amulet, 1, InventoryItem.NotWorn) { Effects = effects.ToImmutableSortedDictionary(pair => pair.Effect, pair => pair.Value) };
+    }
+
+    [Fact]
+    public void TheLinesAreWeighedAndAPenaltyWeighsNothing()
+    {
+        var lines = _runes.LinesOf(Amulet((TestPlay.VitalityEffect, 45), (TestPlay.PenaltyEffect, 7)));
+
+        Assert.Equal([TestPlay.VitalityEffect, TestPlay.ActionPointEffect, TestPlay.PenaltyEffect], lines.Select(line => line.EffectId));
+        Assert.Equal([9, 0, 0], lines.Select(line => line.Weight));
+
+        // 9 of the 12 of vitality and the 100 of the action point.
+        Assert.Equal(9 / 112.0, RuneBook.QualityOf(lines), 6);
+    }
+
+    [Fact]
+    public void TheHeaviestRuneComesFirstAndNoRuneGoesAboveTheGoal()
+    {
+        var lines = _runes.LinesOf(Amulet((TestPlay.PenaltyEffect, 7)));
+
+        // 60 of vitality: 50, then twice 5.
+        Assert.Equal([(TestPlay.ActionPointRune, 1), (TestPlay.GreatVitalityRune, 1), (TestPlay.VitalityRune, 2)], _runes.PlanOf(lines, 100, _none).Select(step => (step.Rune.ItemId, step.Count)));
+
+        // Half way from 41 to 60 is 51.
+        Assert.Equal([(TestPlay.GreatVitalityRune, 1)], _runes.PlanOf(lines, 50, new HashSet<int> { TestPlay.ActionPointEffect }).Select(step => (step.Rune.ItemId, step.Count)));
+    }
+
+    [Fact]
+    public void AnItemAtItsGoalOrTranscendedTakesNoMore()
+    {
+        var best = Amulet((TestPlay.VitalityEffect, 58), (TestPlay.ActionPointEffect, 1));
+
+        // 2 of vitality are missing, less than the smallest rune.
+        Assert.Empty(_runes.PlanOf(_runes.LinesOf(best), 100, _none));
+        Assert.True(_runes.Takes(best));
+        Assert.False(_runes.Takes(best with { Effects = best.Effects.Add(2_825, 1) }));
+        Assert.False(_runes.Takes(new InventoryItem(1, TestPlay.Bread, 1, InventoryItem.NotWorn)));
+    }
+
+    [Fact]
+    public void TheRuneToLearnWithGivesTheMostWeightAKamaWhereThereIsRoom()
+    {
+        var prices = new Dictionary<int, long> { [TestPlay.VitalityRune] = 10, [TestPlay.GreatVitalityRune] = 20, [TestPlay.ActionPointRune] = 100_000 };
+
+        Assert.Equal(TestPlay.GreatVitalityRune, _runes.TrainingOf(_runes.LinesOf(Amulet()), prices)?.ItemId);
+        Assert.Equal(TestPlay.VitalityRune, _runes.TrainingOf(_runes.LinesOf(Amulet((TestPlay.VitalityEffect, 45))), prices)?.ItemId);
+        Assert.Null(_runes.TrainingOf(_runes.LinesOf(Amulet((TestPlay.VitalityEffect, 60), (TestPlay.ActionPointEffect, 1))), prices));
+    }
+}

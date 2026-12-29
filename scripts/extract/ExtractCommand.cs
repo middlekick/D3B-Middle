@@ -140,7 +140,7 @@ internal static class ExtractCommand
         var (maps, drawings) = MapsExtractor.Read(client);
         var graph = WorldExtractor.ReadGraph(client);
         var effects = EffectsExtractor.Read(client);
-        var (items, weapons) = ItemsExtractor.Read(client, effects);
+        var (items, weapons, itemLines) = ItemsExtractor.Read(client, effects);
         var jobs = JobsExtractor.Read(client, items);
         var characteristics = CharacteristicsExtractor.Read(client, TextsExtractor.Held(client));
         var spells = SpellsExtractor.Read(client, effects);
@@ -204,6 +204,7 @@ internal static class ExtractCommand
             writer.Add(AchievementCatalog.EntryName, achievements);
             writer.Add(AchievementCatalog.QuestsEntryName, questAchievements);
             writer.Add(ClueCatalog.EntryName, clues);
+            writer.Add(ItemLineCatalog.EntryName, itemLines);
             writer.Add(MapDrawings.EntryName, drawings);
             writer.Add(SpellCatalog.EntryName, spells);
             writer.Add(SpellStateCatalog.EntryName, states);

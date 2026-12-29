@@ -4319,4 +4319,64 @@
   <data name="QuestsPass" xml:space="preserve">
     <value>Saltar</value>
   </data>
+  <data name="Smithmagic" xml:space="preserve">
+    <value>Forjamagia</value>
+  </data>
+  <data name="CommandShowSmithmagic" xml:space="preserve">
+    <value>Mostrar la forjamagia</value>
+  </data>
+  <data name="SmithmagicBetter" xml:space="preserve">
+    <value>Buenos valores</value>
+  </data>
+  <data name="SmithmagicLearn" xml:space="preserve">
+    <value>Experiencia del oficio</value>
+  </data>
+  <data name="SmithmagicPercent" xml:space="preserve">
+    <value>Objetivo (%)</value>
+  </data>
+  <data name="SmithmagicPercentTip" xml:space="preserve">
+    <value>Hasta dónde subir cada línea: 0 para el valor mínimo del objeto, 100 para el máximo.</value>
+  </data>
+  <data name="SmithmagicHelp" xml:space="preserve">
+    <value>D3B calcula el peso de las líneas y dice qué runas poner, primero las más pesadas. Aún no las pone él mismo: necesita antes una grabación del taller.</value>
+  </data>
+  <data name="SmithmagicNone" xml:space="preserve">
+    <value>Ningún equipo que forjamaguear en el personaje conectado.</value>
+  </data>
+  <data name="SmithmagicItemDetail" xml:space="preserve">
+    <value>Niv. {0} · {1} {2}</value>
+  </data>
+  <data name="SmithmagicWorn" xml:space="preserve">
+    <value>equipado</value>
+  </data>
+  <data name="SmithmagicExotic" xml:space="preserve">
+    <value>exótico</value>
+  </data>
+  <data name="SmithmagicRange" xml:space="preserve">
+    <value>{0} a {1}</value>
+  </data>
+  <data name="SmithmagicWeight" xml:space="preserve">
+    <value>Peso {0} de {1} como máximo</value>
+  </data>
+  <data name="SmithmagicWeightTip" xml:space="preserve">
+    <value>El peso de la línea: su valor por el peso de un punto.</value>
+  </data>
+  <data name="SmithmagicAimTip" xml:space="preserve">
+    <value>Desmarcar para dejar la línea como está.</value>
+  </data>
+  <data name="SmithmagicReached" xml:space="preserve">
+    <value>Todas las líneas marcadas están en el objetivo, salvo la runa más pequeña.</value>
+  </data>
+  <data name="SmithmagicPlan" xml:space="preserve">
+    <value>{0} runas que poner si todas pasan, unos {1} kamas. Algunas fallarán: prever más.</value>
+  </data>
+  <data name="SmithmagicTraining" xml:space="preserve">
+    <value>La runa que da más peso por kama en este objeto. La experiencia aumenta con el peso.</value>
+  </data>
+  <data name="SmithmagicNoTraining" xml:space="preserve">
+    <value>Sin sitio para una runa de precio conocido: toma otro objeto o espera a que se lean los precios.</value>
+  </data>
+  <data name="SmithmagicRune" xml:space="preserve">
+    <value>+{0} {1} · peso {2}</value>
+  </data>
 </root>

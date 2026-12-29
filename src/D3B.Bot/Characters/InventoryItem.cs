@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace D3B.Bot.Characters;
 
 /// <summary>A stack of objects the character carries: an item of its inventory.</summary>
@@ -18,4 +20,7 @@ public sealed record InventoryItem(int Uid, int ItemId, int Quantity, int Positi
 
     /// <summary>Gets whether the stack is worn: the inventory lists the worn objects first, one of each, at other positions.</summary>
     public bool IsWorn => Position != NotWorn;
+
+    /// <summary>Gets what the item was rolled at, by effect id: the effects of one value only (D670).</summary>
+    public ImmutableSortedDictionary<int, int> Effects { get; init; } = ImmutableSortedDictionary<int, int>.Empty;
 }

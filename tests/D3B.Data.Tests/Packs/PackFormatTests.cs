@@ -80,6 +80,7 @@ public sealed class PackFormatTests
 
         // Two new entries, treasurehunts/clues and maps/drawings, of new types (D659).
         (21, "67d86dac847491f8a34d6ec44b0fe56b017515bd40f894e33725ad0653a6eaee"),
+        (22, "259987ae3b9b5c31fb7c8a15664ffa3b5dd6085f0da2ed81829cc65272a4c28c"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -184,7 +185,7 @@ public sealed class PackFormatTests
             new Waypoint[] { new(40, 41, 42, true) },
             _harvestables,
             _inhabitants));
-        Append(hash, new ItemCatalog(new Item[] { new(44, 45, 46, 47, 48, 68, 214, 215) }, new ItemType[] { new(49, 50, 51, 52) }));
+        Append(hash, new ItemCatalog(new Item[] { new(44, 45, 46, 47, 48, 68, 214, 215) }, new ItemType[] { new(49, 50, 51, 52, 320) }));
         Append(hash, new WeaponCatalog(
             new Weapon[] { new() { ItemId = 195, TypeId = 196, ApCost = 197, MinRange = 198, Range = 199, CriticalHitProbability = 200, CriticalHitBonus = 201, MaxCastPerTurn = 3, Properties = SpellLevelProperties.CastInDiagonal, FirstEffect = 0, EffectCount = 1 } },
             new WeaponEffect[] { new() { EffectId = 202, DiceNum = 204, DiceSide = 205, Value = 206 } },
@@ -301,6 +302,7 @@ public sealed class PackFormatTests
             new AchievementObjective[] { new() { Id = 309, MonsterId = 310, QuestId = 311 } },
             new AchievementCategory[] { new(312, 313) }));
         Append(hash, new ClueCatalog(new Clue[] { new(314, 315) }));
+        Append(hash, new ItemLineCatalog(new ItemLine[] { new(316, 317, 318, 319) }));
         Append(hash, new MapDrawings(_drawnMaps, _drawnEnds, _drawnGraphics));
         Append(hash, new byte[] { 229, 230 });
 

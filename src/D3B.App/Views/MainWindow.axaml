@@ -20,6 +20,7 @@
     xmlns:sequences="clr-namespace:D3B.App.ViewModels.Sequences"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
     xmlns:prices="clr-namespace:D3B.App.ViewModels.Prices"
+    xmlns:smithmagic="clr-namespace:D3B.App.ViewModels.Smithmagic"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
@@ -145,6 +146,10 @@
                         Command="{Binding ShowPricesCommand}"
                         Header="{l:Tr Prices}"
                         IsChecked="{Binding IsPricesShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowSmithmagicCommand}"
+                        Header="{l:Tr Smithmagic}"
+                        IsChecked="{Binding IsSmithmagicShown, Mode=OneWay}" />
                     <Separator />
                     <MenuItem Classes="Heading" Header="{l:Tr MenuViews}" />
                     <MenuItem
@@ -348,6 +353,14 @@
                             Command="{Binding ShowPricesCommand}"
                             ToolTip.Tip="{l:Tr Prices}">
                             <c:Icon Drawing="{StaticResource Toolwindows.Profiler}" />
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr Smithmagic}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsSmithmagicShown}"
+                            Command="{Binding ShowSmithmagicCommand}"
+                            ToolTip.Tip="{l:Tr Smithmagic}">
+                            <c:Icon Drawing="{StaticResource Toolwindows.Palette}" />
                         </Button>
                     </StackPanel>
                 </DockPanel>
@@ -744,6 +757,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="prices:PricesViewModel">
                                                         <views:PricesView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="smithmagic:SmithmagicViewModel">
+                                                        <views:SmithmagicView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="vm:ModulePageViewModel">
                                                         <ContentControl Content="{Binding Content}">

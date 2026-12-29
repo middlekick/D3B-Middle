@@ -50,6 +50,7 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(AchievementCatalog.EntryName, TestTables.Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, TestTables.QuestAchievements());
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(868, 9) }));
+            writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(1, 118, 1, 1), new(2_411, 118, 16, 20), new(2_411, 126, 16, 20) }));
             writer.Add(MapDrawings.EntryName, new MapDrawings(new long[] { 5 }, _drawnEnds, _drawnGraphics));
             writer.Add(SpellCatalog.EntryName, TestTables.Spells());
             writer.Add(SpellStateCatalog.EntryName, TestTables.States());
@@ -92,6 +93,9 @@ public sealed class GameTablesTests : IDisposable
         Assert.Equal(TestTables.Quests().Starts.ToArray(), tables.Quests.Starts.ToArray());
         Assert.Equal(TestTables.Quests().Criteria.ToArray(), tables.Quests.Criteria.ToArray());
         Assert.Same(tables.Clues, tables.Clues);
+        Assert.Equal([118, 126], tables.ItemLines.LinesOf(2_411).ToArray().Select(line => line.EffectId));
+        Assert.Equal(1, tables.ItemLines.LinesOf(1).Length);
+        Assert.True(tables.ItemLines.LinesOf(2).IsEmpty);
         Assert.True(tables.Clues.TryGetClue(868, out var clue));
         Assert.Equal(9, clue.NameId);
         Assert.Same(tables.Drawings, tables.Drawings);

@@ -4319,4 +4319,64 @@
   <data name="QuestsPass" xml:space="preserve">
     <value>Skip</value>
   </data>
+  <data name="Smithmagic" xml:space="preserve">
+    <value>Smithmagic</value>
+  </data>
+  <data name="CommandShowSmithmagic" xml:space="preserve">
+    <value>Show the smithmagic</value>
+  </data>
+  <data name="SmithmagicBetter" xml:space="preserve">
+    <value>Good lines</value>
+  </data>
+  <data name="SmithmagicLearn" xml:space="preserve">
+    <value>Job experience</value>
+  </data>
+  <data name="SmithmagicPercent" xml:space="preserve">
+    <value>Goal (%)</value>
+  </data>
+  <data name="SmithmagicPercentTip" xml:space="preserve">
+    <value>How far each line goes: 0 for the least the item is rolled at, 100 for the most.</value>
+  </data>
+  <data name="SmithmagicHelp" xml:space="preserve">
+    <value>D3B weighs the lines and says which runes to put, heaviest first. It does not put them itself yet: that waits for a recording of the workshop.</value>
+  </data>
+  <data name="SmithmagicNone" xml:space="preserve">
+    <value>No equipment that takes runes in the bag of the character connected.</value>
+  </data>
+  <data name="SmithmagicItemDetail" xml:space="preserve">
+    <value>Lv. {0} · {1} {2}</value>
+  </data>
+  <data name="SmithmagicWorn" xml:space="preserve">
+    <value>worn</value>
+  </data>
+  <data name="SmithmagicExotic" xml:space="preserve">
+    <value>exotic</value>
+  </data>
+  <data name="SmithmagicRange" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="SmithmagicWeight" xml:space="preserve">
+    <value>Weight {0} of {1} at the most</value>
+  </data>
+  <data name="SmithmagicWeightTip" xml:space="preserve">
+    <value>The weight of the line: its value times the weight of a point.</value>
+  </data>
+  <data name="SmithmagicAimTip" xml:space="preserve">
+    <value>Untick to leave the line as it is.</value>
+  </data>
+  <data name="SmithmagicReached" xml:space="preserve">
+    <value>Every line ticked is at the goal, to within the smallest rune.</value>
+  </data>
+  <data name="SmithmagicPlan" xml:space="preserve">
+    <value>{0} runes to put if each passes, about {1} kamas. Some will fail: count on more.</value>
+  </data>
+  <data name="SmithmagicTraining" xml:space="preserve">
+    <value>The rune that gives the most weight for a kama on this item. The experience grows with the weight.</value>
+  </data>
+  <data name="SmithmagicNoTraining" xml:space="preserve">
+    <value>No room for a rune with a known price: take another item, or wait for the prices to be read.</value>
+  </data>
+  <data name="SmithmagicRune" xml:space="preserve">
+    <value>+{0} {1} · weight {2}</value>
+  </data>
 </root>

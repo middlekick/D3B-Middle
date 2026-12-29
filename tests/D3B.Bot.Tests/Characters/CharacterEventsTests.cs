@@ -193,14 +193,16 @@ public sealed class CharacterEventsTests
                   "ItemId": 303,
                   "Quantity": 40,
                   "Position": 63,
-                  "IsWorn": false
+                  "IsWorn": false,
+                  "Effects": {}
                 },
                 "30": {
                   "Uid": 30,
                   "ItemId": 2400,
                   "Quantity": 1,
                   "Position": 1,
-                  "IsWorn": true
+                  "IsWorn": true,
+                  "Effects": {}
                 }
               },
               "Weapon": {
@@ -208,7 +210,8 @@ public sealed class CharacterEventsTests
                 "ItemId": 2400,
                 "Quantity": 1,
                 "Position": 1,
-                "IsWorn": true
+                "IsWorn": true,
+                "Effects": {}
               },
               "Kamas": 12500,
               "Life": null,

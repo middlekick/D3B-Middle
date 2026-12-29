@@ -778,6 +778,10 @@
       "obfuscated": "crcr"
     },
     {
+      "readable": "d3b.game.ObjectEffect",
+      "obfuscated": "ctxs"
+    },
+    {
       "readable": "d3b.game.ObjectItem",
       "obfuscated": "ctvj"
     },

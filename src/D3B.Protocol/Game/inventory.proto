@@ -31,6 +31,9 @@ message InventoryObject {
 message ObjectItem {
   option (d3b.readable.partial) = true;
 
+  // What the item was rolled at, a line each.
+  repeated ObjectEffect effects = 2;
+
   int32 quantity = 5;
 
   // The item's id in the client's tables (D29).
@@ -38,6 +41,18 @@ message ObjectItem {
 
   // The stack's own id, which the requests moving it name.
   int32 uid = 4;
+}
+
+// An effect of an item: a value for a characteristic, and other shapes for the rest (a soul, a date, a signature), left out.
+message ObjectEffect {
+  option (d3b.readable.partial) = true;
+
+  oneof kind {
+    int32 value = 2;
+  }
+
+  // The effect's id in the client's tables.
+  int32 effect_id = 8;
 }
 
 // A new stack in the inventory, as a harvest gives one.

@@ -16,6 +16,7 @@ using D3B.App.ViewModels.Logs;
 using D3B.App.ViewModels.Properties;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
+using D3B.App.ViewModels.Smithmagic;
 using D3B.App.ViewModels.Reports;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Zones;
@@ -52,6 +53,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string StatisticsTab = "statistics";
     private const string QuestsTab = "quests";
     private const string PricesTab = "prices";
+    private const string SmithmagicTab = "smithmagic";
 
     private readonly HostRunner _host;
     private readonly Localizer _localizer;
@@ -137,6 +139,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the prices' tab (D655).</summary>
     public PricesViewModel Prices { get; }
+
+    /// <summary>Gets the smithmagic tab (D671).</summary>
+    public SmithmagicViewModel Smithmagic { get; }
 
     /// <summary>Gets the stop planned for every character (D657).</summary>
     public ScheduledStopViewModel ScheduledStop { get; }
@@ -226,6 +231,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsPricesShown { get; private set; }
 
+    /// <summary>Gets whether the smithmagic tab is the one shown.</summary>
+    [ObservableProperty]
+    public partial bool IsSmithmagicShown { get; private set; }
+
     /// <summary>Gets whether everything is saved: no profile's tab with changes not saved.</summary>
     [ObservableProperty]
     public partial bool IsSaved { get; private set; } = true;
@@ -293,6 +302,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Statistics = new StatisticsViewModel(localizer);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Prices = new PricesViewModel(localizer, Bots, Profiles);
+        Smithmagic = new SmithmagicViewModel(localizer, Bots);
         ScheduledStop = new ScheduledStopViewModel(Bots, localizer);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
@@ -445,6 +455,9 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(PricesTab))
             Prices.Refresh(services);
 
+        if (Editor.IsShown(SmithmagicTab))
+            Smithmagic.Refresh(services);
+
         ScheduledStop.Refresh();
 
         // Always: the bots' delays the settings show are read once the host runs, whichever tab shows.
@@ -503,6 +516,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(PricesTab, () => new EditorTab(PricesTab, () => _localizer["Prices"], "Toolwindows.Profiler", Prices, needsHost: true));
         Prices.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the smithmagic tab: the activity bar's Smithmagic (D671).</summary>
+    [RelayCommand]
+    public void ShowSmithmagic()
+    {
+        Editor.Open(SmithmagicTab, () => new EditorTab(SmithmagicTab, () => _localizer["Smithmagic"], "Toolwindows.Palette", Smithmagic, needsHost: true));
+        Smithmagic.Refresh(_host.Services);
     }
 
     /// <summary>Shows the library in the side bar, the keyboard in its search: Ctrl Space (D321, D513).</summary>
@@ -763,6 +784,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case PricesTab:
                 ShowPrices();
                 break;
+            case SmithmagicTab:
+                ShowSmithmagic();
+                break;
             case WorldTab:
                 ShowWorld();
                 break;
@@ -870,6 +894,7 @@ internal sealed partial class MainViewModel : ObservableObject
             IsStatisticsShown = Editor.IsShown(StatisticsTab);
             IsQuestsShown = Editor.IsShown(QuestsTab);
             IsPricesShown = Editor.IsShown(PricesTab);
+            IsSmithmagicShown = Editor.IsShown(SmithmagicTab);
         }
 
         if (property is nameof(WorldViewportViewModel.Route))
@@ -927,6 +952,7 @@ internal sealed partial class MainViewModel : ObservableObject
         yield return Command("CommandShowStatistics", "", ShowStatistics);
         yield return Command("CommandShowQuests", "", ShowQuests);
         yield return Command("CommandShowPrices", "", ShowPrices);
+        yield return Command("CommandShowSmithmagic", "", ShowSmithmagic);
         yield return Command("CommandToggleSide", "Ctrl B", () => Layout.Toggle(StudioPanel.Side));
         yield return Command("CommandToggleDetails", "Ctrl Alt B", () => Layout.Toggle(StudioPanel.Details));
         yield return Command("CommandToggleAdvancedTools", "", Layout.ToggleAdvancedTools);

@@ -107,6 +107,19 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int QuestType = 148;
     public const int Amulet = 2_478;
     public const int AmuletType = 1;
+
+    /// <summary>The runes of vitality, 5 and 50 points, and of an action point (D670).</summary>
+    public const int VitalityRune = 1_523;
+    public const int GreatVitalityRune = 1_554;
+    public const int ActionPointRune = 1_557;
+
+    /// <summary>The effects of the amulet's lines: 41 to 60 of vitality, an action point, a penalty (D670).</summary>
+    public const int VitalityEffect = 125;
+    public const int ActionPointEffect = 111;
+    public const int PenaltyEffect = 421;
+
+    /// <summary>The job of the runes on amulets, which the character does not know.</summary>
+    public const int Jewelmagus = 63;
     public const int AshIconId = 38_017;
     public const int ChestnutIconId = 38_086;
     public const int LumberjackIconId = 1;
@@ -551,7 +564,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(HuntChest, 32_382, 172, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(172, 1_172, 6, 1) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(VitalityRune, 7_001, ItemType.SmithmagicRune, 1, 1, 0), new Item(GreatVitalityRune, 7_002, ItemType.SmithmagicRune, 10, 1, 0), new Item(ActionPointRune, 7_003, ItemType.SmithmagicRune, 100, 1, 0), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(HuntChest, 32_382, 172, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment, Jewelmagus), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(ItemType.SmithmagicRune, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(172, 1_172, 6, 1) }));
             writer.Add(HintCatalog.EntryName, new HintCatalog(new Hint[] { new(1, 2, 226, 1, InsideMapId, 1, 0, 0, 0), new(2, 2, 228, 1, InsideMapId, 1, 0, 0, 0) }, Array.Empty<HintCategory>(), new IconTable(2, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(IconCatalog.EntryName, new IconCatalog(
                 new IconTable(IconSize, new[] { AshIconId, ChestnutIconId }, Disc(0x8B, 0xC3, 0x4A).Concat(Disc(0x9C, 0x5B, 0x2E)).ToArray()),
@@ -568,6 +581,8 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(QuestCatalog.EntryName, Quests());
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, Array.Empty<NpcText>(), Array.Empty<NpcText>()));
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034], ["Cendre", "L'Épée oubliée", "Pépé Ronchon"]));
+            writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10) }));
+            writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));
             writer.Add(MapDrawings.EntryName, MapDrawings.Of(new Dictionary<long, int[]> { [NorthMapId] = [CandleGraphic], [EastMapId] = [CandleGraphic] }));
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
@@ -580,6 +595,9 @@ internal sealed class TestPlay : IAsyncDisposable
             {
                 new(97, 0, 0, '\0', 2, 1, 0, 0, 0, 0, EffectProperties.UseInFight),
                 new(108, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
+                new(ActionPointEffect, 0, 1, '+', 0, -1, 1, 0, 100, 0, default),
+                new(VitalityEffect, 0, 11, '+', 0, -1, 1, 0, 0.2f, 0, default),
+                new(PenaltyEffect, 0, 87, '-', 0, -1, -1, 0, -1, 0, default),
             }));
             writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
                 new[] { new Monster { Id = LarvaId, FirstGrade = 0, GradeCount = 2 }, new Monster { Id = MuldoId, Race = MuldoRace, FirstGrade = 2, GradeCount = 1 }, new Monster { Id = ArchmonsterId, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 3, GradeCount = 1 } },
@@ -592,7 +610,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(DropCatalog.EntryName, DropCatalog.Of([(LarvaId, Ash, [40, 60], MonsterDrop.NoCriterion)], new[] { string.Empty }));
             writer.Add(BreedCatalog.EntryName, new BreedCatalog(Array.Empty<Breed>(), Array.Empty<int>(), Array.Empty<BreedRole>(), Array.Empty<BreedRoleValue>(), Array.Empty<BreedStatCost>(), Array.Empty<BreedLineage>(), Array.Empty<BreedLineageSpell>()));
             writer.Add(JobCatalog.EntryName, new JobCatalog(
-                new[] { new Job(Job.Base, 0, Job.NoIcon), new Job(Lumberjack, 202, LumberjackIconId) },
+                new[] { new Job(Job.Base, 0, Job.NoIcon), new Job(Lumberjack, 202, LumberjackIconId), new Job(Jewelmagus, 263, Job.NoIcon) },
                 new[] { new Skill(ChestnutSkillId, 0, Lumberjack, Chestnut, 20, 1, false), new Skill(TreeSkillId, 0, Lumberjack, Ash, 1, 1, false), new Skill(WorldPathfinder.DoorSkillId, 0, Job.Base, Skill.NoItem, 0, 1, false) }));
             writer.Complete();
         }

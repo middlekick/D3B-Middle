@@ -1358,3 +1358,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D667](decisions/d667-owner-reports-test-14.md#d667-the-achievements-finished-are-the-characters-own-not-the-accounts) The achievements finished are the character's own, not the account's (2026-12-29)
 - [D668](decisions/d667-owner-reports-test-14.md#d668-the-soul-capture-is-cast-as-the-fight-is-about-to-end) The soul capture is cast as the fight is about to end (2026-12-29)
 - [D669](decisions/d667-owner-reports-test-14.md#d669-the-library-shows-the-profiles-in-their-folders-and-one-is-made-from-its-header) The Library shows the profiles in their folders, and one is made from its header (2026-12-29)
+
+## Smithmagic, reckoned before it is played (D670 to D672)
+
+- [D670](decisions/d670-smithmagic.md#d670-the-client-holds-what-smithmagic-is-reckoned-with-all-but-the-odds) The client holds what smithmagic is reckoned with, all but the odds (2026-12-30)
+- [D671](decisions/d670-smithmagic.md#d671-a-tab-says-which-runes-to-put-for-good-lines-or-for-the-job) A tab says which runes to put, for good lines or for the job (2026-12-30)
+- [D672](decisions/d670-smithmagic.md#d672-putting-the-runes-waits-for-a-capture-of-the-workshop) Putting the runes waits for a capture of the workshop (2026-12-30)

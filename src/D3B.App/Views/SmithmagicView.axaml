@@ -1,0 +1,233 @@
+<UserControl
+    x:Class="D3B.App.Views.SmithmagicView"
+    x:ClassModifier="internal"
+    x:DataType="vm:SmithmagicViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Smithmagic"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="CheckBox.Filter">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Aside">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Aside.Up">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Aside.Down">
+            <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Kamas">
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.PriceRow">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.PriceRow:pointerover">
+            <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
+        </Style>
+        <Style Selector="Button.ItemRow">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.ItemRow.On">
+            <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsBettering}"
+                            Command="{Binding ShowTrainingCommand}"
+                            CommandParameter="{x:False}"
+                            Content="{l:Tr SmithmagicBetter}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsTraining}"
+                            Command="{Binding ShowTrainingCommand}"
+                            CommandParameter="{x:True}"
+                            Content="{l:Tr SmithmagicLearn}" />
+                    </StackPanel>
+                </Border>
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="q:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <StackPanel
+                    IsVisible="{Binding IsBettering}"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    ToolTip.Tip="{l:Tr SmithmagicPercentTip}">
+                    <TextBlock Classes="Dim" Text="{l:Tr SmithmagicPercent}" VerticalAlignment="Center" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr SmithmagicPercent}"
+                        ClipValueToMinMax="True"
+                        FormatString="0"
+                        Increment="5"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{Binding Percent}"
+                        Width="124" />
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+        <Border Classes="Banner Info Strip" DockPanel.Dock="Top">
+            <TextBlock Text="{l:Tr SmithmagicHelp}" TextWrapping="Wrap" />
+        </Border>
+        <Border
+            Classes="Banner Info Strip"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding IsEmpty}">
+            <TextBlock Text="{l:Tr SmithmagicNone}" TextWrapping="Wrap" />
+        </Border>
+        <Grid ColumnDefinitions="2*,3*">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Items}" Margin="8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SmithmagicItemViewModel">
+                            <Button
+                                Classes="ItemRow"
+                                Classes.On="{Binding IsSelected}"
+                                Command="{Binding SelectCommand}"
+                                HorizontalContentAlignment="Stretch">
+                                <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="10">
+                                    <Image
+                                        Height="22"
+                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                        Source="{Binding Icon}"
+                                        Width="22" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding Quality}" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <ScrollViewer Grid.Column="1" IsVisible="{Binding HasSelected}">
+                <StackPanel Margin="8" Spacing="10">
+                    <StackPanel>
+                        <TextBlock Classes="Bright" Text="{Binding Selected.Name, FallbackValue=''}" />
+                        <TextBlock Classes="Aside" Text="{Binding WeightText}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SmithmagicLineViewModel">
+                                <Border Classes="PriceRow">
+                                    <Grid ColumnDefinitions="*,56,110,56" ColumnSpacing="10">
+                                        <CheckBox
+                                            Classes="Filter"
+                                            Content="{Binding Name}"
+                                            IsChecked="{Binding IsAimed}"
+                                            IsEnabled="{Binding CanAim}"
+                                            ToolTip.Tip="{l:Tr SmithmagicAimTip}" />
+                                        <TextBlock Classes="Kamas" Grid.Column="1" Text="{Binding Value}" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            Classes.Down="{Binding IsLost}"
+                                            Classes.Up="{Binding IsGood}"
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Right"
+                                            Text="{Binding Range}" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            Grid.Column="3"
+                                            HorizontalAlignment="Right"
+                                            Text="{Binding Weight}"
+                                            ToolTip.Tip="{l:Tr SmithmagicWeightTip}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Classes="Bright" Text="{Binding Summary}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SmithmagicStepViewModel">
+                                <Border Classes="PriceRow">
+                                    <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="10">
+                                        <Image
+                                            Height="22"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Icon}"
+                                            Width="22" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock Classes="Aside" Text="{Binding Detail}" />
+                                        </StackPanel>
+                                        <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding Price}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

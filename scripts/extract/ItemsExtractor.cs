@@ -30,7 +30,7 @@ internal static class ItemsExtractor
     // The effect that gives life back, "Rend #1 à #2 points de vie".
     private const int HealEffect = 110;
 
-    private static readonly string[] _tables = ["items", "itemtypes"];
+    private static readonly string[] _tables = ["items", "itemtypes", "skills"];
 
     // Life, energy, bound to the character and exchangeable: an item whose use does anything else is never eaten for its
     // life. Measured on 3.7.12.12: potions change a class, a sex or a name (854, 852, 850), breads launch a fight (905) or
@@ -42,7 +42,7 @@ internal static class ItemsExtractor
         return [.. _tables.Select(table => UnityDataTable.PathOf(client, table))];
     }
 
-    public static (ItemCatalog Items, WeaponCatalog Weapons) Read(ClientInstall client, EffectCatalog effects)
+    public static (ItemCatalog Items, WeaponCatalog Weapons, ItemLineCatalog Lines) Read(ClientInstall client, EffectCatalog effects)
     {
         try
         {
@@ -62,11 +62,13 @@ internal static class ItemsExtractor
                     healMin,
                     healMax);
             });
+            var jobs = SmithmagicJobs(client);
             var types = typeRecords.Select(record => new ItemType(
                 record.Int32("id"),
                 record.Int32("nameId"),
                 record.Int32("superTypeId"),
-                record.Int32("categoryId")));
+                record.Int32("categoryId"),
+                jobs.GetValueOrDefault(record.Int32("id"))));
             var catalog = new ItemCatalog(items.OrderBy(item => item.Id).ToArray(), types.OrderBy(type => type.Id).ToArray());
             var untyped = 0;
 
@@ -89,12 +91,73 @@ internal static class ItemsExtractor
 
             var weapons = Weapons(records, references, typeRecords, catalog, effects);
 
-            return (catalog, weapons);
+            return (catalog, weapons, Lines(records, references, catalog, effects));
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException or KeyNotFoundException)
         {
             throw new InvalidDataException($"The items' tables do not fit what the extractor measured: {exception.Message}", exception);
         }
+    }
+
+    // The job of each type of item runes are put on, as the smithmagic skills list them.
+    private static Dictionary<int, int> SmithmagicJobs(ClientInstall client)
+    {
+        var jobs = new Dictionary<int, int>();
+
+        foreach (var skill in UnityDataTable.ReadById(client, "skills").Where(skill => skill.Boolean("isForgemagus")))
+        {
+            foreach (var type in skill.Int32Array("modifiableItemTypeIds"))
+                jobs.TryAdd(type, skill.Int32("parentJobId"));
+        }
+
+        if (jobs.Count is 0)
+            throw new InvalidDataException("No skill of the client puts runes on an item: the smithmagic skills moved.");
+
+        return jobs;
+    }
+
+    // What smithmagic works on: the equipments' characteristics and the runes', each point weighing its effect's power rate. A
+    // weapon's blows have a weight but no characteristic.
+    private static ItemLineCatalog Lines(IReadOnlyList<UnityFields> records, IReadOnlyDictionary<long, UnityFields> references, ItemCatalog items, EffectCatalog effects)
+    {
+        var lines = new List<ItemLine>();
+        var runes = 0;
+
+        foreach (var record in records.OrderBy(record => record.Int32("id")))
+        {
+            var id = record.Int32("id");
+            var typeId = record.UInt16("typeId");
+            var isRune = typeId is ItemType.SmithmagicRune;
+
+            if (!isRune && (!items.TryGetType(typeId, out var type) || type.CategoryId is not (int)ItemCategory.Equipment))
+                continue;
+
+            var first = lines.Count;
+
+            foreach (var item in record.Items("possibleEffects"))
+            {
+                var fields = references[item.Reference("rid")];
+                var effectId = fields.UInt16("actionId");
+
+                if (!effects.TryGetEffect(effectId, out var effect) || effect.Characteristic is 0 || effect.PowerRate is 0)
+                    continue;
+
+                var min = fields.Int32("diceNum");
+                var side = fields.Int32("diceSide");
+
+                lines.Add(new ItemLine(id, effectId, min, side is 0 ? min : side));
+            }
+
+            if (isRune && lines.Count > first)
+                runes++;
+        }
+
+        if (runes is 0)
+            throw new InvalidDataException($"No item of type {ItemType.SmithmagicRune} gives a characteristic: the smithmagic runes moved.");
+
+        Console.WriteLine($"Items' lines: {lines.Count:N0}, of which {runes:N0} runes'");
+
+        return new ItemLineCatalog(lines.ToArray());
     }
 
     private static (ushort Min, ushort Max) Heal(UnityFields record, IReadOnlyDictionary<long, UnityFields> references)

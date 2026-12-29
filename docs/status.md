@@ -76,6 +76,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished
   ones marked, the ticked ones played at once or made a profile of. It shows the quest played, its step, those that follow and those
   stuck, and lists the notices by board (D666).
+- **The smithmagic tab** (D670 to D672): it weighs the lines of the equipments carried and says which runes to put, for good lines or to
+  learn the job, with their price. D3B puts none itself until a capture of the workshop shows how.
 - **The zaaps' discovery** (D499): an activity with no setting, "Discover the zaaps", that walks to every activated zaap
   within reach the character does not know, the nearest first, and ends once none is left, each given up named on its card.
 - **Published**: the installer and updates through Velopack (D171); the client build's pack, schema and mapping as the release
