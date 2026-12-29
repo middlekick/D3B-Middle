@@ -254,7 +254,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   step harvests the wanted resource the server offers at the character's level, the first asked for then the nearest, or
   travels to the nearest map of the tour still to go through (`HarvestTour`): the probable maps first, then those of the
   world map, then the insides. `HarvestSightings`, one per host, remembers what each map holds, kept in the database (D584); a map never seen is
-  foretold by its elements' graphics (`HarvestZone.Foresee`, D138), and a tour leaves out the maps seen empty, those
+  foretold by its elements' graphics (`HarvestZone.Foresee`, D138; `MapStocks` counts both for the zone editor, D653), and a tour leaves out the maps seen empty, those
   whose graphics all offer none of its skills, and those without elements; an interior of a sub-area that also holds maps on a
   world map (`SubAreaInteriors`, `HarvestZone.Interiors`, the houses of a town, shared with `HuntingGround`) is gone through only
   once seen holding a wanted resource or foretold by a graphic (D416), or, last, while its sub-area lists a wanted resource no map of it

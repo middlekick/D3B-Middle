@@ -61,6 +61,7 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   what would be sold. The dearest lots go first, those under a least value left out, and the profile may have the bank sold too,
   taken out by the pods the character has left (D651).
 - **The bosses' souls** (D652): a dungeon's profile wears a carried soul stone before the boss's room and casts the capture.
+- **What each map gives** (D653): the zone editor counts the resources of each map, seen or foretold, and keeps the maps of one.
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
   first (D648), and the items an NPC asks for are fought for where they drop (D649).

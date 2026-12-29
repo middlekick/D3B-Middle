@@ -315,6 +315,7 @@ internal sealed class WorldMapView : Control
 
         WorldMapRouteLayer.Draw(context, Scene, mapWidth, mapHeight, RectOf, _hit, typeface);
         WorldMapZoneLayer.Draw(context, Scene, mapWidth, RectOf);
+        WorldMapStockLayer.Draw(context, Scene, mapWidth, RectOf, new Rect(Bounds.Size), typeface);
 
         if (backdrop is not null)
             WorldMapBackdropLayer.DrawRuns(context, backdrop, RectOf, typeface);

@@ -41,6 +41,7 @@ public sealed class HarvestingModule : IModule
         services.TryAddSingleton<GraphicSkills>();
         services.TryAddSingleton(services => new GraphicPlaces(services.GetRequiredService<GamePack>(), services.GetRequiredService<GameWorld>()));
         services.TryAddSingleton<HarvestSightings>();
+        services.TryAddSingleton<MapStocks>();
 
         // Whatever the bots do, every map they are on teaches how long its resources take to grow back (D145).
         services.TryAddSingleton<Regrowths>();

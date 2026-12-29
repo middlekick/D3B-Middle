@@ -4037,4 +4037,31 @@
   <data name="QuestsNoteUnsure" xml:space="preserve">
     <value>Une condition que le bot ne peut pas vérifier, comme un alignement</value>
   </data>
+  <data name="ZoneResources" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="ZoneResourcesHint" xml:space="preserve">
+    <value>Clique sur une ressource pour voir ses cartes, avec le nombre par carte. Blanc : vu par un bot. Ambre : reconnu à son image. « ? » : pas encore connu, D3B l’apprend en y passant.</value>
+  </data>
+  <data name="ZoneResourcesKeep" xml:space="preserve">
+    <value>Garder seulement ses cartes</value>
+  </data>
+  <data name="ZoneResourcesKeepTip" xml:space="preserve">
+    <value>Retire de la zone toutes les cartes sans ressource choisie. Si aucune n’est choisie, celles où il n’y a rien à récolter.</value>
+  </data>
+  <data name="ZoneResourcesAdd" xml:space="preserve">
+    <value>Ajouter ses cartes</value>
+  </data>
+  <data name="ZoneResourcesAddTip" xml:space="preserve">
+    <value>Ajoute toutes les cartes de ces sous-zones qui ont une ressource choisie.</value>
+  </data>
+  <data name="ZoneResourceElements" xml:space="preserve">
+    <value>{0} emplacements</value>
+  </data>
+  <data name="ZoneHudUnknown" xml:space="preserve">
+    <value>{0} inconnus</value>
+  </data>
+  <data name="ZoneHudForetold" xml:space="preserve">
+    <value> (probable)</value>
+  </data>
 </root>

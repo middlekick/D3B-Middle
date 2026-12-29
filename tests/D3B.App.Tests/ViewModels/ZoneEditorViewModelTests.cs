@@ -2,7 +2,11 @@ using D3B.App.Controls.WorldMaps;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Zones;
+using D3B.Bot.Harvesting;
+using D3B.Bot.Interactives;
+using D3B.Bot.Tests.Runtime;
 using D3B.Studio.Assets;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.Tests.ViewModels;
 
@@ -220,6 +224,60 @@ public sealed class ZoneEditorViewModelTests : IAsyncDisposable
         // What was done is kept, the file's changes not taken.
         Assert.Equal(3, editor.MapCount);
         Assert.True(editor.IsDirty);
+    }
+
+    [Fact]
+    public async Task AZoneShowsWhatItsSubAreasGiveMapByMapAndKeepsOnlyTheMapsOfAChosenResource()
+    {
+        await _store.OpenedAsync();
+        await using var play = new TestPlay();
+        var sightings = new HarvestSightings();
+
+        sightings.SeenElements(1, [new(11, 1, TestPlay.Ash, true), new(12, 1, TestPlay.Ash, true)], DateTimeOffset.UnixEpoch);
+        sightings.SeenElements(3, [new(31, 1, TestPlay.Ash, true), new(32, 2, TestPlay.Chestnut, true)], DateTimeOffset.UnixEpoch);
+        sightings.SeenElements(4, [new(41, 2, TestPlay.Chestnut, true)], DateTimeOffset.UnixEpoch);
+
+        using var provider = new ServiceCollection().AddSingleton(new MapStocks(play.Maps, play.Tables, sightings, new GraphicSkills())).BuildServiceProvider();
+        var services = TestRouteWorld.Services(_store.Assets) with { Provider = provider };
+        var zones = new ZonesViewModel(_localizer, new Dialogs(), new Toasts(), () => services);
+
+        await _store.Assets.SaveAsync(new ZoneAsset { Id = "z1", Name = "North", SubAreas = [TestRouteWorld.SubAreaId] }, TestContext.Current.CancellationToken);
+
+        var editor = zones.OpenZone("z1")!;
+
+        editor.UseLayer(1);
+
+        Assert.Equal([(TestPlay.Ash, "2 maps · 3 spots"), (TestPlay.Chestnut, "2 maps · 2 spots")], editor.Resources.Select(resource => (resource.Id, resource.Detail)));
+        Assert.Equal([(1, 2), (3, 2), (4, 1)], Marks(editor));
+
+        editor.Hover(new WorldMapHit(WorldMapHitKind.Square, 3, 0, -1, -1));
+        Assert.EndsWith($"#{TestPlay.Ash} ×1, #{TestPlay.Chestnut} ×1", editor.Hud, StringComparison.Ordinal);
+
+        editor.Resources[0].ToggleCommand.Execute(null);
+
+        Assert.True(editor.Resources[0].IsChosen);
+        Assert.Equal([(1, 2), (3, 1)], Marks(editor));
+
+        editor.KeepResourcesCommand.Execute(null);
+
+        Assert.Equal([(1, 0, false), (3, 0, false)], Squares(editor));
+        Assert.Equal([1L, 3L], editor.Current.Maps.Order());
+        Assert.Empty(editor.Current.SubAreas);
+
+        // The other resource's maps come in too, one change to undo.
+        editor.Resources[1].ToggleCommand.Execute(null);
+        editor.AddResourcesCommand.Execute(null);
+
+        Assert.Equal(3, editor.MapCount);
+
+        editor.Undo();
+
+        Assert.Equal(2, editor.MapCount);
+    }
+
+    private static List<(int X, int Count)> Marks(ZoneEditorViewModel editor)
+    {
+        return [.. editor.Scene.Stocks.Select(mark => (mark.X, mark.Count)).Order()];
     }
 
     [Fact]

@@ -5,8 +5,11 @@ using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls.WorldMaps;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Studio;
+using D3B.Bot.Harvesting;
+using D3B.Data;
 using D3B.Data.WorldMaps;
 using D3B.Studio.Assets;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Zones;
 
@@ -18,12 +21,20 @@ namespace D3B.App.ViewModels.Zones;
 /// </remarks>
 internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
 {
+    // How many resources the line under the pointer names.
+    private const int MostNamed = 5;
+
     private readonly ZonesViewModel _page;
     private readonly RouteServices _services;
     private readonly UndoHistory<ZoneState> _history;
     private readonly Dictionary<int, int> _mapsOf = [];
     private ZoneAsset _saved;
     private ZoneState _state;
+    private readonly HashSet<int> _chosen = [];
+    private readonly Dictionary<long, MapStock> _stocks = [];
+    private readonly MapStocks? _known;
+    private readonly GameTables? _tables;
+    private HashSet<int> _around = [];
     private IReadOnlySet<long> _held = new HashSet<long>();
     private string? _run;
     private int _gestures;
@@ -93,6 +104,12 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
     /// <summary>Gets whether the zone holds nothing.</summary>
     public bool IsEmpty => MapCount == 0 && _state.Excluded.IsEmpty;
 
+    /// <summary>Gets what the zone's sub-areas give to gather, the most first (D653).</summary>
+    public IReadOnlyList<ZoneResourceViewModel> Resources { get; private set; } = [];
+
+    /// <summary>Gets whether they give anything the host knows of.</summary>
+    public bool HasResources => Resources.Count > 0;
+
     /// <summary>Gets whether the zone holds sub-areas, which a list names.</summary>
     public bool HasSubAreas => SubAreas.Count > 0;
 
@@ -129,6 +146,8 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         _page = page;
         _saved = zone;
         _services = page.Services ?? throw new InvalidOperationException("The zones are edited once the host runs.");
+        _known = _services.Provider?.GetService<MapStocks>();
+        _tables = _services.Provider?.GetService<GameTables>();
         _state = StateOf(zone);
         _history = new UndoHistory<ZoneState>(_state, SameState);
         Source = new WorldMapSource(_services.Catalog, _services.Index, _services.ReadTile);
@@ -207,6 +226,9 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
             : localizer["ZoneStateOutside"];
 
         Hud = localizer.Format("ZoneHudSquare", localizer.Format("Coordinates", hit.X, hit.Y), SubAreaName(maps[0]), state);
+
+        if (StockText(maps) is { } stock)
+            Hud += " · " + stock;
     }
 
     /// <summary>Says the zoom.</summary>
@@ -301,10 +323,134 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         FitRequested?.Invoke();
     }
 
+    /// <summary>Reads again what the maps give, as the bots learn it while they play (D653).</summary>
+    public void RefreshStocks()
+    {
+        ReadStocksAround();
+        ListResources();
+        BuildScene();
+    }
+
     [RelayCommand]
     private void SetTool(WorldMapTool tool)
     {
         Tool = tool;
+    }
+
+    // Named one by one, so that no map of a sub-area comes back by itself.
+    [RelayCommand]
+    private void KeepResources()
+    {
+        HoldOnly([.. _held.Where(Gives)]);
+    }
+
+    [RelayCommand]
+    private void AddResources()
+    {
+        HoldOnly([.. _held, .. _stocks.Keys.Where(Gives)]);
+    }
+
+    private void HoldOnly(ImmutableSortedSet<long> maps)
+    {
+        if (!maps.IsEmpty)
+            Change(new ZoneState([], maps, []));
+    }
+
+    private bool Gives(long map)
+    {
+        return _stocks.TryGetValue(map, out var stock) && stock.CountOf(_chosen) > 0;
+    }
+
+    private void ToggleResource(int resource)
+    {
+        if (!_chosen.Remove(resource))
+            _chosen.Add(resource);
+
+        ListResources();
+        BuildScene();
+    }
+
+    // Reckoned again only when the zone reaches another sub-area: a sub-area's maps are read from the pack, up to some hundreds.
+    private void ReadStocks()
+    {
+        var around = _state.SubAreas.ToHashSet();
+
+        foreach (var map in _state.Maps)
+        {
+            if (_services.Atlas.TryGetPosition(map, out var position))
+                around.Add(position.SubAreaId);
+        }
+
+        if (_known is null || around.SetEquals(_around))
+            return;
+
+        _around = around;
+        ReadStocksAround();
+    }
+
+    private void ReadStocksAround()
+    {
+        if (_known is null)
+            return;
+
+        _stocks.Clear();
+
+        foreach (var subArea in _around)
+        {
+            foreach (var map in _services.Game?.MapsOf(subArea) ?? MapsOfSubArea(subArea))
+                _stocks[map] = _known.Of(map);
+        }
+
+        _chosen.IntersectWith(_stocks.Values.SelectMany(stock => stock.Resources.Keys));
+    }
+
+    private void ListResources()
+    {
+        var localizer = _page.Localizer;
+        var icons = GameIcons.Of(_tables);
+
+        Resources =
+        [
+            .. _stocks.Values.SelectMany(stock => stock.Resources)
+                .GroupBy(pair => pair.Key)
+                .Select(given => (Id: given.Key, Maps: given.Count(), Elements: given.Sum(pair => pair.Value)))
+                .OrderByDescending(given => given.Elements)
+                .Select(given => new ZoneResourceViewModel(
+                    given.Id,
+                    ResourceName(given.Id),
+                    string.Join(" · ", localizer.Plural("RouteWorldMaps", given.Maps), localizer.Format("ZoneResourceElements", given.Elements)),
+                    icons?.Item(given.Id),
+                    _chosen.Contains(given.Id),
+                    ToggleResource)),
+        ];
+        OnPropertyChanged(nameof(Resources));
+        OnPropertyChanged(nameof(HasResources));
+    }
+
+    private string ResourceName(int item)
+    {
+        return _services.Texts is { } texts && _tables is not null && _tables.Items.TryGetItem(item, out var known) && texts.TryGet(_page.Localizer.GameLanguage, known.NameId, out var name)
+            ? name
+            : $"#{item}";
+    }
+
+    // What the square's maps give, the most first, for the line under the pointer.
+    private string? StockText(ReadOnlySpan<long> maps)
+    {
+        if (_known is null)
+            return null;
+
+        var stocks = maps.ToArray().Select(map => _stocks.TryGetValue(map, out var stock) ? stock : _known.Of(map)).ToList();
+        var given = stocks.SelectMany(stock => stock.Resources).GroupBy(pair => pair.Key).Select(pairs => (Id: pairs.Key, Count: pairs.Sum(pair => pair.Value))).OrderByDescending(pair => pair.Count).ToList();
+        var parts = given.Take(MostNamed).Select(pair => $"{ResourceName(pair.Id)} ×{pair.Count}").ToList();
+
+        if (given.Count > MostNamed)
+            parts.Add("…");
+
+        if (stocks.Sum(stock => stock.Unknown) is > 0 and var unknown)
+            parts.Add(_page.Localizer.Format("ZoneHudUnknown", unknown));
+
+        return parts.Count is 0 ? null : string.Join(", ", parts) + (given.Count > 0 && !stocks.Exists(stock => stock.IsSeen) ? _page.Localizer["ZoneHudForetold"] : "");
     }
 
     [RelayCommand]
@@ -444,6 +590,8 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         foreach (var id in _state.SubAreas)
             SubAreas.Add(new ZoneSubAreaViewModel(id, SubAreaNameOf(id), localizer.Plural("RouteWorldMaps", _mapsOf.GetValueOrDefault(id)), RemoveSubArea));
 
+        ReadStocks();
+        ListResources();
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(HasSubAreas));
         BuildScene();
@@ -467,7 +615,28 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
                 leftOut.Add((x, y));
         }
 
-        Scene = new WorldMapScene([], [], [.. held.Select(square => new WorldMapZoneSquare(square.X, square.Y, false)), .. leftOut.Select(square => new WorldMapZoneSquare(square.X, square.Y, true))]);
+        Scene = new WorldMapScene([], [], [.. held.Select(square => new WorldMapZoneSquare(square.X, square.Y, false)), .. leftOut.Select(square => new WorldMapZoneSquare(square.X, square.Y, true))]) { Stocks = Marks() };
+    }
+
+    // The squares of the zone's sub-areas that give something chosen, or anything while nothing is; a map never seen that holds
+    // elements the host cannot tell is marked too, as it may.
+    private List<WorldMapStockMark> Marks()
+    {
+        var marks = new Dictionary<(int X, int Y), WorldMapStockMark>();
+
+        foreach (var (map, stock) in _stocks)
+        {
+            var count = stock.CountOf(_chosen);
+
+            if ((count is 0 && stock.Unknown is 0) || !_services.Index.TryPlace(map, out var layer, out var x, out var y) || layer != Layer)
+                continue;
+
+            var before = marks.GetValueOrDefault((x, y));
+
+            marks[(x, y)] = new WorldMapStockMark(x, y, count + (before?.Count ?? 0), stock.IsSeen || before is { IsSeen: true });
+        }
+
+        return [.. marks.Values];
     }
 
     private int FirstLayer()

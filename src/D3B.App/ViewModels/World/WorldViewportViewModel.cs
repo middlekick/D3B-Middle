@@ -649,6 +649,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
                 zone.PropertyChanged += OnZoneChanged;
                 zone.SubAreas.CollectionChanged += OnSubAreasChanged;
                 zone.FitRequested += OnFitRequested;
+                zone.RefreshStocks();
                 AdoptLayerOf(zone.Layer);
             }
         }

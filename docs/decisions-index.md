@@ -1326,3 +1326,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D651](decisions/d651-bank-sale-boss-souls.md#d651-the-sale-puts-the-dearest-lots-first-and-may-take-what-it-sells-out-of-the-bank) The sale puts the dearest lots first, and may take what it sells out of the bank (2026-12-29)
 - [D652](decisions/d651-bank-sale-boss-souls.md#d652-a-dungeons-profile-may-capture-the-bosss-soul) A dungeon's profile may capture the boss's soul (2026-12-29)
+
+## What each map of a zone gives (D653)
+
+- [D653](decisions/d653-zone-resources.md#d653-the-zone-editor-shows-what-each-map-gives-and-keeps-the-maps-of-a-chosen-resource) The zone editor shows what each map gives, and keeps the maps of a chosen resource (2026-12-29)

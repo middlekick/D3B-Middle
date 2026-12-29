@@ -8,12 +8,15 @@ using Avalonia.VisualTree;
 using D3B.App.Controls.WorldMaps;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
-using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.Routes;
+using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.App.ViewModels.Zones;
 using D3B.App.Views;
 using D3B.Bot.Characters;
+using D3B.Bot.Harvesting;
+using D3B.Bot.Interactives;
+using D3B.Bot.Tests.Runtime;
 using D3B.Studio.Assets;
 using D3B.Studio.Behaviors;
 using D3B.Studio.Routes;
@@ -142,6 +145,15 @@ public sealed class WorldViewTests
 
         await store.OpenedAsync();
 
+        // What the zone's maps give is marked on them, seen or foretold (D653).
+        await using var play = new TestPlay();
+        var sightings = new HarvestSightings();
+
+        sightings.SeenElements(2, [new(1, 1, TestPlay.Ash, true), new(2, 1, TestPlay.Ash, true)], DateTimeOffset.UnixEpoch);
+        sightings.SeenElements(5, [new(3, 1, TestPlay.Ash, true)], DateTimeOffset.UnixEpoch);
+
+        using var provider = new ServiceCollection().AddSingleton(new MapStocks(play.Maps, play.Tables, sightings, new GraphicSkills())).BuildServiceProvider();
+
         var ct = TestContext.Current.CancellationToken;
 
         await store.Assets.SaveAsync(new RouteAsset { Id = "north", Name = "Bûcheron d'Astrub", Mode = RouteMode.Loop, Anchors = [new RouteAnchor { MapId = 1, Actions = [Harvest()] }, new RouteAnchor { MapId = 2, Actions = [Harvest(), Fight()] }, new RouteAnchor { MapId = 3 }] }, ct);
@@ -156,7 +168,7 @@ public sealed class WorldViewTests
 
             var routes = new RoutesViewModel(localizer, new Dialogs(), new Toasts());
 
-            routes.Use(TestRouteWorld.Services(store.Assets));
+            routes.Use(TestRouteWorld.Services(store.Assets) with { Provider = provider });
 
             var zones = new ZonesViewModel(localizer, new Dialogs(), new Toasts(), () => routes.Services);
             var selection = new WorldSelection();
@@ -203,15 +215,18 @@ public sealed class WorldViewTests
             var unframed = frame.IsVisible;
             var characters = world.Scene.Backdrop!.Characters.Select(character => character.Name).ToList();
 
+            var marks = world.Scene.Stocks.Select(mark => (mark.X, mark.Count)).Order().ToList();
+
             window.Close();
 
-            return (framed, unframed, characters, escaped);
+            return (framed, unframed, characters, escaped, marks);
         });
 
         Assert.Equal((true, "Ayuwoki plays"), result.framed);
         Assert.False(result.unframed);
         Assert.Equal(["Ayuwoki", "Nolwenn"], result.characters);
         Assert.Equal(WorldTool.Select, result.escaped);
+        Assert.Equal([(2, 2), (5, 1)], result.marks);
     }
 
     [Fact]

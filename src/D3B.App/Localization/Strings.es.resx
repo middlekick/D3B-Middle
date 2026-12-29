@@ -4037,4 +4037,31 @@
   <data name="QuestsNoteUnsure" xml:space="preserve">
     <value>Una condición que el bot no puede comprobar, como un alineamiento</value>
   </data>
+  <data name="ZoneResources" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="ZoneResourcesHint" xml:space="preserve">
+    <value>Haz clic en un recurso para ver sus mapas, con cuántos hay en cada uno. Blanco: visto por un bot. Ámbar: reconocido por su imagen. «?»: aún desconocido, se aprende al pasar.</value>
+  </data>
+  <data name="ZoneResourcesKeep" xml:space="preserve">
+    <value>Dejar solo sus mapas</value>
+  </data>
+  <data name="ZoneResourcesKeepTip" xml:space="preserve">
+    <value>Quita de la zona todos los mapas sin un recurso elegido. Si no hay ninguno elegido, los que no tienen nada que recolectar.</value>
+  </data>
+  <data name="ZoneResourcesAdd" xml:space="preserve">
+    <value>Añadir sus mapas</value>
+  </data>
+  <data name="ZoneResourcesAddTip" xml:space="preserve">
+    <value>Añade todos los mapas de estas subzonas que tienen un recurso elegido.</value>
+  </data>
+  <data name="ZoneResourceElements" xml:space="preserve">
+    <value>{0} puntos</value>
+  </data>
+  <data name="ZoneHudUnknown" xml:space="preserve">
+    <value>{0} desconocidos</value>
+  </data>
+  <data name="ZoneHudForetold" xml:space="preserve">
+    <value> (probable)</value>
+  </data>
 </root>

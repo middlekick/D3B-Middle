@@ -10,6 +10,9 @@ internal sealed record WorldMapScene(IReadOnlyList<WorldMapStation> Stations, IR
     /// <summary>Gets the station lit because the Sequencer's pointer is on its column, or -1 for none (D419).</summary>
     public int LitStep { get; init; } = -1;
 
+    /// <summary>Gets what the squares give to gather, drawn over a zone's (D653).</summary>
+    public IReadOnlyList<WorldMapStockMark> Stocks { get; init; } = [];
+
     /// <summary>Gets a scene that draws nothing.</summary>
     public static WorldMapScene Empty { get; } = new([], []);
 }
