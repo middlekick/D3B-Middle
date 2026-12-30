@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using D3B.App.Controls;
 
 namespace D3B.App.ViewModels.MyProfiles;
 
@@ -11,11 +12,14 @@ internal sealed record MyProfileViewModel
     /// <summary>Gets its name.</summary>
     public required string Name { get; init; }
 
-    /// <summary>Gets its activity, or its folder when the page groups by activity.</summary>
-    public required string Detail { get; init; }
+    /// <summary>Gets its activity.</summary>
+    public required string Activity { get; init; }
 
-    /// <summary>Gets its activity's icon, by its key.</summary>
-    public required string Icon { get; init; }
+    /// <summary>Gets its folder, when the page groups by activity.</summary>
+    public string Folder { get; init; } = "";
+
+    /// <summary>Gets its activity's icon and colour (D696).</summary>
+    public required Look Look { get; init; }
 
     /// <summary>Gets what its sessions brought an hour, empty before any.</summary>
     public string Rate { get; init; } = "";
@@ -50,8 +54,8 @@ internal sealed record MyProfileViewModel
     /// <summary>Gets whether its sessions say what it brings.</summary>
     public bool HasRate => Rate.Length > 0;
 
-    /// <summary>Gets whether its activity or its folder is worth saying.</summary>
-    public bool HasDetail => Detail.Length > 0;
+    /// <summary>Gets whether its folder is worth saying.</summary>
+    public bool HasFolder => Folder.Length > 0;
 
     /// <summary>Gets whether it may go to another folder.</summary>
     public bool HasFolders => Folders.Count > 0;

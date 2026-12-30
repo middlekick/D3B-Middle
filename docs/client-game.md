@@ -1783,6 +1783,16 @@ asked. Read by scratch probes printing ids, sizes, counts and ratios.
 - **The lowest price against the average**, 96 items: the middle one 0.86 for lots of 1, 0.96 for 10, 0.98 for 100 and 1.05 for
   1,000; the least 0.19, the most 3.4.
 
+Measured again on 2026-12-30 for D693 and D694, on the owner's captures of 28 and 29 December:
+
+- **The other houses**: hint 220 with interactive 318 the runes', 218 with 319 the creatures', 217 with 320 the souls' and 229 with 381
+  the cosmetics'. The last two are in no capture, their ids taken from the game's tables. The equipment's takes 31 types, the creatures' 12.
+- **Listing a type.** `AuctionTypeRequest`; `AuctionTypeEvent` holds every item of the type on sale: 12,110 items listed, none of another type.
+- **Opening a row.** `AuctionOffersRequest` with an item; 20 ms later `AuctionOffersEvent`, each offer with its lowest price by lot size, 0 for
+  a size nobody sells. The client closes the row open and opens the next in the same millisecond; closing answers with no offer. Between
+  two openings by hand: 408 ms at the least, 677 ms for the fastest tenth, 2.7 s in the middle.
+- **The lowest price against the average**, by item: 0.36 for the lowest tenth, 0.86 in the middle, 1.19 for the highest tenth, 2.08 at most.
+
 ## A treasure hunt
 
 Measured on 2026-12-29 for D658 to D661: one classic hunt the owner did by hand, client 3.8.4.9, 30 minutes with a break.

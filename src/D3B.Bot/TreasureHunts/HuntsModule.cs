@@ -26,11 +26,11 @@ public sealed class HuntsModule : IModule
 
     private static void Describe(ActivitySettingsBuilder<HuntSettings> settings)
     {
-        settings.Section(HuntTexts.Text("SectionWhat"));
+        settings.Section(HuntTexts.Text("SectionWhat"), SettingTopic.Goal);
         settings.Number(s => s.Hunts, HuntTexts.Text("Hunts"), 0, 1_000).Help(HuntTexts.Text("HuntsHelp"));
         settings.Flag(s => s.OpenChests, HuntTexts.Text("OpenChests")).Help(HuntTexts.Text("OpenChestsHelp"));
 
-        settings.Section(HuntTexts.Text("SectionChest"));
+        settings.Section(HuntTexts.Text("SectionChest"), SettingTopic.Fight);
         settings.Number(s => s.LifeShare, HuntTexts.Text("LifeShare"), 10, 100).Percent().Help(HuntTexts.Text("LifeShareHelp"));
         settings.Items(s => s.Food, FightTexts.Text("Food"))
             .OfItemTypes([.. Food.Types])

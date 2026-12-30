@@ -4833,4 +4833,41 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   <data name="WorldResourcesHelp" xml:space="preserve">
     <value>Le niveau demandé, puis le nombre de cartes. « – » : D3B ne l’a encore croisée sur aucune carte.</value>
   </data>
+  <data name="PricesScan" xml:space="preserve">
+    <value>Analyser l’HDV</value>
+  </data>
+  <data name="PricesScanTip" xml:space="preserve">
+    <value>Ton perso connecté va aux hôtels de vente des ressources, des consommables et des runes et note le prix le plus bas de chaque objet. Il n’achète rien. Pour choisir d’autres hôtels, crée un profil « Analyse des prix en hôtel de vente ».</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>lu en HDV</value>
+  </data>
+  <data name="PricesAverage" xml:space="preserve">
+    <value>prix moyen</value>
+  </data>
+  <data name="PricesReadTip" xml:space="preserve">
+    <value>Lu le {0} :
+{1}</value>
+  </data>
+  <data name="PricesAverageTip" xml:space="preserve">
+    <value>Prix moyen du jeu : pas lu en HDV depuis sept jours.</value>
+  </data>
+  <data name="PricesLot" xml:space="preserve">
+    <value>Par {0} : {1} kamas</value>
+  </data>
+  <data name="PricesReadCountOne" xml:space="preserve">
+    <value>{0} lu en HDV</value>
+  </data>
+  <data name="PricesReadCountOther" xml:space="preserve">
+    <value>{0} lus en HDV</value>
+  </data>
+  <data name="SectionMoreOne" xml:space="preserve">
+    <value>{0} réglage de plus</value>
+  </data>
+  <data name="SectionMoreOther" xml:space="preserve">
+    <value>{0} réglages de plus</value>
+  </data>
+  <data name="SectionLess" xml:space="preserve">
+    <value>Replier</value>
+  </data>
 </root>

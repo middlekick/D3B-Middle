@@ -8,8 +8,26 @@
     xmlns:s="clr-namespace:D3B.App.ViewModels.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
-        <Style Selector="StackPanel.Category">
-            <Setter Property="Margin" Value="0,22,0,0" />
+        <Style Selector="Border.Category">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Margin" Value="12,12,0,0" />
+        </Style>
+        <Style Selector="Button.CategoryHead">
+            <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
+            <Setter Property="Background" Value="{DynamicResource ClearColor}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="12,0,14,0" />
+        </Style>
+        <Style Selector="Button.CategoryHead:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverColor}" />
         </Style>
         <Style Selector="ItemsControl.AdvancedFields">
             <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
@@ -33,7 +51,7 @@
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="Grid.FieldRow c|Icon.FieldHelp">
-            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Opacity" Value="0.4" />
         </Style>
         <Style Selector="Grid.FieldRow:pointerover c|Icon.FieldHelp">
             <Setter Property="Opacity" Value="1" />
@@ -52,7 +70,7 @@
             <Setter Property="Grid.Column" Value="2" />
             <Setter Property="Margin" Value="16,0" />
         </Style>
-        <Style Selector=":is(UserControl).Narrow Grid.FieldRow > TextBlock.FieldName">
+        <Style Selector=":is(UserControl).Narrow Grid.FieldRow > Grid.FieldName">
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
         <Style Selector=":is(UserControl).Narrow Grid.FieldRow > StackPanel.FieldControl">
@@ -118,8 +136,8 @@
             <Grid
                 Classes="FieldRow"
                 Classes.Changed="{Binding IsChanged}"
-                ColumnDefinitions="12,170,*,26"
-                RowDefinitions="Auto,Auto">
+                ColumnDefinitions="14,190,*,30"
+                RowDefinitions="*,Auto">
                 <Border
                     Background="{DynamicResource AccentColor}"
                     Classes="ChangeBar"
@@ -128,23 +146,27 @@
                     HorizontalAlignment="Left"
                     Margin="0,12"
                     Width="2" />
-                <TextBlock
-                    Classes="FieldLabel FieldName"
+                <Grid
+                    Classes="FieldName"
+                    ColumnDefinitions="*,Auto"
                     Grid.Column="1"
-                    LineHeight="17"
-                    TextWrapping="Wrap"
                     VerticalAlignment="Center">
-                    <Run Text="{Binding Label}" /><InlineUIContainer BaselineAlignment="Center">
-                        <c:Icon
-                            Classes="FieldHelp"
-                            Drawing="{StaticResource General.QuestionMark}"
-                            Height="14"
-                            IsVisible="{Binding HasHelp}"
-                            Margin="4,0,0,0"
-                            ToolTip.Tip="{Binding Help}"
-                            Width="14" />
-                    </InlineUIContainer>
-                </TextBlock>
+                    <TextBlock
+                        Classes="FieldLabel"
+                        LineHeight="17"
+                        Text="{Binding Label}"
+                        TextWrapping="Wrap" />
+                    <c:Icon
+                        Classes="FieldHelp"
+                        Drawing="{StaticResource General.QuestionMark}"
+                        Grid.Column="1"
+                        Height="14"
+                        IsVisible="{Binding HasHelp}"
+                        Margin="6,0,0,0"
+                        ToolTip.Tip="{Binding Help}"
+                        VerticalAlignment="Center"
+                        Width="14" />
+                </Grid>
                 <StackPanel
                     Classes="FieldControl"
                     Spacing="4"
@@ -871,33 +893,73 @@
                 </ItemsControl.Styles>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="s:SettingSectionViewModel">
-                        <StackPanel Classes="Category">
-                            <TextBlock
-                                FontSize="12.5"
-                                FontWeight="SemiBold"
-                                Foreground="{DynamicResource BrightColor}"
-                                IsVisible="{Binding HasTitle}"
-                                Margin="12,0,0,8"
-                                Text="{Binding Title}" />
-                            <ItemsControl ItemTemplate="{StaticResource FieldRow}" ItemsSource="{Binding InView}">
-                                <ItemsControl.Styles>
-                                    <Style Selector="ContentPresenter" x:DataType="s:SettingFieldViewModel">
-                                        <Setter Property="IsVisible" Value="{Binding IsVisible}" />
-                                    </Style>
-                                </ItemsControl.Styles>
-                            </ItemsControl>
-                            <ItemsControl
-                                Classes="AdvancedFields"
-                                IsVisible="{Binding ShowsAdvanced}"
-                                ItemTemplate="{StaticResource FieldRow}"
-                                ItemsSource="{Binding Advanced}">
-                                <ItemsControl.Styles>
-                                    <Style Selector="ContentPresenter" x:DataType="s:SettingFieldViewModel">
-                                        <Setter Property="IsVisible" Value="{Binding IsVisible}" />
-                                    </Style>
-                                </ItemsControl.Styles>
-                            </ItemsControl>
-                        </StackPanel>
+                        <Border Classes="Category">
+                            <StackPanel>
+                                <Button
+                                    AutomationProperties.Name="{Binding Title}"
+                                    Classes="CategoryHead"
+                                    Command="{Binding ToggleCommand}"
+                                    IsHitTestVisible="{Binding HasAdvanced}"
+                                    IsVisible="{Binding HasTitle}">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                        <Border Background="{Binding Look.Soft}" Classes="Kind Large" VerticalAlignment="Center">
+                                            <c:Icon
+                                                Drawing="{Binding Look.Icon, Converter={x:Static c:DrawingOf.Instance}}"
+                                                Height="14"
+                                                Tint="{Binding Look.Tint}"
+                                                Width="14" />
+                                        </Border>
+                                        <TextBlock
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource BrightColor}"
+                                            Grid.Column="1"
+                                            Text="{Binding Title}"
+                                            TextTrimming="CharacterEllipsis"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Classes="Dim"
+                                            FontSize="11.5"
+                                            Grid.Column="2"
+                                            IsVisible="{Binding HasAdvanced}"
+                                            Text="{Binding FoldText}"
+                                            VerticalAlignment="Center" />
+                                        <Panel Grid.Column="3" IsVisible="{Binding HasAdvanced}" VerticalAlignment="Center">
+                                            <c:Icon
+                                                Drawing="{StaticResource General.ChevronDown}"
+                                                Height="11"
+                                                IsVisible="{Binding !IsAdvancedOpen}"
+                                                Width="11" />
+                                            <c:Icon
+                                                Drawing="{StaticResource General.ChevronUp}"
+                                                Height="11"
+                                                IsVisible="{Binding IsAdvancedOpen}"
+                                                Width="11" />
+                                        </Panel>
+                                    </Grid>
+                                </Button>
+                                <StackPanel IsVisible="{Binding HasBody}" Margin="0,0,0,8">
+                                    <ItemsControl ItemTemplate="{StaticResource FieldRow}" ItemsSource="{Binding InView}">
+                                        <ItemsControl.Styles>
+                                            <Style Selector="ContentPresenter" x:DataType="s:SettingFieldViewModel">
+                                                <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+                                            </Style>
+                                        </ItemsControl.Styles>
+                                    </ItemsControl>
+                                    <ItemsControl
+                                        Classes="AdvancedFields"
+                                        IsVisible="{Binding ShowsAdvanced}"
+                                        ItemTemplate="{StaticResource FieldRow}"
+                                        ItemsSource="{Binding Advanced}">
+                                        <ItemsControl.Styles>
+                                            <Style Selector="ContentPresenter" x:DataType="s:SettingFieldViewModel">
+                                                <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+                                            </Style>
+                                        </ItemsControl.Styles>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

@@ -52,6 +52,9 @@ public sealed class SettingDefinition
     /// <summary>Gets the title of the section the setting belongs to, if the activity groups its settings.</summary>
     public LocalizedText? Section { get; }
 
+    /// <summary>Gets what the section is about, which its icon and colour follow.</summary>
+    public SettingTopic Topic { get; }
+
     /// <summary>Gets a number's lowest value.</summary>
     public int? Minimum { get; }
 
@@ -104,6 +107,7 @@ public sealed class SettingDefinition
         bool isList,
         LocalizedText name,
         LocalizedText? section,
+        SettingTopic topic,
         int? minimum = null,
         int? maximum = null,
         int? maximumLength = null,
@@ -116,6 +120,7 @@ public sealed class SettingDefinition
         IsList = isList;
         Name = name;
         Section = section;
+        Topic = topic;
         Minimum = minimum;
         Maximum = maximum;
         MaximumLength = maximumLength;

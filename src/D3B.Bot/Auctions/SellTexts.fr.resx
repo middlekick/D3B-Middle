@@ -57,7 +57,7 @@
     <value>Consommables</value>
   </data>
   <data name="HousesHelp" xml:space="preserve">
-    <value>Tout ce que les sacs contiennent dans les catégories choisies est vendu, ressources diverses comprises. Pour ne vendre que certains types, décoche tout ici et choisis-les en dessous.</value>
+    <value>Tout ce que les sacs contiennent dans les catégories choisies est vendu, sauf ce que tu portes. Pour garder une âme de chaque archimonstre, mets « Garder de chaque objet » à 1. Une pierre d’âme pleine n’est jamais vendue : son prix dépend de ce qu’elle contient. Pour ne vendre que certains types, décoche tout ici et choisis-les en dessous.</value>
   </data>
   <data name="Types" xml:space="preserve">
     <value>Types à vendre</value>
@@ -220,5 +220,158 @@
   </data>
   <data name="FailBankNotOpened" xml:space="preserve">
     <value>La banque n’a pas pu être ouverte, même après de nouveaux essais.</value>
+  </data>
+  <data name="HouseEquipment" xml:space="preserve">
+    <value>Équipements</value>
+  </data>
+  <data name="HouseRunes" xml:space="preserve">
+    <value>Runes de forgemagie</value>
+  </data>
+  <data name="HouseCreatures" xml:space="preserve">
+    <value>Créatures</value>
+  </data>
+  <data name="HouseSouls" xml:space="preserve">
+    <value>Âmes et archimonstres</value>
+  </data>
+  <data name="HouseCosmetics" xml:space="preserve">
+    <value>Cosmétiques</value>
+  </data>
+  <data name="DoingEquipment" xml:space="preserve">
+    <value>Vend les équipements : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="DoingRunes" xml:space="preserve">
+    <value>Vend les runes : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="DoingCreatures" xml:space="preserve">
+    <value>Vend les créatures : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="DoingSouls" xml:space="preserve">
+    <value>Vend les âmes : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="DoingCosmetics" xml:space="preserve">
+    <value>Vend les cosmétiques : {0} lots pour {1} kamas</value>
+  </data>
+  <data name="WarningFullEquipment" xml:space="preserve">
+    <value>L’hôtel des équipements est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningFullRunes" xml:space="preserve">
+    <value>L’hôtel des runes est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningFullCreatures" xml:space="preserve">
+    <value>L’hôtel des créatures est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningFullSouls" xml:space="preserve">
+    <value>L’hôtel des âmes est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningFullCosmetics" xml:space="preserve">
+    <value>L’hôtel des cosmétiques est plein : {0} objets pas vendus</value>
+  </data>
+  <data name="WarningWellRolled" xml:space="preserve">
+    <value>{0} : trop bien jeté pour partir au prix le plus bas</value>
+  </data>
+  <data name="MostQuality" xml:space="preserve">
+    <value>Jet maximum vendu</value>
+  </data>
+  <data name="MostQualityHelp" xml:space="preserve">
+    <value>Un équipement part au prix le plus bas affiché, celui d’un mauvais jet. S’il dépasse cette part de son jet parfait, il reste dans les sacs. Fais d’abord une simulation : tout équipement qui n’est pas porté peut être vendu.</value>
+  </data>
+  <data name="ScanName" xml:space="preserve">
+    <value>Analyse des prix en hôtel de vente</value>
+  </data>
+  <data name="ScanSectionWhat" xml:space="preserve">
+    <value>Quoi</value>
+  </data>
+  <data name="ScanHouses" xml:space="preserve">
+    <value>Hôtels de vente à analyser</value>
+  </data>
+  <data name="ScanHousesHelp" xml:space="preserve">
+    <value>Ouvre la ligne de chaque objet en vente et note le prix le plus bas par 1, 10, 100 et 1 000. Rien n’est acheté. Compte une centaine d’objets par minute : les équipements en ont à eux seuls plusieurs milliers.</value>
+  </data>
+  <data name="ScanTypes" xml:space="preserve">
+    <value>Seulement ces types</value>
+  </data>
+  <data name="ScanTypesHelp" xml:space="preserve">
+    <value>Laisse vide pour analyser tout ce que prennent les hôtels choisis.</value>
+  </data>
+  <data name="ScanLeastLevel" xml:space="preserve">
+    <value>Niveau minimum</value>
+  </data>
+  <data name="ScanMostLevel" xml:space="preserve">
+    <value>Niveau maximum</value>
+  </data>
+  <data name="ScanLeastAverage" xml:space="preserve">
+    <value>Prix moyen minimum, en kamas</value>
+  </data>
+  <data name="ScanLeastAverageHelp" xml:space="preserve">
+    <value>Laisse de côté les objets qui valent moins en prix moyen, pour aller plus vite. 0 pour tout lire.</value>
+  </data>
+  <data name="ScanRuleHouse" xml:space="preserve">
+    <value>Choisis au moins un hôtel de vente.</value>
+  </data>
+  <data name="ScanRuleLevels" xml:space="preserve">
+    <value>Le niveau minimum dépasse le niveau maximum.</value>
+  </data>
+  <data name="ScanFreshHours" xml:space="preserve">
+    <value>Ne pas relire avant, en heures</value>
+  </data>
+  <data name="ScanFreshHoursHelp" xml:space="preserve">
+    <value>Un prix lu il y a moins longtemps est passé : une analyse arrêtée reprend là où elle en était.</value>
+  </data>
+  <data name="ScanGoing" xml:space="preserve">
+    <value>Va à l’hôtel de vente</value>
+  </data>
+  <data name="ScanRead" xml:space="preserve">
+    <value>Prix lus</value>
+  </data>
+  <data name="ScanOver" xml:space="preserve">
+    <value>Analyse finie : {0} prix lus</value>
+  </data>
+  <data name="FailScanNotOpened" xml:space="preserve">
+    <value>L’hôtel de vente n’a pas pu être ouvert, même après de nouveaux essais.</value>
+  </data>
+  <data name="FailScanClosed" xml:space="preserve">
+    <value>L’hôtel de vente s’est fermé pendant l’analyse, trois fois.</value>
+  </data>
+  <data name="ScanReadingResources" xml:space="preserve">
+    <value>Lit les prix des ressources : encore {0} min environ</value>
+  </data>
+  <data name="ScanReadingConsumables" xml:space="preserve">
+    <value>Lit les prix des consommables : encore {0} min environ</value>
+  </data>
+  <data name="ScanReadingEquipment" xml:space="preserve">
+    <value>Lit les prix des équipements : encore {0} min environ</value>
+  </data>
+  <data name="ScanReadingRunes" xml:space="preserve">
+    <value>Lit les prix des runes : encore {0} min environ</value>
+  </data>
+  <data name="ScanReadingCreatures" xml:space="preserve">
+    <value>Lit les prix des créatures : encore {0} min environ</value>
+  </data>
+  <data name="ScanReadingSouls" xml:space="preserve">
+    <value>Lit les prix des âmes : encore {0} min environ</value>
+  </data>
+  <data name="ScanReadingCosmetics" xml:space="preserve">
+    <value>Lit les prix des cosmétiques : encore {0} min environ</value>
+  </data>
+  <data name="WarningUnreachedResources" xml:space="preserve">
+    <value>Aucun hôtel des ressources n’est accessible : passé</value>
+  </data>
+  <data name="WarningUnreachedConsumables" xml:space="preserve">
+    <value>Aucun hôtel des consommables n’est accessible : passé</value>
+  </data>
+  <data name="WarningUnreachedEquipment" xml:space="preserve">
+    <value>Aucun hôtel des équipements n’est accessible : passé</value>
+  </data>
+  <data name="WarningUnreachedRunes" xml:space="preserve">
+    <value>Aucun hôtel des runes n’est accessible : passé</value>
+  </data>
+  <data name="WarningUnreachedCreatures" xml:space="preserve">
+    <value>Aucun hôtel des créatures n’est accessible : passé</value>
+  </data>
+  <data name="WarningUnreachedSouls" xml:space="preserve">
+    <value>Aucun hôtel des âmes n’est accessible : passé</value>
+  </data>
+  <data name="WarningUnreachedCosmetics" xml:space="preserve">
+    <value>Aucun hôtel des cosmétiques n’est accessible : passé</value>
   </data>
 </root>

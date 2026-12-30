@@ -1009,7 +1009,8 @@ metadata 39, as 3.8.4.8. Nothing was captured on this build.
   obfuscated names, many of four letters. Schema SHA-256 `059a4cd7…`. The mapping pairs 277 messages and 31 enums,
   285 since the auction house's eight (D642), 304 since the quests' and the achievements' nineteen (D643), 306 since the average prices' two (D651), 316 since the treasure
   hunts' ten (D658). Mapping format 36 adds whose a finished achievement is (D667),
-  and format 37 what an item was rolled at, one message more (D670).
+  format 37 what an item was rolled at, one message more (D670),
+  and format 38 the types and the offers of an auction house, four messages more (D694).
 - **Two messages read in the code** (D630). A member following is `ioe` (3.8.4.9's `cqwo`), its handlers comparing field 1
   with the character's own id; `ilw` (`cquh`), which D3B read for it, is a cooldown in seconds. The request for the
   challenges' proposals is `kza` (`cthg`), which the client sends empty; `kyv` (`cthb`) is an event it receives.

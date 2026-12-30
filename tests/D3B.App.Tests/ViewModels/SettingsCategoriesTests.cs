@@ -32,26 +32,29 @@ public sealed class SettingsCategoriesTests
     }
 
     [Fact]
-    public void AProfileHasFourCategoriesEachKeepingItsSettingsInViewApartFromItsAdvancedOnes()
+    public void AProfileHasACategoryForEachTopicKeepingItsSettingsInViewApartFromItsAdvancedOnes()
     {
         var editor = Edit(new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash] });
-        var (what, where, bank, care) = (editor.Sections[0], editor.Sections[1], editor.Sections[2], editor.Sections[3]);
+        var (what, where, bank, fights) = (editor.Sections[0], editor.Sections[1], editor.Sections[2], editor.Sections[4]);
 
-        Assert.Equal(["What", "Where", "Bank", "Care and fights"], editor.Sections.Select(section => section.Title));
+        Assert.Equal(["What", "Where", "Bank", "Care", "Fights", "Captures", "If something goes wrong"], editor.Sections.Select(section => section.Title));
         Assert.Equal(["Mode", "Resources"], Keys(what.InView));
         Assert.False(what.HasAdvanced);
         Assert.Equal(["Place", "Area", "SubAreas"], Keys(where.InView));
         Assert.Equal(["IsolatedMaps", "SafeJourneys", "UseZaaps", "ZaapSaving"], Keys(where.Advanced));
         Assert.Equal(["DepositTo"], Keys(bank.InView));
-        Assert.Equal(["OwnBanking", "Deposit", "KeepEquipment"], Keys(bank.Advanced));
+        Assert.Equal(["OwnBanking", "Deposit", "KeepEquipment", "OpenBags"], Keys(bank.Advanced));
 
-        // Care and fights are settled once: the category shows with the rare settings alone (D676).
-        Assert.Empty(Keys(care.InView));
-        Assert.False(care.IsVisible);
-        Assert.Contains("AiFights", Keys(care.Advanced));
-        Assert.Contains("AfterFight", Keys(care.Advanced));
-        editor.ToggleMore();
-        Assert.True(care.IsVisible);
+        // Fights are settled once: the category shows its title alone, which says how many rare settings it hides (D695).
+        Assert.Empty(Keys(fights.InView));
+        Assert.Equal((true, false), (fights.IsVisible, fights.HasBody));
+        Assert.Contains("AiFights", Keys(fights.Advanced));
+        Assert.Equal($"{fights.AdvancedCount} more settings", fights.FoldText);
+
+        // No monster is attacked on the way, so there is no soul to capture: a category with nothing to settle hides.
+        Assert.False(editor.Sections[5].IsVisible);
+        Assert.Equal(["AfterFight", "AfterLostFight", "RestartAfterFailure"], Keys(editor.Sections[6].Advanced));
+        Assert.Equal(editor.Sections.Count, editor.Sections.Select(section => section.Look.Icon).Distinct().Count());
         Assert.All(editor.Sections, section => Assert.Equal(section.Fields.Count, section.InView.Count + section.Advanced.Count));
     }
 
@@ -100,7 +103,7 @@ public sealed class SettingsCategoriesTests
         ((FlagFieldViewModel)editor.FieldOf("OwnBanking")!).Value = false;
 
         // The share of pods hides with the rule it belongs to and is no longer counted; the rule itself now differs from the model.
-        Assert.Equal(["OwnBanking", "Deposit", "KeepEquipment"], Keys(bank.Advanced));
+        Assert.Equal(["OwnBanking", "Deposit", "KeepEquipment", "OpenBags"], Keys(bank.Advanced));
         Assert.EndsWith(") · 1 modifié", editor.MoreText, StringComparison.Ordinal);
     }
 
@@ -112,7 +115,7 @@ public sealed class SettingsCategoriesTests
         var bank = editor.Sections[2];
 
         Assert.Equal(["DepositTo"], Keys(bank.InView));
-        Assert.Empty(Keys(bank.Advanced));
+        Assert.Equal(["OpenBags"], Keys(bank.Advanced));
     }
 
     [Fact]
@@ -149,6 +152,26 @@ public sealed class SettingsCategoriesTests
         Assert.False(where.IsAdvancedOpen);
         Assert.True(where.ShowsAdvanced);
         Assert.True(editor.HasProblems);
+    }
+
+    [Fact]
+    public void ACategoryOpensAloneByItsTitleAndTheButtonThenOpensTheOthers()
+    {
+        var editor = Edit(new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash] });
+        var (where, care) = (editor.Sections[1], editor.Sections[3]);
+
+        care.ToggleCommand.Execute(null);
+
+        Assert.Equal((true, "Fold"), (care.HasBody, care.FoldText));
+        Assert.Equal((false, false), (where.ShowsAdvanced, editor.ShowsMore));
+
+        editor.ToggleMoreCommand.Execute(null);
+
+        Assert.True(where.ShowsAdvanced && care.ShowsAdvanced && editor.ShowsMore);
+
+        editor.ToggleMoreCommand.Execute(null);
+
+        Assert.False(where.ShowsAdvanced || care.ShowsAdvanced || editor.ShowsMore);
     }
 
     [Fact]

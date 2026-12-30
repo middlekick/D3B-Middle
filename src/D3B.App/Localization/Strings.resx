@@ -4833,4 +4833,41 @@ A focus turns the whole item into the runes of one line, that line in full and h
   <data name="WorldResourcesHelp" xml:space="preserve">
     <value>The level asked for, then the number of maps. “–”: D3B has not come across it on a map yet.</value>
   </data>
+  <data name="PricesScan" xml:space="preserve">
+    <value>Read the auction houses</value>
+  </data>
+  <data name="PricesScanTip" xml:space="preserve">
+    <value>Your connected character goes to the auction houses of the resources, consumables and runes and notes the lowest price of each item. It buys nothing. To choose other houses, make a profile “Read the auction houses’ prices”.</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>read in the auction house</value>
+  </data>
+  <data name="PricesAverage" xml:space="preserve">
+    <value>average price</value>
+  </data>
+  <data name="PricesReadTip" xml:space="preserve">
+    <value>Read on {0}:
+{1}</value>
+  </data>
+  <data name="PricesAverageTip" xml:space="preserve">
+    <value>The game’s average price: not read in the auction house in the last seven days.</value>
+  </data>
+  <data name="PricesLot" xml:space="preserve">
+    <value>{0}: {1} kamas</value>
+  </data>
+  <data name="PricesReadCountOne" xml:space="preserve">
+    <value>{0} read in the auction house</value>
+  </data>
+  <data name="PricesReadCountOther" xml:space="preserve">
+    <value>{0} read in the auction house</value>
+  </data>
+  <data name="SectionMoreOne" xml:space="preserve">
+    <value>{0} more setting</value>
+  </data>
+  <data name="SectionMoreOther" xml:space="preserve">
+    <value>{0} more settings</value>
+  </data>
+  <data name="SectionLess" xml:space="preserve">
+    <value>Fold</value>
+  </data>
 </root>

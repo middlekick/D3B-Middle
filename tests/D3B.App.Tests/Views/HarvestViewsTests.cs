@@ -165,8 +165,9 @@ public sealed class HarvestViewsTests : IAsyncDisposable
         Assert.DoesNotContain("Own banking rules", folded);
         Assert.Contains(folded, text => text.StartsWith("More settings (", StringComparison.Ordinal) && text.EndsWith(" changed", StringComparison.Ordinal));
         Assert.Contains("What", folded);
-        Assert.DoesNotContain("Care and fights", folded);
-        Assert.Contains("Care and fights", english);
+        Assert.Contains("Care", folded);
+        Assert.DoesNotContain("Heal", folded);
+        Assert.Contains("Heal", english);
 
         // Each tile's resource, and its profession beside the level.
         Assert.Equal(4, icons);

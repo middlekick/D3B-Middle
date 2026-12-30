@@ -80,7 +80,7 @@ public sealed class QuestsModule : IModule
 
     private static void Describe(ActivitySettingsBuilder<QuestSettings> settings)
     {
-        settings.Section(QuestTexts.Text("SectionWhat"));
+        settings.Section(QuestTexts.Text("SectionWhat"), SettingTopic.Goal);
         settings.Choice(s => s.Mode, QuestTexts.Text("Mode"), mode => QuestTexts.Text($"Mode{mode}")).Help(QuestTexts.Text("ModeHelp"));
         settings.QuestCategories(s => s.Categories, QuestTexts.Text("Categories")).Help(QuestTexts.Text("CategoriesHelp")).VisibleWhen(s => s.Mode is QuestMode.Chosen);
         settings.Quests(s => s.Quests, QuestTexts.Text("Quests")).Help(QuestTexts.Text("QuestsHelp")).VisibleWhen(s => s.Mode is not QuestMode.Almanax);
@@ -95,7 +95,7 @@ public sealed class QuestsModule : IModule
         settings.Number(s => s.LevelsAbove, QuestTexts.Text("LevelsAbove"), 0, 200).Help(QuestTexts.Text("LevelsAboveHelp")).Advanced();
         settings.Flag(s => s.UseBank, QuestTexts.Text("UseBank")).Help(QuestTexts.Text("UseBankHelp")).Advanced();
 
-        settings.Section(QuestTexts.Text("SectionFights"));
+        settings.Section(FightTexts.Text("SectionFights"), SettingTopic.Fight);
         settings.Number(s => s.HuntMinutes, QuestTexts.Text("HuntMinutes"), 5, 600).Help(QuestTexts.Text("HuntMinutesHelp")).Advanced();
         settings.Choice(s => s.Challenges, FightTexts.Text("Challenges"), play => FightTexts.Text($"Challenges{play}")).Help(FightTexts.Text("ChallengesHelp"));
         settings.Challenges(s => s.ChosenChallenges, FightTexts.Text("ChosenChallenges"))
@@ -103,9 +103,13 @@ public sealed class QuestsModule : IModule
             .Help(FightTexts.Text("ChosenChallengesHelp"))
             .VisibleWhen(s => s.Challenges is ChallengePlay.Chosen);
         settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
+
+        settings.Section(FightTexts.Text("SectionCare"), SettingTopic.Care);
         settings.Flag(s => s.Heal, FightTexts.Text("Heal")).Advanced();
         settings.Number(s => s.HealBelow, FightTexts.Text("HealBelow"), 1, 99).Percent().VisibleWhen(s => s.Heal).Advanced();
         settings.Items(s => s.Food, FightTexts.Text("Food")).Help(FightTexts.Text("FoodHelp")).VisibleWhen(s => s.Heal).Advanced();
+
+        settings.Section(FightTexts.Text("SectionJourneys"), SettingTopic.Place);
         settings.Flag(s => s.UseZaaps, QuestTexts.Text("UseZaaps")).Advanced();
 
         settings.Preset("wanted", QuestTexts.Text("PresetWanted"), s => s.Mode = QuestMode.Wanted);

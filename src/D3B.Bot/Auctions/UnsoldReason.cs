@@ -15,6 +15,9 @@ public enum UnsoldReason
     /// <summary>The house takes no item of this type or level from the character.</summary>
     NotTaken,
 
+    /// <summary>The equipment is rolled better than the profile sells (D693).</summary>
+    WellRolled,
+
     /// <summary>The server refused the lot, or never answered.</summary>
     Refused,
 }

@@ -297,7 +297,7 @@
     <value>What the guild's chest refuses goes to its own. Going on full, the character never leaves for the bank on its pods; should the server refuse its harvests over them, the harvest ends.</value>
   </data>
   <data name="SectionCare" xml:space="preserve">
-    <value>Care and fights</value>
+    <value>Care</value>
   </data>
   <data name="OpenBags" xml:space="preserve">
     <value>Open the resource bags</value>

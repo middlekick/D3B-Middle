@@ -297,7 +297,7 @@
     <value>Ce que le coffre de guilde refuse va dans le sien. En continuant plein, le perso ne part jamais à la banque à cause de ses pods ; si le serveur refuse ses récoltes au-delà, la récolte s'arrête.</value>
   </data>
   <data name="SectionCare" xml:space="preserve">
-    <value>Soins et combats</value>
+    <value>Soins</value>
   </data>
   <data name="OpenBags" xml:space="preserve">
     <value>Ouvrir les sacs de ressources</value>

@@ -1393,3 +1393,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D690](decisions/d684-the-owners-long-list.md#d690-what-is-worth-crushing-is-ranked-by-the-coefficient-from-which-it-pays) What is worth crushing is ranked by the coefficient from which it pays (2026-12-30)
 - [D691](decisions/d684-the-owners-long-list.md#d691-the-world-map-shows-the-gathered-resources-job-by-job) The world map shows the gathered resources, job by job (2026-12-30)
 - [D692](decisions/d684-the-owners-long-list.md#d692-the-ai-foresees-what-a-monster-answers-to-a-blow) The AI foresees what a monster answers to a blow (2026-12-30)
+
+## Every auction house, their real prices, the profile's cards and the activities' colours (D693 to D696)
+
+- [D693](decisions/d693-every-auction-house.md#d693-the-sale-goes-to-the-seven-auction-houses) The sale goes to the seven auction houses (2026-12-30)
+- [D694](decisions/d693-every-auction-house.md#d694-the-prices-are-read-in-the-auction-houses-and-stand-for-the-average) The prices are read in the auction houses, and stand for the average (2026-12-30)
+- [D695](decisions/d693-every-auction-house.md#d695-a-profiles-settings-are-cards-by-topic-folded-one-by-one) A profile's settings are cards by topic, folded one by one (2026-12-30)
+- [D696](decisions/d693-every-auction-house.md#d696-an-activity-has-one-icon-and-one-colour-everywhere) An activity has one icon and one colour everywhere (2026-12-30)

@@ -34,4 +34,13 @@ internal sealed record PriceItemViewModel
 
     /// <summary>Gets whether it fell.</summary>
     public bool IsDown { get; init; }
+
+    /// <summary>Gets whether the price was read in the auction house, rather than the game's average (D694).</summary>
+    public bool IsRead { get; init; }
+
+    /// <summary>Gets where the price comes from.</summary>
+    public string Origin { get; init; } = "";
+
+    /// <summary>Gets when it was read and the price of each lot, or what an average is.</summary>
+    public string OriginTip { get; init; } = "";
 }

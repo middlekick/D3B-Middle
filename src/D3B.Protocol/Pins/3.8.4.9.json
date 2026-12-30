@@ -70,6 +70,18 @@
       "obfuscated": "csmh"
     },
     {
+      "readable": "d3b.game.AuctionOffersEvent",
+      "obfuscated": "csrv"
+    },
+    {
+      "readable": "d3b.game.AuctionOffersEvent.Offer",
+      "obfuscated": "csrv.csrt"
+    },
+    {
+      "readable": "d3b.game.AuctionOffersRequest",
+      "obfuscated": "csqu"
+    },
+    {
       "readable": "d3b.game.AuctionPricesEvent",
       "obfuscated": "csqj"
     },
@@ -88,6 +100,14 @@
     {
       "readable": "d3b.game.AuctionSellRequest",
       "obfuscated": "csmy"
+    },
+    {
+      "readable": "d3b.game.AuctionTypeEvent",
+      "obfuscated": "csqc"
+    },
+    {
+      "readable": "d3b.game.AuctionTypeRequest",
+      "obfuscated": "csnf"
     },
     {
       "readable": "d3b.game.AuthenticationAcceptedEvent",

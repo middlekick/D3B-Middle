@@ -439,11 +439,18 @@
                                         Classes.Selected="{Binding IsSelected}"
                                         Command="{Binding ChooseCommand}">
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                            <c:Icon
-                                                Drawing="{Binding Icon, Converter={x:Static c:DrawingOf.Instance}}"
-                                                Height="22"
+                                            <Border
+                                                Background="{Binding Look.Soft}"
+                                                CornerRadius="8"
+                                                Height="38"
                                                 VerticalAlignment="Center"
-                                                Width="22" />
+                                                Width="38">
+                                                <c:Icon
+                                                    Drawing="{Binding Look.Icon, Converter={x:Static c:DrawingOf.Instance}}"
+                                                    Height="20"
+                                                    Tint="{Binding Look.Tint}"
+                                                    Width="20" />
+                                            </Border>
                                             <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                                 <TextBlock
                                                     Classes="Bright"

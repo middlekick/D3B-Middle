@@ -592,12 +592,15 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   character too loaded ends it, final. Its report counts the objects moved and each item, and warns of each item given up.
 - **The sale** (D642), in `D3B.Bot.Auctions`, registered by `AuctionsModule` after the dungeons': `SellActivity`, "Sell in the
   auction houses", with `SellSettings`, the items chosen as the transfer's (`TransferFilter`). A step goes to a house
-  (`GoToElementAsync`, the guild chest's journey), opens it to sell, sells and leaves (`AuctionHouses`): the resources' house, then the
-  consumables', each only when the bags hold something for it. `CharacterState.Auction` (`OpenAuctionHouse`) holds what the open house
+  (`GoToElementAsync`, the guild chest's journey), opens it to sell, sells and leaves (`AuctionHouses`): the houses chosen among the
+  seven (D693), each only when the bags hold something for it; an equipment rolled above `MostQuality` stays. `CharacterState.Auction` (`OpenAuctionHouse`) holds what the open house
   takes. As it turns to sell, `BotActor.WithholdsLeaving` keeps the client's own leaving from the server. Its report counts the lots
   and kamas of each item and warns of each left unsold, with its `UnsoldReason`. The dearest lots go first, by
   `CharacterState.AveragePrices`; with `FromBank`, rounds take them out of the bank by the pods left (D651).
-- **Prices** (`D3B.Bot/Prices`): `PriceBook` holds the average prices day by day, `PriceLearner` fills it from every session, and
+- **The price reading** (D694): `PriceScanActivity`, `auction-prices`, lists the types of each house chosen and opens every item's row, the
+  dearest average first, buying nothing. A house out of reach is a warning.
+- **Prices** (`D3B.Bot/Prices`): `PriceBook` holds the average prices day by day and what was read in the auction houses, which stands
+  for the average seven days (D694); `PriceLearner` fills both from every session, whoever opens a row, and
   `FarmEstimator` ranks the sub-areas and the dungeons by the kamas an hour of their fights (D654, D655, D685); `CraftCost` adds up
   what an item's ingredients cost, and `QuestNeeds` what the ticked quests ask for (D686).
 - **The quests** (D645, D646), in `D3B.Bot.Quests`, registered by `QuestsModule` after the auctions': `QuestActivity`, "Quests", with
@@ -1136,9 +1139,9 @@ bottom panel and the Details hidden until needed.
   which asks first when it holds changes, kept open once saved (`ProfilesViewModel.Open`, `EditorTab.Closing`). Its header:
   the name edited in place, the behavior it is a variant of, how many values it changes and "Tout remettre", the menu and
   save. Its form, the activity's settings (`SettingsEditor` in `D3B.App.ViewModels.Settings`), checked as they change, as an
-  asset editor (D415, D418): four categories (What, Where, Bank, Care and fights: the modules' `Section` titles, one per
-  category, `SettingSectionViewModel`), each with the settings in view; one button under them all, "More settings (N)"
-  (`SettingsEditor.ToggleMore`, D676), shows those the modules marked rare (`SettingBuilder.Advanced()`,
+  asset editor (D415, D418): a card a topic (What, Where, Fights, Care, Captures, Bank, If something goes wrong: the modules' `Section`
+  titles and `SettingTopic`, `SettingSectionViewModel`, drawn as `Looks` says, D695), each with the settings in view; one button under them all, "More settings (N)"
+  (`SettingsEditor.ToggleMore`, D676; a section alone by its title, D695), shows those the modules marked rare (`SettingBuilder.Advanced()`,
   `SettingDefinition.IsAdvanced`), says how many that show differ from the behavior's, and stays as the hand left it when the
   editor is made again (`ProfileViewModel.Load`); a category's rare settings show by themselves while one has a problem; a label and its control on a grid, labels above below 560
   pixels; a value that differs from the behavior's (`SettingsEditor.Defaults`) bold, a bar in the margin and an amber arrow giving it

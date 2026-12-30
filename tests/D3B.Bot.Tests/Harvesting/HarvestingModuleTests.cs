@@ -42,11 +42,11 @@ public sealed class HarvestingModuleTests
     }
 
     [Fact]
-    public void TheHarvestHasTheFourCategoriesOfAProfileInTheirOrder()
+    public void TheHarvestHasACategoryForEachTopicInTheirOrder()
     {
         var sections = Harvest().Settings.All.Select(setting => setting.Section?.In(CultureInfo.InvariantCulture)).Distinct().ToList();
 
-        Assert.Equal(["What", "Where", "Bank", "Care and fights"], sections);
+        Assert.Equal(["What", "Where", "Bank", "Care", "Fights", "Captures", "If something goes wrong"], sections);
     }
 
     [Fact]

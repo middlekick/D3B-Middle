@@ -38,6 +38,8 @@ public sealed class PriceRecorderTests : IDisposable
 
             // Later the same day: the last list stands.
             prices.Learn(today, Prices((303, 120)));
+            prices.NoteMarket(473, new MarketPrice(new DateTimeOffset(2026, 12, 29, 12, 0, 0, TimeSpan.Zero), [50, 450, 0, 0]));
+            prices.SettleMarket();
             await recorder.WrittenAsync();
         }
 
@@ -47,6 +49,9 @@ public sealed class PriceRecorderTests : IDisposable
         Assert.Equal((today, today.AddDays(-2)), (known.Day!.Value, known.DayBefore!.Value));
         Assert.Equal((120, 100), (known.Prices[303], known.Before[303]));
         Assert.Null(known.Of(today.AddDays(-PriceRecorder.MostDays - 5)));
-        Assert.Equal(360, known.WorthOf(new Dictionary<int, long> { [303] = 3, [473] = 9 }));
+
+        // What was read in the auction house is kept too: 45 each by ten.
+        Assert.Equal([50, 450, 0, 0], known.Market[473].Lots);
+        Assert.Equal(360 + (9 * 45), known.WorthOf(new Dictionary<int, long> { [303] = 3, [473] = 9 }));
     }
 }

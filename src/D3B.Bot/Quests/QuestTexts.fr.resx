@@ -47,9 +47,6 @@
   <data name="SectionWhat" xml:space="preserve">
     <value>Quelles quêtes</value>
   </data>
-  <data name="SectionFights" xml:space="preserve">
-    <value>Combats et trajets</value>
-  </data>
   <data name="Mode" xml:space="preserve">
     <value>Quêtes</value>
   </data>

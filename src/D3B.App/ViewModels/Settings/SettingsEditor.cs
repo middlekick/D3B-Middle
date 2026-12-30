@@ -109,7 +109,7 @@ internal sealed partial class SettingsEditor : ObservableObject
     public bool HasRuleProblems => Rules.Length > 0;
 
     /// <summary>Gets whether the rare settings show, all at once (D676).</summary>
-    public bool ShowsMore => Sections.Any(section => section.IsAdvancedOpen);
+    public bool ShowsMore => HasMore && Sections.All(section => section.IsAdvancedOpen || !section.HasAdvanced);
 
     /// <summary>Gets whether there is any rare setting to show.</summary>
     [ObservableProperty]
@@ -303,16 +303,16 @@ internal sealed partial class SettingsEditor : ObservableObject
 
         foreach (var section in Sections)
             section.IsAdvancedOpen = shown;
-
-        TellMore();
     }
 
-    private void TellMore()
+    /// <summary>Says again what the button of the rare settings does, once a section folds or a setting changes.</summary>
+    internal void TellMore()
     {
+        HasMore = Sections.Any(section => section.HasAdvanced);
+
         var changed = Sections.Sum(section => section.AdvancedChanged);
         var text = ShowsMore ? Localizer["SettingsLess"] : Localizer.Format("SettingsMore", Sections.Sum(section => section.AdvancedCount));
 
-        HasMore = Sections.Any(section => section.HasAdvanced);
         MoreText = changed > 0 ? text + " · " + Localizer.Plural("SettingsMoreChanged", changed) : text;
         OnPropertyChanged(nameof(ShowsMore));
     }

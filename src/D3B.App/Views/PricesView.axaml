@@ -119,6 +119,13 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
+                <Button
+                    Classes="Primary"
+                    Command="{Binding ScanCommand}"
+                    Content="{l:Tr PricesScan}"
+                    IsVisible="{Binding ShowsItems}"
+                    ToolTip.ShowOnDisabled="True"
+                    ToolTip.Tip="{l:Tr PricesScanTip}" />
                 <TextBox
                     AutomationProperties.Name="{l:Tr Search}"
                     Classes="Find"
@@ -301,7 +308,14 @@
                                         Text="{Binding Craft}"
                                         TextTrimming="CharacterEllipsis"
                                         ToolTip.Tip="{l:Tr PricesCraftTip}" />
-                                    <TextBlock Classes="Kamas" Grid.Column="4" Text="{Binding Price}" />
+                                    <StackPanel Grid.Column="4" ToolTip.Tip="{Binding OriginTip}" VerticalAlignment="Center">
+                                        <TextBlock Classes="Kamas" Text="{Binding Price}" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            Classes.Up="{Binding IsRead}"
+                                            HorizontalAlignment="Right"
+                                            Text="{Binding Origin}" />
+                                    </StackPanel>
                                     <TextBlock
                                         Classes="Aside"
                                         Classes.Down="{Binding IsDown}"

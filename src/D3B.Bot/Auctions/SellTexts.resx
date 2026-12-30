@@ -57,7 +57,7 @@
     <value>Consumables</value>
   </data>
   <data name="HousesHelp" xml:space="preserve">
-    <value>Everything of the chosen kinds the bags hold is sold, miscellaneous resources included. To sell only some types, choose none here and name them below.</value>
+    <value>Everything of the chosen kinds the bags hold is sold, except what you wear. To keep one soul of each archmonster, set “Keep of each item” to 1. A full soul stone is never sold: its price depends on what it holds. To sell only some types, choose none here and name them below.</value>
   </data>
   <data name="Types" xml:space="preserve">
     <value>Types to sell</value>
@@ -220,5 +220,158 @@
   </data>
   <data name="FailBankNotOpened" xml:space="preserve">
     <value>The bank could not be opened, even after new tries.</value>
+  </data>
+  <data name="HouseEquipment" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="HouseRunes" xml:space="preserve">
+    <value>Smithmagic runes</value>
+  </data>
+  <data name="HouseCreatures" xml:space="preserve">
+    <value>Creatures</value>
+  </data>
+  <data name="HouseSouls" xml:space="preserve">
+    <value>Souls and archmonsters</value>
+  </data>
+  <data name="HouseCosmetics" xml:space="preserve">
+    <value>Cosmetics</value>
+  </data>
+  <data name="DoingEquipment" xml:space="preserve">
+    <value>Selling the equipment: {0} lots for {1} kamas</value>
+  </data>
+  <data name="DoingRunes" xml:space="preserve">
+    <value>Selling the runes: {0} lots for {1} kamas</value>
+  </data>
+  <data name="DoingCreatures" xml:space="preserve">
+    <value>Selling the creatures: {0} lots for {1} kamas</value>
+  </data>
+  <data name="DoingSouls" xml:space="preserve">
+    <value>Selling the souls: {0} lots for {1} kamas</value>
+  </data>
+  <data name="DoingCosmetics" xml:space="preserve">
+    <value>Selling the cosmetics: {0} lots for {1} kamas</value>
+  </data>
+  <data name="WarningFullEquipment" xml:space="preserve">
+    <value>The equipment’s auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningFullRunes" xml:space="preserve">
+    <value>The runes’ auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningFullCreatures" xml:space="preserve">
+    <value>The creatures’ auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningFullSouls" xml:space="preserve">
+    <value>The souls’ auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningFullCosmetics" xml:space="preserve">
+    <value>The cosmetics’ auction house is full: {0} items left unsold</value>
+  </data>
+  <data name="WarningWellRolled" xml:space="preserve">
+    <value>{0}: rolled too well to be sold at the lowest price</value>
+  </data>
+  <data name="MostQuality" xml:space="preserve">
+    <value>Best roll sold</value>
+  </data>
+  <data name="MostQualityHelp" xml:space="preserve">
+    <value>An equipment goes on sale at the lowest price shown, which is that of a poor roll. One rolled better than this share of its perfect roll stays in the bags. Check with a dry run first: every equipment not worn may be sold.</value>
+  </data>
+  <data name="ScanName" xml:space="preserve">
+    <value>Read the auction houses’ prices</value>
+  </data>
+  <data name="ScanSectionWhat" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="ScanHouses" xml:space="preserve">
+    <value>Auction houses to read</value>
+  </data>
+  <data name="ScanHousesHelp" xml:space="preserve">
+    <value>Opens the row of each item on sale and notes the lowest price of 1, 10, 100 and 1,000. It buys nothing. About a hundred items a minute: the equipment alone holds several thousand.</value>
+  </data>
+  <data name="ScanTypes" xml:space="preserve">
+    <value>Only these types</value>
+  </data>
+  <data name="ScanTypesHelp" xml:space="preserve">
+    <value>Leave empty to read everything the chosen houses take.</value>
+  </data>
+  <data name="ScanLeastLevel" xml:space="preserve">
+    <value>Lowest level</value>
+  </data>
+  <data name="ScanMostLevel" xml:space="preserve">
+    <value>Highest level</value>
+  </data>
+  <data name="ScanLeastAverage" xml:space="preserve">
+    <value>Least average price, in kamas</value>
+  </data>
+  <data name="ScanLeastAverageHelp" xml:space="preserve">
+    <value>Leaves out the items worth less on the game’s average, to go faster. 0 to read them all.</value>
+  </data>
+  <data name="ScanRuleHouse" xml:space="preserve">
+    <value>Choose at least one auction house.</value>
+  </data>
+  <data name="ScanRuleLevels" xml:space="preserve">
+    <value>The lowest level is above the highest.</value>
+  </data>
+  <data name="ScanFreshHours" xml:space="preserve">
+    <value>Do not read again for, in hours</value>
+  </data>
+  <data name="ScanFreshHoursHelp" xml:space="preserve">
+    <value>A price read less than this ago is skipped, so that a reading you stopped goes on where it was.</value>
+  </data>
+  <data name="ScanGoing" xml:space="preserve">
+    <value>Going to the auction house</value>
+  </data>
+  <data name="ScanRead" xml:space="preserve">
+    <value>Prices read</value>
+  </data>
+  <data name="ScanOver" xml:space="preserve">
+    <value>Reading over: {0} prices read</value>
+  </data>
+  <data name="FailScanNotOpened" xml:space="preserve">
+    <value>The auction house could not be opened, even after more tries.</value>
+  </data>
+  <data name="FailScanClosed" xml:space="preserve">
+    <value>The auction house closed under the reading, three times.</value>
+  </data>
+  <data name="ScanReadingResources" xml:space="preserve">
+    <value>Reading the prices of the resources: about {0} min left</value>
+  </data>
+  <data name="ScanReadingConsumables" xml:space="preserve">
+    <value>Reading the prices of the consumables: about {0} min left</value>
+  </data>
+  <data name="ScanReadingEquipment" xml:space="preserve">
+    <value>Reading the prices of the equipment: about {0} min left</value>
+  </data>
+  <data name="ScanReadingRunes" xml:space="preserve">
+    <value>Reading the prices of the runes: about {0} min left</value>
+  </data>
+  <data name="ScanReadingCreatures" xml:space="preserve">
+    <value>Reading the prices of the creatures: about {0} min left</value>
+  </data>
+  <data name="ScanReadingSouls" xml:space="preserve">
+    <value>Reading the prices of the souls: about {0} min left</value>
+  </data>
+  <data name="ScanReadingCosmetics" xml:space="preserve">
+    <value>Reading the prices of the cosmetics: about {0} min left</value>
+  </data>
+  <data name="WarningUnreachedResources" xml:space="preserve">
+    <value>No auction house for the resources can be reached: skipped</value>
+  </data>
+  <data name="WarningUnreachedConsumables" xml:space="preserve">
+    <value>No auction house for the consumables can be reached: skipped</value>
+  </data>
+  <data name="WarningUnreachedEquipment" xml:space="preserve">
+    <value>No auction house for the equipment can be reached: skipped</value>
+  </data>
+  <data name="WarningUnreachedRunes" xml:space="preserve">
+    <value>No auction house for the runes can be reached: skipped</value>
+  </data>
+  <data name="WarningUnreachedCreatures" xml:space="preserve">
+    <value>No auction house for the creatures can be reached: skipped</value>
+  </data>
+  <data name="WarningUnreachedSouls" xml:space="preserve">
+    <value>No auction house for the souls can be reached: skipped</value>
+  </data>
+  <data name="WarningUnreachedCosmetics" xml:space="preserve">
+    <value>No auction house for the cosmetics can be reached: skipped</value>
   </data>
 </root>

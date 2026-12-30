@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.App.Controls;
 using D3B.App.ViewModels.Settings;
 using D3B.App.ViewModels.Studio;
 using D3B.Bot.Activities;
@@ -135,8 +136,11 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
 
     /// <summary>Gets or sets the activity being edited: chosen again only when the profile's is gone, its settings from their defaults.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsActivityMissing))]
+    [NotifyPropertyChangedFor(nameof(IsActivityMissing), nameof(Look))]
     public partial ActivityChoiceViewModel? EditActivity { get; set; }
+
+    /// <summary>Gets the icon and the colour of the activity being edited (D695).</summary>
+    public Look Look => Looks.OfActivity(EditActivity?.Definition?.Id);
 
     /// <summary>Gets the editor of the activity's settings.</summary>
     [ObservableProperty]
@@ -358,8 +362,8 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
 
     private void Load(string? settings)
     {
-        // The editor is made again at each value given back, undo or activity: the rare settings stay shown.
-        var opened = Editor?.ShowsMore == true;
+        // The editor is made again at each value given back, undo or activity: the sections opened stay so.
+        var opened = Editor?.Sections.Where(section => section.IsAdvancedOpen).Select(section => section.Title).ToHashSet() ?? [];
 
         if (Editor is { } previous)
         {
@@ -388,8 +392,8 @@ internal sealed partial class ProfileViewModel : ObservableObject, IUndoable
         Editor.PropertyChanged += OnEditorChanged;
         Editor.Edited += OnEdited;
 
-        if (opened)
-            Editor.ToggleMore();
+        foreach (var section in Editor.Sections)
+            section.IsAdvancedOpen = opened.Contains(section.Title);
 
         Map.Use(Editor);
 

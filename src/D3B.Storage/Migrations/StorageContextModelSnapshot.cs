@@ -282,6 +282,23 @@ namespace D3B.Storage.Migrations
                     b.ToTable("NpcQuestions", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Prices.KeptMarketPrice", b =>
+                {
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lots")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ItemId");
+
+                    b.ToTable("Market", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Prices.KeptPrices", b =>
                 {
                     b.Property<DateOnly>("Day")

@@ -17,11 +17,11 @@ public sealed class FightingModuleTests
     }
 
     [Fact]
-    public void TheHuntHasTheFourCategoriesOfAProfileInTheirOrder()
+    public void TheHuntHasACategoryForEachTopicInTheirOrder()
     {
         var sections = Fight().Settings.All.Select(setting => setting.Section?.In(CultureInfo.InvariantCulture)).Distinct().ToList();
 
-        Assert.Equal(["What", "Where", "Bank", "Care and fights"], sections);
+        Assert.Equal(["What", "Where", "Fights", "Care", "Captures", "Bank", "If something goes wrong"], sections);
     }
 
     [Fact]

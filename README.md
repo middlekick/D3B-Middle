@@ -31,7 +31,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
 - **Treasure hunts**: takes a hunt, finds its clues on the maps, flags, digs and beats the chest; it asks you for the clues it does not
   know, and remembers where you found them. New, not yet seen in game.
 - **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight. New, not yet seen in game.
-- **Auction house**: sells your resources and consumables at the lowest price of each lot size. New, not yet seen in game.
+- **Auction house**: sells your resources, consumables, runes, equipment, creatures and souls at the lowest price of each lot size, and
+  reads the real prices of everything on sale. New, not yet seen in game.
 - **Fight AI**: plays every class, and the fight's easy challenges.
 - **Groups**: one character leads, the others follow it, fight beside it and bank with it.
 - **Bank and guild chest**: moves items between your bank and your guild's chest, either way: everything, or by category,

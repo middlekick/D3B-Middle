@@ -5,6 +5,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.Items;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Auctions;
@@ -51,7 +52,7 @@ public sealed class SellActivityTests
     /// <summary>The house opened to buy, then turned to sell, as the owner's capture of 2026-12-28 orders the events, the client leaving by itself meanwhile (D81).</summary>
     private static async Task OpenAsync(TestPlay play, TestConnection connection, int sent, int maxLevel = 200)
     {
-        var house = new AuctionHouse { MaxLevel = maxLevel, NpcActorId = -1, ItemTypeIds = { TestPlay.WoodType, BreadType }, LotSizes = { 1, 10, 100, 1_000 } };
+        var house = new AuctionHouse { MaxLevel = maxLevel, NpcActorId = -1, ItemTypeIds = { TestPlay.WoodType, BreadType, ItemType.SmithmagicRune, TestPlay.AmuletType }, LotSizes = { 1, 10, 100, 1_000 } };
 
         Assert.Equal(_use, await TestWalks.SentAsync(play, connection, sent));
         connection.Server(new InteractiveUsedEvent { ActorId = TestPlay.CharacterId, ElementId = TestPlay.ChestElementId, SkillId = AuctionHouses.SkillId });
@@ -233,6 +234,64 @@ public sealed class SellActivityTests
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
         Assert.Equal(["{0}: the auction house does not take it, for its type or level"], Warnings(sale));
+    }
+
+    [Fact]
+    public async Task RunesAreSoldInTheirOwnHouseAndLeftByAProfileOfTheResources()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play, Stack(12, TestPlay.VitalityRune, 10));
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, bot.StartActivity(new SellActivity(new SellSettings(), play.Tables)).Completion));
+        Assert.Empty(connection.Sent);
+
+        connection.Server(House(AuctionHouseKind.Runes));
+
+        var run = bot.StartActivity(new SellActivity(new SellSettings { Houses = [AuctionHouseKind.Runes] }, play.Tables));
+
+        await OpenAsync(play, connection, 1);
+        await PricesAsync(play, connection, 3, TestPlay.VitalityRune, 20, 20, 190, 0, 0);
+        await SoldAsync(play, connection, 4, 12, 10, 190, 0);
+        await LeftAsync(play, connection, 5);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task AnEquipmentRolledBetterThanTheProfileSellsStaysInTheBags()
+    {
+        await using var play = new TestPlay();
+        var perfect = Stack(12, TestPlay.Amulet, 1);
+        var poor = Stack(13, TestPlay.Amulet, 1);
+
+        perfect.Item.Effects.Add([new ObjectEffect { EffectId = TestPlay.VitalityEffect, Value = 60 }, new ObjectEffect { EffectId = TestPlay.ActionPointEffect, Value = 1 }]);
+        poor.Item.Effects.Add(new ObjectEffect { EffectId = TestPlay.VitalityEffect, Value = 41 });
+
+        var (connection, bot) = await ByTheHouseAsync(play, perfect, poor);
+        var sale = new SellActivity(new SellSettings { Houses = [AuctionHouseKind.Equipment] }, play.Tables);
+        var run = bot.StartActivity(sale);
+
+        connection.Server(House(AuctionHouseKind.Equipment));
+        await OpenAsync(play, connection, 1);
+        await PricesAsync(play, connection, 3, TestPlay.Amulet, 5_000, 4_000, 0, 0, 0);
+        await SoldAsync(play, connection, 4, 13, 1, 4_000, 0);
+        await LeftAsync(play, connection, 5);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(["{0}: rolled too well to be sold at the lowest price"], Warnings(sale));
+    }
+
+    [Theory]
+    [InlineData(78, (int)ItemCategory.Resource, AuctionHouseKind.Runes)]
+    [InlineData(328, (int)ItemCategory.Consumable, AuctionHouseKind.Souls)]
+    [InlineData(18, (int)ItemCategory.Equipment, AuctionHouseKind.Creatures)]
+    [InlineData(246, 5, AuctionHouseKind.Cosmetics)]
+    [InlineData(1, (int)ItemCategory.Equipment, AuctionHouseKind.Equipment)]
+    [InlineData(AuctionHouses.FullSoulStoneType, (int)ItemCategory.Consumable, null)]
+    [InlineData(126, 3, null)]
+    public void EachTypeOfItemsHasItsHouse(int type, int category, AuctionHouseKind? expected)
+    {
+        Assert.Equal(expected, AuctionHouses.HouseOf(new ItemType(type, 0, 0, category)));
     }
 
     [Fact]

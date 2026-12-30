@@ -96,12 +96,12 @@ internal sealed partial class HomeLauncherViewModel : ObservableObject
         _time = time ?? TimeProvider.System;
         Activities =
         [
-            new HomeActivityViewModel("HomeFight", FightingModule.ActivityId, "General.Locate", Choose),
-            new HomeActivityViewModel("HomeHarvest", HarvestingModule.ActivityId, "Toolwindows.Hierarchy", Choose),
-            new HomeActivityViewModel("HomeDungeons", DungeonsModule.ActivityId, "General.Locked", Choose),
-            new HomeActivityViewModel("HomeQuests", null, "General.ListFiles", Choose),
-            new HomeActivityViewModel("HomeHunts", HuntsModule.ActivityId, "General.Pin", Choose),
-            new HomeActivityViewModel("HomeSell", AuctionsModule.ActivityId, "Nodes.Tag", Choose),
+            new HomeActivityViewModel("HomeFight", FightingModule.ActivityId, Choose),
+            new HomeActivityViewModel("HomeHarvest", HarvestingModule.ActivityId, Choose),
+            new HomeActivityViewModel("HomeDungeons", DungeonsModule.ActivityId, Choose),
+            new HomeActivityViewModel("HomeQuests", null, Choose),
+            new HomeActivityViewModel("HomeHunts", HuntsModule.ActivityId, Choose),
+            new HomeActivityViewModel("HomeSell", AuctionsModule.ActivityId, Choose),
         ];
     }
 

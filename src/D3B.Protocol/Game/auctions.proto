@@ -61,6 +61,47 @@ message AuctionPricesEvent {
   }
 }
 
+// Asks which items of a type are on sale, the auction house open to buy: the client asks for each type ticked. The same with
+// is_open false says the type is no longer looked at (D694).
+message AuctionTypeRequest {
+  int32 item_type_id = 1;
+
+  bool is_open = 2;
+}
+
+// The items of a type on sale.
+message AuctionTypeEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 item_type_id = 1;
+
+  repeated int32 item_ids = 2;
+}
+
+// Asks what is on sale of an item, the auction house open to buy: the client opens its row, and closes it with is_open false
+// before another (D694).
+message AuctionOffersRequest {
+  int32 item_id = 1;
+
+  bool is_open = 2;
+}
+
+// What is on sale of an item: an offer for each roll of an equipment, one for a resource; none as its row closes.
+message AuctionOffersEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated Offer offers = 2;
+
+  int32 item_id = 3;
+
+  message Offer {
+    option (d3b.readable.partial) = true;
+
+    // The lowest price of a whole lot, for each of the house's lot sizes in their order; 0 for a size nobody sells.
+    repeated int64 prices = 2;
+  }
+}
+
 // Puts a lot of a stack of the inventory on sale. The server answers 20 ms later with the kamas less the tax,
 // AuctionLotAddedEvent, the stack changed or deleted, then the weight. When the character has as many lots as the house
 // lets it, no lot is added and text 67 of the error kind says so.

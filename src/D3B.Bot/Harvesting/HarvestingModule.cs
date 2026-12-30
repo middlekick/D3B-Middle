@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
 using D3B.Bot.Inventory;
@@ -52,7 +53,7 @@ public sealed class HarvestingModule : IModule
 
     private static void Describe(ActivitySettingsBuilder<HarvestSettings> settings)
     {
-        settings.Section(HarvestTexts.Text("SectionWhat"));
+        settings.Section(HarvestTexts.Text("SectionWhat"), SettingTopic.Goal);
         settings.Choice(s => s.Mode, HarvestTexts.Text("Mode"), mode => HarvestTexts.Text($"Mode{mode}")).Help(HarvestTexts.Text("ModeHelp"));
         settings.Jobs(s => s.Jobs, HarvestTexts.Text("Jobs"))
             .Gathering()
@@ -80,7 +81,7 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("ResourcesHelp"))
             .VisibleWhen(s => s.Mode is HarvestMode.List);
 
-        settings.Section(HarvestTexts.Text("SectionWhere"));
+        settings.Section(HarvestTexts.Text("SectionWhere"), SettingTopic.Place);
         settings.Choice(s => s.Place, HarvestTexts.Text("Place"), place => HarvestTexts.Text($"Place{place}")).Help(HarvestTexts.Text("PlaceHelp"));
         settings.Flag(s => s.SafeLevel, HarvestTexts.Text("SafeLevel"))
             .Help(HarvestTexts.Text("SafeLevelHelp"))
@@ -112,7 +113,7 @@ public sealed class HarvestingModule : IModule
             .VisibleWhen(s => s.UseZaaps);
 
         // Going on full (D578) is a place beside the two chests, in view, which leaves the rest of the banking out.
-        settings.Section(HarvestTexts.Text("SectionBank"));
+        settings.Section(HarvestTexts.Text("SectionBank"), SettingTopic.Bank);
         settings.Choice(s => s.DepositTo, HarvestTexts.Text("DepositTo"), place => HarvestTexts.Text($"DepositTo{place}")).Help(HarvestTexts.Text("DepositToHelp"));
         settings.Flag(s => s.OwnBanking, HarvestTexts.Text("OwnBanking"))
             .Help(HarvestTexts.Text("OwnBankingHelp"))
@@ -127,9 +128,9 @@ public sealed class HarvestingModule : IModule
         settings.Flag(s => s.KeepEquipment, HarvestTexts.Text("KeepEquipment"))
             .Help(HarvestTexts.Text("KeepEquipmentHelp"))
             .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull).Advanced();
-
-        settings.Section(HarvestTexts.Text("SectionCare"));
         settings.Flag(s => s.OpenBags, HarvestTexts.Text("OpenBags")).Help(HarvestTexts.Text("OpenBagsHelp")).Advanced();
+
+        settings.Section(HarvestTexts.Text("SectionCare"), SettingTopic.Care);
         settings.Flag(s => s.Heal, HarvestTexts.Text("Heal")).Advanced();
         settings.Number(s => s.HealBelow, HarvestTexts.Text("HealBelow"), 10, 95)
             .Percent()
@@ -141,6 +142,7 @@ public sealed class HarvestingModule : IModule
             .Advanced()
             .VisibleWhen(s => s.Heal);
 
+        settings.Section(FightTexts.Text("SectionFights"), SettingTopic.Fight);
         settings.Flag(s => s.AiFights, HarvestTexts.Text("AiFights")).Help(HarvestTexts.Text("AiFightsHelp")).Advanced();
         settings.Choice(s => s.ChallengeReward, HarvestTexts.Text("ChallengeReward"), reward => HarvestTexts.Text($"ChallengeReward{reward}"))
             .Help(HarvestTexts.Text("ChallengeRewardHelp"))
@@ -171,10 +173,14 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("AttackOnlyWinnableHelp"))
             .Advanced()
             .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+
+        settings.Section(FightTexts.Text("SectionCaptures"), SettingTopic.Capture);
         settings.Flag(s => s.CaptureSouls, HarvestTexts.Text("CaptureSouls"))
             .Help(HarvestTexts.Text("CaptureSoulsHelp"))
             .Advanced()
             .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+
+        settings.Section(FightTexts.Text("SectionFailures"), SettingTopic.Failure);
         settings.Choice(s => s.AfterFight, HarvestTexts.Text("AfterFight"), after => HarvestTexts.Text($"AfterFight{after}"))
             .Help(HarvestTexts.Text("AfterFightHelp"))
             .Advanced();

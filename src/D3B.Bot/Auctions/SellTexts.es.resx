@@ -57,7 +57,7 @@
     <value>Consumibles</value>
   </data>
   <data name="HousesHelp" xml:space="preserve">
-    <value>Se vende todo lo que las bolsas contienen de las categorías elegidas, recursos diversos incluidos. Para vender solo algunos tipos, no elijas nada aquí y nómbralos debajo.</value>
+    <value>Se vende todo lo que hay en las bolsas de las categorías elegidas, salvo lo que llevas equipado. Para guardar un alma de cada archimonstruo, pon «Conservar de cada objeto» a 1. Una piedra de alma llena nunca se vende: su precio depende de lo que contiene. Para vender solo algunos tipos, desmarca todo aquí y elígelos abajo.</value>
   </data>
   <data name="Types" xml:space="preserve">
     <value>Tipos a vender</value>
@@ -220,5 +220,158 @@
   </data>
   <data name="FailBankNotOpened" xml:space="preserve">
     <value>No se pudo abrir el banco, ni siquiera tras nuevos intentos.</value>
+  </data>
+  <data name="HouseEquipment" xml:space="preserve">
+    <value>Equipamientos</value>
+  </data>
+  <data name="HouseRunes" xml:space="preserve">
+    <value>Runas de forjamagia</value>
+  </data>
+  <data name="HouseCreatures" xml:space="preserve">
+    <value>Criaturas</value>
+  </data>
+  <data name="HouseSouls" xml:space="preserve">
+    <value>Almas y archimonstruos</value>
+  </data>
+  <data name="HouseCosmetics" xml:space="preserve">
+    <value>Cosméticos</value>
+  </data>
+  <data name="DoingEquipment" xml:space="preserve">
+    <value>Vende los equipamientos: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="DoingRunes" xml:space="preserve">
+    <value>Vende las runas: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="DoingCreatures" xml:space="preserve">
+    <value>Vende las criaturas: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="DoingSouls" xml:space="preserve">
+    <value>Vende las almas: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="DoingCosmetics" xml:space="preserve">
+    <value>Vende los cosméticos: {0} lotes por {1} kamas</value>
+  </data>
+  <data name="WarningFullEquipment" xml:space="preserve">
+    <value>El mercadillo de equipamientos está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningFullRunes" xml:space="preserve">
+    <value>El mercadillo de runas está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningFullCreatures" xml:space="preserve">
+    <value>El mercadillo de criaturas está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningFullSouls" xml:space="preserve">
+    <value>El mercadillo de almas está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningFullCosmetics" xml:space="preserve">
+    <value>El mercadillo de cosméticos está lleno: {0} objetos sin vender</value>
+  </data>
+  <data name="WarningWellRolled" xml:space="preserve">
+    <value>{0}: con características demasiado buenas para venderlo al precio más bajo</value>
+  </data>
+  <data name="MostQuality" xml:space="preserve">
+    <value>Mejores características vendidas</value>
+  </data>
+  <data name="MostQualityHelp" xml:space="preserve">
+    <value>Un equipamiento se pone al precio más bajo mostrado, el de unas malas características. Si supera esta parte de sus características perfectas, se queda en las bolsas. Haz antes una simulación: todo equipamiento no equipado puede venderse.</value>
+  </data>
+  <data name="ScanName" xml:space="preserve">
+    <value>Análisis de precios de los mercadillos</value>
+  </data>
+  <data name="ScanSectionWhat" xml:space="preserve">
+    <value>Qué</value>
+  </data>
+  <data name="ScanHouses" xml:space="preserve">
+    <value>Mercadillos que analizar</value>
+  </data>
+  <data name="ScanHousesHelp" xml:space="preserve">
+    <value>Abre la línea de cada objeto en venta y anota el precio más bajo de 1, 10, 100 y 1000. No compra nada. Cuenta unos cien objetos por minuto: solo los equipamientos son varios miles.</value>
+  </data>
+  <data name="ScanTypes" xml:space="preserve">
+    <value>Solo estos tipos</value>
+  </data>
+  <data name="ScanTypesHelp" xml:space="preserve">
+    <value>Déjalo vacío para analizar todo lo que aceptan los mercadillos elegidos.</value>
+  </data>
+  <data name="ScanLeastLevel" xml:space="preserve">
+    <value>Nivel mínimo</value>
+  </data>
+  <data name="ScanMostLevel" xml:space="preserve">
+    <value>Nivel máximo</value>
+  </data>
+  <data name="ScanLeastAverage" xml:space="preserve">
+    <value>Precio medio mínimo, en kamas</value>
+  </data>
+  <data name="ScanLeastAverageHelp" xml:space="preserve">
+    <value>Deja de lado los objetos que valen menos en precio medio, para ir más rápido. 0 para leerlos todos.</value>
+  </data>
+  <data name="ScanRuleHouse" xml:space="preserve">
+    <value>Elige al menos un mercadillo.</value>
+  </data>
+  <data name="ScanRuleLevels" xml:space="preserve">
+    <value>El nivel mínimo supera el nivel máximo.</value>
+  </data>
+  <data name="ScanFreshHours" xml:space="preserve">
+    <value>No volver a leer antes de, en horas</value>
+  </data>
+  <data name="ScanFreshHoursHelp" xml:space="preserve">
+    <value>Un precio leído hace menos tiempo se salta: un análisis detenido continúa donde estaba.</value>
+  </data>
+  <data name="ScanGoing" xml:space="preserve">
+    <value>Va al mercadillo</value>
+  </data>
+  <data name="ScanRead" xml:space="preserve">
+    <value>Precios leídos</value>
+  </data>
+  <data name="ScanOver" xml:space="preserve">
+    <value>Análisis terminado: {0} precios leídos</value>
+  </data>
+  <data name="FailScanNotOpened" xml:space="preserve">
+    <value>El mercadillo no se pudo abrir, ni siquiera tras varios intentos.</value>
+  </data>
+  <data name="FailScanClosed" xml:space="preserve">
+    <value>El mercadillo se cerró durante el análisis, tres veces.</value>
+  </data>
+  <data name="ScanReadingResources" xml:space="preserve">
+    <value>Lee los precios de recursos: quedan unos {0} min</value>
+  </data>
+  <data name="ScanReadingConsumables" xml:space="preserve">
+    <value>Lee los precios de consumibles: quedan unos {0} min</value>
+  </data>
+  <data name="ScanReadingEquipment" xml:space="preserve">
+    <value>Lee los precios de equipamientos: quedan unos {0} min</value>
+  </data>
+  <data name="ScanReadingRunes" xml:space="preserve">
+    <value>Lee los precios de runas: quedan unos {0} min</value>
+  </data>
+  <data name="ScanReadingCreatures" xml:space="preserve">
+    <value>Lee los precios de criaturas: quedan unos {0} min</value>
+  </data>
+  <data name="ScanReadingSouls" xml:space="preserve">
+    <value>Lee los precios de almas: quedan unos {0} min</value>
+  </data>
+  <data name="ScanReadingCosmetics" xml:space="preserve">
+    <value>Lee los precios de cosméticos: quedan unos {0} min</value>
+  </data>
+  <data name="WarningUnreachedResources" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de recursos: se omite</value>
+  </data>
+  <data name="WarningUnreachedConsumables" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de consumibles: se omite</value>
+  </data>
+  <data name="WarningUnreachedEquipment" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de equipamientos: se omite</value>
+  </data>
+  <data name="WarningUnreachedRunes" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de runas: se omite</value>
+  </data>
+  <data name="WarningUnreachedCreatures" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de criaturas: se omite</value>
+  </data>
+  <data name="WarningUnreachedSouls" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de almas: se omite</value>
+  </data>
+  <data name="WarningUnreachedCosmetics" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo de cosméticos: se omite</value>
   </data>
 </root>

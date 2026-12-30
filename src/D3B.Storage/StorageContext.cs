@@ -56,6 +56,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the items' average prices, a day's list each (D654).</summary>
     public DbSet<KeptPrices> Prices => Set<KeptPrices>();
 
+    /// <summary>Gets what each item was last read at in the auction house (D694).</summary>
+    public DbSet<KeptMarketPrice> Market => Set<KeptMarketPrice>();
+
     /// <summary>Gets the maps the treasure hunts' clues were found on (D660).</summary>
     public DbSet<KeptClue> Clues => Set<KeptClue>();
 
@@ -159,6 +162,13 @@ public sealed class StorageContext : DbContext
         {
             prices.ToTable("Prices");
             prices.HasKey(kept => kept.Day);
+        });
+
+        modelBuilder.Entity<KeptMarketPrice>(market =>
+        {
+            market.ToTable("Market");
+            market.HasKey(kept => kept.ItemId);
+            market.Property(kept => kept.ItemId).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KeptClue>(clue =>

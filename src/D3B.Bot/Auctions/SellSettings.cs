@@ -40,6 +40,9 @@ public sealed class SellSettings
     /// <summary>Gets or sets the least a lot is sold at, in percent of what its objects are worth at the game's average price.</summary>
     public int LeastPrice { get; set; } = 50;
 
+    /// <summary>Gets or sets how well an equipment may be rolled to be sold, in percent of its best roll: the lowest price is that of the worst roll (D693).</summary>
+    public int MostQuality { get; set; } = 95;
+
     /// <summary>Gets or sets whether the sale only reads the prices and says what it would sell.</summary>
     public bool DryRun { get; set; }
 

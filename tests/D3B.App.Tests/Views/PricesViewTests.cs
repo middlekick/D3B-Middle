@@ -118,6 +118,21 @@ public sealed class PricesViewTests : IAsyncDisposable
 
             Drawings.Draw(window, "prices-items-fr");
             FilterTheItems(main.Prices);
+
+            // The ash read in the auction house: the lot of ten, dearer than the average, is what it is worth (D694).
+            Assert.All(main.Prices.Items, item => Assert.False(item.IsRead));
+            prices.NoteMarket(TestPlay.Ash, new MarketPrice(now, [0, 2_000, 0, 0]));
+            prices.SettleMarket();
+            main.Refresh();
+
+            var read = Assert.Single(main.Prices.Items, item => item.IsRead);
+
+            Assert.Equal(("200 kamas", "+20%", "lu en HDV"), (Plain(read.Price), read.Change, read.Origin));
+            Assert.Contains("Par 10 : 2 000 kamas", Plain(read.OriginTip), StringComparison.Ordinal);
+            Assert.EndsWith("1 lu en HDV", main.Prices.Summary, StringComparison.Ordinal);
+            prices.RememberMarket(new Dictionary<int, MarketPrice> { [TestPlay.Ash] = new(now.AddDays(-PriceBook.MarketDays - 1), [0, 2_000, 0, 0]) });
+            main.Refresh();
+            Assert.All(main.Prices.Items, item => Assert.False(item.IsRead));
             main.Prices.MostLevel = 200;
             main.Prices.ShowTabCommand.Execute(true);
             await main.Prices.Reckoning.WaitAsync(TimeSpan.FromSeconds(20), cancellation);

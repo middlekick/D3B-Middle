@@ -129,7 +129,7 @@
     <value>cartes</value>
   </data>
   <data name="SectionCare" xml:space="preserve">
-    <value>Soins et combats</value>
+    <value>Soins</value>
   </data>
   <data name="Heal" xml:space="preserve">
     <value>Se soigner</value>
@@ -550,5 +550,17 @@
   </data>
   <data name="CountAchievedMany" xml:space="preserve">
     <value>{0} succès terminés</value>
+  </data>
+  <data name="SectionFights" xml:space="preserve">
+    <value>Combats</value>
+  </data>
+  <data name="SectionCaptures" xml:space="preserve">
+    <value>Captures</value>
+  </data>
+  <data name="SectionFailures" xml:space="preserve">
+    <value>En cas de problème</value>
+  </data>
+  <data name="SectionJourneys" xml:space="preserve">
+    <value>Trajets</value>
   </data>
 </root>

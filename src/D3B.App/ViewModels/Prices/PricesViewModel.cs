@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Quests;
+using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
@@ -151,6 +152,11 @@ internal sealed partial class PricesViewModel : ObservableObject
     [ObservableProperty]
     public partial string Summary { get; private set; } = "";
 
+    /// <summary>Gets whether the character shown can go and read the auction houses' prices: it is connected and plays nothing (D694).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
+    public partial bool CanScan { get; private set; }
+
     /// <summary>Gets whether every category shows.</summary>
     public bool IsEverything => Category is PriceChoiceViewModel.Everything;
 
@@ -223,12 +229,17 @@ internal sealed partial class PricesViewModel : ObservableObject
             Summary = _prices.Day is not { } day ? ""
                 : _prices.DayBefore is { } before ? Localizer.Format("PricesSince", day.ToString("d", _culture), before.ToString("d", _culture))
                 : Localizer.Format("PricesOf", day.ToString("d", _culture));
+
+            if (_prices.Market.Count(read => _prices.MarketOf(read.Key) is not null) is > 0 and var read)
+                Summary += " · " + Localizer.Plural("PricesReadCount", read);
+
             ReadItems(_prices, _tables, _origins!);
             ReadChoices(_tables, _origins!);
             ShowItems();
         }
 
         ReadCharacters();
+        CanScan = Character is { IsActivityRunning: false };
 
         if (ShowsZones)
         {
@@ -249,7 +260,7 @@ internal sealed partial class PricesViewModel : ObservableObject
             var (source, where) = origins.Of(id);
             var cost = CraftCost.Of(tables.Recipes, id, prices.Prices);
 
-            _known.Add(new Known(id, origins.Name(item.NameId, id), item.Level, type.CategoryId, type.Id, origins.Name(type.NameId, type.Id), price, prices.Before.TryGetValue(id, out var before) && before > 0 ? ((double)price / before) - 1 : null, source, where, cost));
+            _known.Add(new Known(id, origins.Name(item.NameId, id), item.Level, type.CategoryId, type.Id, origins.Name(type.NameId, type.Id), price, prices.Averages.TryGetValue(id, out var average) && prices.Before.TryGetValue(id, out var before) && before > 0 ? ((double)average / before) - 1 : null, source, where, cost, prices.MarketOf(id)));
         }
     }
 
@@ -327,6 +338,11 @@ internal sealed partial class PricesViewModel : ObservableObject
                     Change = item.Change is { } change ? Percent(change) : "",
                     IsUp = item.Change > 0.005,
                     IsDown = item.Change < -0.005,
+                    IsRead = item.Market is not null,
+                    Origin = Localizer[item.Market is null ? "PricesAverage" : "PricesRead"],
+                    OriginTip = item.Market is { } market
+                        ? Localizer.Format("PricesReadTip", market.ReadAt.ToLocalTime().ToString("g", culture), string.Join(Environment.NewLine, market.Lots.Zip(MarketPrice.Sizes).Where(lot => lot.First > 0).Select(lot => Localizer.Format("PricesLot", lot.Second.ToString("N0", culture), lot.First.ToString("N0", culture)))))
+                        : Localizer["PricesAverageTip"],
                 }),
         ];
         Count = found.Count > MostRows ? Localizer.Format("PricesFirst", MostRows, found.Count.ToString("N0", culture)) : Localizer.Plural("PricesCount", found.Count);
@@ -593,6 +609,14 @@ internal sealed partial class PricesViewModel : ObservableObject
         FilterZones();
     }
 
+    // The character's own profile of it first, else the reading as it comes: the resources, the consumables and the runes.
+    [RelayCommand(CanExecute = nameof(CanScan))]
+    private void Scan()
+    {
+        if (Character is { IsActivityRunning: false } character && character.Activities.Where(choice => choice.Definition?.Id == AuctionsModule.ScanActivityId).OrderBy(choice => choice.Profile is null).FirstOrDefault() is { } reading)
+            character.Start(reading);
+    }
+
     [RelayCommand]
     private void ShowTab(bool zones)
     {
@@ -600,5 +624,5 @@ internal sealed partial class PricesViewModel : ObservableObject
         Refresh(null);
     }
 
-    private sealed record Known(int Id, string Name, int Level, int CategoryId, int TypeId, string TypeName, long Price, double? Change, ItemSource Source, string Where, long? Cost);
+    private sealed record Known(int Id, string Name, int Level, int CategoryId, int TypeId, string TypeName, long Price, double? Change, ItemSource Source, string Where, long? Cost, MarketPrice? Market);
 }

@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.App.Controls;
+using D3B.Bot.Quests;
 
 namespace D3B.App.ViewModels.Home;
 
@@ -14,8 +16,8 @@ internal sealed partial class HomeActivityViewModel : ObservableObject
     /// <summary>Gets the key of the card's name in the app's texts, its line's key ending in Detail.</summary>
     public string Key { get; }
 
-    /// <summary>Gets the key of its icon.</summary>
-    public string Icon { get; }
+    /// <summary>Gets its icon and its colour (D696).</summary>
+    public Look Look { get; }
 
     /// <summary>Gets its name.</summary>
     [ObservableProperty]
@@ -32,13 +34,12 @@ internal sealed partial class HomeActivityViewModel : ObservableObject
     /// <summary>Initializes a new instance of the <see cref="HomeActivityViewModel"/> class.</summary>
     /// <param name="key">The key of its name in the app's texts.</param>
     /// <param name="activityId">The activity's id, or <see langword="null"/> for a page of its own.</param>
-    /// <param name="icon">The key of its icon.</param>
     /// <param name="choose">Chooses it.</param>
-    public HomeActivityViewModel(string key, string? activityId, string icon, Action<HomeActivityViewModel> choose)
+    public HomeActivityViewModel(string key, string? activityId, Action<HomeActivityViewModel> choose)
     {
         Key = key;
         ActivityId = activityId;
-        Icon = icon;
+        Look = Looks.OfActivity(activityId ?? QuestsModule.ActivityId);
         _choose = choose;
     }
 

@@ -6,11 +6,6 @@ using D3B.App.Localization;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Quests;
 using D3B.Bot.Prices;
-using D3B.Bot.Auctions;
-using D3B.Bot.Dungeons;
-using D3B.Bot.Fighting;
-using D3B.Bot.Harvesting;
-using D3B.Bot.TreasureHunts;
 using D3B.Storage.Runs;
 using D3B.Studio.Assets;
 using Microsoft.Extensions.DependencyInjection;
@@ -124,19 +119,6 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
         Build(assets, running);
     }
 
-    private static string IconOf(string? activity)
-    {
-        return activity switch
-        {
-            FightingModule.ActivityId => "General.Locate",
-            HarvestingModule.ActivityId => "Toolwindows.Hierarchy",
-            DungeonsModule.ActivityId => "General.Locked",
-            HuntsModule.ActivityId => "General.Pin",
-            AuctionsModule.ActivityId => "Nodes.Tag",
-            _ => "General.ListFiles",
-        };
-    }
-
     private void ReadCharacters()
     {
         var online = _bots.Items.Where(bot => bot.IsConnected).ToList();
@@ -177,7 +159,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
 
         if (IsByActivity)
         {
-            Groups = [.. mine.GroupBy(card => card.Activity).OrderByDescending(group => group.Max(card => card.Last)).ThenBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase).Select(group => new MyProfileGroupViewModel(group.Key, [.. group.Select(card => card.Card)]))];
+            Groups = [.. mine.GroupBy(card => card.Activity).OrderByDescending(group => group.Max(card => card.Last)).ThenBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase).Select(group => new MyProfileGroupViewModel(group.Key, group.First().Card.Look, [.. group.Select(card => card.Card)]))];
 
             return;
         }
@@ -191,13 +173,13 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
 
             // A folder of routes alone is the library's; one still empty waits for profiles.
             if (held.Count > 0 || (isBare && Filter.Length is 0))
-                groups.Add(new MyProfileGroupViewModel(folder, held, isBare ? new AsyncRelayCommand(() => RemoveFolderAsync(folder)) : null));
+                groups.Add(new MyProfileGroupViewModel(folder, Looks.Folder, held, isBare ? new AsyncRelayCommand(() => RemoveFolderAsync(folder)) : null));
         }
 
         List<MyProfileViewModel> loose = [.. mine.Where(card => card.Folder.Length is 0).Select(card => card.Card)];
 
         if (loose.Count > 0)
-            groups.Add(new MyProfileGroupViewModel(Localizer["MyProfilesLoose"], loose));
+            groups.Add(new MyProfileGroupViewModel(Localizer["MyProfilesLoose"], Looks.Folder, loose));
 
         Groups = groups;
     }
@@ -219,8 +201,9 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
         {
             Profile = profile,
             Name = profile.Name,
-            Detail = IsByActivity ? folder : profile.ActivityName,
-            Icon = IconOf(profile.SavedActivity?.Definition?.Id),
+            Activity = profile.ActivityName,
+            Folder = IsByActivity ? folder : "",
+            Look = Looks.OfActivity(profile.SavedActivity?.Definition?.Id),
             Rate = kamas > 0 && time >= TimeSpan.FromMinutes(1) ? Localizer.Format("PricesPerHour", Math.Round(kamas / time.TotalHours).ToString("N0", culture)) : "",
             Played = runs.Count is 0 ? Localizer["MyProfilesNever"] : Localizer.Plural("StatisticsSessionCount", runs.Count) + " · " + last.ToString("d MMM", culture),
             Running = players.Count > 0 ? Localizer.Format("MyProfilesRunning", string.Join(", ", players.Select(bot => bot.Name))) : "",

@@ -13,11 +13,20 @@ public sealed class AuctionsModule : IModule
     /// <summary>The activity's id in the host's catalogue, which profiles name.</summary>
     public const string ActivityId = "sell";
 
+    /// <summary>The id of the reading of the prices (D694).</summary>
+    public const string ScanActivityId = "auction-prices";
+
     /// <summary>The most of each item a profile may keep.</summary>
     public const int MostKept = 100_000;
 
     /// <summary>The highest value a profile may ask of a lot, in kamas.</summary>
     public const int HighestLeastLotValue = 100_000_000;
+
+    /// <summary>The highest level of the items.</summary>
+    public const int HighestLevel = 200;
+
+    /// <summary>The longest a price read is not read again, in hours: a week, as long as it stands for the item's price.</summary>
+    public const int MostFreshHours = 168;
 
     /// <summary>Registers what the module brings, for a host that builds its services apart, such as a test's.</summary>
     /// <param name="services">The host's services.</param>
@@ -26,6 +35,7 @@ public sealed class AuctionsModule : IModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddActivity<SellActivity, SellSettings>(ActivityId, SellTexts.Text("Name"), Describe);
+        services.AddActivity<PriceScanActivity, PriceScanSettings>(ScanActivityId, SellTexts.Text("ScanName"), Describe);
     }
 
     /// <inheritdoc/>
@@ -39,7 +49,7 @@ public sealed class AuctionsModule : IModule
 
     private static void Describe(ActivitySettingsBuilder<SellSettings> settings)
     {
-        settings.Section(SellTexts.Text("SectionWhat"));
+        settings.Section(SellTexts.Text("SectionWhat"), SettingTopic.Goal);
         settings.Choices(s => s.Houses, SellTexts.Text("Houses"), house => SellTexts.Text($"House{house}")).Help(SellTexts.Text("HousesHelp"));
         settings.ItemTypes(s => s.Types, SellTexts.Text("Types")).Help(SellTexts.Text("TypesHelp"));
         settings.Items(s => s.Items, SellTexts.Text("Items")).Help(SellTexts.Text("ItemsHelp"));
@@ -49,14 +59,32 @@ public sealed class AuctionsModule : IModule
         settings.Flag(s => s.FromBank, SellTexts.Text("FromBank")).Help(SellTexts.Text("FromBankHelp"));
         settings.Rule(s => s.Houses.Count + s.Types.Count + s.Items.Count > 0, SellTexts.Text("RuleSomething"));
 
-        settings.Section(SellTexts.Text("SectionPrices"));
+        settings.Section(SellTexts.Text("SectionPrices"), SettingTopic.Price);
         settings.Number(s => s.LeastPrice, SellTexts.Text("LeastPrice"), 0, 100).Percent().Help(SellTexts.Text("LeastPriceHelp"));
         settings.Number(s => s.LeastLotValue, SellTexts.Text("LeastLotValue"), 0, HighestLeastLotValue).Help(SellTexts.Text("LeastLotValueHelp")).Advanced();
         settings.Number(s => s.MostLots, SellTexts.Text("MostLots"), 0, AuctionHouses.MostLots).Help(SellTexts.Text("MostLotsHelp")).Advanced();
         settings.Choice(s => s.SmallestLot, SellTexts.Text("SmallestLot"), lot => SellTexts.Text($"Lot{lot}")).Help(SellTexts.Text("SmallestLotHelp")).Advanced();
 
-        settings.Section(SellTexts.Text("SectionOptions"));
+        settings.Number(s => s.MostQuality, SellTexts.Text("MostQuality"), 1, 100).Percent().Help(SellTexts.Text("MostQualityHelp")).VisibleWhen(s => s.Houses.Contains(AuctionHouseKind.Equipment) || s.Types.Count + s.Items.Count > 0);
+
+        settings.Section(SellTexts.Text("SectionOptions"), SettingTopic.Options);
         settings.Flag(s => s.DryRun, SellTexts.Text("DryRun")).Help(SellTexts.Text("DryRunHelp"));
+        settings.Flag(s => s.UseZaaps, SellTexts.Text("UseZaaps")).Help(SellTexts.Text("UseZaapsHelp")).Advanced();
+    }
+
+    private static void Describe(ActivitySettingsBuilder<PriceScanSettings> settings)
+    {
+        settings.Section(SellTexts.Text("ScanSectionWhat"), SettingTopic.Goal);
+        settings.Choices(s => s.Houses, SellTexts.Text("ScanHouses"), house => SellTexts.Text($"House{house}")).Help(SellTexts.Text("ScanHousesHelp"));
+        settings.ItemTypes(s => s.Types, SellTexts.Text("ScanTypes")).Help(SellTexts.Text("ScanTypesHelp"));
+        settings.Number(s => s.LeastLevel, SellTexts.Text("ScanLeastLevel"), 1, HighestLevel);
+        settings.Number(s => s.MostLevel, SellTexts.Text("ScanMostLevel"), 1, HighestLevel);
+        settings.Number(s => s.LeastAverage, SellTexts.Text("ScanLeastAverage"), 0, HighestLeastLotValue).Help(SellTexts.Text("ScanLeastAverageHelp"));
+        settings.Rule(s => s.Houses.Count > 0, SellTexts.Text("ScanRuleHouse"));
+        settings.Rule(s => s.LeastLevel <= s.MostLevel, SellTexts.Text("ScanRuleLevels"));
+
+        settings.Section(SellTexts.Text("SectionOptions"), SettingTopic.Options);
+        settings.Number(s => s.FreshHours, SellTexts.Text("ScanFreshHours"), 0, MostFreshHours).Help(SellTexts.Text("ScanFreshHoursHelp"));
         settings.Flag(s => s.UseZaaps, SellTexts.Text("UseZaaps")).Help(SellTexts.Text("UseZaapsHelp")).Advanced();
     }
 }

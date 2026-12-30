@@ -74,16 +74,16 @@
             <StackPanel DockPanel.Dock="Top" Margin="24,16,24,0" Name="Header">
                 <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
                     <Border
-                        Background="{DynamicResource ProfileSquareColor}"
+                        Background="{Binding Look.Soft}"
                         CornerRadius="8"
                         Height="38"
                         VerticalAlignment="Top"
                         Width="38">
                         <c:Icon
-                            Drawing="{StaticResource Nodes.Template}"
-                            Height="18"
-                            Tint="{DynamicResource ProfileTintColor}"
-                            Width="18" />
+                            Drawing="{Binding Look.Icon, Converter={x:Static c:DrawingOf.Instance}}"
+                            Height="20"
+                            Tint="{Binding Look.Tint}"
+                            Width="20" />
                     </Border>
                     <TextBox
                         AutomationProperties.Name="{l:Tr ProfileName}"

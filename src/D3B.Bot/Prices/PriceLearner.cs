@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using D3B.Bot.Network;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
@@ -25,7 +26,29 @@ internal sealed class PriceLearner : IGameObserver
     {
         ArgumentNullException.ThrowIfNull(frame);
 
-        if (direction is RelayDirection.FromServer && frame.IsRead && frame.Content is AveragePricesEvent { Prices.Count: > 0 } average)
-            _prices.Learn(DateOnly.FromDateTime(_time.GetLocalNow().Date), PriceBook.Read(average));
+        if (direction is not RelayDirection.FromServer || !frame.IsRead)
+            return;
+
+        switch (frame.Content)
+        {
+            case AveragePricesEvent { Prices.Count: > 0 } average:
+                _prices.Learn(DateOnly.FromDateTime(_time.GetLocalNow().Date), PriceBook.Read(average));
+                break;
+            case AuctionOffersEvent { Offers.Count: > 0 } offers:
+                Note(offers.ItemId, [.. MarketPrice.Sizes.Select((_, size) => offers.Offers.Select(offer => offer.Prices.ElementAtOrDefault(size)).Where(price => price > 0).DefaultIfEmpty().Min())]);
+                break;
+            case AuctionPricesEvent { Lowest: { } lowest } asked:
+                Note(asked.ItemId, [.. MarketPrice.Sizes.Select((_, size) => lowest.Prices.ElementAtOrDefault(size))]);
+                break;
+            // Once a type is gone through, or the house left.
+            case AuctionTypeEvent or ExchangeLeaveEvent:
+                _prices.SettleMarket();
+                break;
+        }
+    }
+
+    private void Note(int itemId, ImmutableArray<long> lots)
+    {
+        _prices.NoteMarket(itemId, new MarketPrice(_time.GetLocalNow(), lots));
     }
 }

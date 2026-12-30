@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Globalization;
 using System.Text.Json;
 using System.Threading.Channels;
 using D3B.Bot.Prices;
@@ -21,7 +22,7 @@ internal sealed class PriceRecorder : BackgroundService
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly PriceBook _prices;
     private readonly ILogger<PriceRecorder> _log;
-    private readonly Channel<(DateOnly Day, TaskCompletionSource? Written)> _queue = Channel.CreateUnbounded<(DateOnly, TaskCompletionSource?)>(new UnboundedChannelOptions { SingleReader = true });
+    private readonly Channel<Learned> _queue = Channel.CreateUnbounded<Learned>(new UnboundedChannelOptions { SingleReader = true });
 
     public PriceRecorder(IDbContextFactory<StorageContext> contexts, PriceBook prices, ILogger<PriceRecorder> log)
     {
@@ -29,6 +30,7 @@ internal sealed class PriceRecorder : BackgroundService
         _prices = prices;
         _log = log;
         _prices.Learned += OnLearned;
+        _prices.MarketLearned += OnMarketLearned;
     }
 
     /// <summary>Takes back what the database kept.</summary>
@@ -48,6 +50,10 @@ internal sealed class PriceRecorder : BackgroundService
                     _prices.Remember(day.Day, items.ToFrozenDictionary());
             }
 
+            var market = await context.Market.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            _prices.RememberMarket(market.ToDictionary(kept => kept.ItemId, kept => new MarketPrice(kept.ReadAt, [.. kept.Lots.Split(',').Select(lot => long.Parse(lot, CultureInfo.InvariantCulture))])));
+
             return days.Count;
         }
     }
@@ -58,7 +64,7 @@ internal sealed class PriceRecorder : BackgroundService
     {
         var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        _queue.Writer.TryWrite((default, written));
+        _queue.Writer.TryWrite(new Learned(Written: written));
 
         await written.Task.ConfigureAwait(false);
     }
@@ -66,12 +72,14 @@ internal sealed class PriceRecorder : BackgroundService
     public override void Dispose()
     {
         _prices.Learned -= OnLearned;
+        _prices.MarketLearned -= OnMarketLearned;
         base.Dispose();
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var batch = new HashSet<DateOnly>();
+        var market = new Dictionary<int, MarketPrice>();
         var waiting = new List<TaskCompletionSource>();
 
         while (await _queue.Reader.WaitToReadAsync(stoppingToken).ConfigureAwait(false))
@@ -80,14 +88,21 @@ internal sealed class PriceRecorder : BackgroundService
             {
                 if (item.Written is { } written)
                     waiting.Add(written);
-                else
-                    batch.Add(item.Day);
+
+                if (item.Day is { } day)
+                    batch.Add(day);
+
+                foreach (var (itemId, price) in item.Market ?? FrozenDictionary<int, MarketPrice>.Empty)
+                    market[itemId] = price;
             }
 
             try
             {
                 if (batch.Count > 0)
                     await WriteAsync(batch, stoppingToken).ConfigureAwait(false);
+
+                if (market.Count > 0)
+                    await WriteAsync(market, stoppingToken).ConfigureAwait(false);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -95,6 +110,7 @@ internal sealed class PriceRecorder : BackgroundService
             }
 
             batch.Clear();
+            market.Clear();
 
             foreach (var written in waiting)
                 written.SetResult();
@@ -105,7 +121,12 @@ internal sealed class PriceRecorder : BackgroundService
 
     private void OnLearned(DateOnly day)
     {
-        _queue.Writer.TryWrite((day, null));
+        _queue.Writer.TryWrite(new Learned(day));
+    }
+
+    private void OnMarketLearned(IReadOnlyDictionary<int, MarketPrice> read)
+    {
+        _queue.Writer.TryWrite(new Learned(Market: read));
     }
 
     private async Task WriteAsync(HashSet<DateOnly> batch, CancellationToken cancellationToken)
@@ -131,4 +152,27 @@ internal sealed class PriceRecorder : BackgroundService
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
     }
+
+    private async Task WriteAsync(Dictionary<int, MarketPrice> market, CancellationToken cancellationToken)
+    {
+        var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+        await using (context.ConfigureAwait(false))
+        {
+            var known = await context.Market.ToDictionaryAsync(kept => kept.ItemId, cancellationToken).ConfigureAwait(false);
+
+            foreach (var (itemId, price) in market)
+            {
+                if (!known.TryGetValue(itemId, out var kept))
+                    context.Market.Add(kept = new KeptMarketPrice { ItemId = itemId });
+
+                (kept.ReadAt, kept.Lots) = (price.ReadAt, string.Join(',', price.Lots));
+            }
+
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    // What the book learned: a day's averages, or prices read in the auction house; or who waits for all that came before to be written.
+    private readonly record struct Learned(DateOnly? Day = null, IReadOnlyDictionary<int, MarketPrice>? Market = null, TaskCompletionSource? Written = null);
 }

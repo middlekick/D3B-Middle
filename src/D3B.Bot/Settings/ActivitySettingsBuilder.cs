@@ -24,6 +24,7 @@ public sealed class ActivitySettingsBuilder<TSettings>
     private readonly List<SettingRule> _rules = [];
     private readonly List<(string Key, LocalizedText Name, Action<TSettings> Fill)> _presets = [];
     private LocalizedText? _section;
+    private SettingTopic _topic;
     private Func<object, IServiceProvider, IReadOnlyList<PreviewPlayer>, SettingsPreview?>? _preview;
     private Action<object, JsonObject>? _earlier;
 
@@ -51,12 +52,14 @@ public sealed class ActivitySettingsBuilder<TSettings>
 
     /// <summary>Begins a section: the settings declared next show under its title.</summary>
     /// <param name="title">The section's title, as the app shows it.</param>
+    /// <param name="topic">What the section is about, which its icon and colour follow.</param>
     /// <returns>This builder.</returns>
-    public ActivitySettingsBuilder<TSettings> Section(LocalizedText title)
+    public ActivitySettingsBuilder<TSettings> Section(LocalizedText title, SettingTopic topic = SettingTopic.General)
     {
         ArgumentNullException.ThrowIfNull(title);
 
         _section = title;
+        _topic = topic;
 
         return this;
     }
@@ -489,7 +492,7 @@ public sealed class ActivitySettingsBuilder<TSettings>
         if (_settings.Exists(setting => setting.Key == info.Name))
             throw new ArgumentException($"The setting {info.Name} is declared twice.", nameof(property));
 
-        var setting = new SettingDefinition(info, kind, isList, name, _section, minimum, maximum, maximumLength, enumType, option);
+        var setting = new SettingDefinition(info, kind, isList, name, _section, _topic, minimum, maximum, maximumLength, enumType, option);
 
         _settings.Add(setting);
 

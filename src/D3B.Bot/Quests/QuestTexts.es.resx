@@ -47,9 +47,6 @@
   <data name="SectionWhat" xml:space="preserve">
     <value>Qué misiones</value>
   </data>
-  <data name="SectionFights" xml:space="preserve">
-    <value>Combates y viajes</value>
-  </data>
   <data name="Mode" xml:space="preserve">
     <value>Misiones</value>
   </data>

@@ -4833,4 +4833,41 @@ Un foco convierte todo el objeto en runas de una sola línea: esa línea entera 
   <data name="WorldResourcesHelp" xml:space="preserve">
     <value>El nivel que pide y luego el número de mapas. «–»: D3B aún no lo ha visto en ningún mapa.</value>
   </data>
+  <data name="PricesScan" xml:space="preserve">
+    <value>Analizar el mercadillo</value>
+  </data>
+  <data name="PricesScanTip" xml:space="preserve">
+    <value>Tu personaje conectado va a los mercadillos de recursos, consumibles y runas y anota el precio más bajo de cada objeto. No compra nada. Para elegir otros mercadillos, crea un perfil «Análisis de precios de los mercadillos».</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>leído en el mercadillo</value>
+  </data>
+  <data name="PricesAverage" xml:space="preserve">
+    <value>precio medio</value>
+  </data>
+  <data name="PricesReadTip" xml:space="preserve">
+    <value>Leído el {0}:
+{1}</value>
+  </data>
+  <data name="PricesAverageTip" xml:space="preserve">
+    <value>Precio medio del juego: no leído en el mercadillo en los últimos siete días.</value>
+  </data>
+  <data name="PricesLot" xml:space="preserve">
+    <value>De {0}: {1} kamas</value>
+  </data>
+  <data name="PricesReadCountOne" xml:space="preserve">
+    <value>{0} leído en el mercadillo</value>
+  </data>
+  <data name="PricesReadCountOther" xml:space="preserve">
+    <value>{0} leídos en el mercadillo</value>
+  </data>
+  <data name="SectionMoreOne" xml:space="preserve">
+    <value>{0} ajuste más</value>
+  </data>
+  <data name="SectionMoreOther" xml:space="preserve">
+    <value>{0} ajustes más</value>
+  </data>
+  <data name="SectionLess" xml:space="preserve">
+    <value>Plegar</value>
+  </data>
 </root>

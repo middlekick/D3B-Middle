@@ -297,7 +297,7 @@
     <value>Lo que el cofre del gremio rechaza va al suyo propio. Siguiendo lleno, el personaje nunca va al banco por sus pods; si el servidor rechaza sus recolecciones por encima, la recolección termina.</value>
   </data>
   <data name="SectionCare" xml:space="preserve">
-    <value>Cuidados y combates</value>
+    <value>Cuidados</value>
   </data>
   <data name="OpenBags" xml:space="preserve">
     <value>Abrir los sacos de recursos</value>

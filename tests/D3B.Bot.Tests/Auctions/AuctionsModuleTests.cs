@@ -9,13 +9,13 @@ namespace D3B.Bot.Tests.Auctions;
 
 public sealed class AuctionsModuleTests
 {
-    private static ActivityDefinition Sale()
+    private static ActivityDefinition Sale(string id = AuctionsModule.ActivityId)
     {
         var services = new ServiceCollection();
 
         AuctionsModule.Register(services);
 
-        return Assert.Single(services.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>());
+        return services.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>().Single(activity => activity.Id == id);
     }
 
     [Fact]
@@ -42,5 +42,15 @@ public sealed class AuctionsModuleTests
         Assert.Equal([38], read.Types);
         Assert.Equal((20, AuctionLotSize.Hundred, 70), (read.Keep, read.SmallestLot, read.LeastPrice));
         Assert.Equal((true, 5_000, 10), (read.FromBank, read.LeastLotValue, read.MostLots));
+    }
+
+    [Fact]
+    public void TheReadingOfThePricesRefusesNoHouseAndLevelsTheWrongWayRound()
+    {
+        var settings = Sale(AuctionsModule.ScanActivityId).Settings;
+
+        Assert.Empty(settings.Check(new PriceScanSettings(), TestReferences.Game()));
+        Assert.Single(settings.Check(new PriceScanSettings { Houses = [] }, TestReferences.Game()));
+        Assert.Single(settings.Check(new PriceScanSettings { LeastLevel = 100, MostLevel = 50 }, TestReferences.Game()));
     }
 }

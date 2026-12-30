@@ -5,6 +5,7 @@ using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
+using D3B.Bot.Smithmagic;
 using D3B.Bot.Transfers;
 using D3B.Data;
 using D3B.Data.Items;
@@ -37,6 +38,7 @@ public sealed class SellActivity : BotActivity
     private readonly ItemCatalog _items;
     private readonly TransferFilter _filter;
     private readonly FrozenDictionary<AuctionHouseKind, FrozenSet<long>> _maps;
+    private readonly Lazy<RuneBook> _runes;
     private readonly RecoveryLadder _openings = new();
     private readonly BusyWait _busy = new();
     private readonly Queue<AuctionHouseKind> _left = new();
@@ -95,23 +97,15 @@ public sealed class SellActivity : BotActivity
         _filter = new TransferFilter(
             new TransferSettings
             {
-                Categories = [.. settings.Houses.Select(CategoryOf)],
-                Types = settings.Types,
+                Types = [.. settings.Types, .. tables.Items.Types.ToArray().Where(type => AuctionHouses.HouseOf(type) is { } house && settings.Houses.Contains(house)).Select(type => type.Id)],
                 Items = settings.Items,
                 ExcludedTypes = settings.ExcludedTypes,
                 ExcludedItems = settings.ExcludedItems,
             },
             tables.Items);
 
-        var hints = tables.Hints.Hints.ToArray();
-
-        _maps = Enum.GetValues<AuctionHouseKind>()
-            .ToFrozenDictionary(kind => kind, kind => hints.Where(hint => hint.Gfx == AuctionHouses.HintOf(kind)).Select(hint => hint.MapId).ToFrozenSet());
-    }
-
-    private static ItemCategory CategoryOf(AuctionHouseKind kind)
-    {
-        return kind is AuctionHouseKind.Resources ? ItemCategory.Resource : ItemCategory.Consumable;
+        _maps = AuctionHouses.MapsOf(tables);
+        _runes = new Lazy<RuneBook>(() => new RuneBook(tables));
     }
 
     private static ActivityException Failure(string message, string key)
@@ -361,12 +355,19 @@ public sealed class SellActivity : BotActivity
 
     private IEnumerable<InventoryItem> Carried(CharacterState state)
     {
-        return state.Inventory.Values.Where(stack => !stack.IsWorn).Concat(_wouldTake);
+        return state.Inventory.Values.Where(stack => !stack.IsWorn).Concat(_wouldTake).Where(stack => !IsWellRolled(stack));
+    }
+
+    // An equipment sells at its worst roll's price: a better one is left to its owner (D693).
+    private bool IsWellRolled(InventoryItem stack)
+    {
+        return !stack.Effects.IsEmpty && _filter.Moves(stack.ItemId) && IsFor(stack.ItemId, AuctionHouseKind.Equipment)
+            && RuneBook.QualityOf(_runes.Value.LinesOf(stack)) * 100 > _settings.MostQuality;
     }
 
     private bool IsFor(int itemId, AuctionHouseKind kind)
     {
-        return _items.TryGetItem(itemId, out var item) && _items.TryGetType(item.TypeId, out var type) && type.CategoryId == (int)CategoryOf(kind);
+        return _items.TryGetItem(itemId, out var item) && _items.TryGetType(item.TypeId, out var type) && AuctionHouses.HouseOf(type) == kind;
     }
 
     private List<InventoryItem> Stacks(CharacterState state, int itemId)
@@ -578,6 +579,9 @@ public sealed class SellActivity : BotActivity
 
     private void End(BotContext context)
     {
+        foreach (var kept in context.State.Inventory.Values.Where(stack => !stack.IsWorn && IsWellRolled(stack)).Select(stack => stack.ItemId).Distinct())
+            LeaveUnsold(context, kept, UnsoldReason.WellRolled);
+
         var lots = _sold.Values.Sum(sold => sold.Lots);
         var kamas = _sold.Values.Sum(sold => sold.Kamas);
 

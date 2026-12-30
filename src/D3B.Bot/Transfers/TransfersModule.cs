@@ -38,7 +38,7 @@ public sealed class TransfersModule : IModule
 
     private static void Describe(ActivitySettingsBuilder<TransferSettings> settings)
     {
-        settings.Section(TransferTexts.Text("SectionWhat"));
+        settings.Section(TransferTexts.Text("SectionWhat"), SettingTopic.Goal);
         settings.Choice(s => s.Direction, TransferTexts.Text("Direction"), direction => TransferTexts.Text($"Direction{direction}")).Help(TransferTexts.Text("DirectionHelp"));
         settings.Flag(s => s.Everything, TransferTexts.Text("Everything")).Help(TransferTexts.Text("EverythingHelp"));
         settings.Choices(s => s.Categories, TransferTexts.Text("Categories"), category => TransferTexts.Text($"Category{category}"))
@@ -50,13 +50,13 @@ public sealed class TransfersModule : IModule
         settings.Items(s => s.ExcludedItems, TransferTexts.Text("ExcludedItems")).Help(TransferTexts.Text("ExcludedItemsHelp")).Advanced();
         settings.Rule(s => s.Everything || s.Categories.Count + s.Types.Count + s.Items.Count > 0, TransferTexts.Text("RuleSomething"));
 
-        settings.Section(TransferTexts.Text("SectionHowMany"));
+        settings.Section(TransferTexts.Text("SectionHowMany"), SettingTopic.Quantity);
         settings.Choice(s => s.Quantity, TransferTexts.Text("Quantity"), quantity => TransferTexts.Text($"Quantity{quantity}")).Help(TransferTexts.Text("QuantityHelp"));
         settings.Number(s => s.Amount, TransferTexts.Text("Amount"), 1, MostAmount)
             .Unit(TransferTexts.Text("AmountUnit"))
             .VisibleWhen(s => s.Quantity is not TransferQuantity.All);
 
-        settings.Section(TransferTexts.Text("SectionOptions"));
+        settings.Section(TransferTexts.Text("SectionOptions"), SettingTopic.Options);
         settings.Choice(s => s.WhenRefused, TransferTexts.Text("WhenRefused"), refusal => TransferTexts.Text($"WhenRefused{refusal}")).Help(TransferTexts.Text("WhenRefusedHelp"));
         settings.Flag(s => s.EmptyBagsFirst, TransferTexts.Text("EmptyBagsFirst")).Help(TransferTexts.Text("EmptyBagsFirstHelp"));
         settings.Flag(s => s.DryRun, TransferTexts.Text("DryRun")).Help(TransferTexts.Text("DryRunHelp"));
