@@ -4815,4 +4815,22 @@ A focus turns the whole item into the runes of one line, that line in full and h
   <data name="CrushGain" xml:space="preserve">
     <value>{0} at 100%</value>
   </data>
+  <data name="WorldResources" xml:space="preserve">
+    <value>Resources</value>
+  </data>
+  <data name="WorldPlaces" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="WorldResourcesAll" xml:space="preserve">
+    <value>Tick all</value>
+  </data>
+  <data name="WorldResourcesNone" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="WorldResourcesReading" xml:space="preserve">
+    <value>Reading the maps…</value>
+  </data>
+  <data name="WorldResourcesHelp" xml:space="preserve">
+    <value>The level asked for, then the number of maps. “–”: D3B has not come across it on a map yet.</value>
+  </data>
 </root>

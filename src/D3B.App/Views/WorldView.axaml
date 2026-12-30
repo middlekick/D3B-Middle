@@ -57,7 +57,7 @@
     <Grid Background="#0C1A1C">
         <w:WorldMapView
             AutomationProperties.Name="{l:Tr WorldMapName}"
-            Hints="{Binding Hints.Visible}"
+            Hints="{Binding Pictures}"
             Name="Map"
             Scene="{Binding Scene}"
             ShowGrid="{Binding ShowGrid}"
@@ -295,16 +295,109 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top">
                 <StackPanel Orientation="Horizontal" Spacing="3">
+                    <!--  The resources, job by job, each by its picture (D691).  -->
+                    <Button Classes="Tool" IsVisible="{Binding Resources.IsAvailable}" Name="ResourcesButton">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="{l:Tr WorldResources}" VerticalAlignment="Center" />
+                            <TextBlock
+                                Classes="Dim"
+                                IsVisible="{Binding Resources.HasTicked}"
+                                Text="{Binding Resources.Ticked}"
+                                VerticalAlignment="Center" />
+                            <c:Icon
+                                Drawing="{StaticResource General.ChevronDown}"
+                                Height="10"
+                                Opacity="0.6"
+                                VerticalAlignment="Center"
+                                Width="10" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout FlyoutPresenterClasses="Bare" Opened="OnResourcesOpened" Placement="BottomEdgeAlignedRight">
+                                <Border Classes="MenuPopup" DataContext="{Binding Resources}" Width="360">
+                                    <StackPanel Margin="8" Spacing="10">
+                                        <ItemsControl ItemsSource="{Binding Jobs}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:WorldJobViewModel">
+                                                    <Button
+                                                        AutomationProperties.Name="{Binding Name}"
+                                                        Classes="Tool"
+                                                        Classes.Selected="{Binding IsSelected}"
+                                                        Command="{Binding SelectCommand}"
+                                                        ToolTip.Tip="{Binding Name}">
+                                                        <Image
+                                                            Height="22"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Icon}"
+                                                            Width="22" />
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                                            <TextBlock Classes="SectionTitle" Text="{Binding Selected.Name, FallbackValue=''}" />
+                                            <Button Classes="Link" Command="{Binding TickJobCommand}" Grid.Column="1">
+                                                <TextBlock Text="{l:Tr WorldResourcesAll}" />
+                                            </Button>
+                                            <Button
+                                                Classes="Link"
+                                                Command="{Binding ClearCommand}"
+                                                Grid.Column="2"
+                                                IsVisible="{Binding HasTicked}">
+                                                <TextBlock Text="{l:Tr WorldResourcesNone}" />
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock Classes="Dim" IsVisible="{Binding IsReading}" Text="{l:Tr WorldResourcesReading}" />
+                                        <ScrollViewer MaxHeight="420">
+                                            <ItemsControl ItemsSource="{Binding Selected.Resources, FallbackValue={x:Null}}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:WorldResourceViewModel">
+                                                        <CheckBox HorizontalContentAlignment="Stretch" IsChecked="{Binding IsOn}" Margin="0,0,10,6">
+                                                            <Grid ColumnDefinitions="24,*,Auto,36" ColumnSpacing="8" Width="292">
+                                                                <Image
+                                                                    Height="22"
+                                                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                                    Source="{Binding Icon}"
+                                                                    Width="22" />
+                                                                <TextBlock
+                                                                    Grid.Column="1"
+                                                                    Text="{Binding Name}"
+                                                                    TextTrimming="CharacterEllipsis"
+                                                                    VerticalAlignment="Center" />
+                                                                <TextBlock
+                                                                    Classes="Dim"
+                                                                    FontSize="11"
+                                                                    Grid.Column="2"
+                                                                    Text="{Binding Level, StringFormat={}{0}}"
+                                                                    VerticalAlignment="Center" />
+                                                                <TextBlock
+                                                                    Classes="Dim"
+                                                                    Grid.Column="3"
+                                                                    HorizontalAlignment="Right"
+                                                                    Text="{Binding Count}"
+                                                                    VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </CheckBox>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr WorldResourcesHelp}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                     <Button
                         AutomationProperties.Name="{l:Tr RouteView}"
                         Classes="Tool"
                         ToolTip.Tip="{l:Tr RouteView}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                            <c:Icon
-                                Drawing="{StaticResource Toolwindows.Structure}"
-                                Height="14"
-                                VerticalAlignment="Center"
-                                Width="14" />
+                            <TextBlock Text="{l:Tr WorldPlaces}" VerticalAlignment="Center" />
                             <c:Icon
                                 Drawing="{StaticResource General.ChevronDown}"
                                 Height="10"

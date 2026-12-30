@@ -4815,4 +4815,22 @@ Un foco convierte todo el objeto en runas de una sola línea: esa línea entera 
   <data name="CrushGain" xml:space="preserve">
     <value>{0} al 100 %</value>
   </data>
+  <data name="WorldResources" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="WorldPlaces" xml:space="preserve">
+    <value>Lugares</value>
+  </data>
+  <data name="WorldResourcesAll" xml:space="preserve">
+    <value>Marcar todo</value>
+  </data>
+  <data name="WorldResourcesNone" xml:space="preserve">
+    <value>Quitar todo</value>
+  </data>
+  <data name="WorldResourcesReading" xml:space="preserve">
+    <value>Leyendo los mapas…</value>
+  </data>
+  <data name="WorldResourcesHelp" xml:space="preserve">
+    <value>El nivel que pide y luego el número de mapas. «–»: D3B aún no lo ha visto en ningún mapa.</value>
+  </data>
 </root>

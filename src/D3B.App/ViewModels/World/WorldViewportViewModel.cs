@@ -60,6 +60,12 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     /// <summary>Gets the points of interest the map draws, and the ticks that choose which (D414).</summary>
     public WorldHintsViewModel Hints { get; }
 
+    /// <summary>Gets the gathered resources the map may show, job by job (D691).</summary>
+    public WorldResourcesViewModel Resources { get; }
+
+    /// <summary>Gets the pictures the map draws: the points of interest and the resources ticked.</summary>
+    public IReadOnlyList<WorldMapHint> Pictures => Resources.Visible.Count is 0 ? Hints.Visible : [.. Hints.Visible, .. Resources.Visible];
+
     /// <summary>Gets the worlds the layer can show.</summary>
     public IReadOnlyList<WorldChoiceViewModel> Worlds { get; private set; } = [];
 
@@ -186,6 +192,9 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         _characters = characters;
         _framed = framed;
         Hints = new WorldHintsViewModel(localizer);
+        Resources = new WorldResourcesViewModel(localizer);
+        Hints.PropertyChanged += OnPicturesChanged;
+        Resources.PropertyChanged += OnPicturesChanged;
         Hud = localizer["WorldHudNothing"];
         selection.Changed += OnSelectionChanged;
     }
@@ -233,6 +242,8 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             Layer = FirstLayer(services);
             Hints.Use(services.Provider?.GetService<GameTables>(), services.Texts);
             Hints.UseLayer(Layer);
+            Resources.Use(services.Provider);
+            Resources.UseLayer(Layer);
             Relabel();
             Compose();
         }
@@ -256,6 +267,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     {
         Hud = _localizer["WorldHudNothing"];
         Hints.Relabel();
+        Resources.Relabel();
 
         if (_routes.Services is not { } services)
             return;
@@ -285,6 +297,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
 
         Layer = world;
         Hints.UseLayer(world);
+        Resources.UseLayer(world);
         Route?.UseLayer(world);
         Zone?.UseLayer(world);
         Relabel();
@@ -425,6 +438,12 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         }
     }
 
+    private void OnPicturesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WorldHintsViewModel.Visible))
+            OnPropertyChanged(nameof(Pictures));
+    }
+
     /// <summary>Says what is under the pointer on the map.</summary>
     /// <param name="hit">What it is.</param>
     public void Hover(WorldMapHit hit)
@@ -432,7 +451,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         switch (hit.Kind)
         {
             case WorldMapHitKind.Hint:
-                Hud = Hints.Describe(hit) ?? _localizer["WorldHudNothing"];
+                Hud = Hints.Describe(hit) ?? Resources.Describe(hit) ?? _localizer["WorldHudNothing"];
 
                 return;
             case WorldMapHitKind.Character:

@@ -4815,4 +4815,22 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   <data name="CrushGain" xml:space="preserve">
     <value>{0} à 100 %</value>
   </data>
+  <data name="WorldResources" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="WorldPlaces" xml:space="preserve">
+    <value>Lieux</value>
+  </data>
+  <data name="WorldResourcesAll" xml:space="preserve">
+    <value>Tout cocher</value>
+  </data>
+  <data name="WorldResourcesNone" xml:space="preserve">
+    <value>Tout effacer</value>
+  </data>
+  <data name="WorldResourcesReading" xml:space="preserve">
+    <value>Lecture des cartes…</value>
+  </data>
+  <data name="WorldResourcesHelp" xml:space="preserve">
+    <value>Le niveau demandé, puis le nombre de cartes. « – » : D3B ne l’a encore croisée sur aucune carte.</value>
+  </data>
 </root>

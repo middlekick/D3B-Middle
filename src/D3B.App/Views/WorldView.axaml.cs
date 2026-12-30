@@ -293,6 +293,11 @@ internal sealed partial class WorldView : UserControl
         Map.ZoomBy(ZoomStep);
     }
 
+    private void OnResourcesOpened(object? sender, EventArgs e)
+    {
+        (DataContext as WorldViewportViewModel)?.Resources.Open();
+    }
+
     private void OnZoomOut(object? sender, RoutedEventArgs e)
     {
         Map.ZoomBy(1 / ZoomStep);
