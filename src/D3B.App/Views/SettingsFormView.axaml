@@ -375,7 +375,7 @@
                         Minimum="{Binding Minimum}"
                         ToolTip.Tip="{Binding Range}"
                         Value="{Binding Value}"
-                        Width="130" />
+                        Width="180" />
                     <TextBlock
                         Classes="Muted"
                         IsVisible="{Binding HasUnit}"
@@ -740,7 +740,7 @@
                         Maximum="{Binding Maximum}"
                         Minimum="{Binding Minimum}"
                         Value="{Binding Amount}"
-                        Width="130" />
+                        Width="180" />
                     <Button
                         AutomationProperties.Name="{l:Tr Remove}"
                         Classes="Tool Small"

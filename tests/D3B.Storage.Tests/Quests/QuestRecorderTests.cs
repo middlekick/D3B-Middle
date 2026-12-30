@@ -18,7 +18,7 @@ public sealed class QuestRecorderTests : IDisposable
     public async Task WhatWasLearnedLastOfAnObjectiveAndOfANoticeIsKnownFromOneRunToTheNext()
     {
         var path = _directory.Combine("d3b.db");
-        var last = new QuestLesson(9_080, 191_104_002, 1_088, 0, [6, 7]);
+        var last = new QuestLesson(9_080, 191_104_002, 1_088, 0, [6, 7]) { Acts = [new QuestAct(191_104_000, 0, 12, 0, []), new QuestAct(191_104_002, 0, 0, 468, []), new QuestAct(191_104_002, 1_088, 0, 0, [6, 7])] };
 
         await using (var first = await new TestStorage(path).StartedAsync())
         {

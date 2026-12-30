@@ -392,4 +392,94 @@
   <data name="WarningNoSources" xml:space="preserve">
     <value>L’hôtel de vente n’a pas affiché la banque ou le havre-sac</value>
   </data>
+  <data name="BuyName" xml:space="preserve">
+    <value>Acheter en hôtel de vente</value>
+  </data>
+  <data name="BuySectionWhat" xml:space="preserve">
+    <value>Quoi</value>
+  </data>
+  <data name="BuyItems" xml:space="preserve">
+    <value>Objets à acheter</value>
+  </data>
+  <data name="BuyItemsHelp" xml:space="preserve">
+    <value>Combien en acheter de chaque. Le bot compare les lots de 1, 10, 100 et 1 000 et prend le moins cher, l’un après l’autre.</value>
+  </data>
+  <data name="BuyRuleItems" xml:space="preserve">
+    <value>Choisis au moins un objet à acheter.</value>
+  </data>
+  <data name="SectionPurchases" xml:space="preserve">
+    <value>Dépenses</value>
+  </data>
+  <data name="AllowPurchases" xml:space="preserve">
+    <value>Autoriser les achats</value>
+  </data>
+  <data name="AllowPurchasesBuyHelp" xml:space="preserve">
+    <value>Désactivé, le bot va à l’hôtel de vente et dit seulement ce qu’il achèterait et à quel prix. Aucun kama n’est dépensé.</value>
+  </data>
+  <data name="Budget" xml:space="preserve">
+    <value>Budget de la session, en kamas</value>
+  </data>
+  <data name="BudgetHelp" xml:space="preserve">
+    <value>Le bot ne dépense jamais plus entre son lancement et son arrêt.</value>
+  </data>
+  <data name="MostShare" xml:space="preserve">
+    <value>Prix maximum, en % du prix moyen</value>
+  </data>
+  <data name="MostShareHelp" xml:space="preserve">
+    <value>Pour un objet. Un objet sans prix moyen n’est acheté que si tu lui donnes un prix ci-dessous.</value>
+  </data>
+  <data name="MostPrices" xml:space="preserve">
+    <value>Prix maximum par objet, en kamas</value>
+  </data>
+  <data name="MostPricesHelp" xml:space="preserve">
+    <value>Pour une unité de cet objet, à la place de la part du prix moyen.</value>
+  </data>
+  <data name="BuyGoing" xml:space="preserve">
+    <value>Achète en hôtel de vente : {0} kamas dépensés sur {1}</value>
+  </data>
+  <data name="BuyOver" xml:space="preserve">
+    <value>Achats finis : {0} kamas dépensés sur {1}</value>
+  </data>
+  <data name="BuyOverDry" xml:space="preserve">
+    <value>Essai fini : {0} kamas seraient dépensés sur {1}. Autorise les achats pour acheter vraiment</value>
+  </data>
+  <data name="BuyCount" xml:space="preserve">
+    <value>{0} : {1} achetés pour {2} kamas</value>
+  </data>
+  <data name="BuyCountDry" xml:space="preserve">
+    <value>{0} : {1} à acheter pour {2} kamas</value>
+  </data>
+  <data name="UnboughtNoOffer" xml:space="preserve">
+    <value>{0} : personne n’en vend en hôtel de vente</value>
+  </data>
+  <data name="UnboughtTooDear" xml:space="preserve">
+    <value>{0} : plus cher que ton prix maximum</value>
+  </data>
+  <data name="UnboughtNoLimit" xml:space="preserve">
+    <value>{0} : pas de prix moyen connu, donne-lui un prix maximum</value>
+  </data>
+  <data name="UnboughtBudget" xml:space="preserve">
+    <value>{0} : plus assez de budget</value>
+  </data>
+  <data name="UnboughtKamas" xml:space="preserve">
+    <value>{0} : pas assez de kamas sur le personnage</value>
+  </data>
+  <data name="UnboughtNoRoom" xml:space="preserve">
+    <value>{0} : pas assez de pods libres</value>
+  </data>
+  <data name="UnboughtNotTaken" xml:space="preserve">
+    <value>{0} : ne se vend pas en hôtel de vente</value>
+  </data>
+  <data name="UnboughtNoHouse" xml:space="preserve">
+    <value>{0} : son hôtel de vente n’a pas pu être ouvert</value>
+  </data>
+  <data name="UnboughtRefused" xml:space="preserve">
+    <value>{0} : le serveur a refusé l’achat</value>
+  </data>
+  <data name="AllowPurchasesCraftHelp" xml:space="preserve">
+    <value>Désactivé, aucun kama n’est dépensé : les ingrédients viennent du sac, de la banque, de la récolte ou des combats.</value>
+  </data>
+  <data name="AllowPurchasesQuestHelp" xml:space="preserve">
+    <value>Désactivé, aucun kama n’est dépensé. Activé, le bot achète en hôtel de vente ce qu’une étape demande, une clé de donjon aussi.</value>
+  </data>
 </root>

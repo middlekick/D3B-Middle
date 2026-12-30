@@ -51,7 +51,7 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(AchievementCatalog.QuestsEntryName, TestTables.QuestAchievements());
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(868, 9) }));
             writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(1, 118, 1, 1), new(2_411, 118, 16, 20), new(2_411, 126, 16, 20) }));
-            writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(2_411, 27, 303, 3), new(2_411, 27, 304, 5) }));
+            writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(2_411, 27, 303, 3, 63), new(2_411, 27, 304, 5, 63) }));
             writer.Add(MapDrawings.EntryName, new MapDrawings(new long[] { 5 }, _drawnEnds, _drawnGraphics));
             writer.Add(SpellCatalog.EntryName, TestTables.Spells());
             writer.Add(SpellStateCatalog.EntryName, TestTables.States());

@@ -24,7 +24,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   carried; it banks first when the next run would fill the character. In a group, a master with spare keys gives one to
   each follower that has none before the door.
 - **Quests**: does the quests you choose one at a time, each to its end, its dungeon included; reads the guide "Dofus pour les Noobs" where
-  the game does not say where a step is; learns the steps you show it. Takes the wanted notices you tick, and gives the Almanax's
+  the game does not say where a step is; crafts, gathers or, if you allow it,
+  buys what a step asks for; learns the steps you show it. Takes the wanted notices you tick, and gives the Almanax's
   offering of the day. New, not yet seen in game.
 - **The Quests and achievements tab**: monsters' achievements by level, quests by zone, quests' achievements, those your character
   finished marked; tick some and start. New.
@@ -33,6 +34,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
 - **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight. New, not yet seen in game.
 - **Auction house**: sells your resources, consumables, runes, equipment, creatures and souls at the lowest price of each lot size, and
   reads the real prices of everything on sale. New, not yet seen in game.
+- **Buying and crafting**: buys a list of items at the lowest price of the auction houses, or gathers the ingredients of a list and crafts
+  it. Spending is off until you allow it, with the most an item is paid and a budget. New, not yet seen in game.
 - **Fight AI**: plays every class, and the fight's easy challenges.
 - **Groups**: one character leads, the others follow it, fight beside it and bank with it.
 - **Bank and guild chest**: moves items between your bank and your guild's chest, either way: everything, or by category,

@@ -84,6 +84,9 @@ public sealed class PackFormatTests
 
         // A new entry, jobs/recipes, of a new type (D684).
         (23, "f00fe6113dd1538a269f243695ae9135d3ab5d03aa4626471ead2ef3ed4ddd2d"),
+
+        // The skill a recipe is crafted with (D703).
+        (24, "1db1e8c2d54d42f4601cff7a68096863080ac912e9c03b335e32f37335524d00"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -306,7 +309,7 @@ public sealed class PackFormatTests
             new AchievementCategory[] { new(312, 313) }));
         Append(hash, new ClueCatalog(new Clue[] { new(314, 315) }));
         Append(hash, new ItemLineCatalog(new ItemLine[] { new(316, 317, 318, 319) }));
-        Append(hash, new RecipeCatalog(new RecipeLine[] { new(320, 321, 322, 323) }));
+        Append(hash, new RecipeCatalog(new RecipeLine[] { new(320, 321, 322, 323, 324) }));
         Append(hash, new MapDrawings(_drawnMaps, _drawnEnds, _drawnGraphics));
         Append(hash, new byte[] { 229, 230 });
 

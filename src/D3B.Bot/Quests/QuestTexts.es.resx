@@ -102,7 +102,7 @@
     <value>Sacar los objetos del banco</value>
   </data>
   <data name="UseBankHelp" xml:space="preserve">
-    <value>Lo que pide una misión y falta en las bolsas. No se compra nada.</value>
+    <value>Lo que una misión pide y falta en las bolsas.</value>
   </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Usar los zaaps</value>
@@ -316,5 +316,38 @@
   </data>
   <data name="AsideNoKey" xml:space="preserve">
     <value>« {0} »: falta la llave de la mazmorra {1}</value>
+  </data>
+  <data name="DoingReplay" xml:space="preserve">
+    <value>«{0}»: repite lo que enseñaste ({1} de {2})</value>
+  </data>
+  <data name="DoingSupply" xml:space="preserve">
+    <value>«{0}»: consigue {1}</value>
+  </data>
+  <data name="DoingCraft" xml:space="preserve">
+    <value>«{0}»: fabrica {1}</value>
+  </data>
+  <data name="AsideNotCrafted" xml:space="preserve">
+    <value>«{0}»: no se pudo fabricar {1}, el diario dice por qué</value>
+  </data>
+  <data name="AsideSeason" xml:space="preserve">
+    <value>«{0}» depende de un evento que no está activo ahora</value>
+  </data>
+  <data name="AsideSide" xml:space="preserve">
+    <value>«{0}» pide un alineamiento: una elección definitiva, que te toca a ti</value>
+  </data>
+  <data name="AsideHour" xml:space="preserve">
+    <value>«{0}» se abre más tarde: un plazo o una hora del día</value>
+  </data>
+  <data name="AsideJob" xml:space="preserve">
+    <value>«{0}» pide un nivel de oficio que el personaje no tiene</value>
+  </data>
+  <data name="AsideObject" xml:space="preserve">
+    <value>«{0}» pide un objeto que el personaje no lleva</value>
+  </data>
+  <data name="Supply" xml:space="preserve">
+    <value>Recolectar y fabricar lo que se pide</value>
+  </data>
+  <data name="SupplyHelp" xml:space="preserve">
+    <value>Con los oficios del personaje, ingredientes incluidos. No cuesta nada: las compras se ajustan más abajo.</value>
   </data>
 </root>

@@ -140,7 +140,7 @@ public sealed class PriceScanActivity : BotActivity
                 GameText.Of(SellTexts.Text($"ScanReading{kind}"), GameTextValue.Number((long)Math.Ceiling((perItem * (items.Count - index)).TotalMinutes))),
                 new ActivityProgress(GameText.Of(SellTexts.Text("ScanRead")), index, items.Count));
 
-            if (await context.OpenAuctionRowAsync(items[index], opened, cancellationToken).ConfigureAwait(false))
+            if (await context.OpenAuctionRowAsync(items[index], opened, cancellationToken).ConfigureAwait(false) is not null)
                 _read++;
             else if (context.State.Auction is null)
                 return false;

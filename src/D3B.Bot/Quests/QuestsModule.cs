@@ -1,4 +1,5 @@
 using D3B.Bot.Activities;
+using D3B.Bot.Auctions;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Localization;
@@ -94,6 +95,9 @@ public sealed class QuestsModule : IModule
         settings.Number(s => s.MostLevel, QuestTexts.Text("MostLevel"), 1, 200);
         settings.Number(s => s.LevelsAbove, QuestTexts.Text("LevelsAbove"), 0, 200).Help(QuestTexts.Text("LevelsAboveHelp")).Advanced();
         settings.Flag(s => s.UseBank, QuestTexts.Text("UseBank")).Help(QuestTexts.Text("UseBankHelp")).Advanced();
+        settings.Flag(s => s.Supply, QuestTexts.Text("Supply")).Help(QuestTexts.Text("SupplyHelp")).VisibleWhen(s => s.Mode is not QuestMode.Wanted);
+
+        settings.Purchases("AllowPurchasesQuestHelp");
 
         settings.Section(FightTexts.Text("SectionFights"), SettingTopic.Fight);
         settings.Number(s => s.HuntMinutes, QuestTexts.Text("HuntMinutes"), 5, 600).Help(QuestTexts.Text("HuntMinutesHelp")).Advanced();

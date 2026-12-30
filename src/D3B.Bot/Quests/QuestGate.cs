@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using D3B.Bot.Localization;
 using D3B.Data.Quests;
 using D3B.Engine.Criteria;
@@ -6,7 +7,7 @@ namespace D3B.Bot.Quests;
 
 /// <summary>What stands between a character and a quest it has not started (D648).</summary>
 /// <param name="Access">Whether it may start it.</param>
-public sealed record QuestGate(QuestAccess Access)
+public sealed partial record QuestGate(QuestAccess Access)
 {
     /// <summary>Gets the quests to do first, in the order to do them; none unless it waits for some.</summary>
     public IReadOnlyList<int> First { get; init; } = [];
@@ -37,7 +38,27 @@ public sealed record QuestGate(QuestAccess Access)
         {
             { Code: "PL", Value: { } level } => GameText.Of(QuestTexts.Text("AsideLevel"), name, GameTextValue.Number(level + 1)),
             { Code: "PG" } => GameText.Of(QuestTexts.Text("AsideClass"), name),
+            { Code: var code } => GameText.Of(QuestTexts.Text(KeyOf(code + "=", "AsideCondition")), name),
             _ => GameText.Of(QuestTexts.Text("AsideCondition"), name),
         };
     }
+
+    /// <summary>Says why a quest's NPC does not offer it, as far as its criterion tells: a season, a side to choose for good, an hour (D705).</summary>
+    /// <param name="criterion">Its criterion.</param>
+    /// <param name="otherwise">The reason when the criterion tells none.</param>
+    /// <returns>The key of the reason among the module's texts.</returns>
+    internal static string KeyOf(string criterion, string otherwise)
+    {
+        var codes = Codes().Matches(criterion).Select(code => code.Value).ToHashSet();
+
+        return codes.Contains("Sc") ? "AsideSeason"
+            : codes.Contains("Ps") || codes.Contains("Pr") ? "AsideSide"
+            : codes.Contains("SH") || codes.Contains("DD") || codes.Contains("DH") || codes.Contains("DM") ? "AsideHour"
+            : codes.Contains("PJ") ? "AsideJob"
+            : codes.Contains("PO") ? "AsideObject"
+            : otherwise;
+    }
+
+    [GeneratedRegex("[A-Z][A-Za-z](?=[=<>!~])")]
+    private static partial Regex Codes();
 }

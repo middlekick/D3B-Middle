@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.Bot.Activities;
 using D3B.Bot.Auctions;
+using D3B.Bot.Crafting;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Harvesting;
@@ -102,6 +103,8 @@ internal sealed partial class HomeLauncherViewModel : ObservableObject
             new HomeActivityViewModel("HomeQuests", null, Choose),
             new HomeActivityViewModel("HomeHunts", HuntsModule.ActivityId, Choose),
             new HomeActivityViewModel("HomeSell", AuctionsModule.ActivityId, Choose),
+            new HomeActivityViewModel("HomeBuy", AuctionsModule.BuyActivityId, Choose),
+            new HomeActivityViewModel("HomeCraft", CraftingModule.ActivityId, Choose),
         ];
     }
 

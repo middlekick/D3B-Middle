@@ -15,6 +15,6 @@ public sealed class KeptLesson
     /// <summary>Gets the element used; 0 for none.</summary>
     public int ElementId { get; init; }
 
-    /// <summary>Gets the replies given, in order, separated by commas.</summary>
+    /// <summary>Gets the replies given, in order, separated by commas; then, after a semicolon each, the acts of a step shown (D705).</summary>
     public string Replies { get; init; } = "";
 }

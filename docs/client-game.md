@@ -1804,6 +1804,22 @@ Measured on 2026-12-30 for D698, on the owner's captures of 28 to 30 December:
   quantity event that follows says the places left, their sum its quantity, 2,064 times of 2,064.
 - The client asks again for its player's last choice each time a house opens; leaving it gives the bags' list again.
 
+Measured on 2026-12-30 for D701, on 52 purchases by hand in the owner's captures; the messages' names are those of the public
+[Dofus-Protocol](https://github.com/AerafalDev/Dofus-Protocol) (MIT), of the same build:
+
+- **Buying.** `AuctionBuyRequest` names the offer, the price of the whole lot and its size. About 21 ms later: the offer changed, the kamas, the
+  stack, the weight, a text, and `AuctionBoughtEvent` with the offer and whether it was bought.
+- **A refusal**, 2 of the 52: error text 70, and the same event without the purchase.
+
+## Crafting
+
+Measured on 2026-12-30 for D701, on the owner's 5 crafts, all succeeded, one for each opening of a workshop:
+
+- The workshop's element used with its skill: the bags listed again, then `CraftStartedEvent` with the skill.
+- `CraftRecipeRequest` with the item: one `ExchangeObjectsAddedEvent` for each ingredient, all from the bags. The count is a request of its own, answered by an event.
+- `ExchangeReadyRequest`, its step the number of ingredients: 20 to 25 ms later `CraftResultEvent`, 2 for a success, and the count back to 1.
+- `DialogLeaveRequest` leaves. **Not measured**: a failure, a second recipe in the same opening, ingredients left in the bank.
+
 ## The loot of a fight
 
 Measured on 2026-12-30 for D700, on 3,933 fights won in the owner's captures, 3,883 of them alone. The odds and the table are in

@@ -13,6 +13,9 @@ public sealed class QuestPlanner
 {
     private const int MostRooms = 25;
 
+    // More maps than this for a step's other objective say little of where one the game places nowhere is met.
+    private const int MostNear = 6;
+
     // Measured on 66 pages: the place of 24 objectives in 25 is among the first three positions of its lead.
     private const int MostOthers = 4;
 
@@ -253,6 +256,31 @@ public sealed class QuestPlanner
         return [.. places.Concat(rooms).Where(maps => maps.Count > 0)];
     }
 
+    /// <summary>Finds where the step's other objectives are met, the nearest before first: the last lead for one the game places nowhere (D705).</summary>
+    /// <param name="quest">The quest.</param>
+    /// <param name="objective">The objective.</param>
+    /// <returns>The places, each a few maps at most; none for a map to discover, which is where nothing says.</returns>
+    public IReadOnlyList<IReadOnlySet<long>> NearOf(in Quest quest, in QuestObjective objective)
+    {
+        var near = new List<IReadOnlySet<long>>();
+
+        if (objective.Kind is QuestObjectiveKind.DiscoverMap || quest.CategoryId is QuestCategory.Almanax or QuestCategory.Wanted)
+            return near;
+
+        var id = objective.Id;
+        var stepId = objective.StepId;
+        var siblings = _quests.ObjectivesOf(quest).ToArray();
+        var rank = Array.FindIndex(siblings, sibling => sibling.Id == id);
+
+        foreach (var sibling in siblings.Index().Where(sibling => sibling.Item.StepId == stepId && sibling.Item.Id != id).OrderBy(sibling => sibling.Index > rank).ThenBy(sibling => Math.Abs(sibling.Index - rank)).Select(sibling => sibling.Item))
+        {
+            if (PreyOf(quest, sibling) <= 0 && PlacesOf(quest, sibling, default) is [{ Count: <= MostNear } place, ..] && !near.Exists(known => known.SetEquals(place)))
+                near.Add(place);
+        }
+
+        return near;
+    }
+
     /// <summary>Gets the maps an objective may be met on, by the surest first.</summary>
     /// <param name="quest">The quest.</param>
     /// <param name="objective">One of its objectives.</param>
@@ -356,17 +384,18 @@ public sealed class QuestPlanner
     private QuestAutomation AutomationOf(in Quest quest, in QuestObjective objective, bool isGuided)
     {
         if (PreyOf(quest, objective) is > 0 and var prey)
-            return LairsOf(prey).Count > 0 ? QuestAutomation.Automatic : isGuided || DungeonOf(prey) is not null ? QuestAutomation.Partial : QuestAutomation.Manual;
+            return LairsOf(prey).Count > 0 ? QuestAutomation.Automatic : isGuided || DungeonOf(prey) is not null || NearOf(quest, objective).Count > 0 ? QuestAutomation.Partial : QuestAutomation.Manual;
 
         if (objective.Kind is QuestObjectiveKind.DiscoverSubArea || (objective.IsPlaced && _book.LessonOf(objective.Id) is not null))
             return QuestAutomation.Automatic;
 
+        // A craft asks for a profession, its level and its ingredients: the bot tries, and says what lacks (D705).
         if (!objective.IsPlaced)
-            return QuestAutomation.Manual;
+            return objective.Kind is QuestObjectiveKind.Craft ? QuestAutomation.Partial : QuestAutomation.Manual;
 
         var isSure = objective.Kind is QuestObjectiveKind.DiscoverMap ? objective.MapId > 0 : objective.IsTalk;
 
-        return PlacesOf(quest, objective, default).Count is 0 ? (isGuided ? QuestAutomation.Partial : QuestAutomation.Manual)
+        return PlacesOf(quest, objective, default).Count is 0 ? (isGuided || NearOf(quest, objective).Count > 0 ? QuestAutomation.Partial : QuestAutomation.Manual)
             : isSure ? QuestAutomation.Automatic
             : QuestAutomation.Partial;
     }

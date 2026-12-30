@@ -102,7 +102,7 @@
     <value>Prendre les objets en banque</value>
   </data>
   <data name="UseBankHelp" xml:space="preserve">
-    <value>Ce qu'une quête demande et qui manque dans les sacs. Rien n'est acheté.</value>
+    <value>Ce qu’une quête demande et qui manque dans les sacs.</value>
   </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Utiliser les zaaps</value>
@@ -316,5 +316,38 @@
   </data>
   <data name="AsideNoKey" xml:space="preserve">
     <value>« {0} » : il manque la clé du donjon {1}</value>
+  </data>
+  <data name="DoingReplay" xml:space="preserve">
+    <value>« {0} » : refait ce que tu as montré ({1} sur {2})</value>
+  </data>
+  <data name="DoingSupply" xml:space="preserve">
+    <value>« {0} » : se procure {1}</value>
+  </data>
+  <data name="DoingCraft" xml:space="preserve">
+    <value>« {0} » : fabrique {1}</value>
+  </data>
+  <data name="AsideNotCrafted" xml:space="preserve">
+    <value>« {0} » : {1} n’a pas pu être fabriqué, le journal dit pourquoi</value>
+  </data>
+  <data name="AsideSeason" xml:space="preserve">
+    <value>« {0} » dépend d’un événement qui n’a pas lieu en ce moment</value>
+  </data>
+  <data name="AsideSide" xml:space="preserve">
+    <value>« {0} » demande un alignement : un choix définitif, laissé à toi</value>
+  </data>
+  <data name="AsideHour" xml:space="preserve">
+    <value>« {0} » s’ouvre plus tard : un délai ou une heure de la journée</value>
+  </data>
+  <data name="AsideJob" xml:space="preserve">
+    <value>« {0} » demande un niveau de métier que le perso n’a pas</value>
+  </data>
+  <data name="AsideObject" xml:space="preserve">
+    <value>« {0} » demande un objet que le perso n’a pas sur lui</value>
+  </data>
+  <data name="Supply" xml:space="preserve">
+    <value>Récolter et fabriquer ce qui est demandé</value>
+  </data>
+  <data name="SupplyHelp" xml:space="preserve">
+    <value>Avec les métiers du perso, ingrédients compris. Ne coûte rien : les achats se règlent plus bas.</value>
   </data>
 </root>

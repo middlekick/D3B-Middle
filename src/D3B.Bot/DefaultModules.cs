@@ -1,5 +1,6 @@
 using D3B.Bot.Auctions;
 using D3B.Bot.Data;
+using D3B.Bot.Crafting;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
@@ -40,5 +41,6 @@ public sealed class DefaultModules : IModuleGroup
         group.Add<AuctionsModule>();
         group.Add<QuestsModule>();
         group.Add<HuntsModule>();
+        group.Add<CraftingModule>();
     }
 }

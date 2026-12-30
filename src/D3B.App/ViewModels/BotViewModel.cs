@@ -486,7 +486,7 @@ internal sealed partial class BotViewModel : ObservableObject
             FightingModule.ActivityId => GameGlyph.Fight,
             ZaapsModule.ActivityId => GameGlyph.Zaap,
             TransfersModule.ActivityId => GameGlyph.Bank,
-            AuctionsModule.ActivityId or AuctionsModule.ScanActivityId => GameGlyph.Kamas,
+            AuctionsModule.ActivityId or AuctionsModule.BuyActivityId or AuctionsModule.ScanActivityId => GameGlyph.Kamas,
             _ => GameGlyph.Success,
         };
     }

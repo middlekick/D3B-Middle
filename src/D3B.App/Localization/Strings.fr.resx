@@ -3939,7 +3939,7 @@
     <value>Le bot en fait une partie, puis dit ce qu'il te reste à faire.</value>
   </data>
   <data name="QuestsTipManual" xml:space="preserve">
-    <value>Le bot ne sait pas la faire : métier, donjon ou lieu que le jeu ne dit pas.</value>
+    <value>Le bot ne sait pas la faire : des âmes à apporter, ou un lieu que le jeu ne dit pas.</value>
   </data>
   <data name="QuestsAlmanaxTip" xml:space="preserve">
     <value>L'offrande du jour se fait avec l'activité Quêtes, en mode Almanax.</value>
@@ -4257,10 +4257,10 @@
     <value>Le jeu ne dit pas où se trouve une de ses étapes : le bot lit les positions sur Dofus pour les Noobs, puis les essaie.</value>
   </data>
   <data name="QuestLeadTipPartial" xml:space="preserve">
-    <value>Le bot sait où aller pour chaque étape et la tente : un donjon à gagner avec sa clef, ou une étape qu'il reconnaît en essayant.</value>
+    <value>Le bot a une piste pour chaque étape et la tente : un donjon à gagner, un objet à fabriquer avec les métiers du perso, ou une étape qu’il reconnaît en essayant.</value>
   </data>
   <data name="QuestLeadTipManual" xml:space="preserve">
-    <value>Une de ses étapes n'a aucune piste : une fabrication, ou un lieu que rien n'indique. Coche « Prendre aussi les quêtes partielles » dans les options pour la prendre quand même.</value>
+    <value>Une de ses étapes n’a aucune piste : des âmes à apporter, ou un lieu que rien n’indique. Coche « Prendre aussi les quêtes partielles » dans les options pour la prendre quand même : une fois bloquée, « Je te montre » apprend l’étape au bot.</value>
   </data>
   <data name="QuestsCourses" xml:space="preserve">
     <value>Parcours</value>
@@ -4317,7 +4317,7 @@
     <value>Je te montre</value>
   </data>
   <data name="QuestsShowYouTip" xml:space="preserve">
-    <value>Le bot attend que tu fasses l'étape en jeu, puis retient comment elle se fait.</value>
+    <value>Clique, puis fais l’étape en jeu. Le bot retient tout ce que tu fais jusqu’à ce qu’elle soit validée, et la refera seul, sur tes autres persos aussi.</value>
   </data>
   <data name="QuestsPass" xml:space="preserve">
     <value>Passer</value>
@@ -4875,5 +4875,17 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   </data>
   <data name="PricesProspecting" xml:space="preserve">
     <value>Prospection prise en compte dans les estimations : {0}. Le bonus des challenges réussis s’ajoute en plus.</value>
+  </data>
+  <data name="HomeBuy" xml:space="preserve">
+    <value>Acheter</value>
+  </data>
+  <data name="HomeBuyDetail" xml:space="preserve">
+    <value>Une liste d’objets, dans tes prix et ton budget</value>
+  </data>
+  <data name="HomeCraft" xml:space="preserve">
+    <value>Fabriquer</value>
+  </data>
+  <data name="HomeCraftDetail" xml:space="preserve">
+    <value>Réunir les ingrédients puis fabriquer</value>
   </data>
 </root>

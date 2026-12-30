@@ -39,6 +39,7 @@ public static class ReadableProtocol
         InteractivesReflection.Descriptor,
         InventoryReflection.Descriptor,
         CharacteristicsReflection.Descriptor,
+        CraftsReflection.Descriptor,
         JobsReflection.Descriptor,
         NpcsReflection.Descriptor,
         ExchangesReflection.Descriptor,

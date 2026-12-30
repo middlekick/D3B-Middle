@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using D3B.Bot.Auctions;
+using D3B.Bot.Crafting;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
@@ -44,6 +45,8 @@ internal static class Looks
             QuestsModule.ActivityId => new("Game.Quest", _blue),
             HuntsModule.ActivityId => new("Game.Hunt", _teal),
             AuctionsModule.ActivityId => new("Game.Sell", _coral),
+            AuctionsModule.BuyActivityId => new("Game.Buy", _green),
+            CraftingModule.ActivityId => new("Game.Craft", _gold),
             AuctionsModule.ScanActivityId => new("Game.Prices", _violet),
             TransfersModule.ActivityId => new("Game.Transfer", _grey),
             ZaapsModule.ActivityId => new("Game.Zaap", _violet),

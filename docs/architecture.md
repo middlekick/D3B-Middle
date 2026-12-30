@@ -601,6 +601,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`ShowSourcesAsync`, `CharacterState.Sourced`, D698); a house that does not leaves `FromBank` to rounds that take them out by the pods left (D651).
 - **The price reading** (D694): `PriceScanActivity`, `auction-prices`, lists the types of each house chosen and opens every item's row, the
   dearest average first, buying nothing. A house out of reach is a warning.
+- **The purchase** (D702): `BuyActivity`, `buy`, and `AuctionBuyer`, which reads an item's row, chooses its lot (`AuctionLot`) and buys it within
+  `PurchaseSettings`: off by default, the most an object is paid and a budget by run. Off, it counts what it would buy. Crafting and the quests
+  share it, and one count of what was spent.
+- **The craft** (D703, D704), in `D3B.Bot.Crafting`, registered by `CraftingModule`: `CraftActivity`, `craft`, with `CraftSettings`. `CraftPlanner`
+  orders the ways to an ingredient, `WorkshopDirectory` finds a workshop's maps, `Workshops` opens it and crafts, `CraftMeans` holds what an activity
+  that crafts needs. The harvest, the fights and an ingredient's own craft are activities run inside.
 - **Prices** (`D3B.Bot/Prices`): `PriceBook` holds the average prices day by day and what was read in the auction houses, which stands
   for the average seven days (D694); `PriceLearner` fills both from every session, whoever opens a row, and
   `FarmEstimator` ranks the sub-areas and the dungeons by the kamas an hour of their fights (D654, D655, D685), a drop's odds by the character's prospecting as measured (`DropOdds`, D700); `CraftCost` adds up
@@ -617,7 +623,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   quest's `GuidePage`, its `GuideStop`s the places of a step the pack does not place, and a `DungeonActivity` plays a boss's dungeon
   (D663). `QuestReader` makes a `QuestLead` of an objective: the names its words hold, and the guide's sentence about it (D677).
   `QuestBook` holds the lessons (`QuestLesson`, D664) and the notices (`WantedNotice`, D665) that `QuestLearner` takes from every
-  session.
+  session; a step the player shows is kept act by act (`QuestAct`) and done again by the activity, which crafts and supplies what a step lacks
+  through a `CraftActivity` (D705).
 - **The treasure hunts** (D658 to D661), in `D3B.Bot.TreasureHunts`, registered by `HuntsModule` after the quests': `HuntActivity`,
   "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps
   straight ahead of a flag, `ClueDrawings` over the pack's `MapDrawings` which of them show a clue, `ClueBook` where one was found

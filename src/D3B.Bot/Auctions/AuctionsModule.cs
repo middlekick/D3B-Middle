@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Bot.Auctions;
 
-/// <summary>Auctions: the activity that sells what the bags hold in the auction houses, at the lowest prices shown (D642).</summary>
-/// <remarks>Registers <see cref="SellActivity"/> as <c>sell</c>, with its settings. Requires the bots module.</remarks>
+/// <summary>Auctions: the activities that sell in the auction houses at the lowest prices shown (D642), read their prices (D694) and buy (D702).</summary>
+/// <remarks>Registers <see cref="SellActivity"/> as <c>sell</c>, with its settings, and the two others. Requires the bots module.</remarks>
 public sealed class AuctionsModule : IModule
 {
     /// <summary>The activity's id in the host's catalogue, which profiles name.</summary>
@@ -15,6 +15,12 @@ public sealed class AuctionsModule : IModule
 
     /// <summary>The id of the reading of the prices (D694).</summary>
     public const string ScanActivityId = "auction-prices";
+
+    /// <summary>The id of the buying activity (D702).</summary>
+    public const string BuyActivityId = "buy";
+
+    /// <summary>The most of each item a profile may buy.</summary>
+    public const int MostBought = 100_000;
 
     /// <summary>The most of each item a profile may keep.</summary>
     public const int MostKept = 100_000;
@@ -36,6 +42,7 @@ public sealed class AuctionsModule : IModule
 
         services.AddActivity<SellActivity, SellSettings>(ActivityId, SellTexts.Text("Name"), Describe);
         services.AddActivity<PriceScanActivity, PriceScanSettings>(ScanActivityId, SellTexts.Text("ScanName"), Describe);
+        services.AddActivity<BuyActivity, BuySettings>(BuyActivityId, SellTexts.Text("BuyName"), Describe);
     }
 
     /// <inheritdoc/>
@@ -74,6 +81,17 @@ public sealed class AuctionsModule : IModule
 
         settings.Section(SellTexts.Text("SectionOptions"), SettingTopic.Options);
         settings.Flag(s => s.DryRun, SellTexts.Text("DryRun")).Help(SellTexts.Text("DryRunHelp"));
+        settings.Flag(s => s.UseZaaps, SellTexts.Text("UseZaaps")).Help(SellTexts.Text("UseZaapsHelp")).Advanced();
+    }
+
+    private static void Describe(ActivitySettingsBuilder<BuySettings> settings)
+    {
+        settings.Section(SellTexts.Text("BuySectionWhat"), SettingTopic.Goal);
+        settings.ItemAmounts(s => s.Items, SellTexts.Text("BuyItems"), MostBought).Help(SellTexts.Text("BuyItemsHelp"));
+        settings.Rule(s => s.Items.Count > 0, SellTexts.Text("BuyRuleItems"));
+        settings.Purchases("AllowPurchasesBuyHelp");
+
+        settings.Section(SellTexts.Text("SectionOptions"), SettingTopic.Options);
         settings.Flag(s => s.UseZaaps, SellTexts.Text("UseZaaps")).Help(SellTexts.Text("UseZaapsHelp")).Advanced();
     }
 

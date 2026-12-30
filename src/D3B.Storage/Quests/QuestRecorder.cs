@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Threading.Channels;
 using D3B.Bot.Quests;
@@ -28,6 +29,37 @@ internal sealed class QuestRecorder : BackgroundService
         _book.NoticeLearned += OnNotice;
     }
 
+    // The replies, then each act of a step shown (D705), as map:npc:element:item:replies: one written before has none.
+    private static string Text(QuestLesson lesson)
+    {
+        return string.Join(';', lesson.Acts.Select(act => string.Create(CultureInfo.InvariantCulture, $"{act.MapId}:{act.NpcId}:{act.ElementId}:{act.ItemId}:{Text(act.Replies)}")).Prepend(Text(lesson.Replies)));
+    }
+
+    private static string Text(ImmutableArray<int> replies)
+    {
+        return string.Join(',', replies.Select(reply => reply.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    private static ImmutableArray<int> Replies(string text)
+    {
+        return [.. text.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(reply => int.Parse(reply, CultureInfo.InvariantCulture))];
+    }
+
+    private static QuestLesson LessonOf(KeptLesson kept)
+    {
+        var parts = kept.Replies.Split(';');
+
+        return new QuestLesson(kept.ObjectiveId, kept.MapId, kept.NpcId, kept.ElementId, Replies(parts[0]))
+        {
+            Acts = [.. parts.Skip(1).Select(part => part.Split(':')).Select(act => new QuestAct(
+                long.Parse(act[0], CultureInfo.InvariantCulture),
+                int.Parse(act[1], CultureInfo.InvariantCulture),
+                int.Parse(act[2], CultureInfo.InvariantCulture),
+                int.Parse(act[3], CultureInfo.InvariantCulture),
+                Replies(act[4])))],
+        };
+    }
+
     /// <summary>Takes back what the database kept.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     /// <returns>A task that completes once read.</returns>
@@ -38,7 +70,7 @@ internal sealed class QuestRecorder : BackgroundService
         await using (context.ConfigureAwait(false))
         {
             foreach (var lesson in await context.Lessons.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false))
-                _book.Remember(new QuestLesson(lesson.ObjectiveId, lesson.MapId, lesson.NpcId, lesson.ElementId, [.. lesson.Replies.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(reply => int.Parse(reply, CultureInfo.InvariantCulture))]));
+                _book.Remember(LessonOf(lesson));
 
             foreach (var notice in await context.Notices.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false))
                 _book.Remember(new WantedNotice(notice.MapId, notice.ElementId, notice.QuestId));
@@ -83,7 +115,7 @@ internal sealed class QuestRecorder : BackgroundService
 
     private void OnLesson(QuestLesson lesson)
     {
-        _queue.Writer.TryWrite((new KeptLesson { ObjectiveId = lesson.ObjectiveId, MapId = lesson.MapId, NpcId = lesson.NpcId, ElementId = lesson.ElementId, Replies = string.Join(',', lesson.Replies.Select(reply => reply.ToString(CultureInfo.InvariantCulture))) }, null));
+        _queue.Writer.TryWrite((new KeptLesson { ObjectiveId = lesson.ObjectiveId, MapId = lesson.MapId, NpcId = lesson.NpcId, ElementId = lesson.ElementId, Replies = Text(lesson) }, null));
     }
 
     private void OnNotice(WantedNotice notice)

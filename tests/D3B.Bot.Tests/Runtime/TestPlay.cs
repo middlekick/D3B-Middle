@@ -95,6 +95,7 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int TreeSkillId = 40;
     public const int TreeInstanceId = 19_146;
     public const int Lumberjack = 2;
+    public const int CraftSkill = 101;
     public const int WoodType = 38;
     public const int Ash = 303;
     public const int Chestnut = 473;
@@ -143,7 +144,7 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int ZoneQuestId = 900;
     public const int NoticeQuestId = 901;
     public const int OfferingQuestId = 902;
-    public const int CraftQuestId = 903;
+    public const int SoulsQuestId = 903;
 
     /// <summary>The zone of quests that ask for others (D648).</summary>
     public const int ChainZoneId = 22;
@@ -155,7 +156,7 @@ internal sealed class TestPlay : IAsyncDisposable
     /// <summary>A quest open only while <see cref="NextQuestId"/> is under way.</summary>
     public const int DuringQuestId = 905;
 
-    /// <summary>A quest that asks for <see cref="CraftQuestId"/>, which the bot cannot do.</summary>
+    /// <summary>A quest that asks for <see cref="SoulsQuestId"/>, which the bot cannot do.</summary>
     public const int BlockedQuestId = 906;
 
     /// <summary>A quest that asks for nothing.</summary>
@@ -170,6 +171,13 @@ internal sealed class TestPlay : IAsyncDisposable
 
     /// <summary>A quest whose first objective is words alone, "Tuer une dizaine de larves", its second an NPC to see in <see cref="OtherInsideMapId"/>.</summary>
     public const int WordsQuestId = 911;
+
+    /// <summary>A quest that asks to craft an ash.</summary>
+    public const int CraftQuestId = 912;
+    public const int CraftObjectiveId = 9_120;
+
+    /// <summary>A quest whose monster lives nowhere, and whose step asks to see an NPC too.</summary>
+    public const int NearQuestId = 913;
     public const int GuidedObjectiveId = 9_080;
     public const int WordsObjectiveId = 9_110;
     public const int MeetObjectiveId = 9_111;
@@ -186,7 +194,7 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int PreyObjectiveId = 9_011;
     public const int JailObjectiveId = 9_012;
     public const int OfferingObjectiveId = 9_021;
-    public const int CraftObjectiveId = 9_031;
+    public const int SoulsObjectiveId = 9_031;
     public const int AchievementId = 700;
 
     /// <summary>An achievement that asks for quests finished.</summary>
@@ -485,7 +493,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = QuestAchievementId, NameId = 53_003, CategoryId = 45, Level = 20, ObjectiveCount = 2 },
                 new() { Id = QuestAchievementId + 1, NameId = 53_004, CategoryId = 45, Level = 60, FirstObjective = 2, ObjectiveCount = 1 },
             },
-            new AchievementObjective[] { new() { Id = 7_501, QuestId = ZoneQuestId }, new() { Id = 7_502, QuestId = NoticeQuestId }, new() { Id = 7_503, QuestId = CraftQuestId } },
+            new AchievementObjective[] { new() { Id = 7_501, QuestId = ZoneQuestId }, new() { Id = 7_502, QuestId = NoticeQuestId }, new() { Id = 7_503, QuestId = SoulsQuestId } },
             new AchievementCategory[] { new(45, 53_005) });
     }
 
@@ -500,7 +508,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = ZoneQuestId, NameId = 54_001, CategoryId = QuestZoneId, Level = 10, FirstObjective = 0, ObjectiveCount = 2, FirstStart = 0, StartCount = 1 },
                 new() { Id = NoticeQuestId, NameId = 54_002, CategoryId = QuestCategory.Wanted, Level = 12, WantedMonsterId = LarvaId, FirstObjective = 2, ObjectiveCount = 2, FirstStart = 1 },
                 new() { Id = OfferingQuestId, NameId = 54_003, CategoryId = QuestCategory.Almanax, Level = 10, Repeats = true, FirstObjective = 4, ObjectiveCount = 1, FirstStart = 1 },
-                new() { Id = CraftQuestId, NameId = 54_004, CategoryId = QuestZoneId, Level = 10, FirstObjective = 5, ObjectiveCount = 1, FirstStart = 1, StartCount = 1 },
+                new() { Id = SoulsQuestId, NameId = 54_004, CategoryId = QuestZoneId, Level = 10, FirstObjective = 5, ObjectiveCount = 1, FirstStart = 1, StartCount = 1 },
                 new() { Id = NextQuestId, NameId = 54_005, CategoryId = ChainZoneId, Level = 5, FirstObjective = 6, ObjectiveCount = 1, FirstStart = 2, StartCount = 1 },
                 new() { Id = DuringQuestId, NameId = 54_006, CategoryId = ChainZoneId, Level = 6, FirstObjective = 7, ObjectiveCount = 1, FirstStart = 3, StartCount = 1 },
                 new() { Id = BlockedQuestId, NameId = 54_007, CategoryId = ChainZoneId, Level = 7, FirstObjective = 8, ObjectiveCount = 1, FirstStart = 4, StartCount = 1 },
@@ -509,6 +517,8 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = BossQuestId, NameId = 54_031, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 11, ObjectiveCount = 1, FirstStart = 7, StartCount = 1 },
                 new() { Id = BeastQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 12, ObjectiveCount = 1, FirstStart = 8, StartCount = 1 },
                 new() { Id = WordsQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 13, ObjectiveCount = 2, FirstStart = 9, StartCount = 1 },
+                new() { Id = CraftQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 15, ObjectiveCount = 1, FirstStart = 10, StartCount = 1 },
+                new() { Id = NearQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 16, ObjectiveCount = 2, FirstStart = 11, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -517,7 +527,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = PreyObjectiveId, StepId = 92, Kind = QuestObjectiveKind.Free, Target = 54_010, X = nowhere, Y = nowhere },
                 new() { Id = JailObjectiveId, StepId = 92, Kind = QuestObjectiveKind.Escort, Target = 54_011, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = OfferingObjectiveId, StepId = 93, Kind = QuestObjectiveKind.Bring, Target = 1_625, Detail = Ash, Count = 3, X = 4, Y = -18 },
-                new() { Id = CraftObjectiveId, StepId = 94, Kind = QuestObjectiveKind.Craft, Target = Ash, X = nowhere, Y = nowhere },
+                new() { Id = SoulsObjectiveId, StepId = 94, Kind = QuestObjectiveKind.BringSouls, Target = WayNpcId, X = nowhere, Y = nowhere },
                 new() { Id = NextObjectiveId, StepId = 95, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = DuringObjectiveId, StepId = 96, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = 9_061, StepId = 97, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
@@ -527,9 +537,12 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = BeastObjectiveId, StepId = 101, Kind = QuestObjectiveKind.BeatAtOnce, Target = ArchmonsterId, Detail = 1, X = nowhere, Y = nowhere },
                 new() { Id = WordsObjectiveId, StepId = 102, Kind = QuestObjectiveKind.Free, Target = 54_040, X = nowhere, Y = nowhere },
                 new() { Id = MeetObjectiveId, StepId = 103, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = OtherInsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = CraftObjectiveId, StepId = 104, Kind = QuestObjectiveKind.Craft, Target = Ash, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = 9_130, StepId = 105, Kind = QuestObjectiveKind.BeatAtOnce, Target = ArchmonsterId, Detail = 1, X = nowhere, Y = nowhere },
+                new() { Id = 9_131, StepId = 105, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
             },
-            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 10).ToArray(),
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + CraftQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5" },
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 12).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5" },
             new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(GuidedZoneId, 54_033), new(QuestCategory.Almanax, 54_022) });
     }
 
@@ -592,7 +605,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(QuestCatalog.EntryName, Quests());
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));
-            writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(Ash, Lumberjack, Chestnut, 2), new(Amulet, Lumberjack, Ash, 3) }));
+            writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(Ash, Lumberjack, Chestnut, 2, CraftSkill), new(Amulet, Lumberjack, Ash, 3, CraftSkill) }));
             writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10) }));
             writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));
@@ -623,7 +636,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(BreedCatalog.EntryName, new BreedCatalog(Array.Empty<Breed>(), Array.Empty<int>(), Array.Empty<BreedRole>(), Array.Empty<BreedRoleValue>(), Array.Empty<BreedStatCost>(), Array.Empty<BreedLineage>(), Array.Empty<BreedLineageSpell>()));
             writer.Add(JobCatalog.EntryName, new JobCatalog(
                 new[] { new Job(Job.Base, 0, Job.NoIcon), new Job(Lumberjack, 202, LumberjackIconId), new Job(Jewelmagus, 263, Job.NoIcon) },
-                new[] { new Skill(ChestnutSkillId, 0, Lumberjack, Chestnut, 20, 1, false), new Skill(TreeSkillId, 0, Lumberjack, Ash, 1, 1, false), new Skill(WorldPathfinder.DoorSkillId, 0, Job.Base, Skill.NoItem, 0, 1, false) }));
+                new[] { new Skill(ChestnutSkillId, 0, Lumberjack, Chestnut, 20, 1, false), new Skill(TreeSkillId, 0, Lumberjack, Ash, 1, 1, false), new Skill(CraftSkill, 0, Lumberjack, Skill.NoItem, 1, 1, false), new Skill(WorldPathfinder.DoorSkillId, 0, Job.Base, Skill.NoItem, 0, 1, false) }));
             writer.Complete();
         }
 

@@ -5,7 +5,7 @@ namespace D3B.Bot.Tests.Prices;
 
 public sealed class CraftCostTests
 {
-    private static readonly RecipeCatalog _recipes = new(new RecipeLine[] { new(10, 1, 3, 2), new(10, 1, 4, 5) });
+    private static readonly RecipeCatalog _recipes = new(new RecipeLine[] { new(10, 1, 3, 2, 6), new(10, 1, 4, 5, 6) });
 
     [Fact]
     public void AnItemCostsItsIngredientsAtTheirAveragePrices()

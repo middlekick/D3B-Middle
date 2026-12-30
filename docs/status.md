@@ -72,6 +72,9 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The treasure hunts** (D658 to D661): an activity takes a classic hunt, finds each clue by what the maps are drawn with, flags,
   digs, and has the AI beat the chest. It knows 139 of the 179 clues and asks the player for the others, whose places it keeps.
 - **A planned stop** (D657): every character stopped after a while, its fight finished, then the computer shut down if asked.
+- **The purchase and the craft** (D701 to D704): an activity buys a list of items at the lowest price of the seven houses, another crafts a list,
+  its ingredients taken from the bags and the bank, harvested, crafted, bought or fought for. Spending is off by default, with the most an
+  object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
   first (D648), and the items an NPC asks for are fought for where they drop (D649). One quest at a time, to its end (D662), a guide's page
@@ -97,6 +100,9 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 ## Not measured in game
 
+- The purchase, the craft and the quests that use them (D701 to D705): the messages measured on the owner's captures, the activities tested on the fake
+  game only. To capture by hand: a craft with its ingredients in the bank, two recipes in one opening of a workshop, a full soul stone
+  brought to an NPC. To look at in game: a step shown and done again, the quests counted partial and how many end.
 - The bank and the haven bag sold from the house (D698): the messages measured, the activity tested on the fake game only. The companion's placement
   (D699): no capture holds a companion. To look at in game: a sale of the bank with no way to it, and a fight with a companion, recorded.
 - The odds of a drop over 200 of prospecting (D700): the line of two prospectings, 106 and 165.

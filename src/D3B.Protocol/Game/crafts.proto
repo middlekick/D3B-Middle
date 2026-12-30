@@ -1,0 +1,73 @@
+// The workshop: its element used, an exchange opens where the character names a recipe, how many times to make it, then says
+// it is ready. Measured on the owner's own five crafts, of 1 to 630 times, client 3.8.4.9 (D703). The names come from
+// AerafalDev/Dofus-Protocol, MIT, of the same build.
+syntax = "proto3";
+
+package d3b.game;
+
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// A workshop opened, right after InventoryContentEvent listed the bags.
+message CraftStartedEvent {
+  option (d3b.readable.partial) = true;
+
+  // The skill of the element used, whose recipes the workshop makes.
+  optional int32 skill_id = 3;
+}
+
+// Names the recipe to make, by the item it gives. The server answers 20 ms later with one ExchangeObjectsAddedEvent an
+// ingredient, holding what one craft takes; it takes them out of the bags.
+message CraftRecipeRequest {
+  int32 item_id = 1;
+
+  // No capture sets this field; the client leaves it unset.
+  int32 value_2 = 2;
+}
+
+// Sets how many times the recipe is made at once, 1 until it is said.
+message CraftCountRequest {
+  int32 count = 1;
+}
+
+// How many times the recipe is made at once: the answer to CraftCountRequest, and 1 again after each craft.
+message CraftCountEvent {
+  int32 count = 1;
+}
+
+// How a craft ended: the answer to ExchangeReadyRequest, 20 to 25 ms later, once the ingredients left the bags and what was
+// made came in.
+message CraftResultEvent {
+  option (d3b.readable.partial) = true;
+
+  CraftResult result = 3;
+}
+
+// The captures hold successes alone; the other names are the public protocol's.
+enum CraftResult {
+  CRAFT_RESULT_IMPOSSIBLE = 0;
+  CRAFT_RESULT_FAILED = 1;
+  CRAFT_RESULT_SUCCESS = 2;
+  CRAFT_RESULT_NEUTRAL = 3;
+  CRAFT_RESULT_FORBIDDEN = 4;
+}
+
+// The server refused what was asked of an exchange, such as a purchase or a craft. No capture holds one: the numbers are the
+// public protocol's.
+message ExchangeErrorEvent {
+  ExchangeError error = 1;
+}
+
+enum ExchangeError {
+  EXCHANGE_ERROR_VALUE_0 = 0;
+  EXCHANGE_ERROR_OCCUPIED = 1;
+  EXCHANGE_ERROR_JOB_NOT_EQUIPPED = 2;
+  EXCHANGE_ERROR_NOT_NEAR_WORKSHOP = 3;
+  EXCHANGE_ERROR_OVERLOADED = 4;
+  EXCHANGE_ERROR_NOT_SUBSCRIBER = 5;
+  EXCHANGE_ERROR_GUEST = 6;
+  EXCHANGE_ERROR_SEARCH = 8;
+  EXCHANGE_ERROR_SALE = 9;
+  EXCHANGE_ERROR_PURCHASE = 10;
+}

@@ -58,6 +58,14 @@
       "obfuscated": "cppw"
     },
     {
+      "readable": "d3b.game.AuctionBoughtEvent",
+      "obfuscated": "csnk"
+    },
+    {
+      "readable": "d3b.game.AuctionBuyRequest",
+      "obfuscated": "csnc"
+    },
+    {
       "readable": "d3b.game.AuctionHouse",
       "obfuscated": "csng"
     },
@@ -68,6 +76,10 @@
     {
       "readable": "d3b.game.AuctionLotAddedEvent",
       "obfuscated": "csmh"
+    },
+    {
+      "readable": "d3b.game.AuctionOfferChangedEvent",
+      "obfuscated": "csno"
     },
     {
       "readable": "d3b.game.AuctionOffersEvent",
@@ -234,6 +246,26 @@
       "obfuscated": "csxv"
     },
     {
+      "readable": "d3b.game.CraftCountEvent",
+      "obfuscated": "csqm"
+    },
+    {
+      "readable": "d3b.game.CraftCountRequest",
+      "obfuscated": "csmv"
+    },
+    {
+      "readable": "d3b.game.CraftRecipeRequest",
+      "obfuscated": "csql"
+    },
+    {
+      "readable": "d3b.game.CraftResultEvent",
+      "obfuscated": "csoy"
+    },
+    {
+      "readable": "d3b.game.CraftStartedEvent",
+      "obfuscated": "csph"
+    },
+    {
       "readable": "d3b.game.DetailedCharacteristic",
       "obfuscated": "ctyj"
     },
@@ -252,6 +284,10 @@
     {
       "readable": "d3b.game.ExchangeAcceptRequest",
       "obfuscated": "csme"
+    },
+    {
+      "readable": "d3b.game.ExchangeErrorEvent",
+      "obfuscated": "csqg"
     },
     {
       "readable": "d3b.game.ExchangeKamasRequest",

@@ -80,10 +80,10 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             page.PickAllCommand.Execute(null);
 
-            // The quest to craft, the one that asks for it and the notice of a board unknown are the player's, the offering the keeper's;
+            // The quest of souls, the one that asks for it and the notice of a board unknown are the player's, the offering the keeper's;
             // those that wait for another come after those that wait for none (D648).
-            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.WordsQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
-            Assert.Equal("8 ticked", page.PickedText);
+            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.WordsQuestId, TestPlay.CraftQuestId, TestPlay.NearQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
+            Assert.Equal("10 ticked", page.PickedText);
             Assert.True(page.PlayCommand.CanExecute(null));
 
             page.PlayCommand.Execute(null);
@@ -306,12 +306,12 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             page.ShowTabCommand.Execute(QuestTab.Quests);
 
-            var craft = Row(page, TestPlay.CraftQuestId);
+            var craft = Row(page, TestPlay.SoulsQuestId);
 
             Assert.Equal(("needs your help", false), (craft.AutomationText, craft.IsAdvised));
             Assert.Empty(craft.Shown);
             craft.ToggleCommand.Execute(null);
-            Assert.StartsWith("Craft: ", Assert.Single(craft.Shown).Name, StringComparison.Ordinal);
+            Assert.StartsWith("Bring ", Assert.Single(craft.Shown).Name, StringComparison.Ordinal);
 
             page.TakesUnled = true;
             Assert.True(craft.IsAdvised);
@@ -333,13 +333,13 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             Assert.False(page.Run.IsOn);
 
-            connection.Server(new QuestStartedEvent { QuestId = TestPlay.CraftQuestId });
-            connection.Server(new QuestDetailsEvent { Quest = new ActiveQuest { QuestId = TestPlay.CraftQuestId, Step = new QuestStep { StepId = 94, Objectives = { new QuestStepObjective { ObjectiveId = TestPlay.CraftObjectiveId, Active = true } } } } });
+            connection.Server(new QuestStartedEvent { QuestId = TestPlay.SoulsQuestId });
+            connection.Server(new QuestDetailsEvent { Quest = new ActiveQuest { QuestId = TestPlay.SoulsQuestId, Step = new QuestStep { StepId = 94, Objectives = { new QuestStepObjective { ObjectiveId = TestPlay.SoulsObjectiveId, Active = true } } } } });
             await bot.ProcessedAsync();
             main.Refresh();
             page.ShowTabCommand.Execute(QuestTab.Quests);
             page.TakesUnled = true;
-            Row(page, TestPlay.CraftQuestId).IsPicked = true;
+            Row(page, TestPlay.SoulsQuestId).IsPicked = true;
             page.PlayCommand.Execute(null);
 
             var run = bot.Activity!;
@@ -349,13 +349,13 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             Assert.True(page.Run.IsOn);
             Assert.True(page.Run.IsWaiting);
-            Assert.StartsWith("Craft: ", page.Run.Step, StringComparison.Ordinal);
+            Assert.StartsWith("Bring ", page.Run.Step, StringComparison.Ordinal);
             Assert.NotEmpty(page.Run.Title);
 
             var blocked = Assert.Single(page.Run.Blocked);
 
             Assert.True(blocked.IsAwaited);
-            Assert.Contains("craft by hand", blocked.Reason, StringComparison.Ordinal);
+            Assert.Contains("by hand", blocked.Reason, StringComparison.Ordinal);
             blocked.PassCommand.Execute(null);
             await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion);
             main.Refresh();

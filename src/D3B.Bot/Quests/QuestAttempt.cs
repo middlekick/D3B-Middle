@@ -1,3 +1,5 @@
+using D3B.Bot.Activities;
+using D3B.Bot.Crafting;
 using D3B.Bot.Fighting;
 
 namespace D3B.Bot.Quests;
@@ -85,6 +87,21 @@ internal sealed class QuestAttempt
 
     /// <summary>Gets the items the bank was asked for (D649).</summary>
     public HashSet<int> Fetched { get; } = [];
+
+    /// <summary>Gets or sets what gets the item sought, or crafts it: from the bank, a harvest, a workshop or the auction house (D705).</summary>
+    public CraftActivity? Supply { get; set; }
+
+    /// <summary>Gets or sets the item <see cref="Supply"/> gets.</summary>
+    public int SupplyItemId { get; set; }
+
+    /// <summary>Gets the items got that way, or that nothing gives.</summary>
+    public HashSet<int> Supplied { get; } = [];
+
+    /// <summary>Gets or sets how many acts of the step the player showed were done again (D705).</summary>
+    public int Replayed { get; set; }
+
+    /// <summary>Gets the activity the attempt leads, if any.</summary>
+    public BotActivity? Inner => Supply is { } supply ? supply : Hunt;
 
     /// <summary>Gets or sets when the hunt began, or last brought an item.</summary>
     public DateTimeOffset HuntSince { get; set; }

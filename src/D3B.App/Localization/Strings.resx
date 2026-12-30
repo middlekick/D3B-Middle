@@ -3939,7 +3939,7 @@
     <value>The bot does some of it, then says what is left to you.</value>
   </data>
   <data name="QuestsTipManual" xml:space="preserve">
-    <value>The bot cannot do it: a craft, a dungeon, or a place the game does not say.</value>
+    <value>The bot cannot do it: souls to bring, or a place the game does not tell.</value>
   </data>
   <data name="QuestsAlmanaxTip" xml:space="preserve">
     <value>The day's offering is done by the Quests activity, in its Almanax mode.</value>
@@ -4257,10 +4257,10 @@
     <value>The game does not say where one of its steps is: the bot reads the positions on Dofus pour les Noobs, then tries them.</value>
   </data>
   <data name="QuestLeadTipPartial" xml:space="preserve">
-    <value>The bot knows where each step is, and tries it: a dungeon to win with its key, or a step it recognises by trying.</value>
+    <value>The bot has a lead for every step and tries it: a dungeon to win, an item to craft with the character’s professions, or a step it recognises by trying.</value>
   </data>
   <data name="QuestLeadTipManual" xml:space="preserve">
-    <value>One of its steps has no lead: a craft, or a place nobody says. Tick “Quests it cannot finish alone” in the options to take it all the same.</value>
+    <value>One of its steps has no lead: souls to bring, or a place nothing tells. Tick “Quests it cannot finish alone” in the options to take it anyway: once blocked, “I’ll show you” teaches the bot the step.</value>
   </data>
   <data name="QuestsCourses" xml:space="preserve">
     <value>Courses</value>
@@ -4317,7 +4317,7 @@
     <value>I'll show you</value>
   </data>
   <data name="QuestsShowYouTip" xml:space="preserve">
-    <value>The bot waits while you do the step in game, then remembers how it is done.</value>
+    <value>Click, then do the step in game. The bot keeps all you do until it is met, and does it again next time, on your other characters too.</value>
   </data>
   <data name="QuestsPass" xml:space="preserve">
     <value>Skip</value>
@@ -4875,5 +4875,17 @@ A focus turns the whole item into the runes of one line, that line in full and h
   </data>
   <data name="PricesProspecting" xml:space="preserve">
     <value>Prospecting counted in the estimates: {0}. The bonus of the challenges won comes on top.</value>
+  </data>
+  <data name="HomeBuy" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="HomeBuyDetail" xml:space="preserve">
+    <value>A list of items, within your prices and budget</value>
+  </data>
+  <data name="HomeCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="HomeCraftDetail" xml:space="preserve">
+    <value>Get the ingredients, then craft</value>
   </data>
 </root>

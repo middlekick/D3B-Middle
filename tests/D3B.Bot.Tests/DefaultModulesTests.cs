@@ -1,4 +1,5 @@
 using D3B.Bot.Auctions;
+using D3B.Bot.Crafting;
 using D3B.Bot.Data;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
@@ -9,8 +10,8 @@ using D3B.Bot.Protocol;
 using D3B.Bot.Quests;
 using D3B.Bot.Runtime;
 using D3B.Bot.Transfers;
-using D3B.Bot.Zaaps;
 using D3B.Bot.TreasureHunts;
+using D3B.Bot.Zaaps;
 using D3B.Core.Modules;
 using Microsoft.Extensions.Hosting;
 
@@ -123,10 +124,18 @@ public sealed class DefaultModulesTests
     }
 
     [Fact]
+    public void TheCraftingModuleBuildsAfterTheTreasureHuntsModule()
+    {
+        var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true }).AddModules(new DefaultModules());
+
+        Assert.IsType<CraftingModule>(bot.Modules[13]);
+    }
+
+    [Fact]
     public void TheDataModuleCanBeDisabledWithTheModulesRequiringIt()
     {
         var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true })
-            .AddModules(new DefaultModules(), group => group.Disable<HuntsModule>().Disable<QuestsModule>().Disable<AuctionsModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
+            .AddModules(new DefaultModules(), group => group.Disable<CraftingModule>().Disable<HuntsModule>().Disable<QuestsModule>().Disable<AuctionsModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
 
         Assert.False(bot.HasModule<DataModule>());
     }

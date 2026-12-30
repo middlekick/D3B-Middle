@@ -2,8 +2,12 @@ using System.Collections.Immutable;
 using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
+using D3B.Bot.Crafting;
 using D3B.Bot.Fights;
+using D3B.Bot.Harvesting;
+using D3B.Bot.Interactives;
 using D3B.Bot.Journal;
+using D3B.Bot.Prices;
 using D3B.Bot.Quests;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
@@ -389,7 +393,7 @@ public sealed class QuestActivityTests : IAsyncDisposable
 
         Assert.Equal((QuestAccess.Open, TestPlay.InsideMapId), (Of(TestPlay.FreeQuestId, state).Access, Of(TestPlay.FreeQuestId, state).Start.MapId));
         Assert.Equal([TestPlay.ZoneQuestId, TestPlay.NextQuestId], Of(TestPlay.DuringQuestId, state).First);
-        Assert.Equal((QuestAccess.Closed, TestPlay.CraftQuestId), (Of(TestPlay.BlockedQuestId, state).Access, Of(TestPlay.BlockedQuestId, state).BlockedBy));
+        Assert.Equal((QuestAccess.Closed, TestPlay.SoulsQuestId), (Of(TestPlay.BlockedQuestId, state).Access, Of(TestPlay.BlockedQuestId, state).BlockedBy));
 
         // Once the quest it needs under way is finished, it is closed for good.
         Assert.Equal(QuestAccess.Closed, Of(TestPlay.DuringQuestId, state with { FinishedQuests = [TestPlay.ZoneQuestId, TestPlay.NextQuestId] }).Access);
@@ -457,12 +461,12 @@ public sealed class QuestActivityTests : IAsyncDisposable
     [Fact]
     public async Task AQuestItCannotGoOnWithIsWaitedForUntilThePlayerDoesItsStep()
     {
-        var (connection, bot) = await InsideAsync(null, TestPlay.CraftQuestId);
+        var (connection, bot) = await InsideAsync(null, TestPlay.SoulsQuestId);
 
-        connection.Server(Details(TestPlay.CraftQuestId, 94, TestPlay.CraftObjectiveId));
+        connection.Server(Details(TestPlay.SoulsQuestId, 94, TestPlay.SoulsObjectiveId));
         await bot.ProcessedAsync();
 
-        var activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.CraftQuestId, TestPlay.FreeQuestId], MostLevel = 9 }, _play.World, _play.Tables);
+        var activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.SoulsQuestId, TestPlay.FreeQuestId], MostLevel = 9 }, _play.World, _play.Tables);
         var run = bot.StartActivity(activity);
 
         await TestWalks.AdvanceUntilAsync(_play.Time, () => activity.Agenda.QuestId is TestPlay.FreeQuestId);
@@ -470,18 +474,18 @@ public sealed class QuestActivityTests : IAsyncDisposable
         await run.Completion;
 
         // Alone, there is nothing to do but wait for the player, whatever time passes.
-        activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.CraftQuestId] }, _play.World, _play.Tables);
+        activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.SoulsQuestId] }, _play.World, _play.Tables);
         run = bot.StartActivity(activity);
 
         await TestWalks.AdvanceUntilAsync(_play.Time, () => activity.Agenda.IsWaiting);
-        Assert.Contains("craft by hand", activity.Report!.Doing.Format.In(_english), StringComparison.Ordinal);
-        Assert.Equal((TestPlay.CraftQuestId, true), (Assert.Single(activity.Agenda.Blocked).QuestId, activity.Agenda.Blocked[0].IsUnderWay));
-        Assert.Contains(bot.Journal.All(), entry => entry is ActivityNoteEntry { Note: var text } && text.Format.In(_english).Contains("craft by hand", StringComparison.Ordinal));
+        Assert.Contains("by hand", activity.Report!.Doing.Format.In(_english), StringComparison.Ordinal);
+        Assert.Equal((TestPlay.SoulsQuestId, true), (Assert.Single(activity.Agenda.Blocked).QuestId, activity.Agenda.Blocked[0].IsUnderWay));
+        Assert.Contains(bot.Journal.All(), entry => entry is ActivityNoteEntry { Note: var text } && text.Format.In(_english).Contains("by hand", StringComparison.Ordinal));
         _play.Time.Advance(TimeSpan.FromMinutes(10));
         Assert.False(run.Completion.IsCompleted);
 
-        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.CraftQuestId, ObjectiveId = TestPlay.CraftObjectiveId });
-        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.CraftQuestId });
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.SoulsQuestId, ObjectiveId = TestPlay.SoulsObjectiveId });
+        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.SoulsQuestId });
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Empty(activity.Agenda.Blocked);
@@ -490,16 +494,16 @@ public sealed class QuestActivityTests : IAsyncDisposable
     [Fact]
     public async Task ABlockedQuestPassedOverLeavesTheOthersTheirTurn()
     {
-        var (connection, bot) = await InsideAsync(null, TestPlay.CraftQuestId);
+        var (connection, bot) = await InsideAsync(null, TestPlay.SoulsQuestId);
 
-        connection.Server(Details(TestPlay.CraftQuestId, 94, TestPlay.CraftObjectiveId));
+        connection.Server(Details(TestPlay.SoulsQuestId, 94, TestPlay.SoulsObjectiveId));
         await bot.ProcessedAsync();
 
-        var activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.CraftQuestId] }, _play.World, _play.Tables);
+        var activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.SoulsQuestId] }, _play.World, _play.Tables);
         var run = bot.StartActivity(activity);
 
         await TestWalks.AdvanceUntilAsync(_play.Time, () => activity.Agenda.IsWaiting);
-        activity.Pass(TestPlay.CraftQuestId);
+        activity.Pass(TestPlay.SoulsQuestId);
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
     }
@@ -646,6 +650,84 @@ public sealed class QuestActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AStepShownIsDoneAgainActAfterAct()
+    {
+        var book = new QuestBook([]);
+
+        book.Learn(new QuestLesson(TestPlay.GuidedObjectiveId, TestPlay.InsideMapId, TestPlay.WayNpcId, 0, [8])
+        {
+            Acts = [new QuestAct(TestPlay.InsideMapId, 0, 0, TestPlay.Bread, []), new QuestAct(TestPlay.InsideMapId, TestPlay.WayNpcId, 0, 0, [5, 8])],
+        });
+
+        var (connection, bot) = await InsideAsync(null, TestPlay.GuidedQuestId);
+
+        connection.Server(Details(TestPlay.GuidedQuestId, 99, TestPlay.GuidedObjectiveId));
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 12, ItemId = TestPlay.Bread, Quantity = 1 }, Position = InventoryItem.NotWorn } });
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.GuidedQuestId] }, _play.World, _play.Tables, book: book));
+
+        Assert.IsType<ObjectUseRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new ObjectDeletedEvent { Uid = 12 });
+        connection.Server(new InventoryWeightEvent { Weight = 1, MaxWeight = 1_000 });
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 2));
+        Asked(connection, TestPlay.WayActorId, Reply(5), Reply(9));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 5 }, await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 2, Replies = { Reply(8), Reply(9) } });
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 8 }, await TestWalks.SentAsync(_play, connection, 4));
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.GuidedQuestId, ObjectiveId = TestPlay.GuidedObjectiveId });
+        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.GuidedQuestId });
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task WhatAStepAsksToCraftIsCraftedInTheWorkshopOfItsMap()
+    {
+        const int workshop = 5_511;
+
+        var map = TestPlay.Information(301, TestPlay.InsideMapId);
+
+        map.InteractiveElements.Add(new InteractiveElement { ElementId = TestPlay.ChestElementId, InteractiveId = 1, OnCurrentMap = true, EnabledSkills = { new InteractiveSkill { SkillId = TestPlay.CraftSkill, InstanceId = workshop } } });
+
+        var (connection, bot) = await InsideAsync(map, TestPlay.CraftQuestId);
+
+        connection.Server(Details(TestPlay.CraftQuestId, 104, TestPlay.CraftObjectiveId));
+        connection.Server(new JobExperiencesEvent { Jobs = { new JobExperience { JobId = TestPlay.Lumberjack, Level = 1 } } });
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 12, ItemId = TestPlay.Chestnut, Quantity = 2 }, Position = InventoryItem.NotWorn } });
+        await bot.ProcessedAsync();
+
+        var means = new CraftMeans(_play.World, _play.Tables, _play.Maps, new HarvestSightings(), new GraphicSkills(), _play.Places, new Regrowths(), new PriceBook(), _play.Time);
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.CraftQuestId] }, _play.World, _play.Tables, means: means));
+
+        Assert.Equal(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = workshop }, await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new InteractiveUsedEvent { ActorId = TestPlay.CharacterId, ElementId = TestPlay.ChestElementId, SkillId = TestPlay.CraftSkill });
+        connection.Server(new CraftStartedEvent { SkillId = TestPlay.CraftSkill });
+        Assert.Equal(new CraftRecipeRequest { ItemId = TestPlay.Ash }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new ExchangeObjectsAddedEvent());
+        Assert.IsType<ExchangeReadyRequest>(await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new CraftResultEvent { Result = CraftResult.Success });
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.CraftQuestId, ObjectiveId = TestPlay.CraftObjectiveId });
+        connection.Server(new QuestFinishedEvent { QuestId = TestPlay.CraftQuestId });
+        Assert.Equal(new DialogLeaveRequest(), await TestWalks.SentAsync(_play, connection, 4));
+        connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Theory]
+    [InlineData("PL>29&Sc=993", "AsideSeason")]
+    [InlineData("Ps=1&Pa=2&PL>29&Qf=56", "AsideSide")]
+    [InlineData("PL>149&(PO!32113|DM>29,32113)", "AsideHour")]
+    [InlineData("PL>29&PJ>26,79&PZ=1", "AsideJob")]
+    [InlineData("PL>29&Qf=56", "AsideNotOffered")]
+    public void WhatKeepsAQuestFromBeingOfferedIsSaidWhenItsCriterionTells(string criterion, string reason)
+    {
+        Assert.Equal(reason, QuestGate.KeyOf(criterion, "AsideNotOffered"));
+    }
+
+    [Fact]
     public async Task AMonsterOfTheQuestsOwnIsAttackedWhereTheGuideLeads()
     {
         const long groupId = -20_010;
@@ -725,13 +807,18 @@ public sealed class QuestActivityTests : IAsyncDisposable
 
         Assert.Equal(QuestAutomation.Automatic, Of(TestPlay.ZoneQuestId));
         Assert.Equal(QuestAutomation.Partial, Of(TestPlay.NoticeQuestId));
-        Assert.Equal(QuestAutomation.Manual, Of(TestPlay.CraftQuestId));
+        Assert.Equal(QuestAutomation.Manual, Of(TestPlay.SoulsQuestId));
 
         // Placed by the guide alone, and by the dungeon whose boss it asks for.
         Assert.Equal(QuestAutomation.Partial, Of(TestPlay.GuidedQuestId));
         Assert.True(planner.NeedsGuide(QuestOf(TestPlay.GuidedQuestId)));
         Assert.Equal(QuestAutomation.Manual, new QuestPlanner(_play.Tables.Quests, _play.World.Atlas) { UsesGuide = false }.AutomationOf(QuestOf(TestPlay.GuidedQuestId)));
         Assert.Equal(QuestAutomation.Partial, Of(TestPlay.BeastQuestId));
+        Assert.Equal(QuestAutomation.Partial, Of(TestPlay.CraftQuestId));
+
+        // Without the guide, a monster that lives nowhere is sought where the step's other objective is met, if it has one.
+        Assert.Equal(QuestAutomation.Manual, new QuestPlanner(_play.Tables.Quests, _play.World.Atlas) { UsesGuide = false }.AutomationOf(QuestOf(TestPlay.BeastQuestId)));
+        Assert.Equal(QuestAutomation.Partial, new QuestPlanner(_play.Tables.Quests, _play.World.Atlas) { UsesGuide = false }.AutomationOf(QuestOf(TestPlay.NearQuestId)));
         Assert.Equal(QuestAutomation.Manual, new QuestPlanner(_play.Tables.Quests, _play.World.Atlas) { UsesGuide = false }.AutomationOf(QuestOf(TestPlay.BossQuestId)));
         Assert.Equal(QuestAutomation.Partial, new QuestPlanner(_play.Tables.Quests, _play.World.Atlas, null, _play.Tables.Dungeons) { UsesGuide = false }.AutomationOf(QuestOf(TestPlay.BossQuestId)));
 

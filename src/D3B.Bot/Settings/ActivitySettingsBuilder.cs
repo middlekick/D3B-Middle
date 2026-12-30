@@ -35,7 +35,8 @@ public sealed class ActivitySettingsBuilder<TSettings>
 
     private static PropertyInfo PropertyOf(LambdaExpression property)
     {
-        if (property.Body is MemberExpression { Member: PropertyInfo info, Expression: ParameterExpression }
+        // Through a conversion when a description several activities share names a property of their settings' base.
+        if (property.Body is MemberExpression { Member: PropertyInfo info, Expression: ParameterExpression or UnaryExpression { NodeType: ExpressionType.Convert, Operand: ParameterExpression } }
             && info.GetMethod is { IsPublic: true, IsStatic: false }
             && info.SetMethod is { IsPublic: true })
         {

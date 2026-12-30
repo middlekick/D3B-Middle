@@ -1,10 +1,11 @@
+using D3B.Bot.Auctions;
 using D3B.Bot.Fights;
 using D3B.Data.Quests;
 
 namespace D3B.Bot.Quests;
 
 /// <summary>What a profile of the quests' activity chooses (D645).</summary>
-public sealed class QuestSettings
+public sealed class QuestSettings : PurchaseSettings
 {
     /// <summary>Gets or sets which quests are done.</summary>
     public QuestMode Mode { get; set; } = QuestMode.Chosen;
@@ -67,6 +68,9 @@ public sealed class QuestSettings
 
     /// <summary>Gets or sets whether the fights leave the enemies' summons for last (D634).</summary>
     public bool IgnoreSummons { get; set; }
+
+    /// <summary>Gets or sets whether the bot harvests and crafts what a step asks for, and the ingredients of it (D705).</summary>
+    public bool Supply { get; set; } = true;
 
     /// <summary>Gets or sets whether the journeys take the zaaps.</summary>
     public bool UseZaaps { get; set; } = true;

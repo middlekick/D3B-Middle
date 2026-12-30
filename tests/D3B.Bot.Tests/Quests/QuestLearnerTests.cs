@@ -1,3 +1,4 @@
+using D3B.Bot.Characters;
 using D3B.Bot.Quests;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
@@ -51,12 +52,45 @@ public sealed class QuestLearnerTests : IAsyncDisposable
         var (connection, _) = await _play.EnterAsync(301, TestPlay.InsideMapId);
 
         connection.Client(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = 5 });
-        connection.Server(Met(TestPlay.CraftQuestId, TestPlay.CraftObjectiveId));
+        connection.Server(Met(TestPlay.SoulsQuestId, TestPlay.SoulsObjectiveId));
         connection.Server(Met(TestPlay.BossQuestId, TestPlay.BossObjectiveId));
         _time.Advance(TimeSpan.FromMinutes(1));
         connection.Server(Met(TestPlay.GuidedQuestId, TestPlay.GuidedObjectiveId));
 
-        Assert.All([TestPlay.CraftObjectiveId, TestPlay.BossObjectiveId, TestPlay.GuidedObjectiveId], id => Assert.Null(_book.LessonOf(id)));
+        Assert.All([TestPlay.SoulsObjectiveId, TestPlay.BossObjectiveId, TestPlay.GuidedObjectiveId], id => Assert.Null(_book.LessonOf(id)));
+    }
+
+    [Fact]
+    public async Task AStepThePlayerShowsIsKeptWholeAndNoSingleActReplacesIt()
+    {
+        const int itemUid = 12;
+
+        var (connection, _) = await _play.EnterAsync(301, TestPlay.InsideMapId);
+
+        // What was done before he said so is no part of it.
+        connection.Client(new InteractiveUseRequest { ElementId = 9, SkillInstanceId = 5 });
+        _time.Advance(TimeSpan.FromMinutes(1));
+        _book.Show(TestPlay.GuidedQuestId, _time.GetUtcNow());
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = itemUid, ItemId = TestPlay.Bread, Quantity = 1 }, Position = InventoryItem.NotWorn } });
+        connection.Client(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = 5 });
+        _time.Advance(TimeSpan.FromMinutes(1));
+        connection.Client(new ObjectUseRequest { Uid = itemUid });
+        connection.Client(new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+        connection.Client(new NpcDialogReplyRequest { ReplyId = 6 });
+
+        // Long after, a fight for one: the step was shown, however long its last act took.
+        _time.Advance(TimeSpan.FromMinutes(3));
+        connection.Server(Met(TestPlay.GuidedQuestId, TestPlay.GuidedObjectiveId));
+
+        QuestAct[] acts = [new(TestPlay.InsideMapId, 0, TestPlay.ChestElementId, 0, []), new(TestPlay.InsideMapId, 0, 0, TestPlay.Bread, []), new(TestPlay.InsideMapId, TestPlay.WayNpcId, 0, 0, [6])];
+
+        Assert.Equal(acts, _book.LessonOf(TestPlay.GuidedObjectiveId)!.Acts);
+
+        _book.Shown(TestPlay.GuidedQuestId);
+        connection.Client(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = 5 });
+        connection.Server(Met(TestPlay.GuidedQuestId, TestPlay.GuidedObjectiveId));
+
+        Assert.Equal(acts, _book.LessonOf(TestPlay.GuidedObjectiveId)!.Acts);
     }
 
     [Fact]

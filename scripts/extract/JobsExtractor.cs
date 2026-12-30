@@ -61,7 +61,7 @@ internal static class JobsExtractor
     /// <param name="items">The client's items.</param>
     /// <param name="jobs">The client's jobs.</param>
     /// <returns>The recipes.</returns>
-    /// <exception cref="InvalidDataException">A recipe names an item or a job the client does not hold.</exception>
+    /// <exception cref="InvalidDataException">A recipe names an item, a job or a skill the client does not hold.</exception>
     public static RecipeCatalog ReadRecipes(ClientInstall client, ItemCatalog items, JobCatalog jobs)
     {
         var lines = new List<RecipeLine>();
@@ -71,14 +71,15 @@ internal static class JobsExtractor
         {
             var item = record.Int32("resultId");
             var job = record.Int32("jobId");
+            var skill = record.Int32("skillId");
             var ingredients = record.Int32Array("ingredientIds");
             var quantities = record.Int32Array("quantities");
 
-            if (ingredients.Length != quantities.Length || !jobs.TryGetJob(job, out _) || !items.TryGetItem(item, out _) || !ingredients.All(id => items.TryGetItem(id, out _)))
+            if (ingredients.Length != quantities.Length || !jobs.TryGetJob(job, out _) || !jobs.TryGetSkill(skill, out _) || !items.TryGetItem(item, out _) || !ingredients.All(id => items.TryGetItem(id, out _)))
                 throw new InvalidDataException($"The recipe of item {item}, of job {job}, names what the client does not hold.");
 
             for (var i = 0; i < ingredients.Length; i++)
-                lines.Add(new RecipeLine(item, job, ingredients[i], quantities[i]));
+                lines.Add(new RecipeLine(item, job, ingredients[i], quantities[i], skill));
 
             crafted++;
         }

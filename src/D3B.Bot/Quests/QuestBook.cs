@@ -8,6 +8,7 @@ public sealed class QuestBook
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<int, QuestLesson> _lessons = [];
+    private readonly Dictionary<int, DateTimeOffset> _shown = [];
     private ImmutableDictionary<int, WantedNotice> _notices;
 
     /// <summary>Gets the notices known, by the quest each starts: those measured, and those learned.</summary>
@@ -43,6 +44,32 @@ public sealed class QuestBook
             LessonLearned?.Invoke(lesson);
     }
 
+    /// <summary>Has all that is done from now on kept for the quest's next step: the player shows it (D705).</summary>
+    /// <param name="questId">The quest.</param>
+    /// <param name="now">Now.</param>
+    public void Show(int questId, DateTimeOffset now)
+    {
+        lock (_lock)
+            _shown.TryAdd(questId, now);
+    }
+
+    /// <summary>Tells since when the player shows a quest's step.</summary>
+    /// <param name="questId">The quest.</param>
+    /// <returns>Since when; null when he does not.</returns>
+    public DateTimeOffset? ShownSince(int questId)
+    {
+        lock (_lock)
+            return _shown.TryGetValue(questId, out var since) ? since : null;
+    }
+
+    /// <summary>Says the player shows a quest no more.</summary>
+    /// <param name="questId">The quest.</param>
+    public void Shown(int questId)
+    {
+        lock (_lock)
+            _shown.Remove(questId);
+    }
+
     /// <summary>Learns where a notice hangs.</summary>
     /// <param name="notice">The notice.</param>
     public void Learn(WantedNotice notice)
@@ -60,7 +87,8 @@ public sealed class QuestBook
 
         lock (_lock)
         {
-            if (lesson.Equals(_lessons.GetValueOrDefault(lesson.ObjectiveId)))
+            // What the player showed whole is not replaced by the one act seen as it is done again (D705).
+            if (_lessons.TryGetValue(lesson.ObjectiveId, out var known) && (lesson.Equals(known) || (lesson.Acts.IsEmpty && !known.Acts.IsEmpty)))
                 return false;
 
             _lessons[lesson.ObjectiveId] = lesson;

@@ -14,7 +14,8 @@ namespace D3B.Bot.Quests;
 /// <summary>Learns from every session how the quests' objectives are met and where the notices hang, whoever plays (D664, D665).</summary>
 /// <remarks>
 /// The server says an objective met in the millisecond of what met it, measured: the last thing done then is what did it. What fights
-/// meet teaches nothing here, nor what is crafted: only the kinds that ask for a place, an NPC or an element are kept.
+/// meet teaches nothing here, nor what is crafted: only the kinds that ask for a place, an NPC or an element are kept. A step the
+/// player shows is kept whole, from when he said so: its acts are what the bot does again (D705).
 /// </remarks>
 internal sealed class QuestLearner : IGameObserver
 {
@@ -83,6 +84,9 @@ internal sealed class QuestLearner : IGameObserver
             case InteractiveUseRequest use:
                 presence.Act(_time.GetUtcNow(), 0, use.ElementId);
                 break;
+            case ObjectUseRequest used when presence.Items.TryGetValue(used.Uid, out var itemId):
+                presence.Act(_time.GetUtcNow(), 0, 0, itemId);
+                break;
 
             // The notice opened is the element used last: the client's table names no start for its quest.
             case WantedNoticeRequest notice when presence is { MapId: { } mapId, ElementId: > 0 } && _quests().TryGetQuest(notice.QuestId, out var quest) && quest.CategoryId is QuestCategory.Wanted:
@@ -108,13 +112,27 @@ internal sealed class QuestLearner : IGameObserver
             case MapActorShownEvent shown:
                 See(presence, MapNpc.In(shown.Actors));
                 break;
-            case QuestObjectiveMetEvent met when presence.MapId is { } mapId && _time.GetUtcNow() - presence.At <= Window && IsTaught(met.QuestId, met.ObjectiveId):
-                _book.Learn(new QuestLesson(met.ObjectiveId, mapId, presence.NpcId, presence.ElementId, [.. presence.Replies]));
+            case InventoryContentEvent content:
+                presence.Items.Clear();
+
+                foreach (var held in content.Objects)
+                    presence.Hold(held);
+
+                break;
+            case ObjectAddedEvent { Object: { } added }:
+                presence.Hold(added);
+                break;
+            case QuestObjectiveMetEvent met when presence.MapId is { } mapId:
+                var since = _book.ShownSince(met.QuestId);
+
+                if ((since is not null || _time.GetUtcNow() - presence.At <= Window) && IsTaught(met.QuestId, met.ObjectiveId, since is not null))
+                    _book.Learn(new QuestLesson(met.ObjectiveId, mapId, presence.NpcId, presence.ElementId, [.. presence.Replies]) { Acts = presence.ActsSince(since) });
+
                 break;
         }
     }
 
-    private bool IsTaught(int questId, int objectiveId)
+    private bool IsTaught(int questId, int objectiveId, bool isShown)
     {
         var quests = _quests();
 
@@ -124,7 +142,7 @@ internal sealed class QuestLearner : IGameObserver
         foreach (var objective in quests.ObjectivesOf(quest))
         {
             if (objective.Id == objectiveId)
-                return objective.IsPlaced && QuestPlanner.PreyOf(quest, objective) <= 0;
+                return isShown ? objective.Kind is not (QuestObjectiveKind.Craft or QuestObjectiveKind.BringSouls) : objective.IsPlaced && QuestPlanner.PreyOf(quest, objective) <= 0;
         }
 
         return false;
@@ -139,9 +157,18 @@ internal sealed class QuestLearner : IGameObserver
     /// <summary>What a session did last.</summary>
     private sealed class Presence
     {
+        // A step shown takes fewer acts than this; the first of more are the way to it.
+        private const int MostActs = 30;
+
+        private readonly List<(DateTimeOffset At, QuestAct Act)> _trail = [];
+        private int _itemId;
+        private long? _from;
+
         public long? MapId { get; set; }
 
         public Dictionary<int, int> Npcs { get; } = [];
+
+        public Dictionary<int, int> Items { get; } = [];
 
         public int NpcId { get; private set; }
 
@@ -151,12 +178,52 @@ internal sealed class QuestLearner : IGameObserver
 
         public DateTimeOffset At { get; set; }
 
-        public void Act(DateTimeOffset now, int npcId, int elementId)
+        public void Act(DateTimeOffset now, int npcId, int elementId, int itemId = 0)
         {
+            Keep();
             NpcId = npcId;
             ElementId = elementId;
+            _itemId = itemId;
+            _from = MapId;
             At = now;
             Replies.Clear();
+        }
+
+        public void Hold(InventoryObject held)
+        {
+            if (held.Item is { } item)
+                Items[item.Uid] = item.ItemId;
+        }
+
+        // Of one act, an object's use alone is told: the lesson says the others itself.
+        public ImmutableArray<QuestAct> ActsSince(DateTimeOffset? since)
+        {
+            if (since is null)
+                return _itemId > 0 && Last() is { } used ? [used] : [];
+
+            var acts = _trail.Where(kept => kept.At >= since).Select(kept => kept.Act).ToList();
+
+            if (At >= since && Last() is { } last)
+                acts.Add(last);
+
+            // Coming to a map counts as the last act alone: the acts after it say where they are done.
+            return [.. acts.Where((act, index) => index == acts.Count - 1 || act is not { NpcId: 0, ElementId: 0, ItemId: 0 })];
+        }
+
+        private QuestAct? Last()
+        {
+            return _from is { } mapId ? new QuestAct(mapId, NpcId, ElementId, _itemId, [.. Replies]) : null;
+        }
+
+        private void Keep()
+        {
+            if (Last() is not { } act)
+                return;
+
+            _trail.Add((At, act));
+
+            if (_trail.Count > MostActs)
+                _trail.RemoveAt(0);
         }
     }
 }

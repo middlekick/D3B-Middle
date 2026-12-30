@@ -150,6 +150,7 @@ public static class CharacterEvents
                 ZaapDialog = null,
                 Exchange = null,
                 Auction = null,
+                Workshop = null,
                 HavenBagOwnerId = null,
                 IsWalkHeld = false,
             },
@@ -243,7 +244,8 @@ public static class CharacterEvents
             AveragePricesEvent average => state with { AveragePrices = PriceBook.Read(average) },
             AuctionHouseOpenedEvent { House: { } house } => state with { Auction = Opened(house, isSelling: false) },
             AuctionSaleOpenedEvent { House: { } house } => state with { Auction = Opened(house, isSelling: true) },
-            ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Auction = null },
+            CraftStartedEvent started => state with { Workshop = started.SkillId },
+            ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Auction = null, Workshop = null },
             ExchangeRequestedEvent { Type: ExchangeType.Player } asked when asked.SourceId == self || asked.TargetId == self => state with
             {
                 Exchange = new PlayerExchange(asked.SourceId, asked.TargetId),

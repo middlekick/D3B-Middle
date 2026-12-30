@@ -205,13 +205,13 @@ public static class AuctionHouses
     /// <param name="itemId">The item.</param>
     /// <param name="openedId">The item whose row is open, or 0.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
-    /// <returns>Whether the server answered.</returns>
-    public static async Task<bool> OpenAuctionRowAsync(this BotContext context, int itemId, int openedId, CancellationToken cancellationToken)
+    /// <returns>What is on sale of it, or <see langword="null"/> when the house is not open to buy or never answered.</returns>
+    public static async Task<AuctionOffersEvent?> OpenAuctionRowAsync(this BotContext context, int itemId, int openedId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         if (context.State.Auction is not { IsSelling: false })
-            return false;
+            return null;
 
         if (openedId is not 0)
             await context.SendAsync(new AuctionOffersRequest { ItemId = openedId }, cancellationToken).ConfigureAwait(false);
@@ -220,7 +220,46 @@ public static class AuctionHouses
 
         await context.SendAsync(new AuctionOffersRequest { ItemId = itemId, IsOpen = true }, cancellationToken).ConfigureAwait(false);
 
-        return await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) is not null;
+        return await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) as AuctionOffersEvent;
+    }
+
+    /// <summary>Buys a lot of the item whose row is open, the house open to buy (D701).</summary>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="lot">The lot, as the offer or its last change says it.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>How it ended, and what the offer's next lots sell at, or <see langword="null"/> when the server did not say.</returns>
+    public static async Task<(AuctionPurchaseOutcome Outcome, IReadOnlyList<long>? Prices)> BuyLotAsync(this BotContext context, AuctionLot lot, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(lot.Size);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(lot.Price);
+
+        if (context.State.Auction is not { IsSelling: false })
+            return (AuctionPurchaseOutcome.Closed, null);
+
+        // The offer's change comes before the purchase's end, in the same millisecond. Refused, two of the 52 measured, only the
+        // end comes, with text 70.
+        AuctionOfferChangedEvent? changed = null;
+
+        var answered = context.Expect((side, message, _) =>
+        {
+            if (side is not RelayDirection.FromServer)
+                return false;
+
+            if (message is AuctionOfferChangedEvent change && change.Uid == lot.Uid)
+                changed = change;
+
+            return message is AuctionBoughtEvent or ExchangeErrorEvent or ExchangeLeaveEvent or TextInformationEvent { Type: TextInformationType.Error };
+        });
+
+        await context.SendAsync(new AuctionBuyRequest { Uid = lot.Uid, Price = lot.Price, Quantity = lot.Size }, cancellationToken).ConfigureAwait(false);
+
+        return await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) switch
+        {
+            AuctionBoughtEvent { IsBought: true } => (AuctionPurchaseOutcome.Bought, changed?.Prices),
+            null or ExchangeLeaveEvent => (AuctionPurchaseOutcome.NoAnswer, null),
+            _ => (AuctionPurchaseOutcome.Refused, null),
+        };
     }
 
     /// <summary>Asks what an item sells at, the house open to sell.</summary>

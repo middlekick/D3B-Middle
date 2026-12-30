@@ -3939,7 +3939,7 @@
     <value>El bot hace una parte y luego dice lo que te queda.</value>
   </data>
   <data name="QuestsTipManual" xml:space="preserve">
-    <value>El bot no sabe hacerlo: un oficio, una mazmorra o un lugar que el juego no indica.</value>
+    <value>El bot no sabe hacerla: almas que llevar, o un lugar que el juego no dice.</value>
   </data>
   <data name="QuestsAlmanaxTip" xml:space="preserve">
     <value>La ofrenda del día se hace con la actividad Misiones, en modo Almanax.</value>
@@ -4257,10 +4257,10 @@
     <value>El juego no dice dónde está una de sus etapas: el bot lee las posiciones en Dofus pour les Noobs y las prueba.</value>
   </data>
   <data name="QuestLeadTipPartial" xml:space="preserve">
-    <value>El bot sabe adónde ir en cada etapa y lo intenta: una mazmorra con su llave, o una etapa que reconoce probando.</value>
+    <value>El bot tiene una pista para cada etapa y la intenta: una mazmorra que ganar, un objeto que fabricar con los oficios del personaje, o una etapa que reconoce probando.</value>
   </data>
   <data name="QuestLeadTipManual" xml:space="preserve">
-    <value>Una de sus etapas no tiene ninguna pista: una fabricación o un lugar que nada indica. Marca « Coger también las misiones parciales » en las opciones para cogerla igualmente.</value>
+    <value>Una de sus etapas no tiene ninguna pista: almas que llevar, o un lugar que nada indica. Marca « Coger también las misiones parciales » en las opciones para tomarla igualmente: una vez bloqueada, «Te lo enseño» le enseña la etapa al bot.</value>
   </data>
   <data name="QuestsCourses" xml:space="preserve">
     <value>Recorridos</value>
@@ -4317,7 +4317,7 @@
     <value>Te lo enseño</value>
   </data>
   <data name="QuestsShowYouTip" xml:space="preserve">
-    <value>El bot espera a que hagas la etapa en el juego y recuerda cómo se hace.</value>
+    <value>Haz clic y luego haz la etapa en el juego. El bot recuerda todo lo que haces hasta que se cumpla y la repetirá solo, también con tus otros personajes.</value>
   </data>
   <data name="QuestsPass" xml:space="preserve">
     <value>Saltar</value>
@@ -4875,5 +4875,17 @@ Un foco convierte todo el objeto en runas de una sola línea: esa línea entera 
   </data>
   <data name="PricesProspecting" xml:space="preserve">
     <value>Prospección tenida en cuenta en las estimaciones: {0}. La bonificación de los desafíos superados se añade aparte.</value>
+  </data>
+  <data name="HomeBuy" xml:space="preserve">
+    <value>Comprar</value>
+  </data>
+  <data name="HomeBuyDetail" xml:space="preserve">
+    <value>Una lista de objetos, con tus precios y presupuesto</value>
+  </data>
+  <data name="HomeCraft" xml:space="preserve">
+    <value>Fabricar</value>
+  </data>
+  <data name="HomeCraftDetail" xml:space="preserve">
+    <value>Reunir los ingredientes y fabricar</value>
   </data>
 </root>

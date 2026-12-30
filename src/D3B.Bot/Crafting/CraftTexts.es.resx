@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Fabricar</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Qué</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Objetos que fabricar</value>
+  </data>
+  <data name="ItemsHelp" xml:space="preserve">
+    <value>Cuántos fabricar de cada uno. El bot comprueba el oficio y su nivel, reúne los ingredientes, va al taller más cercano y fabrica.</value>
+  </data>
+  <data name="RuleItems" xml:space="preserve">
+    <value>Elige al menos un objeto que fabricar.</value>
+  </data>
+  <data name="Pace" xml:space="preserve">
+    <value>Elegir los ingredientes para</value>
+  </data>
+  <data name="PaceHelp" xml:space="preserve">
+    <value>Lo más barato: recolecta, fabrica o combate antes de comprar. Lo más rápido: compra todo lo que las compras permiten.</value>
+  </data>
+  <data name="PaceCheapest" xml:space="preserve">
+    <value>Lo más barato</value>
+  </data>
+  <data name="PaceFastest" xml:space="preserve">
+    <value>Lo más rápido</value>
+  </data>
+  <data name="SectionIngredients" xml:space="preserve">
+    <value>Ingredientes</value>
+  </data>
+  <data name="UseBank" xml:space="preserve">
+    <value>Cogerlos del banco</value>
+  </data>
+  <data name="UseBankHelp" xml:space="preserve">
+    <value>Lo que falta en la bolsa se coge primero del banco.</value>
+  </data>
+  <data name="CraftIngredients" xml:space="preserve">
+    <value>Fabricar los ingredientes</value>
+  </data>
+  <data name="CraftIngredientsHelp" xml:space="preserve">
+    <value>Un ingrediente que los oficios del personaje saben hacer se fabrica cuando conviene, también sus propios ingredientes.</value>
+  </data>
+  <data name="Harvest" xml:space="preserve">
+    <value>Recolectar los recursos</value>
+  </data>
+  <data name="HarvestHelp" xml:space="preserve">
+    <value>Solo los que el nivel de oficio del personaje permite.</value>
+  </data>
+  <data name="Fight" xml:space="preserve">
+    <value>Combatir a los monstruos que los dan</value>
+  </data>
+  <data name="FightHelp" xml:space="preserve">
+    <value>La IA juega los combates. Puede ser largo para un botín raro.</value>
+  </data>
+  <data name="GatherMinutes" xml:space="preserve">
+    <value>Abandonar tras, en minutos</value>
+  </data>
+  <data name="GatherMinutesHelp" xml:space="preserve">
+    <value>Sin un ingrediente más en ese tiempo, se prueba otro medio.</value>
+  </data>
+  <data name="BankProducts" xml:space="preserve">
+    <value>Dejar lo fabricado en el banco</value>
+  </data>
+  <data name="BankProductsHelp" xml:space="preserve">
+    <value>Cuando el personaje vuelve a por ingredientes. Los últimos se quedan en la bolsa.</value>
+  </data>
+  <data name="DoingStart" xml:space="preserve">
+    <value>Se prepara</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>{0}: coge los ingredientes del banco</value>
+  </data>
+  <data name="DoingBuy" xml:space="preserve">
+    <value>{0}: compra los ingredientes ({1} kamas gastados de {2})</value>
+  </data>
+  <data name="DoingHarvest" xml:space="preserve">
+    <value>Recolecta {0}: faltan {1}</value>
+  </data>
+  <data name="DoingFight" xml:space="preserve">
+    <value>Combate por {0}: faltan {1}</value>
+  </data>
+  <data name="DoingGo" xml:space="preserve">
+    <value>{0}: va al taller</value>
+  </data>
+  <data name="DoingCraft" xml:space="preserve">
+    <value>Fabrica {1} × {0}</value>
+  </data>
+  <data name="DoingOver" xml:space="preserve">
+    <value>Fabricación terminada</value>
+  </data>
+  <data name="CountMade" xml:space="preserve">
+    <value>{0}: {1} fabricados</value>
+  </data>
+  <data name="FailedNoHunt" xml:space="preserve">
+    <value>{0}: ningún monstruo al alcance lo da</value>
+  </data>
+  <data name="FailedLost" xml:space="preserve">
+    <value>{0}: dos combates perdidos seguidos</value>
+  </data>
+  <data name="FailedFull" xml:space="preserve">
+    <value>{0}: la bolsa está llena</value>
+  </data>
+  <data name="FailedNothing" xml:space="preserve">
+    <value>{0}: ya no se consigue nada</value>
+  </data>
+  <data name="FailedNoWorkshop" xml:space="preserve">
+    <value>{0}: taller no encontrado</value>
+  </data>
+  <data name="FailedRefused" xml:space="preserve">
+    <value>{0}: el taller rechazó la fabricación</value>
+  </data>
+  <data name="FailedCraft" xml:space="preserve">
+    <value>{0}: la fabricación falló</value>
+  </data>
+  <data name="LeftMissing" xml:space="preserve">
+    <value>{0} no fabricado: no se puede conseguir {1}</value>
+  </data>
+  <data name="LeftNothing" xml:space="preserve">
+    <value>{0}: ningún medio de conseguirlo</value>
+  </data>
+  <data name="LeftNoRecipe" xml:space="preserve">
+    <value>{0} no tiene receta</value>
+  </data>
+  <data name="LeftLevel" xml:space="preserve">
+    <value>{0} no fabricado: hace falta {1} nivel {2}</value>
+  </data>
+  <data name="LeftFailed" xml:space="preserve">
+    <value>{0} no fabricado</value>
+  </data>
+  <data name="Figure" xml:space="preserve">
+    <value>{0} kamas</value>
+  </data>
+  <data name="FigureUnknown" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="FigureCost" xml:space="preserve">
+    <value>si se compra todo</value>
+  </data>
+  <data name="FigureWorth" xml:space="preserve">
+    <value>valor de lo fabricado</value>
+  </data>
+</root>

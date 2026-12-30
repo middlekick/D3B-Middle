@@ -1407,3 +1407,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D698](decisions/d697-what-a-run-brings.md#d698-the-bank-and-the-haven-bag-are-sold-from-the-auction-house) The bank and the haven bag are sold from the auction house (2026-12-30)
 - [D699](decisions/d697-what-a-run-brings.md#d699-a-profile-says-where-it-places-the-character-and-the-companion-follows-the-same-rule) A profile says where it places the character, and the companion follows the same rule (2026-12-30)
 - [D700](decisions/d697-what-a-run-brings.md#d700-the-odds-of-a-drop-follow-the-prospecting-as-measured) The odds of a drop follow the prospecting as measured (2026-12-30)
+
+## Bought, crafted, and the quests that ask for it (D701 to D705)
+
+- [D701](decisions/d701-bought-crafted-and-shown.md#d701-the-purchase-and-the-craft-are-named-from-the-public-protocol-and-measured) The purchase and the craft are named from the public protocol, and measured (2026-12-30)
+- [D702](decisions/d701-bought-crafted-and-shown.md#d702-nothing-is-spent-unless-the-profile-says-so-item-by-item-and-run-by-run) Nothing is spent unless the profile says so, item by item and run by run (2026-12-30)
+- [D703](decisions/d701-bought-crafted-and-shown.md#d703-a-workshop-is-found-by-its-hint-or-on-the-map-a-step-names) A workshop is found by its hint or on the map a step names (2026-12-30)
+- [D704](decisions/d701-bought-crafted-and-shown.md#d704-a-craft-plans-its-ingredients-the-cheapest-or-the-fastest-way) A craft plans its ingredients, the cheapest or the fastest way (2026-12-30)
+- [D705](decisions/d701-bought-crafted-and-shown.md#d705-a-quest-buys-crafts-gathers-and-does-again-what-it-was-shown) A quest buys, crafts, gathers, and does again what it was shown (2026-12-30)

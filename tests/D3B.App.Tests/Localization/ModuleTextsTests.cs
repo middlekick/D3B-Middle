@@ -4,6 +4,7 @@ using System.Resources;
 using D3B.App.Localization;
 using D3B.Bot.Activities;
 using D3B.Bot.Auctions;
+using D3B.Bot.Crafting;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
@@ -18,13 +19,14 @@ namespace D3B.App.Tests.Localization;
 
 public sealed class ModuleTextsTests
 {
-    public static TheoryData<string> Modules { get; } = [nameof(ActivityTexts), nameof(DungeonTexts), nameof(FightTexts), nameof(GroupTexts), nameof(HarvestTexts), nameof(HuntTexts), nameof(QuestTexts), nameof(SellTexts), nameof(TransferTexts), nameof(ZaapTexts), nameof(BehaviorTexts)];
+    public static TheoryData<string> Modules { get; } = [nameof(ActivityTexts), nameof(CraftTexts), nameof(DungeonTexts), nameof(FightTexts), nameof(GroupTexts), nameof(HarvestTexts), nameof(HuntTexts), nameof(QuestTexts), nameof(SellTexts), nameof(TransferTexts), nameof(ZaapTexts), nameof(BehaviorTexts)];
 
     private static ResourceManager Resources(string module)
     {
         return module switch
         {
             nameof(ActivityTexts) => ActivityTexts.Resources,
+            nameof(CraftTexts) => CraftTexts.Resources,
             nameof(DungeonTexts) => DungeonTexts.Resources,
             nameof(FightTexts) => FightTexts.Resources,
             nameof(QuestTexts) => QuestTexts.Resources,

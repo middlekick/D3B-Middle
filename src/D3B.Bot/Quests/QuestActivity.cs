@@ -2,18 +2,21 @@ using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using D3B.Bot.Activities;
+using D3B.Bot.Auctions;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
-using D3B.Bot.Inventory;
+using D3B.Bot.Crafting;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Interactives;
+using D3B.Bot.Inventory;
 using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Movement;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
+using D3B.Bot.Settings;
 using D3B.Data;
 using D3B.Data.Dungeons;
 using D3B.Data.Quests;
@@ -72,6 +75,8 @@ public sealed class QuestActivity : BotActivity
     private readonly QuestPlanner _planner;
     private readonly QuestBook _book;
     private readonly QuestGuide? _guide;
+    private readonly CraftMeans? _means;
+    private readonly AuctionBuyer _buyer;
     private readonly QuestReader? _reader;
     private readonly ConcurrentQueue<Action> _requests = [];
     private readonly Lazy<FrozenSet<int>> _doors;
@@ -151,7 +156,8 @@ public sealed class QuestActivity : BotActivity
     /// <param name="banking">The app's banking preferences.</param>
     /// <param name="book">What was learned of quests; null, the notices measured alone.</param>
     /// <param name="guide">Who reads the quests' guide; null for none.</param>
-    public QuestActivity(QuestSettings settings, GameWorld world, GameTables tables, BankingPreferences? banking = null, QuestBook? book = null, QuestGuide? guide = null)
+    /// <param name="means">What the host has to harvest, craft or buy an item with; null, the quests' items come from the bank and the fights alone.</param>
+    public QuestActivity(QuestSettings settings, GameWorld world, GameTables tables, BankingPreferences? banking = null, QuestBook? book = null, QuestGuide? guide = null, CraftMeans? means = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(world);
@@ -165,6 +171,8 @@ public sealed class QuestActivity : BotActivity
         _book = book ?? new QuestBook();
         _guide = settings.UseGuide ? guide : null;
         _reader = guide?.Reader;
+        _means = means;
+        _buyer = new AuctionBuyer(settings, tables);
         _planner = new QuestPlanner(_quests, world.Atlas, _book, tables.Dungeons) { UsesGuide = _guide is not null };
         _doors = new Lazy<FrozenSet<int>>(() => world.Graph.Transitions.ToArray().Where(transition => transition.Type is WorldTransitionType.Interactive).Select(transition => transition.ElementId).ToFrozenSet());
         Publish(_doing);
@@ -268,6 +276,7 @@ public sealed class QuestActivity : BotActivity
         _requests.Enqueue(() =>
         {
             _passed.Remove(questId);
+            _book.Show(questId, _time.GetUtcNow());
             Await(questId);
         });
     }
@@ -279,6 +288,7 @@ public sealed class QuestActivity : BotActivity
         _requests.Enqueue(() =>
         {
             _passed.Add(questId);
+            _book.Shown(questId);
             _awaited = _awaited == questId ? 0 : _awaited;
         });
     }
@@ -290,7 +300,7 @@ public sealed class QuestActivity : BotActivity
 
         _delve?.OnInterrupted(reason);
 
-        return _attempt?.Hunt?.OnInterrupted(reason) ?? InterruptionResponse.Resume;
+        return _attempt?.Inner?.OnInterrupted(reason) ?? InterruptionResponse.Resume;
     }
 
     /// <inheritdoc/>
@@ -303,8 +313,16 @@ public sealed class QuestActivity : BotActivity
 
         delve?.OnFightOver(ending, response);
 
-        if (_attempt is not { } attempt || (delve is null && attempt.Hunt is null))
+        if (_attempt is not { } attempt || (delve is null && attempt.Inner is null))
             return response;
+
+        // What gets an item judges its own fights: lost ones make it try another way (D705).
+        if (delve is null && attempt.Supply is { } supply)
+        {
+            supply.OnFightOver(ending, response);
+
+            return InterruptionResponse.Resume;
+        }
 
         // The hunt regains its life after a loss; lost twice, its quest is set aside rather than the activity ended.
         attempt.Hunt?.OnFightOver(ending, response);
@@ -328,7 +346,7 @@ public sealed class QuestActivity : BotActivity
     /// <inheritdoc/>
     public override Task RecoverAsync(BotContext context, Interruption reason, CancellationToken cancellationToken)
     {
-        return _attempt?.Hunt?.RecoverAsync(context, reason, cancellationToken) ?? base.RecoverAsync(context, reason, cancellationToken);
+        return _attempt?.Inner?.RecoverAsync(context, reason, cancellationToken) ?? base.RecoverAsync(context, reason, cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -346,7 +364,8 @@ public sealed class QuestActivity : BotActivity
         ArgumentNullException.ThrowIfNull(state);
 
         // The way out of a dungeon is its end: a full character goes on to it, as a dungeon's own run does.
-        return DungeonInside is null && state.MaxWeight > 0 && state.Weight * 100L >= (long)_banking.FullAt * state.MaxWeight;
+        // What is brought together for a craft weighs until it is made, and is no loot to bank.
+        return DungeonInside is null && _attempt?.Supply is null && state.MaxWeight > 0 && state.Weight * 100L >= (long)_banking.FullAt * state.MaxWeight;
     }
 
     /// <inheritdoc/>
@@ -523,7 +542,10 @@ public sealed class QuestActivity : BotActivity
             return true;
 
         if (_requests.IsEmpty)
+        {
+            _book.Shown(awaited);
             Reopen(awaited);
+        }
 
         return false;
     }
@@ -665,7 +687,7 @@ public sealed class QuestActivity : BotActivity
         await TalkAsync(context, attempt, start.NpcId, mark => mark.Type is NpcReplyMark.StartsQuest && mark.Ids.Contains(quest.Id), state => state.Quests.ContainsKey(quest.Id), cancellationToken).ConfigureAwait(false);
 
         if (attempt.Talks >= MostTalks && !context.State.Quests.ContainsKey(quest.Id))
-            SetAside(quest, "AsideNotOffered");
+            SetAside(quest, QuestGate.KeyOf(_quests.CriterionOf(quest.Id), "AsideNotOffered"));
     }
 
     // The game's tables name no one who starts it: the guide's first position is where, and whoever stands there is asked.
@@ -829,7 +851,7 @@ public sealed class QuestActivity : BotActivity
             }
 
             // Who was talked to in vain has something else to say now.
-            if (_attempt is { Hunt: null, IsHunted: false })
+            if (_attempt is { Inner: null, IsHunted: false })
                 _attempt = null;
         }
 
@@ -896,10 +918,14 @@ public sealed class QuestActivity : BotActivity
     {
         var attempt = AttemptAt(quest.Id, objective.Id);
         var places = _planner.PlacesOf(quest, objective, context.Time.GetLocalNow());
+        var near = _planner.NearOf(quest, objective);
         var prey = QuestPlanner.PreyOf(quest, objective);
 
         attempt.Lesson ??= _book.LessonOf(objective.Id);
         attempt.Origin ??= context.State.MapId;
+
+        if (await ReplayAsync(context, quest, attempt, cancellationToken).ConfigureAwait(false))
+            return;
 
         await ReadLeadAsync(quest, objective, attempt, places, cancellationToken).ConfigureAwait(false);
 
@@ -908,7 +934,11 @@ public sealed class QuestActivity : BotActivity
             attempt.Rooms.Add(origin);
 
         attempt.Sure.UnionWith(attempt.Rooms);
-        places = [.. attempt.Rooms.Count > 0 ? [attempt.Rooms] : Array.Empty<IReadOnlySet<long>>(), .. places, .. attempt.Guided ?? []];
+        places = [.. attempt.Rooms.Count > 0 ? [attempt.Rooms] : Array.Empty<IReadOnlySet<long>>(), .. places, .. attempt.Guided ?? [], .. near];
+
+        // Its own monster stands there, or whoever sends it does.
+        if (objective.IsFight)
+            attempt.Sure.UnionWith(near.SelectMany(maps => maps));
 
         if (prey > 0)
         {
@@ -926,10 +956,128 @@ public sealed class QuestActivity : BotActivity
         {
             await TryPlaceAsync(context, quest, objective, attempt, places, cancellationToken).ConfigureAwait(false);
         }
+        else if (objective.Kind is QuestObjectiveKind.Craft && _means is not null)
+        {
+            await CraftAsync(context, quest, objective, attempt, cancellationToken).ConfigureAwait(false);
+        }
         else
         {
             Shut(objective.Id, ManualReason(quest, objective));
         }
+    }
+
+    // Does again what the player did for the step, one act at a time (D705): true while some is left. An act that cannot be done, its
+    // NPC gone or its map out of reach, is passed over: the step's usual leads come after.
+    private async Task<bool> ReplayAsync(BotContext context, Quest quest, QuestAttempt attempt, CancellationToken cancellationToken)
+    {
+        if (attempt.Lesson is not { Acts: { IsEmpty: false } acts } || attempt.Replayed >= acts.Length)
+            return false;
+
+        var act = acts[attempt.Replayed];
+        var state = context.State;
+
+        Publish(GameText.Of(QuestTexts.Text("DoingReplay"), NameOf(quest), GameTextValue.Number(attempt.Replayed + 1), GameTextValue.Number(acts.Length)));
+
+        if (state.MapId != act.MapId)
+        {
+            if (await context.TravelAsync(new HashSet<long> { act.MapId }, cancellationToken).ConfigureAwait(false) is TravelOutcome.Arrived)
+                attempt.FailedJourneys = 0;
+            else if (!_world.Graph.Contains(act.MapId) || ++attempt.FailedJourneys >= MostFailedJourneys)
+                (attempt.Replayed, attempt.FailedJourneys) = (attempt.Replayed + 1, 0);
+
+            return true;
+        }
+
+        attempt.Replayed++;
+
+        if (act.ElementId > 0 && state.Elements.TryGetValue(act.ElementId, out var element) && element.EnabledSkills is [var skill, ..])
+        {
+            await context.UseAsync(act.ElementId, skill.SkillId, cancellationToken).ConfigureAwait(false);
+        }
+        else if (act.NpcId > 0 && state.Npcs.Values.Any(npc => npc.NpcId == act.NpcId))
+        {
+            var given = 0;
+
+            await context.TalkAsync(act.NpcId, dialog => given < act.Replies.Length && dialog.Replies.Contains(act.Replies[given]) ? act.Replies[given++] : null, cancellationToken).ConfigureAwait(false);
+        }
+        else if (act.ItemId > 0 && state.Inventory.Values.FirstOrDefault(stack => stack.ItemId == act.ItemId && !stack.IsWorn) is { } used)
+        {
+            await context.UseObjectAsync(used.Uid, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!await context.WaitUntilAsync(now => !IsActive(now, quest.Id, attempt.ObjectiveId), _metDelay, cancellationToken).ConfigureAwait(false) && context.State.IsInDialog)
+            await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
+
+        return true;
+    }
+
+    // Crafts what the objective names, in the workshop of its map when it names one (D705).
+    private async Task CraftAsync(BotContext context, Quest quest, QuestObjective objective, QuestAttempt attempt, CancellationToken cancellationToken)
+    {
+        if (await SupplyAsync(context, quest, attempt, objective.Target, Math.Max(1, objective.Count), objective.MapId, cancellationToken).ConfigureAwait(false)
+            || await IsMetAsync(context, quest, objective, cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideNotCrafted"), NameOf(quest), GameTextValue.Item(objective.Target)));
+    }
+
+    // Has an item, or crafts it when a craft is what is asked: true while it goes on (D705). What kept it from being is noted in the journal.
+    private async Task<bool> SupplyAsync(BotContext context, Quest quest, QuestAttempt attempt, int itemId, int amount, long? workshop, CancellationToken cancellationToken)
+    {
+        if (_means is null || attempt.Supplied.Contains(itemId))
+            return false;
+
+        if (attempt.Supply is not { } supply || attempt.SupplyItemId != itemId)
+        {
+            attempt.SupplyItemId = itemId;
+            attempt.Supply = supply = new CraftActivity(
+                new CraftSettings
+                {
+                    Items = [new ItemAmount(itemId, amount)],
+                    UseBank = _settings.UseBank && !_tables.Recipes.LinesOf(itemId).IsEmpty,
+                    BankProducts = false,
+                    CraftIngredients = _settings.Supply,
+                    Harvest = _settings.Supply,
+
+                    // What drops the item itself is hunted by the quest, which knows its own drops.
+                    Fight = workshop is not null,
+                    GatherMinutes = _settings.HuntMinutes,
+                    UseZaaps = _settings.UseZaaps,
+                    AllowPurchases = _settings.AllowPurchases,
+                    Budget = _settings.Budget,
+                    MostShare = _settings.MostShare,
+                    MostPrices = _settings.MostPrices,
+                },
+                _means,
+                _buyer,
+                workshop is null)
+            {
+                Near = workshop is > 0 and var mapId ? new HashSet<long> { mapId } : new HashSet<long>(),
+            };
+        }
+
+        Publish(GameText.Of(QuestTexts.Text(workshop is null ? "DoingSupply" : "DoingCraft"), NameOf(quest), GameTextValue.Item(itemId)));
+
+        try
+        {
+            if (await supply.StepAsync(context, cancellationToken).ConfigureAwait(false))
+                return true;
+        }
+        catch (ActivityException exception)
+        {
+            if (exception.Reason is { } reason)
+                Note(reason);
+        }
+
+        attempt.Supply = null;
+        attempt.Supplied.Add(itemId);
+
+        foreach (var warning in supply.Left.Count > 0 && (workshop is not null || _settings.AllowPurchases) ? supply.Warnings : [])
+            Note(warning);
+
+        return false;
     }
 
     private GameText ManualReason(in Quest quest, in QuestObjective objective)
@@ -1015,7 +1163,7 @@ public sealed class QuestActivity : BotActivity
 
         if (_delve is null)
         {
-            if (!DungeonActivity.CarriesKey(context.State, _tables.Dungeons, dungeon) && await FetchKeyAsync(context, attempt, dungeon, cancellationToken).ConfigureAwait(false))
+            if (!DungeonActivity.CarriesKey(context.State, _tables.Dungeons, dungeon) && await FetchKeyAsync(context, quest, attempt, dungeon, cancellationToken).ConfigureAwait(false))
                 return;
 
             Volatile.Write(ref _delve, new DungeonActivity(
@@ -1066,12 +1214,18 @@ public sealed class QuestActivity : BotActivity
         }
     }
 
-    private async Task<bool> FetchKeyAsync(BotContext context, QuestAttempt attempt, Dungeon dungeon, CancellationToken cancellationToken)
+    private async Task<bool> FetchKeyAsync(BotContext context, Quest quest, QuestAttempt attempt, Dungeon dungeon, CancellationToken cancellationToken)
     {
         foreach (var key in _tables.Dungeons.ObjectsOf(dungeon).ToArray())
         {
-            if (Carried(context.State, key.ItemId) < key.Quantity && attempt.Fetched.Add(key.ItemId))
-                return await FetchAsync(context, key.ItemId, key.Quantity, cancellationToken).ConfigureAwait(false);
+            if (Carried(context.State, key.ItemId) >= key.Quantity)
+                continue;
+
+            if ((attempt.Fetched.Add(key.ItemId) && await FetchAsync(context, key.ItemId, key.Quantity, cancellationToken).ConfigureAwait(false))
+                || await SupplyAsync(context, quest, attempt, key.ItemId, key.Quantity, null, cancellationToken).ConfigureAwait(false))
+            {
+                return true;
+            }
         }
 
         return false;
@@ -1157,6 +1311,12 @@ public sealed class QuestActivity : BotActivity
             Publish(GameText.Of(QuestTexts.Text("DoingFetch"), NameOf(quest), GameTextValue.Item(banked.Detail)));
 
             if (await FetchAsync(context, banked.Detail, banked.Count, cancellationToken).ConfigureAwait(false))
+                return true;
+        }
+
+        foreach (var objective in missing)
+        {
+            if (await SupplyAsync(context, quest, attempt, objective.Detail, objective.Count, null, cancellationToken).ConfigureAwait(false))
                 return true;
         }
 

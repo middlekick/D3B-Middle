@@ -429,7 +429,7 @@
                         <ItemsControl ItemsSource="{Binding Home.Launcher.Activities}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid ColumnSpacing="12" Columns="3" RowSpacing="12" />
+                                    <UniformGrid ColumnSpacing="12" Columns="4" RowSpacing="12" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>

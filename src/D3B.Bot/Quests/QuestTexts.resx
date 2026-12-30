@@ -102,7 +102,7 @@
     <value>Take the items from the bank</value>
   </data>
   <data name="UseBankHelp" xml:space="preserve">
-    <value>What a quest asks for and the bags lack. Nothing is bought.</value>
+    <value>What a quest asks for and the bags lack.</value>
   </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Use the zaaps</value>
@@ -316,5 +316,38 @@
   </data>
   <data name="AsideNoKey" xml:space="preserve">
     <value>“{0}”: the key of the dungeon {1} is missing</value>
+  </data>
+  <data name="DoingReplay" xml:space="preserve">
+    <value>“{0}”: does again what you showed ({1} of {2})</value>
+  </data>
+  <data name="DoingSupply" xml:space="preserve">
+    <value>“{0}”: gets {1}</value>
+  </data>
+  <data name="DoingCraft" xml:space="preserve">
+    <value>“{0}”: crafts {1}</value>
+  </data>
+  <data name="AsideNotCrafted" xml:space="preserve">
+    <value>“{0}”: {1} could not be crafted, the journal says why</value>
+  </data>
+  <data name="AsideSeason" xml:space="preserve">
+    <value>“{0}” belongs to an event that is not on now</value>
+  </data>
+  <data name="AsideSide" xml:space="preserve">
+    <value>“{0}” asks for a side of the alignment: a lasting choice, left to you</value>
+  </data>
+  <data name="AsideHour" xml:space="preserve">
+    <value>“{0}” opens again later: a delay or an hour of the day</value>
+  </data>
+  <data name="AsideJob" xml:space="preserve">
+    <value>“{0}” asks for a profession’s level the character lacks</value>
+  </data>
+  <data name="AsideObject" xml:space="preserve">
+    <value>“{0}” asks for an object the character does not carry</value>
+  </data>
+  <data name="Supply" xml:space="preserve">
+    <value>Harvest and craft what is asked for</value>
+  </data>
+  <data name="SupplyHelp" xml:space="preserve">
+    <value>With the character’s own professions, the ingredients too. Costs nothing by itself: buying is set below.</value>
   </data>
 </root>
