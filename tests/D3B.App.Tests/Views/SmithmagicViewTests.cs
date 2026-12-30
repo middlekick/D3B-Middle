@@ -46,7 +46,7 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
         using var host = await TestHosts.WithQuestsAsync(_play, _directory.Combine("d3b.db"), _play.Tables, _play.World, _game.Texts);
         var prices = host.Services.GetRequiredService<PriceBook>();
 
-        prices.Learn(DateOnly.FromDateTime(_play.Time.GetUtcNow().UtcDateTime), new Dictionary<int, long> { [TestPlay.VitalityRune] = 10, [TestPlay.GreatVitalityRune] = 200, [TestPlay.ActionPointRune] = 9_000 }.ToFrozenDictionary());
+        prices.Learn(DateOnly.FromDateTime(_play.Time.GetUtcNow().UtcDateTime), new Dictionary<int, long> { [TestPlay.VitalityRune] = 10, [TestPlay.GreatVitalityRune] = 200, [TestPlay.ActionPointRune] = 9_000, [TestPlay.Amulet] = 50 }.ToFrozenDictionary());
 
         var (connection, bot) = await _play.EnterAsync(301, TestPlay.MapId);
         var amulet = new ObjectItem { Uid = 5, ItemId = TestPlay.Amulet, Quantity = 1, Effects = { new ObjectEffect { EffectId = TestPlay.VitalityEffect, Value = 45 }, new ObjectEffect { EffectId = TestPlay.PenaltyEffect, Value = 7 } } };
@@ -57,7 +57,7 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
         var runner = await TestHosts.RunningAsync(host);
         var localizer = Localizer.Instance;
 
-        var (shown, left, learnt, items) = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SmithmagicViewTests).Assembly).Dispatch(() =>
+        var (shown, left, learnt, items, crushed) = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SmithmagicViewTests).Assembly).Dispatch(() =>
         {
             localizer.Use(Localizer.French);
 
@@ -81,10 +81,16 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
             var training = main.Smithmagic.Steps.Select(step => step.Name).ToList();
             var count = main.Smithmagic.Items.Count;
 
+            main.Smithmagic.ShowCrushingCommand.Execute(null);
+            main.Smithmagic.Crush.Coefficient = 200;
+
+            var crushing = TextsOf<SmithmagicView>(window);
+
+            Drawings.Draw(window, "crushing-fr");
             localizer.Use(Localizer.English);
             window.Close();
 
-            return Task.FromResult((better, without, training, count));
+            return Task.FromResult((better, without, training, count, crushing));
         }, TestContext.Current.CancellationToken);
 
         // The bread takes no rune.
@@ -96,6 +102,11 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
         Assert.Contains(shown, text => Plain(text).StartsWith("4 runes à poser si toutes passent, environ 9 030 kamas.", StringComparison.Ordinal));
         Assert.Equal(["3 × #1523"], left);
         Assert.Equal(["1 × #1523"], learnt);
-        Assert.All(shown, text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));
+
+        // 94.5 of runes at 100 %, on the action point: it pays from 53 %, and brings twice as much at 200 %.
+        Assert.Contains("rentable dès 53 %", crushed.Select(Plain));
+        Assert.Contains("Runes 189 − objet 50 = +139 kamas", crushed.Select(Plain));
+        Assert.Contains("3. Pose ces runes, dans cet ordre", shown);
+        Assert.All(shown.Concat(crushed), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));
     }
 }

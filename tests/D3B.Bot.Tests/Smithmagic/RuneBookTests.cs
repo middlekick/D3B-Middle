@@ -73,4 +73,23 @@ public sealed class RuneBookTests : IAsyncDisposable
         Assert.Equal(TestPlay.VitalityRune, _runes.TrainingOf(_runes.LinesOf(Amulet((TestPlay.VitalityEffect, 45))), prices)?.ItemId);
         Assert.Null(_runes.TrainingOf(_runes.LinesOf(Amulet((TestPlay.VitalityEffect, 60), (TestPlay.ActionPointEffect, 1))), prices));
     }
+
+    [Fact]
+    public void CrushingFocusesOnTheLineThatSellsForTheMost()
+    {
+        var prices = new Dictionary<int, long> { [TestPlay.VitalityRune] = 10, [TestPlay.ActionPointRune] = 9_000 };
+
+        // Level 1: a hundredth of the weight. The action point's 100, and half of the 10.1 of vitality.
+        var estimate = _runes.CrushOf(TestPlay.Amulet, prices)!;
+
+        Assert.Equal(TestPlay.ActionPointEffect, estimate.Focus);
+        Assert.Equal((TestPlay.ActionPointRune, 0.010505), (Assert.Single(estimate.Runes).Rune.ItemId, Math.Round(estimate.Runes[0].Count, 6)));
+        Assert.Equal(94.545, estimate.Worth, 6);
+        Assert.Equal(200, estimate.BreakEven(189), 0);
+
+        // Vitality alone sells: its own weight and half of the action point's, 60.1 in runes of 1.
+        Assert.Equal(0.601, _runes.CrushOf(TestPlay.Amulet, new Dictionary<int, long> { [TestPlay.VitalityRune] = 10 })!.Runes[0].Count, 6);
+        Assert.Null(_runes.CrushOf(TestPlay.Amulet, new Dictionary<int, long>()));
+        Assert.Null(_runes.CrushOf(TestPlay.Bread, prices));
+    }
 }

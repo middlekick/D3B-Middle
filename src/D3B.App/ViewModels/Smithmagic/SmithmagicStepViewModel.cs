@@ -7,4 +7,8 @@ namespace D3B.App.ViewModels.Smithmagic;
 /// <param name="Name">How many, and its name.</param>
 /// <param name="Detail">What it adds and what it weighs.</param>
 /// <param name="Price">What they cost at the average price, empty when unknown.</param>
-internal sealed record SmithmagicStepViewModel(IImage? Icon, string Name, string Detail, string Price);
+internal sealed record SmithmagicStepViewModel(IImage? Icon, string Name, string Detail, string Price)
+{
+    /// <summary>Gets its place in the order to put the runes, empty when there is none.</summary>
+    public string Order { get; init; } = "";
+}

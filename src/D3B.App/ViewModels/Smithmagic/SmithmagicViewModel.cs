@@ -2,7 +2,6 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
@@ -19,13 +18,17 @@ namespace D3B.App.ViewModels.Smithmagic;
 /// <summary>The smithmagic tab: the lines of the equipments carried, their weight, and the runes to put, for good lines or to learn the job (D671).</summary>
 internal sealed partial class SmithmagicViewModel : ObservableObject
 {
+    private const int Fair = 60;
+    private const int Good = 80;
+    private const int Perfect = 100;
+
     private readonly BotsViewModel _bots;
 
     // The lines left as they are, for the item shown.
     private readonly HashSet<int> _left = [];
 
     private GameTables? _tables;
-    private GameTexts? _texts;
+    private SmithmagicNames? _names;
     private GameIcons? _icons;
     private PriceBook? _prices;
     private RuneBook? _runes;
@@ -45,7 +48,7 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
 
     /// <summary>Gets the equipments that take runes: the worst lines first, or the highest level the job knows to learn it.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty), nameof(ShowsNothing))]
     public partial IReadOnlyList<SmithmagicItemViewModel> Items { get; private set; } = [];
 
     /// <summary>Gets the item whose lines show.</summary>
@@ -71,15 +74,41 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
 
     /// <summary>Gets or sets how far each line goes, from its least to its most, in percent.</summary>
     [ObservableProperty]
-    public partial int Percent { get; set; } = 80;
+    public partial int Percent { get; set; } = Good;
 
     /// <summary>Gets whether the runes are for the job's experience, rather than for good lines.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBettering))]
+    [NotifyPropertyChangedFor(nameof(IsBettering), nameof(IsLearning))]
     public partial bool IsTraining { get; private set; }
 
+    /// <summary>Gets whether the tab says what to crush rather than what to put runes on (D690).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBettering), nameof(IsLearning), nameof(IsSmithing), nameof(ShowsNothing))]
+    public partial bool IsCrushing { get; private set; }
+
+    /// <summary>Gets the items worth crushing.</summary>
+    public CrushViewModel Crush { get; }
+
+    /// <summary>Gets whether the tab says which runes to put.</summary>
+    public bool IsSmithing => !IsCrushing;
+
+    /// <summary>Gets whether the tab says how to learn the job.</summary>
+    public bool IsLearning => IsTraining && !IsCrushing;
+
+    /// <summary>Gets whether the character carries nothing to put runes on.</summary>
+    public bool ShowsNothing => IsEmpty && !IsCrushing;
+
+    /// <summary>Gets whether a fair roll is aimed at.</summary>
+    public bool IsFair => Percent is Fair;
+
+    /// <summary>Gets whether a good roll is aimed at.</summary>
+    public bool IsGood => Percent is Good;
+
+    /// <summary>Gets whether the best roll is aimed at.</summary>
+    public bool IsPerfect => Percent is Perfect;
+
     /// <summary>Gets whether the runes are for good lines.</summary>
-    public bool IsBettering => !IsTraining;
+    public bool IsBettering => !IsTraining && !IsCrushing;
 
     /// <summary>Gets whether a character is connected.</summary>
     public bool HasCharacter => Character is not null;
@@ -96,6 +125,7 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
     public SmithmagicViewModel(Localizer localizer, BotsViewModel bots)
     {
         Localizer = localizer;
+        Crush = new CrushViewModel(localizer);
         _bots = bots;
     }
 
@@ -106,13 +136,15 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
         if (services is not null && _tables is null && services.GetService<GameTables>() is { } tables)
         {
             _tables = tables;
-            _texts = services.GetService<GameTexts>();
+            _names = new SmithmagicNames(Localizer, tables, services.GetService<GameTexts>());
             _icons = GameIcons.Of(tables);
             _prices = services.GetService<PriceBook>();
             _runes = new RuneBook(tables);
         }
 
         ReadCharacters();
+
+        Crush.Refresh(services, Character?.Bot);
 
         if (_tables is null || _runes is null)
             return;
@@ -166,12 +198,12 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
 
             var level = state.Jobs.GetValueOrDefault(jobId)?.Level ?? 0;
             var quality = RuneBook.QualityOf(lines);
-            var detail = Localizer.Format("SmithmagicItemDetail", item.Level, Name(job.NameId, jobId), level);
+            var detail = Localizer.Format("SmithmagicItemDetail", item.Level, _names!.Text(job.NameId, jobId), level);
 
             if (stack.IsWorn)
                 detail += " · " + Localizer["SmithmagicWorn"];
 
-            rows.Add((new SmithmagicItemViewModel(stack, _icons?.Item(stack.ItemId), Name(item.NameId, stack.ItemId), detail, quality.ToString("P0", Localizer.Culture), Show), quality, item.Level, item.Level <= level));
+            rows.Add((new SmithmagicItemViewModel(stack, _icons?.Item(stack.ItemId), _names.Item(stack.ItemId), detail, quality.ToString("P0", Localizer.Culture), 100 * quality, Show), quality, item.Level, item.Level <= level));
         }
 
         var uid = Selected?.Item.Uid;
@@ -208,17 +240,19 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
         [
             .. lines.Select(line => new SmithmagicLineViewModel(
                 line,
-                EffectName(line.EffectId),
+                _names!.Effect(line.EffectId),
                 line.IsExotic ? Localizer["SmithmagicExotic"] : line.Min == line.Max ? line.Max.ToString("N0", culture) : Localizer.Format("SmithmagicRange", line.Min, line.Max),
                 line.IsPenalty ? "" : line.Weight.ToString("0.#", culture),
+                line.Goal(Percent),
+                StateOf(line),
                 !_left.Contains(line.EffectId),
-                Aim)),
+                AimAt)),
         ];
         WeightText = Localizer.Format("SmithmagicWeight", lines.Sum(line => line.Weight).ToString("0.#", culture), lines.Where(line => !line.IsPenalty).Sum(line => line.Max * line.PointWeight).ToString("0.#", culture));
         Plan();
     }
 
-    private void Aim(SmithmagicLineViewModel line)
+    private void AimAt(SmithmagicLineViewModel line)
     {
         if (line.IsAimed)
             _left.Remove(line.Line.EffectId);
@@ -240,7 +274,7 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
         {
             var rune = _runes.TrainingOf([.. lines.Where(line => !_left.Contains(line.EffectId))], prices);
 
-            Steps = rune is { } best ? [Step(best, 1, prices)] : [];
+            Steps = rune is { } best ? [Step(best, 1, prices, "")] : [];
             Summary = Localizer[rune is null ? "SmithmagicNoTraining" : "SmithmagicTraining"];
             return;
         }
@@ -248,43 +282,25 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
         var plan = _runes.PlanOf(lines, Percent, _left);
         var known = plan.Where(step => prices.GetValueOrDefault(step.Rune.ItemId) > 0).ToList();
 
-        Steps = [.. plan.Select(step => Step(step.Rune, step.Count, prices))];
+        Steps = [.. plan.Select((step, index) => Step(step.Rune, step.Count, prices, (index + 1).ToString(Localizer.Culture)))];
         Summary = plan.Count is 0
             ? Localizer["SmithmagicReached"]
             : Localizer.Format("SmithmagicPlan", plan.Sum(step => step.Count).ToString("N0", Localizer.Culture), known.Sum(step => step.Count * prices.GetValueOrDefault(step.Rune.ItemId)).ToString("N0", Localizer.Culture));
     }
 
-    private SmithmagicStepViewModel Step(Rune rune, int count, FrozenDictionary<int, long> prices)
+    private SmithmagicStepViewModel Step(Rune rune, int count, FrozenDictionary<int, long> prices, string order)
     {
         var culture = Localizer.Culture;
-        var name = _tables is not null && _tables.Items.TryGetItem(rune.ItemId, out var item) ? Name(item.NameId, rune.ItemId) : $"#{rune.ItemId}";
         var price = prices.GetValueOrDefault(rune.ItemId);
 
         return new SmithmagicStepViewModel(
             _icons?.Item(rune.ItemId),
-            $"{count.ToString("N0", culture)} × {name}",
-            Localizer.Format("SmithmagicRune", rune.Points, EffectName(rune.EffectId), rune.Weight.ToString("0.#", culture)),
-            price > 0 ? Localizer.Format("PricesKamas", (price * count).ToString("N0", culture)) : "");
-    }
-
-    // As the client says it, "#1{{~1~2 à }}#2 dommages Neutre", without its values: a characteristic's own name is "Neutre" for
-    // the damage and the resistance alike.
-    private string EffectName(int id)
-    {
-        if (_tables is null || !_tables.Effects.TryGetEffect(id, out var effect))
-            return $"#{id}";
-
-        if (_texts is null || !_texts.TryGet(Localizer.GameLanguage, effect.DescriptionId, out var description))
-            return _tables.Characteristics.TryGetCharacteristic(effect.Characteristic, out var characteristic) ? Name(characteristic.NameId, characteristic.Id) : $"#{id}";
-
-        var name = Values().Replace(description, "").Trim(' ', '-', '+');
-
-        return name.Length is 0 ? $"#{id}" : char.ToUpper(name[0], Localizer.Culture) + name[1..];
-    }
-
-    private string Name(int nameId, int id)
-    {
-        return _texts is not null && _texts.TryGet(Localizer.GameLanguage, nameId, out var name) ? name : $"#{id}";
+            $"{count.ToString("N0", culture)} × {_names!.Item(rune.ItemId)}",
+            Localizer.Format("SmithmagicRune", rune.Points, _names!.Effect(rune.EffectId), rune.Weight.ToString("0.#", culture)),
+            price > 0 ? Localizer.Format("PricesKamas", (price * count).ToString("N0", culture)) : "")
+        {
+            Order = order,
+        };
     }
 
     private void ShowCharacter(BotViewModel bot)
@@ -294,17 +310,47 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
         Refresh(null);
     }
 
-    partial void OnPercentChanged(int value)
+    // What a line needs, said rather than left to work out (D689).
+    private string StateOf(JetLine line)
     {
-        Plan();
+        if (line.IsPenalty)
+            return Localizer["SmithmagicStatePenalty"];
+
+        if (line.IsExotic)
+            return Localizer["SmithmagicExotic"];
+
+        var missing = line.Goal(Percent) - line.Value;
+
+        return line.Value >= line.Max ? Localizer["SmithmagicStateBest"]
+            : missing <= 0 ? Localizer["SmithmagicStateReached"]
+            : Localizer.Format("SmithmagicStateMissing", missing.ToString("N0", Localizer.Culture));
     }
 
-    [GeneratedRegex(@"\{\{.*?\}\}|#\d")]
-    private static partial Regex Values();
+    partial void OnPercentChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsFair));
+        OnPropertyChanged(nameof(IsGood));
+        OnPropertyChanged(nameof(IsPerfect));
+        Show(Selected);
+    }
+
+    [RelayCommand]
+    private void Aim(int percent)
+    {
+        Percent = percent;
+    }
+
+    [RelayCommand]
+    private void ShowCrushing()
+    {
+        IsCrushing = true;
+        Crush.Refresh(null, Character?.Bot);
+    }
 
     [RelayCommand]
     private void ShowTraining(bool training)
     {
+        IsCrushing = false;
         IsTraining = training;
         Refresh(null);
     }

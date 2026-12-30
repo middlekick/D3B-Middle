@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using D3B.Bot.Characters;
 using D3B.Data;
 using D3B.Data.Effects;
@@ -12,6 +13,14 @@ public sealed class RuneBook
 {
     // An item with it takes no rune any more: "Transcendé" (client 3.8.4.9).
     private const int Transcended = 2_825;
+
+    // What a point of weight gives at 100 %, a level: the only formula published, a player's, which no measure confirms yet
+    // (D690). The order of the items does not depend on it.
+    private const double CrushRate = 0.01;
+
+    // A focus gives the line it is on in full, and half of the others; an item no recipe makes gives half (Ankama's notes of 2015).
+    private const double FocusShare = 0.5;
+    private const double NoRecipeShare = 0.5;
 
     private readonly GameTables _tables;
     private readonly FrozenDictionary<int, Rune[]> _runes;
@@ -127,6 +136,44 @@ public sealed class RuneBook
             .OrderByDescending(rune => rune.Weight / prices.GetValueOrDefault(rune.ItemId))
             .Select(rune => (Rune?)rune)
             .FirstOrDefault();
+    }
+
+    /// <summary>Reckons what crushing an item gives at a coefficient of 100 %, at its average roll.</summary>
+    /// <param name="itemId">The item's id.</param>
+    /// <param name="prices">The average prices, by item id.</param>
+    /// <returns>What it gives, on the focus that sells for the most, or <see langword="null"/> when none of its runes has a price.</returns>
+    public CrushEstimate? CrushOf(int itemId, IReadOnlyDictionary<int, long> prices)
+    {
+        if (JobOf(itemId) is null || !_tables.Items.TryGetItem(itemId, out var item))
+            return null;
+
+        // Crushing gives the smallest runes.
+        var lines = new List<(Rune Rune, double Weight, long Price)>();
+
+        foreach (var line in _tables.ItemLines.LinesOf(itemId))
+        {
+            if (line.Min > 0 && _runes.TryGetValue(line.EffectId, out var runes) && runes[^1] is { Weight: > 0 } rune)
+                lines.Add((rune, (line.Min + Math.Max(line.Min, line.Max)) / 2.0 * PointWeight(line.EffectId), prices.GetValueOrDefault(rune.ItemId)));
+        }
+
+        if (!lines.Exists(line => line.Price > 0))
+            return null;
+
+        var rate = item.Level * CrushRate * (_tables.Recipes.LinesOf(itemId).Length > 0 ? 1 : NoRecipeShare);
+        var total = lines.Sum(line => line.Weight);
+
+        CrushRune Given((Rune Rune, double Weight, long Price) line, double weight)
+        {
+            var count = weight * rate / line.Rune.Weight;
+
+            return new CrushRune(line.Rune, count, count * line.Price);
+        }
+
+        var whole = lines.Select(line => Given(line, line.Weight)).OrderByDescending(rune => rune.Worth).ToImmutableArray();
+        var focused = lines.Select(line => Given(line, line.Weight + ((total - line.Weight) * FocusShare))).MaxBy(rune => rune.Worth);
+        var worth = whole.Sum(rune => rune.Worth);
+
+        return focused.Worth > worth ? new CrushEstimate(focused.Rune.EffectId, [focused], focused.Worth) : new CrushEstimate(null, whole, worth);
     }
 
     private static JetLine Line(Effect effect, int value, int min, int max)

@@ -25,6 +25,9 @@ internal sealed partial class SmithmagicItemViewModel : ObservableObject
     /// <summary>Gets how good its lines are.</summary>
     public string Quality { get; }
 
+    /// <summary>Gets how good its lines are, from 0 to 100.</summary>
+    public double Share { get; }
+
     /// <summary>Gets whether the tab shows its lines.</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -35,14 +38,16 @@ internal sealed partial class SmithmagicItemViewModel : ObservableObject
     /// <param name="name">Its name.</param>
     /// <param name="detail">Its level and the job that works it.</param>
     /// <param name="quality">How good its lines are.</param>
+    /// <param name="share">How good its lines are, from 0 to 100.</param>
     /// <param name="select">Shows its lines.</param>
-    public SmithmagicItemViewModel(InventoryItem item, IImage? icon, string name, string detail, string quality, Action<SmithmagicItemViewModel> select)
+    public SmithmagicItemViewModel(InventoryItem item, IImage? icon, string name, string detail, string quality, double share, Action<SmithmagicItemViewModel> select)
     {
         Item = item;
         Icon = icon;
         Name = name;
         Detail = detail;
         Quality = quality;
+        Share = share;
         _select = select;
     }
 

@@ -4332,7 +4332,7 @@
     <value>Experiencia del oficio</value>
   </data>
   <data name="SmithmagicPercent" xml:space="preserve">
-    <value>Objetivo (%)</value>
+    <value>Apuntar a</value>
   </data>
   <data name="SmithmagicPercentTip" xml:space="preserve">
     <value>Hasta dónde subir cada línea: 0 para el valor mínimo del objeto, 100 para el máximo.</value>
@@ -4696,5 +4696,123 @@
   </data>
   <data name="CommandShowProfiles" xml:space="preserve">
     <value>Mostrar mis perfiles</value>
+  </data>
+  <data name="Crushing" xml:space="preserve">
+    <value>Machacado</value>
+  </data>
+  <data name="SmithmagicFair" xml:space="preserve">
+    <value>Correcto 60 %</value>
+  </data>
+  <data name="SmithmagicGood" xml:space="preserve">
+    <value>Bueno 80 %</value>
+  </data>
+  <data name="SmithmagicPerfect" xml:space="preserve">
+    <value>Perfecto 100 %</value>
+  </data>
+  <data name="SmithmagicHow" xml:space="preserve">
+    <value>¿Cómo funciona?</value>
+  </data>
+  <data name="SmithmagicHowText" xml:space="preserve">
+    <value>Cada línea de un objeto salió entre un mínimo y un máximo. Una runa añade unos puntos a una línea.
+
+Una runa puede fallar: entonces quita puntos a las demás líneas. Cuanto más pesa, más cuesta un fallo, por eso las pesadas van primero.
+
+Elige un objeto, elige hasta dónde llegar y pon las runas en el orden dado. Tras un fallo, vuelve aquí: la lista se rehace según el objeto.</value>
+  </data>
+  <data name="SmithmagicFirst" xml:space="preserve">
+    <value>1. Elige el objeto</value>
+  </data>
+  <data name="SmithmagicSecond" xml:space="preserve">
+    <value>2. Mira lo que le falta</value>
+  </data>
+  <data name="SmithmagicSecondDetail" xml:space="preserve">
+    <value>Desmarca las líneas que no te interesan.</value>
+  </data>
+  <data name="SmithmagicThird" xml:space="preserve">
+    <value>3. Pon estas runas, en este orden</value>
+  </data>
+  <data name="SmithmagicOfBest" xml:space="preserve">
+    <value>de la tirada perfecta</value>
+  </data>
+  <data name="SmithmagicHeadLine" xml:space="preserve">
+    <value>Línea</value>
+  </data>
+  <data name="SmithmagicHeadNow" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="SmithmagicHeadRange" xml:space="preserve">
+    <value>Posible</value>
+  </data>
+  <data name="SmithmagicHeadState" xml:space="preserve">
+    <value>Por hacer</value>
+  </data>
+  <data name="SmithmagicBarTip" xml:space="preserve">
+    <value>Dónde está la línea; la marca blanca es el objetivo.</value>
+  </data>
+  <data name="SmithmagicStatePenalty" xml:space="preserve">
+    <value>penalización, ninguna runa la cambia</value>
+  </data>
+  <data name="SmithmagicStateBest" xml:space="preserve">
+    <value>perfecto</value>
+  </data>
+  <data name="SmithmagicStateReached" xml:space="preserve">
+    <value>objetivo alcanzado</value>
+  </data>
+  <data name="SmithmagicStateMissing" xml:space="preserve">
+    <value>{0} por añadir</value>
+  </data>
+  <data name="CrushHowText" xml:space="preserve">
+    <value>El machacado destruye un objeto y da runas, tantas más cuanto mayor es su coeficiente. El coeficiente es el de tu servidor: la machacadora lo muestra, y baja cada vez que alguien machaca ese objeto.
+
+La lista da, para cada objeto, el coeficiente a partir del cual sus runas se venden por más de lo que cuesta. Cuanto más bajo, más seguro.
+
+Ve a la machacadora con un solo ejemplar, lee su coeficiente, escríbelo aquí y D3B dice lo que ganas.
+
+Un foco convierte todo el objeto en runas de una sola línea: esa línea entera y la mitad de las demás.</value>
+  </data>
+  <data name="CrushItemDetail" xml:space="preserve">
+    <value>{0} · niv. {1} · cuesta {2} kamas</value>
+  </data>
+  <data name="CrushFrom" xml:space="preserve">
+    <value>rentable desde {0} %</value>
+  </data>
+  <data name="CrushFocus" xml:space="preserve">
+    <value>Foco en {0}</value>
+  </data>
+  <data name="CrushNoFocus" xml:space="preserve">
+    <value>Sin foco</value>
+  </data>
+  <data name="CrushResult" xml:space="preserve">
+    <value>Runas {0} − objeto {1} = {2} kamas</value>
+  </data>
+  <data name="CrushBought" xml:space="preserve">
+    <value>Para comprar</value>
+  </data>
+  <data name="CrushCrafted" xml:space="preserve">
+    <value>Para fabricar</value>
+  </data>
+  <data name="CrushHeld" xml:space="preserve">
+    <value>Los míos</value>
+  </data>
+  <data name="CrushNothing" xml:space="preserve">
+    <value>Nada que machacar: los precios medios se leen al conectar un personaje.</value>
+  </data>
+  <data name="CrushCoefficient" xml:space="preserve">
+    <value>Coeficiente leído en el juego (%)</value>
+  </data>
+  <data name="CrushCoefficientTip" xml:space="preserve">
+    <value>La machacadora lo muestra al poner el objeto, antes de confirmar.</value>
+  </data>
+  <data name="CrushWarning" xml:space="preserve">
+    <value>Es una estimación: la fórmula exacta está en el servidor, y el objeto se cuenta con su tirada media. Machaca uno primero, compara y sigue.</value>
+  </data>
+  <data name="CrushSafest" xml:space="preserve">
+    <value>Los más seguros</value>
+  </data>
+  <data name="CrushRichest" xml:space="preserve">
+    <value>Mayor ganancia</value>
+  </data>
+  <data name="CrushGain" xml:space="preserve">
+    <value>{0} al 100 %</value>
   </data>
 </root>

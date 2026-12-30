@@ -4326,19 +4326,19 @@
     <value>Afficher la forgemagie</value>
   </data>
   <data name="SmithmagicBetter" xml:space="preserve">
-    <value>Bons jets</value>
+    <value>Améliorer un objet</value>
   </data>
   <data name="SmithmagicLearn" xml:space="preserve">
-    <value>Expérience du métier</value>
+    <value>Monter le métier</value>
   </data>
   <data name="SmithmagicPercent" xml:space="preserve">
-    <value>Objectif (%)</value>
+    <value>Viser</value>
   </data>
   <data name="SmithmagicPercentTip" xml:space="preserve">
     <value>Jusqu'où monter chaque ligne : 0 pour le jet minimum de l'objet, 100 pour le jet parfait.</value>
   </data>
   <data name="SmithmagicHelp" xml:space="preserve">
-    <value>D3B calcule le poids des lignes et dit quelles runes poser, les plus lourdes d'abord. Il ne les pose pas encore lui-même : il lui faut d'abord un enregistrement de l'atelier.</value>
+    <value>D3B ne pose pas encore les runes lui-même : c’est à toi de les poser à l’atelier.</value>
   </data>
   <data name="SmithmagicNone" xml:space="preserve">
     <value>Aucun équipement à forgemager sur le personnage connecté.</value>
@@ -4377,7 +4377,7 @@
     <value>Aucune place pour une rune au prix connu : prendre un autre objet, ou attendre que les prix soient lus.</value>
   </data>
   <data name="SmithmagicRune" xml:space="preserve">
-    <value>+{0} {1} · poids {2}</value>
+    <value>+{0} {1} chacune · poids {2}</value>
   </data>
   <data name="HomeWhat" xml:space="preserve">
     <value>Que veux-tu faire ?</value>
@@ -4696,5 +4696,123 @@
   </data>
   <data name="CommandShowProfiles" xml:space="preserve">
     <value>Afficher mes profils</value>
+  </data>
+  <data name="Crushing" xml:space="preserve">
+    <value>Brisage</value>
+  </data>
+  <data name="SmithmagicFair" xml:space="preserve">
+    <value>Correct 60 %</value>
+  </data>
+  <data name="SmithmagicGood" xml:space="preserve">
+    <value>Bon 80 %</value>
+  </data>
+  <data name="SmithmagicPerfect" xml:space="preserve">
+    <value>Parfait 100 %</value>
+  </data>
+  <data name="SmithmagicHow" xml:space="preserve">
+    <value>Comment ça marche ?</value>
+  </data>
+  <data name="SmithmagicHowText" xml:space="preserve">
+    <value>Chaque ligne d’un objet a été tirée entre un minimum et un maximum. Une rune ajoute quelques points à une ligne.
+
+Une rune peut échouer : elle retire alors des points aux autres lignes. Plus elle est lourde, plus un échec coûte cher, c’est pourquoi les lourdes se posent en premier.
+
+Choisis un objet, choisis jusqu’où aller, puis pose les runes dans l’ordre donné. Après un échec, reviens ici : la liste est refaite d’après l’état de l’objet.</value>
+  </data>
+  <data name="SmithmagicFirst" xml:space="preserve">
+    <value>1. Choisis l’objet</value>
+  </data>
+  <data name="SmithmagicSecond" xml:space="preserve">
+    <value>2. Regarde ce qui lui manque</value>
+  </data>
+  <data name="SmithmagicSecondDetail" xml:space="preserve">
+    <value>Décoche les lignes qui ne t’intéressent pas.</value>
+  </data>
+  <data name="SmithmagicThird" xml:space="preserve">
+    <value>3. Pose ces runes, dans cet ordre</value>
+  </data>
+  <data name="SmithmagicOfBest" xml:space="preserve">
+    <value>du jet parfait</value>
+  </data>
+  <data name="SmithmagicHeadLine" xml:space="preserve">
+    <value>Ligne</value>
+  </data>
+  <data name="SmithmagicHeadNow" xml:space="preserve">
+    <value>Actuel</value>
+  </data>
+  <data name="SmithmagicHeadRange" xml:space="preserve">
+    <value>Possible</value>
+  </data>
+  <data name="SmithmagicHeadState" xml:space="preserve">
+    <value>À faire</value>
+  </data>
+  <data name="SmithmagicBarTip" xml:space="preserve">
+    <value>Où en est la ligne ; le trait blanc est l’objectif.</value>
+  </data>
+  <data name="SmithmagicStatePenalty" xml:space="preserve">
+    <value>malus, aucune rune n’y change rien</value>
+  </data>
+  <data name="SmithmagicStateBest" xml:space="preserve">
+    <value>parfait</value>
+  </data>
+  <data name="SmithmagicStateReached" xml:space="preserve">
+    <value>objectif atteint</value>
+  </data>
+  <data name="SmithmagicStateMissing" xml:space="preserve">
+    <value>{0} à ajouter</value>
+  </data>
+  <data name="CrushHowText" xml:space="preserve">
+    <value>Le brisage détruit un objet et donne des runes, d’autant plus que son coefficient est élevé. Le coefficient est celui de ton serveur : le concasseur l’affiche, et il baisse chaque fois que quelqu’un brise cet objet.
+
+La liste donne, pour chaque objet, le coefficient à partir duquel ses runes se vendent plus cher que l’objet. Plus il est bas, plus l’objet est sûr.
+
+Va au concasseur avec un seul exemplaire, lis son coefficient, tape-le ici, et D3B te dit ce que tu gagnes.
+
+Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en entier et la moitié des autres.</value>
+  </data>
+  <data name="CrushItemDetail" xml:space="preserve">
+    <value>{0} · niv. {1} · coûte {2} kamas</value>
+  </data>
+  <data name="CrushFrom" xml:space="preserve">
+    <value>rentable dès {0} %</value>
+  </data>
+  <data name="CrushFocus" xml:space="preserve">
+    <value>Focus sur {0}</value>
+  </data>
+  <data name="CrushNoFocus" xml:space="preserve">
+    <value>Sans focus</value>
+  </data>
+  <data name="CrushResult" xml:space="preserve">
+    <value>Runes {0} − objet {1} = {2} kamas</value>
+  </data>
+  <data name="CrushBought" xml:space="preserve">
+    <value>À acheter</value>
+  </data>
+  <data name="CrushCrafted" xml:space="preserve">
+    <value>À fabriquer</value>
+  </data>
+  <data name="CrushHeld" xml:space="preserve">
+    <value>Dans mon sac et ma banque</value>
+  </data>
+  <data name="CrushNothing" xml:space="preserve">
+    <value>Rien à briser ici : les prix moyens sont lus dès qu’un personnage est connecté.</value>
+  </data>
+  <data name="CrushCoefficient" xml:space="preserve">
+    <value>Coefficient lu en jeu (%)</value>
+  </data>
+  <data name="CrushCoefficientTip" xml:space="preserve">
+    <value>Le concasseur l’affiche quand l’objet est posé dedans, avant de valider.</value>
+  </data>
+  <data name="CrushWarning" xml:space="preserve">
+    <value>C’est une estimation : la formule exacte reste sur le serveur, et l’objet est compté à son jet moyen. Brises-en un seul d’abord, compare, puis continue.</value>
+  </data>
+  <data name="CrushSafest" xml:space="preserve">
+    <value>Les plus sûrs</value>
+  </data>
+  <data name="CrushRichest" xml:space="preserve">
+    <value>Plus gros gain</value>
+  </data>
+  <data name="CrushGain" xml:space="preserve">
+    <value>{0} à 100 %</value>
   </data>
 </root>

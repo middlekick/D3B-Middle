@@ -23,6 +23,21 @@ internal sealed partial class SmithmagicLineViewModel : ObservableObject
     /// <summary>Gets what it weighs.</summary>
     public string Weight { get; }
 
+    /// <summary>Gets what the line needs.</summary>
+    public string State { get; }
+
+    /// <summary>Gets the line, as a share of its most, from 0 to 100.</summary>
+    public double Share { get; }
+
+    /// <summary>Gets the goal, as a share of the line's most, or <see langword="null"/> for a line no rune betters.</summary>
+    public double? Goal { get; }
+
+    /// <summary>Gets whether the line is at its goal.</summary>
+    public bool IsReached { get; }
+
+    /// <summary>Gets whether the line is under its goal.</summary>
+    public bool IsMissing => CanAim && !IsReached;
+
     /// <summary>Gets whether a rune may better it.</summary>
     public bool CanAim => !Line.IsPenalty && !Line.IsExotic;
 
@@ -41,15 +56,21 @@ internal sealed partial class SmithmagicLineViewModel : ObservableObject
     /// <param name="name">The characteristic's name.</param>
     /// <param name="range">The least and the most it is rolled at.</param>
     /// <param name="weight">What it weighs.</param>
+    /// <param name="goal">The value aimed at.</param>
+    /// <param name="state">What the line needs.</param>
     /// <param name="isAimed">Whether the runes go for it.</param>
     /// <param name="aimed">Told as the player changes it.</param>
-    public SmithmagicLineViewModel(JetLine line, string name, string range, string weight, bool isAimed, Action<SmithmagicLineViewModel> aimed)
+    public SmithmagicLineViewModel(JetLine line, string name, string range, string weight, int goal, string state, bool isAimed, Action<SmithmagicLineViewModel> aimed)
     {
         Line = line;
         Name = name;
         Value = (line.IsPenalty ? "-" : "") + line.Value;
         Range = range;
         Weight = weight;
+        State = state;
+        Share = CanAim ? Math.Clamp(100.0 * line.Value / line.Max, 0, 100) : 0;
+        Goal = CanAim ? Math.Clamp(100.0 * goal / line.Max, 0, 100) : null;
+        IsReached = CanAim && line.Value >= goal;
         IsAimed = isAimed && CanAim;
         _aimed = aimed;
     }

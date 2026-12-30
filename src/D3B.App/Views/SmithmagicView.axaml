@@ -54,7 +54,36 @@
         <Style Selector="Button.ItemRow.On">
             <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
         </Style>
+        <Style Selector="TextBlock.Aside.Missing">
+            <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
+        </Style>
+        <Style Selector="Border.Slot">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="{DynamicResource VeilColor}" />
+        </Style>
     </UserControl.Styles>
+    <UserControl.Resources>
+        <DataTemplate x:DataType="vm:SmithmagicStepViewModel" x:Key="Rune">
+            <Border Classes="PriceRow">
+                <Grid ColumnDefinitions="Auto,28,*,Auto" ColumnSpacing="10">
+                    <TextBlock Classes="Kamas" Text="{Binding Order}" />
+                    <Image
+                        Grid.Column="1"
+                        Height="26"
+                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                        Source="{Binding Icon}"
+                        Width="26" />
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Classes="Aside" Text="{Binding Detail}" />
+                    </StackPanel>
+                    <TextBlock Classes="Kamas" Grid.Column="3" Text="{Binding Price}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
     <DockPanel>
         <Border Classes="Toolbar" DockPanel.Dock="Top">
             <WrapPanel ItemSpacing="8" LineSpacing="6">
@@ -68,10 +97,15 @@
                             Content="{l:Tr SmithmagicBetter}" />
                         <Button
                             Classes="Seg"
-                            Classes.On="{Binding IsTraining}"
+                            Classes.On="{Binding IsLearning}"
                             Command="{Binding ShowTrainingCommand}"
                             CommandParameter="{x:True}"
                             Content="{l:Tr SmithmagicLearn}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsCrushing}"
+                            Command="{Binding ShowCrushingCommand}"
+                            Content="{l:Tr Crushing}" />
                     </StackPanel>
                 </Border>
                 <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
@@ -116,117 +150,342 @@
                     Spacing="6"
                     ToolTip.Tip="{l:Tr SmithmagicPercentTip}">
                     <TextBlock Classes="Dim" Text="{l:Tr SmithmagicPercent}" VerticalAlignment="Center" />
-                    <NumericUpDown
-                        AutomationProperties.Name="{l:Tr SmithmagicPercent}"
-                        ClipValueToMinMax="True"
-                        FormatString="0"
-                        Increment="5"
-                        Maximum="100"
-                        Minimum="0"
-                        Value="{Binding Percent}"
-                        Width="124" />
+                    <Border Classes="Segs">
+                        <StackPanel>
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding IsFair}"
+                                Command="{Binding AimCommand}"
+                                Content="{l:Tr SmithmagicFair}">
+                                <Button.CommandParameter>
+                                    <x:Int32>60</x:Int32>
+                                </Button.CommandParameter>
+                            </Button>
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding IsGood}"
+                                Command="{Binding AimCommand}"
+                                Content="{l:Tr SmithmagicGood}">
+                                <Button.CommandParameter>
+                                    <x:Int32>80</x:Int32>
+                                </Button.CommandParameter>
+                            </Button>
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding IsPerfect}"
+                                Command="{Binding AimCommand}"
+                                Content="{l:Tr SmithmagicPerfect}">
+                                <Button.CommandParameter>
+                                    <x:Int32>100</x:Int32>
+                                </Button.CommandParameter>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
+                <Button Classes="Dd">
+                    <TextBlock Text="{l:Tr SmithmagicHow}" VerticalAlignment="Center" />
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" Padding="14" Width="420">
+                                <StackPanel Spacing="10">
+                                    <TextBlock IsVisible="{Binding IsSmithing}" Text="{l:Tr SmithmagicHowText}" TextWrapping="Wrap" />
+                                    <TextBlock IsVisible="{Binding IsCrushing}" Text="{l:Tr CrushHowText}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
             </WrapPanel>
-        </Border>
-        <Border Classes="Banner Info Strip" DockPanel.Dock="Top">
-            <TextBlock Text="{l:Tr SmithmagicHelp}" TextWrapping="Wrap" />
         </Border>
         <Border
             Classes="Banner Info Strip"
             DockPanel.Dock="Top"
-            IsVisible="{Binding IsEmpty}">
+            IsVisible="{Binding ShowsNothing}">
             <TextBlock Text="{l:Tr SmithmagicNone}" TextWrapping="Wrap" />
         </Border>
-        <Grid ColumnDefinitions="2*,3*">
-            <ScrollViewer>
-                <ItemsControl ItemsSource="{Binding Items}" Margin="8">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <VirtualizingStackPanel />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:SmithmagicItemViewModel">
-                            <Button
-                                Classes="ItemRow"
-                                Classes.On="{Binding IsSelected}"
-                                Command="{Binding SelectCommand}">
-                                <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="10">
-                                    <Image
-                                        Height="22"
-                                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                                        Source="{Binding Icon}"
-                                        Width="22" />
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                    <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding Quality}" />
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-            <ScrollViewer Grid.Column="1" IsVisible="{Binding HasSelected}">
-                <StackPanel Margin="8" Spacing="10">
-                    <StackPanel>
-                        <TextBlock Classes="Bright" Text="{Binding Selected.Name, FallbackValue=''}" />
-                        <TextBlock Classes="Aside" Text="{Binding WeightText}" />
-                    </StackPanel>
-                    <ItemsControl ItemsSource="{Binding Lines}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:SmithmagicLineViewModel">
+        <Panel>
+            <Grid ColumnDefinitions="340,*" IsVisible="{Binding IsSmithing}">
+                <DockPanel>
+                    <TextBlock
+                        Classes="SectionTitle"
+                        DockPanel.Dock="Top"
+                        Margin="16,14,8,4"
+                        Text="{l:Tr SmithmagicFirst}" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Items}" Margin="8,4">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SmithmagicItemViewModel">
+                                    <Button
+                                        Classes="ItemRow"
+                                        Classes.On="{Binding IsSelected}"
+                                        Command="{Binding SelectCommand}">
+                                        <Grid ColumnDefinitions="36,*,46" ColumnSpacing="10">
+                                            <Border Classes="Slot">
+                                                <Image Margin="3" RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding Icon}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock Classes="Kamas" Text="{Binding Quality}" />
+                                                <c:ShareBar
+                                                    Fill="{DynamicResource BehaviorColor}"
+                                                    Height="4"
+                                                    Track="{DynamicResource VeilColor}"
+                                                    Value="{Binding Share}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+                <Border
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="1,0,0,0"
+                    Grid.Column="1"
+                    IsVisible="{Binding HasSelected}">
+                    <ScrollViewer>
+                        <StackPanel Margin="18,14" MaxWidth="820" Spacing="18">
+                            <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12">
+                                <Border Classes="Slot" Height="48" Width="48">
+                                    <Image Margin="4" RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding Selected.Icon, FallbackValue={x:Null}}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Classes="Bright"
+                                        FontSize="16"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding Selected.Name, FallbackValue=''}" />
+                                    <TextBlock Classes="Aside" Text="{Binding Selected.Detail, FallbackValue=''}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                    <TextBlock Classes="Kamas" FontSize="18" Text="{Binding Selected.Quality, FallbackValue=''}" />
+                                    <TextBlock Classes="Aside" Text="{l:Tr SmithmagicOfBest}" ToolTip.Tip="{l:Tr SmithmagicWeightTip}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr SmithmagicSecond}" />
+                                <TextBlock Classes="Aside" Text="{l:Tr SmithmagicSecondDetail}" TextWrapping="Wrap" />
                                 <Border Classes="PriceRow">
-                                    <Grid ColumnDefinitions="*,56,110,56" ColumnSpacing="10">
-                                        <CheckBox
-                                            Classes="Filter"
-                                            Content="{Binding Name}"
-                                            IsChecked="{Binding IsAimed}"
-                                            IsEnabled="{Binding CanAim}"
-                                            ToolTip.Tip="{l:Tr SmithmagicAimTip}" />
-                                        <TextBlock Classes="Kamas" Grid.Column="1" Text="{Binding Value}" />
-                                        <TextBlock
-                                            Classes="Aside"
-                                            Classes.Down="{Binding IsLost}"
-                                            Classes.Up="{Binding IsGood}"
-                                            Grid.Column="2"
-                                            HorizontalAlignment="Right"
-                                            Text="{Binding Range}" />
-                                        <TextBlock
-                                            Classes="Aside"
-                                            Grid.Column="3"
-                                            HorizontalAlignment="Right"
-                                            Text="{Binding Weight}"
-                                            ToolTip.Tip="{l:Tr SmithmagicWeightTip}" />
+                                    <Grid ColumnDefinitions="*,50,90,120,150" ColumnSpacing="12">
+                                        <TextBlock Classes="GroupTitle" Text="{l:Tr SmithmagicHeadLine}" />
+                                        <TextBlock Classes="GroupTitle" Grid.Column="1" HorizontalAlignment="Right" Text="{l:Tr SmithmagicHeadNow}" />
+                                        <TextBlock Classes="GroupTitle" Grid.Column="2" HorizontalAlignment="Right" Text="{l:Tr SmithmagicHeadRange}" />
+                                        <TextBlock Classes="GroupTitle" Grid.Column="4" Text="{l:Tr SmithmagicHeadState}" />
                                     </Grid>
                                 </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock Classes="Bright" Text="{Binding Summary}" TextWrapping="Wrap" />
-                    <ItemsControl ItemsSource="{Binding Steps}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:SmithmagicStepViewModel">
-                                <Border Classes="PriceRow">
-                                    <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="10">
-                                        <Image
-                                            Height="22"
-                                            RenderOptions.BitmapInterpolationMode="HighQuality"
-                                            Source="{Binding Icon}"
-                                            Width="22" />
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{Binding Name}" />
-                                            <TextBlock Classes="Aside" Text="{Binding Detail}" />
-                                        </StackPanel>
-                                        <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding Price}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
-        </Grid>
+                                <ItemsControl ItemsSource="{Binding Lines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SmithmagicLineViewModel">
+                                            <Border Classes="PriceRow">
+                                                <Grid ColumnDefinitions="*,50,90,120,150" ColumnSpacing="12">
+                                                    <CheckBox
+                                                        Classes="Filter"
+                                                        Content="{Binding Name}"
+                                                        IsChecked="{Binding IsAimed}"
+                                                        IsEnabled="{Binding CanAim}"
+                                                        ToolTip.Tip="{l:Tr SmithmagicAimTip}" />
+                                                    <TextBlock Classes="Kamas" Grid.Column="1" Text="{Binding Value}" />
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        Grid.Column="2"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding Range}" />
+                                                    <c:ShareBar
+                                                        Fill="{DynamicResource BehaviorColor}"
+                                                        Grid.Column="3"
+                                                        Height="5"
+                                                        IsVisible="{Binding CanAim}"
+                                                        Mark="{Binding Goal}"
+                                                        MarkBrush="{DynamicResource BrightColor}"
+                                                        ToolTip.Tip="{l:Tr SmithmagicBarTip}"
+                                                        Track="{DynamicResource VeilColor}"
+                                                        Value="{Binding Share}"
+                                                        VerticalAlignment="Center" />
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        Classes.Missing="{Binding IsMissing}"
+                                                        Classes.Up="{Binding IsReached}"
+                                                        Grid.Column="4"
+                                                        Text="{Binding State}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="Aside" Margin="8,0" Text="{Binding WeightText}" ToolTip.Tip="{l:Tr SmithmagicWeightTip}" />
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr SmithmagicThird}" />
+                                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                                <ItemsControl ItemTemplate="{StaticResource Rune}" ItemsSource="{Binding Steps}" />
+                                <TextBlock Classes="Aside" Text="{l:Tr SmithmagicHelp}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+            <Grid ColumnDefinitions="*,400" DataContext="{Binding Crush}" IsVisible="{Binding $parent[UserControl].((vm:SmithmagicViewModel)DataContext).IsCrushing}">
+                <DockPanel>
+                    <WrapPanel
+                        DockPanel.Dock="Top"
+                        ItemSpacing="8"
+                        LineSpacing="6"
+                        Margin="14,12,8,6">
+                        <Border Classes="Segs">
+                            <StackPanel>
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsBought}"
+                                    Command="{Binding ShowSourceCommand}"
+                                    CommandParameter="{x:Static vm:CrushSource.Bought}"
+                                    Content="{l:Tr CrushBought}" />
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsCrafted}"
+                                    Command="{Binding ShowSourceCommand}"
+                                    CommandParameter="{x:Static vm:CrushSource.Crafted}"
+                                    Content="{l:Tr CrushCrafted}" />
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsHeld}"
+                                    Command="{Binding ShowSourceCommand}"
+                                    CommandParameter="{x:Static vm:CrushSource.Held}"
+                                    Content="{l:Tr CrushHeld}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Segs">
+                            <StackPanel>
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding !IsByGain}"
+                                    Command="{Binding SortCommand}"
+                                    CommandParameter="{x:False}"
+                                    Content="{l:Tr CrushSafest}" />
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsByGain}"
+                                    Command="{Binding SortCommand}"
+                                    CommandParameter="{x:True}"
+                                    Content="{l:Tr CrushRichest}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr Search}"
+                            Classes="Find"
+                            PlaceholderText="{l:Tr Search}"
+                            Text="{Binding Query}"
+                            Width="170" />
+                        <TextBlock Classes="Dim" Text="{l:Tr PricesLevels}" VerticalAlignment="Center" />
+                        <NumericUpDown
+                            AutomationProperties.Name="{l:Tr PricesLevels}"
+                            FormatString="0"
+                            Maximum="200"
+                            Minimum="1"
+                            ShowButtonSpinner="False"
+                            Value="{Binding LeastLevel}"
+                            Width="60" />
+                        <NumericUpDown
+                            AutomationProperties.Name="{l:Tr PricesLevels}"
+                            FormatString="0"
+                            Maximum="200"
+                            Minimum="1"
+                            ShowButtonSpinner="False"
+                            Value="{Binding MostLevel}"
+                            Width="60" />
+                    </WrapPanel>
+                    <TextBlock
+                        Classes="Empty"
+                        IsVisible="{Binding IsEmpty}"
+                        Text="{l:Tr CrushNothing}"
+                        TextWrapping="Wrap" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Items}" Margin="8,0,8,8">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CrushItemViewModel">
+                                    <Button
+                                        Classes="ItemRow"
+                                        Classes.On="{Binding IsSelected}"
+                                        Command="{Binding SelectCommand}">
+                                        <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="10">
+                                            <Border Classes="Slot">
+                                                <Image Margin="3" RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding Icon}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Classes="Kamas" Text="{Binding BreakEven}" />
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    Classes.Up="{Binding IsPaying}"
+                                                    HorizontalAlignment="Right"
+                                                    Text="{Binding Gain}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+                <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1,0,0,0" Grid.Column="1">
+                    <ScrollViewer IsVisible="{Binding HasSelected}">
+                        <StackPanel Margin="18,14" Spacing="14">
+                            <StackPanel>
+                                <TextBlock
+                                    Classes="Bright"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding Selected.Name, FallbackValue=''}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock Classes="Aside" Text="{Binding Selected.Detail, FallbackValue=''}" />
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr CrushCoefficient}" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr CrushCoefficient}"
+                                    FormatString="0"
+                                    HorizontalAlignment="Left"
+                                    Increment="10"
+                                    Maximum="4000"
+                                    Minimum="0"
+                                    Value="{Binding Coefficient}"
+                                    Width="140" />
+                                <TextBlock Classes="Aside" Text="{l:Tr CrushCoefficientTip}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Classes="Tile">
+                                <TextBlock
+                                    Classes="Aside"
+                                    Classes.Down="{Binding !IsPaying}"
+                                    Classes.Up="{Binding IsPaying}"
+                                    FontSize="13"
+                                    Text="{Binding ResultText}"
+                                    TextWrapping="Wrap" />
+                            </Border>
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="SectionTitle" Text="{Binding FocusText}" TextWrapping="Wrap" />
+                                <ItemsControl ItemTemplate="{StaticResource Rune}" ItemsSource="{Binding Runes}" />
+                            </StackPanel>
+                            <TextBlock Classes="Aside" Text="{l:Tr CrushWarning}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Panel>
     </DockPanel>
 </UserControl>

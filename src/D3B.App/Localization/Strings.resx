@@ -4332,7 +4332,7 @@
     <value>Job experience</value>
   </data>
   <data name="SmithmagicPercent" xml:space="preserve">
-    <value>Goal (%)</value>
+    <value>Aim for</value>
   </data>
   <data name="SmithmagicPercentTip" xml:space="preserve">
     <value>How far each line goes: 0 for the least the item is rolled at, 100 for the most.</value>
@@ -4696,5 +4696,123 @@
   </data>
   <data name="CommandShowProfiles" xml:space="preserve">
     <value>Show my profiles</value>
+  </data>
+  <data name="Crushing" xml:space="preserve">
+    <value>Crushing</value>
+  </data>
+  <data name="SmithmagicFair" xml:space="preserve">
+    <value>Fair 60%</value>
+  </data>
+  <data name="SmithmagicGood" xml:space="preserve">
+    <value>Good 80%</value>
+  </data>
+  <data name="SmithmagicPerfect" xml:space="preserve">
+    <value>Perfect 100%</value>
+  </data>
+  <data name="SmithmagicHow" xml:space="preserve">
+    <value>How does it work?</value>
+  </data>
+  <data name="SmithmagicHowText" xml:space="preserve">
+    <value>Each line of an item was rolled between a least and a most. A rune adds a few points to one line.
+
+A rune may fail, and then takes points from the other lines. The heavier it is, the more a failure costs: that is why the heavy ones go first.
+
+Choose an item, choose how far to go, then put the runes in the order given. After a failure, come back: the list is made again from what the item has.</value>
+  </data>
+  <data name="SmithmagicFirst" xml:space="preserve">
+    <value>1. Choose the item</value>
+  </data>
+  <data name="SmithmagicSecond" xml:space="preserve">
+    <value>2. See what it lacks</value>
+  </data>
+  <data name="SmithmagicSecondDetail" xml:space="preserve">
+    <value>Untick the lines you do not care about.</value>
+  </data>
+  <data name="SmithmagicThird" xml:space="preserve">
+    <value>3. Put these runes, in this order</value>
+  </data>
+  <data name="SmithmagicOfBest" xml:space="preserve">
+    <value>of the perfect roll</value>
+  </data>
+  <data name="SmithmagicHeadLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="SmithmagicHeadNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="SmithmagicHeadRange" xml:space="preserve">
+    <value>Possible</value>
+  </data>
+  <data name="SmithmagicHeadState" xml:space="preserve">
+    <value>To do</value>
+  </data>
+  <data name="SmithmagicBarTip" xml:space="preserve">
+    <value>Where the line stands; the white mark is the goal.</value>
+  </data>
+  <data name="SmithmagicStatePenalty" xml:space="preserve">
+    <value>penalty, no rune mends it</value>
+  </data>
+  <data name="SmithmagicStateBest" xml:space="preserve">
+    <value>perfect</value>
+  </data>
+  <data name="SmithmagicStateReached" xml:space="preserve">
+    <value>goal reached</value>
+  </data>
+  <data name="SmithmagicStateMissing" xml:space="preserve">
+    <value>{0} to add</value>
+  </data>
+  <data name="CrushHowText" xml:space="preserve">
+    <value>Crushing destroys an item and gives runes, the more so as its coefficient is high. The coefficient is your server’s: the crusher shows it, and it falls each time somebody crushes the item.
+
+The list gives, for each item, the coefficient from which its runes sell for more than it costs. The lower it is, the safer the item.
+
+Go to the crusher with one item, read its coefficient, type it here, and D3B says what you gain.
+
+A focus turns the whole item into the runes of one line, that line in full and half of the others.</value>
+  </data>
+  <data name="CrushItemDetail" xml:space="preserve">
+    <value>{0} · lvl {1} · costs {2} kamas</value>
+  </data>
+  <data name="CrushFrom" xml:space="preserve">
+    <value>pays from {0}%</value>
+  </data>
+  <data name="CrushFocus" xml:space="preserve">
+    <value>Focus on {0}</value>
+  </data>
+  <data name="CrushNoFocus" xml:space="preserve">
+    <value>Without focus</value>
+  </data>
+  <data name="CrushResult" xml:space="preserve">
+    <value>Runes {0} − item {1} = {2} kamas</value>
+  </data>
+  <data name="CrushBought" xml:space="preserve">
+    <value>To buy</value>
+  </data>
+  <data name="CrushCrafted" xml:space="preserve">
+    <value>To craft</value>
+  </data>
+  <data name="CrushHeld" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="CrushNothing" xml:space="preserve">
+    <value>Nothing to crush: the average prices are read once a character is connected.</value>
+  </data>
+  <data name="CrushCoefficient" xml:space="preserve">
+    <value>Coefficient seen in game (%)</value>
+  </data>
+  <data name="CrushCoefficientTip" xml:space="preserve">
+    <value>The crusher shows it once the item is laid in it, before you confirm.</value>
+  </data>
+  <data name="CrushWarning" xml:space="preserve">
+    <value>An estimate: the server keeps the exact formula, and the item is taken at its average roll. Crush one first, compare, then go on.</value>
+  </data>
+  <data name="CrushSafest" xml:space="preserve">
+    <value>Safest</value>
+  </data>
+  <data name="CrushRichest" xml:space="preserve">
+    <value>Biggest gain</value>
+  </data>
+  <data name="CrushGain" xml:space="preserve">
+    <value>{0} at 100%</value>
   </data>
 </root>
