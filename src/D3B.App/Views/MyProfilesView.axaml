@@ -1,0 +1,284 @@
+<UserControl
+    x:Class="D3B.App.Views.MyProfilesView"
+    x:ClassModifier="internal"
+    x:DataType="vm:MyProfilesViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.MyProfiles"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="Border.Card">
+            <Setter Property="Width" Value="312" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.Card.Live">
+            <Setter Property="BorderBrush" Value="{DynamicResource SuccessColor}" />
+        </Style>
+        <Style Selector="Button.Go, Button.Side">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <DataTemplate x:DataType="vm:MyProfileViewModel" x:Key="Card">
+            <Border Classes="Card" Classes.Live="{Binding IsRunning}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Border Classes="Kind Large" Background="{DynamicResource AccentSoftColor}" VerticalAlignment="Center">
+                            <c:Icon Drawing="{Binding Icon, Converter={x:Static c:DrawingOf.Instance}}" Height="13" Width="13" />
+                        </Border>
+                        <TextBlock
+                            Classes="Bright"
+                            FontWeight="SemiBold"
+                            Grid.Column="1"
+                            Text="{Binding Name}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTip.Tip="{Binding Name}"
+                            VerticalAlignment="Center" />
+                        <Button
+                            AutomationProperties.Name="{l:Tr MyProfilesMore}"
+                            Classes="Tool Small"
+                            Grid.Column="2"
+                            IsVisible="{Binding !IsGiven}">
+                            <c:Icon Drawing="{StaticResource General.MoreHorizontal}" />
+                            <Button.Flyout>
+                                <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedRight">
+                                    <Border Classes="MenuPopup" MinWidth="200">
+                                        <StackPanel>
+                                            <Button
+                                                Classes="MenuRow"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding Profile.DuplicateCommand}"
+                                                Content="{l:Tr Duplicate}" />
+                                            <Button
+                                                Classes="MenuRow"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding Profile.AskDeleteCommand}"
+                                                Content="{l:Tr Delete}" />
+                                            <StackPanel IsVisible="{Binding HasFolders}">
+                                                <TextBlock Classes="GroupTitle" Margin="8,8,8,4" Text="{l:Tr MoveTo}" />
+                                                <ScrollViewer MaxHeight="260">
+                                                    <ItemsControl ItemsSource="{Binding Folders}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:MyProfileFolderViewModel">
+                                                                <Button
+                                                                    Classes="MenuRow"
+                                                                    Click="OnMenuRowClick"
+                                                                    Command="{Binding Command}"
+                                                                    Content="{Binding Name}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </Grid>
+                    <StackPanel Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock
+                                Classes="Dim"
+                                FontSize="11"
+                                Text="{Binding Played}"
+                                TextTrimming="CharacterEllipsis"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Classes="Bright"
+                                Grid.Column="1"
+                                IsVisible="{Binding HasRate}"
+                                Text="{Binding Rate}" />
+                        </Grid>
+                        <TextBlock
+                            Classes="Dim"
+                            FontSize="11"
+                            IsVisible="{Binding HasDetail}"
+                            Text="{Binding Detail}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Border Classes="Badge Good" HorizontalAlignment="Left" IsVisible="{Binding IsRunning}">
+                        <TextBlock Text="{Binding Running}" />
+                    </Border>
+                    <Border Classes="Badge Warn" HorizontalAlignment="Left" IsVisible="{Binding NeedsReview}">
+                        <TextBlock Text="{Binding Review}" TextTrimming="CharacterEllipsis" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            Classes="Primary Go"
+                            Command="{Binding Start}"
+                            Content="{l:Tr HomeStart}"
+                            IsVisible="{Binding !IsRunning}" />
+                        <Button
+                            Classes="Outline Go"
+                            Command="{Binding Stop}"
+                            Content="{l:Tr Stop}"
+                            IsVisible="{Binding IsRunning}" />
+                        <Button
+                            Classes="Outline Side"
+                            Command="{Binding Open}"
+                            Content="{l:Tr MyProfilesChange}"
+                            IsVisible="{Binding !IsGiven}" />
+                        <Button
+                            Classes="Outline Side"
+                            Command="{Binding Open}"
+                            Content="{l:Tr MyProfilesCopy}"
+                            IsVisible="{Binding IsGiven}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button Classes="Primary Go" Command="{Binding NewCommand}" Content="{l:Tr HomeNewProfile}" />
+                <Button Classes="Dd">
+                    <TextBlock Text="{l:Tr NewFolder}" VerticalAlignment="Center" />
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" Padding="10">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBox
+                                        AutomationProperties.Name="{l:Tr NewFolder}"
+                                        PlaceholderText="{l:Tr MyProfilesFolderName}"
+                                        Text="{Binding FolderName}"
+                                        Width="190" />
+                                    <Button
+                                        Classes="Primary Go"
+                                        Click="OnMenuRowClick"
+                                        Command="{Binding MakeFolderCommand}"
+                                        Content="{l:Tr Create}" />
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <TextBox
+                    AutomationProperties.Name="{l:Tr Search}"
+                    Classes="Find"
+                    PlaceholderText="{l:Tr Search}"
+                    Text="{Binding Filter}"
+                    Width="200" />
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsByActivity}"
+                            Command="{Binding GroupCommand}"
+                            CommandParameter="{x:False}"
+                            Content="{l:Tr MyProfilesByActivity}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsByFolder}"
+                            Command="{Binding GroupCommand}"
+                            CommandParameter="{x:True}"
+                            Content="{l:Tr MyProfilesByFolder}" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Classes="Dim" Text="{l:Tr MyProfilesOn}" VerticalAlignment="Center" />
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="q:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </WrapPanel>
+        </Border>
+        <ScrollViewer>
+            <StackPanel Margin="14,12" Spacing="20">
+                <StackPanel Classes="EmptyState" IsVisible="{Binding IsEmpty}">
+                    <TextBlock Text="{l:Tr MyProfilesEmpty}" />
+                    <Button
+                        Classes="Primary"
+                        Command="{Binding NewCommand}"
+                        Content="{l:Tr HomeNewProfile}"
+                        HorizontalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="Empty" IsVisible="{Binding FindsNothing}" Text="{l:Tr AssetsNoMatch}" />
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="20" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MyProfileGroupViewModel">
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Classes="SectionTitle" Text="{Binding Name}" />
+                                    <TextBlock Classes="Dim" FontSize="11" Text="{Binding Count}" VerticalAlignment="Center" />
+                                    <Button
+                                        Classes="Link"
+                                        Command="{Binding Remove}"
+                                        IsVisible="{Binding Remove, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <TextBlock Text="{l:Tr MyProfilesRemoveFolder}" />
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock Classes="Dim" IsVisible="{Binding IsEmpty}" Text="{l:Tr MyProfilesFolderEmpty}" />
+                                <ItemsControl ItemTemplate="{StaticResource Card}" ItemsSource="{Binding Cards}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel ItemSpacing="10" LineSpacing="10" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel IsVisible="{Binding HasGiven}" Spacing="8">
+                    <TextBlock Classes="SectionTitle" Text="{l:Tr MyProfilesModels}" />
+                    <ItemsControl ItemTemplate="{StaticResource Card}" ItemsSource="{Binding Given}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="10" LineSpacing="10" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

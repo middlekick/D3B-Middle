@@ -19,6 +19,7 @@
     xmlns:zones="clr-namespace:D3B.App.ViewModels.Zones"
     xmlns:sequences="clr-namespace:D3B.App.ViewModels.Sequences"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+    xmlns:myprofiles="clr-namespace:D3B.App.ViewModels.MyProfiles"
     xmlns:prices="clr-namespace:D3B.App.ViewModels.Prices"
     xmlns:smithmagic="clr-namespace:D3B.App.ViewModels.Smithmagic"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
@@ -345,12 +346,8 @@
                         <Button
                             AutomationProperties.Name="{l:Tr NavigationProfiles}"
                             Classes="Activity"
-                            Classes.On="{Binding Layout.IsLibraryShown}"
-                            Command="{Binding Layout.ShowViewCommand}"
-                            CommandParameter="{x:Static studio:SideView.Library}">
-                            <ToolTip.Tip>
-                                <c:KeyTip Keys="{l:Tr KeysCtrlSpace}" Text="{l:Tr NavigationProfiles}" />
-                            </ToolTip.Tip>
+                            Classes.On="{Binding IsMyProfilesShown}"
+                            Command="{Binding ShowProfilesCommand}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <c:Icon Drawing="{StaticResource Toolwindows.Project}" />
                                 <TextBlock Text="{l:Tr NavigationProfiles}" VerticalAlignment="Center" />
@@ -397,15 +394,40 @@
                             </StackPanel>
                         </Button>
                         <Button
-                            AutomationProperties.Name="{l:Tr ViewWorld}"
+                            AutomationProperties.Name="{l:Tr NavigationMap}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsMapShown}"
+                            Command="{Binding ShowWorldCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <c:Icon Drawing="{StaticResource Toolwindows.Web}" />
+                                <TextBlock Text="{l:Tr NavigationMap}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr ViewLibrary}"
+                            Classes="Activity"
+                            Classes.On="{Binding Layout.IsLibraryShown}"
+                            Command="{Binding Layout.ShowViewCommand}"
+                            CommandParameter="{x:Static studio:SideView.Library}"
+                            IsVisible="{Binding Layout.AdvancedTools}">
+                            <ToolTip.Tip>
+                                <c:KeyTip Keys="{l:Tr KeysCtrlSpace}" Text="{l:Tr ViewLibrary}" />
+                            </ToolTip.Tip>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <c:Icon Drawing="{StaticResource Nodes.Folder}" />
+                                <TextBlock Text="{l:Tr ViewLibrary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr NavigationRoutes}"
                             Classes="Activity"
                             Classes.On="{Binding Layout.IsWorldShown}"
                             Command="{Binding Layout.ShowViewCommand}"
                             CommandParameter="{x:Static studio:SideView.World}"
                             IsVisible="{Binding Layout.AdvancedTools}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Web}" />
-                                <TextBlock Text="{l:Tr ViewWorld}" VerticalAlignment="Center" />
+                                <c:Icon Drawing="{StaticResource Toolwindows.Structure}" />
+                                <TextBlock Text="{l:Tr NavigationRoutes}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -800,6 +822,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="quests:QuestsViewModel">
                                                         <views:QuestsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="myprofiles:MyProfilesViewModel">
+                                                        <views:MyProfilesView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="prices:PricesViewModel">
                                                         <views:PricesView />

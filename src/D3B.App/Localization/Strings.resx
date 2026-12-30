@@ -4646,4 +4646,55 @@
   <data name="StatisticsProfiles" xml:space="preserve">
     <value>Your profiles, the most profitable first</value>
   </data>
+  <data name="MyProfilesLoose" xml:space="preserve">
+    <value>Not sorted</value>
+  </data>
+  <data name="MyProfilesNever" xml:space="preserve">
+    <value>Never played</value>
+  </data>
+  <data name="MyProfilesRunning" xml:space="preserve">
+    <value>Playing on {0}</value>
+  </data>
+  <data name="MyProfilesMore" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="MyProfilesChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="MyProfilesCopy" xml:space="preserve">
+    <value>Make my own</value>
+  </data>
+  <data name="MyProfilesFolderName" xml:space="preserve">
+    <value>The folder’s name</value>
+  </data>
+  <data name="MyProfilesByActivity" xml:space="preserve">
+    <value>By activity</value>
+  </data>
+  <data name="MyProfilesByFolder" xml:space="preserve">
+    <value>By folder</value>
+  </data>
+  <data name="MyProfilesOn" xml:space="preserve">
+    <value>Start on</value>
+  </data>
+  <data name="MyProfilesEmpty" xml:space="preserve">
+    <value>No profile yet. A profile keeps the settings of an activity, to start it in one click.</value>
+  </data>
+  <data name="MyProfilesRemoveFolder" xml:space="preserve">
+    <value>Remove this folder</value>
+  </data>
+  <data name="MyProfilesFolderEmpty" xml:space="preserve">
+    <value>Empty: a profile’s menu moves it here.</value>
+  </data>
+  <data name="MyProfilesModels" xml:space="preserve">
+    <value>Ready to use</value>
+  </data>
+  <data name="NavigationMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="NavigationRoutes" xml:space="preserve">
+    <value>Routes and zones</value>
+  </data>
+  <data name="CommandShowProfiles" xml:space="preserve">
+    <value>Show my profiles</value>
+  </data>
 </root>

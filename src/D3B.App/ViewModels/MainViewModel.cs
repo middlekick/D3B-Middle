@@ -14,6 +14,7 @@ using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
 using D3B.App.ViewModels.Properties;
+using D3B.App.ViewModels.MyProfiles;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
 using D3B.App.ViewModels.Smithmagic;
@@ -53,6 +54,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string StatisticsTab = "statistics";
     private const string QuestsTab = "quests";
     private const string PricesTab = "prices";
+    private const string MyProfilesTab = "my-profiles";
     private const string SmithmagicTab = "smithmagic";
 
     private readonly HostRunner _host;
@@ -136,6 +138,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the quests and the achievements, a tab of the editor (D647).</summary>
     public QuestsViewModel Quests { get; }
+
+    /// <summary>Gets the page of the profiles (D688).</summary>
+    public MyProfilesViewModel MyProfiles { get; }
 
     /// <summary>Gets the prices' tab (D655).</summary>
     public PricesViewModel Prices { get; }
@@ -231,6 +236,14 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsHomeShown { get; private set; }
 
+    /// <summary>Gets whether the profiles' tab shows (D688).</summary>
+    [ObservableProperty]
+    public partial bool IsMyProfilesShown { get; private set; }
+
+    /// <summary>Gets whether the map's tab shows (D688).</summary>
+    [ObservableProperty]
+    public partial bool IsMapShown { get; private set; }
+
     /// <summary>Gets whether the prices' tab is the one shown.</summary>
     [ObservableProperty]
     public partial bool IsPricesShown { get; private set; }
@@ -306,6 +319,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Statistics = new StatisticsViewModel(localizer);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Prices = new PricesViewModel(localizer, Bots, Profiles);
+        MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key));
         Smithmagic = new SmithmagicViewModel(localizer, Bots);
         ScheduledStop = new ScheduledStopViewModel(Bots, localizer);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
@@ -462,6 +476,9 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(QuestsTab))
             Quests.Refresh(services);
 
+        if (Editor.IsShown(MyProfilesTab))
+            MyProfiles.Refresh(services);
+
         if (Editor.IsShown(PricesTab))
             Prices.Refresh(services);
 
@@ -518,6 +535,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(QuestsTab, () => new EditorTab(QuestsTab, () => _localizer["Quests"], "General.ListFiles", Quests, needsHost: true));
         Quests.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the profiles' page: the navigation's Profiles (D688).</summary>
+    [RelayCommand]
+    public void ShowProfiles()
+    {
+        Editor.Open(MyProfilesTab, () => new EditorTab(MyProfilesTab, () => _localizer["NavigationProfiles"], "Toolwindows.Project", MyProfiles, needsHost: true));
+        MyProfiles.Refresh(_host.Services);
     }
 
     /// <summary>Shows the prices' tab: the activity bar's Prices (D655).</summary>
@@ -801,6 +826,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case QuestsTab:
                 ShowQuests();
                 break;
+            case MyProfilesTab:
+                ShowProfiles();
+                break;
             case PricesTab:
                 ShowPrices();
                 break;
@@ -915,6 +943,8 @@ internal sealed partial class MainViewModel : ObservableObject
             IsStatisticsShown = Editor.IsShown(StatisticsTab);
             IsQuestsShown = Editor.IsShown(QuestsTab);
             IsPricesShown = Editor.IsShown(PricesTab);
+            IsMyProfilesShown = Editor.IsShown(MyProfilesTab);
+            IsMapShown = Editor.IsShown(WorldTab);
             IsSmithmagicShown = Editor.IsShown(SmithmagicTab);
         }
 
@@ -973,6 +1003,7 @@ internal sealed partial class MainViewModel : ObservableObject
         yield return Command("CommandShowStatistics", "", ShowStatistics);
         yield return Command("CommandShowQuests", "", ShowQuests);
         yield return Command("CommandShowPrices", "", ShowPrices);
+        yield return Command("CommandShowProfiles", "", ShowProfiles);
         yield return Command("CommandShowSmithmagic", "", ShowSmithmagic);
         yield return Command("CommandToggleSide", "Ctrl B", () => Layout.Toggle(StudioPanel.Side));
         yield return Command("CommandToggleDetails", "Ctrl Alt B", () => Layout.Toggle(StudioPanel.Details));

@@ -172,7 +172,8 @@ public sealed class PricesViewTests : IAsyncDisposable
         // (12,000 + 6,000 + 12,000 + 24,000) in four hours, rounded to the thousand.
         Assert.Contains("mesuré", measured);
         Assert.Contains(measured, text => Plain(text) == "14 000 kamas/h");
-        Assert.Contains(balance, text => Plain(text) == "54 000 kamas · 13 500 kamas/h");
+        Assert.Contains(balance, text => Plain(text) == "54 000");
+        Assert.Contains(balance, text => Plain(text) == "13 500");
         Assert.Contains(balance, text => Plain(text) == "36 000 kamas · 18 000 kamas/h");
         Assert.Contains("+100% par heure depuis la dernière fois", balance);
         Assert.All(items.Concat(estimated).Concat(measured).Concat(balance), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));

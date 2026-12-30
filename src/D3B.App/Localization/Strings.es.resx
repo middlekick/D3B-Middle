@@ -4646,4 +4646,55 @@
   <data name="StatisticsProfiles" xml:space="preserve">
     <value>Tus perfiles, el más rentable primero</value>
   </data>
+  <data name="MyProfilesLoose" xml:space="preserve">
+    <value>Sin clasificar</value>
+  </data>
+  <data name="MyProfilesNever" xml:space="preserve">
+    <value>Nunca lanzado</value>
+  </data>
+  <data name="MyProfilesRunning" xml:space="preserve">
+    <value>En curso con {0}</value>
+  </data>
+  <data name="MyProfilesMore" xml:space="preserve">
+    <value>Más</value>
+  </data>
+  <data name="MyProfilesChange" xml:space="preserve">
+    <value>Modificar</value>
+  </data>
+  <data name="MyProfilesCopy" xml:space="preserve">
+    <value>Personalizar</value>
+  </data>
+  <data name="MyProfilesFolderName" xml:space="preserve">
+    <value>Nombre de la carpeta</value>
+  </data>
+  <data name="MyProfilesByActivity" xml:space="preserve">
+    <value>Por actividad</value>
+  </data>
+  <data name="MyProfilesByFolder" xml:space="preserve">
+    <value>Por carpeta</value>
+  </data>
+  <data name="MyProfilesOn" xml:space="preserve">
+    <value>Lanzar con</value>
+  </data>
+  <data name="MyProfilesEmpty" xml:space="preserve">
+    <value>Todavía no hay perfiles. Un perfil guarda los ajustes de una actividad, para lanzarla con un clic.</value>
+  </data>
+  <data name="MyProfilesRemoveFolder" xml:space="preserve">
+    <value>Eliminar esta carpeta</value>
+  </data>
+  <data name="MyProfilesFolderEmpty" xml:space="preserve">
+    <value>Vacía: el menú «…» de un perfil lo mueve aquí.</value>
+  </data>
+  <data name="MyProfilesModels" xml:space="preserve">
+    <value>Listos para usar</value>
+  </data>
+  <data name="NavigationMap" xml:space="preserve">
+    <value>Mapa</value>
+  </data>
+  <data name="NavigationRoutes" xml:space="preserve">
+    <value>Rutas y zonas</value>
+  </data>
+  <data name="CommandShowProfiles" xml:space="preserve">
+    <value>Mostrar mis perfiles</value>
+  </data>
 </root>
