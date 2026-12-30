@@ -2,55 +2,57 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Prices;
 
-/// <summary>A sub-area of the prices' tab, by what an hour of fights brings there (D655).</summary>
+/// <summary>A sub-area or a dungeon of the prices' tab, by what an hour of fights brings there (D655, D685).</summary>
 internal sealed partial class FarmZoneViewModel
 {
     private readonly Action<FarmZoneViewModel> _make;
 
-    /// <summary>Gets the sub-area.</summary>
-    public int Id { get; }
+    /// <summary>Gets the sub-area, a dungeon's first.</summary>
+    public required int Id { get; init; }
+
+    /// <summary>Gets the dungeon, or <see langword="null"/> for a sub-area of the open world.</summary>
+    public int? DungeonId { get; init; }
+
+    /// <summary>Gets whether it is a dungeon.</summary>
+    public bool IsDungeon => DungeonId is not null;
 
     /// <summary>Gets its name.</summary>
-    public string Name { get; }
+    public required string Name { get; init; }
+
+    /// <summary>Gets its level.</summary>
+    public int Level { get; init; }
+
+    /// <summary>Gets its level, as written.</summary>
+    public string LevelText { get; init; } = "";
 
     /// <summary>Gets the kamas an hour, by which the rows are ordered.</summary>
-    public double PerHour { get; }
+    public required double PerHour { get; init; }
 
     /// <summary>Gets <see cref="PerHour"/>, as written.</summary>
-    public string PerHourText { get; }
+    public string PerHourText { get; init; } = "";
+
+    /// <summary>Gets its part of the best row's kamas an hour, from 0 to 100.</summary>
+    public double Share { get; set; }
 
     /// <summary>Gets whether it comes from runs played there, rather than reckoned.</summary>
-    public bool IsMeasured { get; }
+    public bool IsMeasured { get; init; }
 
     /// <summary>Gets the word that says so.</summary>
-    public string Basis { get; }
+    public string Basis { get; init; } = "";
 
-    /// <summary>Gets what it is reckoned or measured on, and the items that bring the most.</summary>
-    public string Detail { get; }
+    /// <summary>Gets what it is reckoned or measured on.</summary>
+    public string Detail { get; init; } = "";
+
+    /// <summary>Gets the items that bring the most.</summary>
+    public IReadOnlyList<FarmLootViewModel> Best { get; init; } = [];
 
     /// <summary>Gets whether the sub-area opens a few weeks a year only.</summary>
-    public bool IsSeasonal { get; }
+    public bool IsSeasonal { get; init; }
 
     /// <summary>Initializes a new instance of the <see cref="FarmZoneViewModel"/> class.</summary>
-    /// <param name="id">The sub-area.</param>
-    /// <param name="name">Its name.</param>
-    /// <param name="perHour">The kamas an hour.</param>
-    /// <param name="perHourText">The kamas an hour, as written.</param>
-    /// <param name="isMeasured">Whether it comes from runs played there.</param>
-    /// <param name="basis">The word that says so.</param>
-    /// <param name="detail">What it is reckoned or measured on.</param>
-    /// <param name="isSeasonal">Whether the sub-area opens a few weeks a year only.</param>
-    /// <param name="make">Makes a fight profile for it.</param>
-    public FarmZoneViewModel(int id, string name, double perHour, string perHourText, bool isMeasured, string basis, string detail, bool isSeasonal, Action<FarmZoneViewModel> make)
+    /// <param name="make">Makes a profile for it.</param>
+    public FarmZoneViewModel(Action<FarmZoneViewModel> make)
     {
-        Id = id;
-        Name = name;
-        PerHour = perHour;
-        PerHourText = perHourText;
-        IsMeasured = isMeasured;
-        Basis = basis;
-        Detail = detail;
-        IsSeasonal = isSeasonal;
         _make = make;
     }
 

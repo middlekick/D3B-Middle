@@ -2,12 +2,36 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Prices;
 
-/// <summary>An item of the prices' tab (D655).</summary>
-/// <param name="Icon">Its icon, or <see langword="null"/> when the pack holds none.</param>
-/// <param name="Name">Its name.</param>
-/// <param name="Where">Where it comes from: a profession, or the monster most likely to drop it.</param>
-/// <param name="Price">Its average price.</param>
-/// <param name="Change">How the price moved since the day before known, empty when nothing says.</param>
-/// <param name="IsUp">Whether it rose.</param>
-/// <param name="IsDown">Whether it fell.</param>
-internal sealed record PriceItemViewModel(IImage? Icon, string Name, string Where, string Price, string Change, bool IsUp, bool IsDown);
+/// <summary>An item of the prices' tab (D655, D685).</summary>
+internal sealed record PriceItemViewModel
+{
+    /// <summary>Gets its icon, or <see langword="null"/> when the pack holds none.</summary>
+    public IImage? Icon { get; init; }
+
+    /// <summary>Gets its name.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>Gets its level and its type.</summary>
+    public string Kind { get; init; } = "";
+
+    /// <summary>Gets where it comes from: a profession, or the monster most likely to drop it.</summary>
+    public string Where { get; init; } = "";
+
+    /// <summary>Gets what its ingredients cost and what is left once sold, empty for an item nobody crafts.</summary>
+    public string Craft { get; init; } = "";
+
+    /// <summary>Gets whether it sells for more than its ingredients.</summary>
+    public bool IsGain { get; init; }
+
+    /// <summary>Gets its average price.</summary>
+    public required string Price { get; init; }
+
+    /// <summary>Gets how the price moved since the day before known, empty when nothing says.</summary>
+    public string Change { get; init; } = "";
+
+    /// <summary>Gets whether it rose.</summary>
+    public bool IsUp { get; init; }
+
+    /// <summary>Gets whether it fell.</summary>
+    public bool IsDown { get; init; }
+}

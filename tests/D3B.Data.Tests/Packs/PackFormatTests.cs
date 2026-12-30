@@ -81,6 +81,9 @@ public sealed class PackFormatTests
         // Two new entries, treasurehunts/clues and maps/drawings, of new types (D659).
         (21, "67d86dac847491f8a34d6ec44b0fe56b017515bd40f894e33725ad0653a6eaee"),
         (22, "259987ae3b9b5c31fb7c8a15664ffa3b5dd6085f0da2ed81829cc65272a4c28c"),
+
+        // A new entry, jobs/recipes, of a new type (D684).
+        (23, "f00fe6113dd1538a269f243695ae9135d3ab5d03aa4626471ead2ef3ed4ddd2d"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -303,6 +306,7 @@ public sealed class PackFormatTests
             new AchievementCategory[] { new(312, 313) }));
         Append(hash, new ClueCatalog(new Clue[] { new(314, 315) }));
         Append(hash, new ItemLineCatalog(new ItemLine[] { new(316, 317, 318, 319) }));
+        Append(hash, new RecipeCatalog(new RecipeLine[] { new(320, 321, 322, 323) }));
         Append(hash, new MapDrawings(_drawnMaps, _drawnEnds, _drawnGraphics));
         Append(hash, new byte[] { 229, 230 });
 

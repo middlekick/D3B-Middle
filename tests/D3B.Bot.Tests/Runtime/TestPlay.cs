@@ -592,6 +592,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(QuestCatalog.EntryName, Quests());
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));
+            writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(Ash, Lumberjack, Chestnut, 2), new(Amulet, Lumberjack, Ash, 3) }));
             writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10) }));
             writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));

@@ -5,9 +5,12 @@ using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
 using D3B.App.Hosting;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Prices;
+using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
+using D3B.Bot.Prices;
 using D3B.Bot.Quests;
 using D3B.Data;
 using D3B.Data.Achievements;
@@ -48,6 +51,11 @@ internal sealed partial class QuestsViewModel : ObservableObject
     private QuestBook? _book;
     private GameWorld? _world;
     private GameTextFormatter? _says;
+    private PriceBook? _prices;
+    private BankLedger? _banks;
+    private ItemOrigins? _origins;
+    private GameIcons? _icons;
+    private (object? Inventory, object? Prices, object? Bank) _counted;
     private object? _notices;
     private CultureInfo? _culture;
     private CharacterKey? _chosen;
@@ -133,6 +141,35 @@ internal sealed partial class QuestsViewModel : ObservableObject
     [ObservableProperty]
     public partial string PickedText { get; private set; } = "";
 
+    /// <summary>Gets the items to have before the ticked quests start, those missing first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNeeds), nameof(NeedsList))]
+    public partial IReadOnlyList<QuestNeedViewModel> Needs { get; private set; } = [];
+
+    /// <summary>Gets the quests to finish before those ticked, in order.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBefore))]
+    public partial IReadOnlyList<string> Before { get; private set; } = [];
+
+    /// <summary>Gets the ticked quests not open to the character yet, and why.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasClosed))]
+    public partial IReadOnlyList<string> Closed { get; private set; } = [];
+
+    /// <summary>Gets how many items are missing and what they cost.</summary>
+    [ObservableProperty]
+    public partial string NeedsText { get; private set; } = "";
+
+    /// <summary>Gets whether quests are ticked, so that something may be to prepare.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPrepared))]
+    public partial bool HasPrepared { get; private set; }
+
+    /// <summary>Gets or sets whether the panel of what to prepare is wanted.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPrepared))]
+    public partial bool Prepares { get; set; } = true;
+
     /// <summary>Gets what starting the ticked ones does, or why it cannot.</summary>
     [ObservableProperty]
     public partial string PlayTip { get; private set; } = "";
@@ -153,6 +190,21 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
     /// <summary>Gets whether a character's quests show.</summary>
     public bool HasCharacter => Character is not null;
+
+    /// <summary>Gets whether some of the ticked quests ask for others first.</summary>
+    public bool HasBefore => Before.Count > 0;
+
+    /// <summary>Gets whether some of the ticked quests are not open to the character yet.</summary>
+    public bool HasClosed => Closed.Count > 0;
+
+    /// <summary>Gets whether the ticked quests ask for items.</summary>
+    public bool HasNeeds => Needs.Count > 0;
+
+    /// <summary>Gets whether the panel of what to prepare shows.</summary>
+    public bool ShowsPrepared => HasPrepared && Prepares;
+
+    /// <summary>Gets what is still missing, one item a line, to paste elsewhere.</summary>
+    public string NeedsList => string.Join(Environment.NewLine, Needs.Where(need => !need.IsHeld).Select(need => $"{need.Missing} × {need.Name}"));
 
     /// <summary>Gets whether no row shows.</summary>
     public bool IsEmpty => Rows.Count is 0;
@@ -204,6 +256,12 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
             _world = services.GetService<GameWorld>();
             _says = new GameTextFormatter(Localizer, _world, _texts, _tables);
+            _prices = services.GetService<PriceBook>();
+            _banks = services.GetService<BankLedger>();
+            _icons = GameIcons.Of(_tables);
+
+            if (_tables is not null)
+                _origins = new ItemOrigins(Localizer, _tables, _texts, _world, services.GetService<D3B.Data.Maps.GameMaps>() is null ? null : services.GetService<FarmEstimator>());
 
             if (_tables is not null && _world is not null)
             {
@@ -239,6 +297,10 @@ internal sealed partial class QuestsViewModel : ObservableObject
             _said = said;
             Stand(state);
         }
+
+        // Bought or picked up since, an item is no longer to buy.
+        if (HasPrepared && !Equals(_counted, Counted()))
+            ReadNeeds(All.Where(row => row.IsPicked).ToList());
 
         ReadPlay();
         ReadRun();
@@ -650,6 +712,75 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
         if (closed > 0)
             PickedText += " · " + Localizer.Plural("QuestsPickedClosed", closed);
+
+        ReadNeeds(ticked);
+    }
+
+    private (object? Inventory, object? Prices, object? Bank) Counted()
+    {
+        return (Character?.Bot.State.Inventory, _prices?.Prices, Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var bank) ? bank : null);
+    }
+
+    // What the ticked quests, and those they bring along, ask to have beforehand (D686).
+    private void ReadNeeds(List<QuestRowViewModel> ticked)
+    {
+        _counted = Counted();
+
+        if (_tables is null || _planner is null || _origins is null || IsMonsters || ticked.Count is 0)
+        {
+            Needs = [];
+            Before = [];
+            Closed = [];
+            NeedsText = "";
+            HasPrepared = false;
+
+            return;
+        }
+
+        var state = Character?.Bot.State;
+        var asked = IsListed(Tab) ? ticked.Select(row => row.Id) : ticked.SelectMany(row => row.Parts).Where(part => !part.IsDone).SelectMany(part => part.Quests);
+        var first = ticked.SelectMany(row => row.First).Distinct().Where(id => !ticked.Exists(row => row.Id == id)).ToList();
+        var held = new Dictionary<int, long>();
+
+        foreach (var item in state?.Inventory.Values.Where(item => !item.IsWorn) ?? [])
+            held[item.ItemId] = held.GetValueOrDefault(item.ItemId) + item.Quantity;
+
+        if (_counted.Bank is KnownBank bank)
+        {
+            foreach (var (item, count) in bank.Items)
+                held[item] = held.GetValueOrDefault(item) + count;
+        }
+
+        var needs = new List<QuestNeedViewModel>();
+        long total = 0;
+
+        foreach (var need in QuestNeeds.Of(_tables, _planner, first.Concat(asked), state))
+        {
+            var missing = Math.Max(0, need.Count - held.GetValueOrDefault(need.ItemId));
+            var cost = missing * (_prices?.Prices.GetValueOrDefault(need.ItemId) ?? 0);
+
+            total += cost;
+            needs.Add(new QuestNeedViewModel
+            {
+                Icon = _icons?.Item(need.ItemId),
+                Name = ItemName(need.ItemId),
+                Count = $"{(need.Count - missing).ToString("N0", _culture)} / {need.Count.ToString("N0", _culture)}",
+                Missing = missing,
+                Where = _origins.Of(need.ItemId).Text,
+                Cost = cost > 0 ? Localizer.Format("PricesKamas", cost.ToString("N0", _culture)) : "",
+                Quests = string.Join("\n", need.Quests.Select(QuestName)),
+            });
+        }
+
+        var lacking = needs.Count(need => !need.IsHeld);
+
+        Needs = [.. needs.OrderBy(need => need.IsHeld)];
+        Before = [.. first.Select(QuestName)];
+        Closed = [.. ticked.Where(row => row.Standing is QuestStanding.Closed).Select(row => row.HasNote ? $"{row.Name} · {row.Note}" : row.Name)];
+        NeedsText = needs.Count is 0 ? Localizer["QuestsNeedsNone"]
+            : lacking is 0 ? Localizer["QuestsNeedsHeld"]
+            : Localizer.Plural("QuestsNeedsLacking", lacking) + (total > 0 ? " · " + Localizer.Format("QuestsNeedsCost", total.ToString("N0", _culture)) : "");
+        HasPrepared = true;
     }
 
     private void ReadPlay()

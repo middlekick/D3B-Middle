@@ -5,11 +5,13 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
+using D3B.App.ViewModels.Prices;
 using D3B.App.Views;
 using D3B.Bot.Activities;
 using D3B.Bot.Fighting;
 using D3B.Bot.Prices;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.Items;
 using D3B.Data.Tests;
 using D3B.Protocol.Game;
 using D3B.Storage;
@@ -50,6 +52,35 @@ public sealed class PricesViewTests : IAsyncDisposable
         return [.. window.GetVisualDescendants().OfType<TView>().Single(view => view.IsEffectivelyVisible).GetVisualDescendants().OfType<TextBlock>().Where(block => block.IsEffectivelyVisible).Select(block => block.Text).OfType<string>().Where(text => text.Length > 0)];
     }
 
+    // The amulet: an equipment of level 1, made of three ashes at 120 kamas, sold for 1,000 (D685).
+    private static void FilterTheItems(PricesViewModel prices)
+    {
+        Assert.Equal(3, prices.Items.Count);
+        Assert.Equal(["9 000 kamas", "1 000 kamas", "120 kamas"], prices.Items.Select(item => Plain(item.Price)));
+
+        prices.ShowCategoryCommand.Execute((int)ItemCategory.Equipment);
+
+        var amulet = Assert.Single(prices.Items);
+
+        Assert.Contains("360", amulet.Craft, StringComparison.Ordinal);
+        Assert.Contains("+640", amulet.Craft, StringComparison.Ordinal);
+        Assert.True(amulet.IsGain);
+        Assert.Equal(2, prices.Types.Count);
+        prices.ShowCategoryCommand.Execute(PriceChoiceViewModel.Everything);
+
+        prices.Sort = prices.Sorts.Single(sort => sort.Id == (int)PriceSort.Rise);
+        Assert.Equal("+89900%", Plain(prices.Items[0].Change));
+        prices.Source = prices.Sources.Single(source => source.Id == (int)ItemSource.Gathered);
+        Assert.Equal("120 kamas", Plain(Assert.Single(prices.Items).Price));
+        prices.Source = prices.Sources[0];
+        prices.Sort = prices.Sorts.Single(sort => sort.Id == (int)PriceSort.Gain);
+        Assert.Equal(amulet.Name, Assert.Single(prices.Items).Name);
+        prices.Sort = prices.Sorts[0];
+        prices.LeastLevel = 150;
+        Assert.Empty(prices.Items);
+        prices.LeastLevel = 1;
+    }
+
     [Fact]
     public async Task TheItemsShowTheirPriceAndWhereTheyComeFromAndTheZonesTheirKamasAnHourEstimatedThenMeasured()
     {
@@ -61,7 +92,7 @@ public sealed class PricesViewTests : IAsyncDisposable
         var today = DateOnly.FromDateTime(now.UtcDateTime);
 
         prices.Learn(today.AddDays(-1), new Dictionary<int, long> { [TestPlay.Ash] = 100, [TestPlay.Bread] = 10 }.ToFrozenDictionary());
-        prices.Learn(today, new Dictionary<int, long> { [TestPlay.Ash] = 120, [TestPlay.Bread] = 9_000 }.ToFrozenDictionary());
+        prices.Learn(today, new Dictionary<int, long> { [TestPlay.Ash] = 120, [TestPlay.Bread] = 9_000, [TestPlay.Amulet] = 1_000 }.ToFrozenDictionary());
 
         var (connection, bot) = await _play.EnterAsync(301, TestPlay.MapId);
 
@@ -86,9 +117,8 @@ public sealed class PricesViewTests : IAsyncDisposable
             var farmed = TextsOf<PricesView>(window);
 
             Drawings.Draw(window, "prices-items-fr");
-            main.Prices.OnlyFarmed = false;
-            Assert.Equal(2, main.Prices.Items.Count);
-            main.Prices.RisingFirst = true;
+            FilterTheItems(main.Prices);
+            main.Prices.MostLevel = 200;
             main.Prices.ShowTabCommand.Execute(true);
             await main.Prices.Reckoning.WaitAsync(TimeSpan.FromSeconds(20), cancellation);
 
@@ -110,6 +140,13 @@ public sealed class PricesViewTests : IAsyncDisposable
             var played = TextsOf<PricesView>(window);
 
             Drawings.Draw(window, "prices-zones-fr");
+            main.Prices.ShowPlacesCommand.Execute("Dungeons");
+            Assert.Empty(main.Prices.Zones);
+            main.Prices.ShowPlacesCommand.Execute("All");
+            main.Prices.OnlyMeasured = true;
+            main.Prices.Query = "zzz";
+            Assert.Empty(main.Prices.Zones);
+            main.Prices.Query = "";
             Assert.Single(main.Prices.Zones).MakeCommand.Execute(null);
 
             var profile = Assert.IsType<ProfileViewModel>(main.Editor.Items.Single(tab => tab.Content is ProfileViewModel).Content);
@@ -127,8 +164,6 @@ public sealed class PricesViewTests : IAsyncDisposable
             return (farmed, reckoned, played, statistics, profile.EditActivity?.Definition?.Id);
         }, cancellation);
 
-        // The bread is neither dropped nor gathered: shown once asked for.
-        Assert.DoesNotContain(items, text => text.Contains("000 kamas", StringComparison.Ordinal));
         Assert.Contains("120 kamas", items);
         Assert.Contains("+20%", items);
         Assert.Contains("estimé", estimated);

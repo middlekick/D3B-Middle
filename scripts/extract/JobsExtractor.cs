@@ -11,7 +11,7 @@ namespace D3B.Scripts.Extract;
 /// </remarks>
 internal static class JobsExtractor
 {
-    private static readonly string[] _tables = ["jobs", "skills"];
+    private static readonly string[] _tables = ["jobs", "skills", "recipes"];
 
     public static IReadOnlyList<string> Inputs(ClientInstall client)
     {
@@ -54,6 +54,38 @@ internal static class JobsExtractor
         {
             throw new InvalidDataException($"The jobs' tables do not fit what the extractor measured: {exception.Message}", exception);
         }
+    }
+
+    /// <summary>Reads what each craft takes, one line an ingredient (D684).</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="items">The client's items.</param>
+    /// <param name="jobs">The client's jobs.</param>
+    /// <returns>The recipes.</returns>
+    /// <exception cref="InvalidDataException">A recipe names an item or a job the client does not hold.</exception>
+    public static RecipeCatalog ReadRecipes(ClientInstall client, ItemCatalog items, JobCatalog jobs)
+    {
+        var lines = new List<RecipeLine>();
+        var crafted = 0;
+
+        foreach (var record in UnityDataTable.Read(client, "recipes").Select(row => row.Record).OrderBy(record => record.Int32("resultId")))
+        {
+            var item = record.Int32("resultId");
+            var job = record.Int32("jobId");
+            var ingredients = record.Int32Array("ingredientIds");
+            var quantities = record.Int32Array("quantities");
+
+            if (ingredients.Length != quantities.Length || !jobs.TryGetJob(job, out _) || !items.TryGetItem(item, out _) || !ingredients.All(id => items.TryGetItem(id, out _)))
+                throw new InvalidDataException($"The recipe of item {item}, of job {job}, names what the client does not hold.");
+
+            for (var i = 0; i < ingredients.Length; i++)
+                lines.Add(new RecipeLine(item, job, ingredients[i], quantities[i]));
+
+            crafted++;
+        }
+
+        Console.WriteLine($"Recipes: {crafted:N0}, {lines.Count:N0} ingredients");
+
+        return new RecipeCatalog(lines.ToArray());
     }
 
     private static int GatheredItem(int skill, int job, int item, ItemCatalog items, ref int unnamed)

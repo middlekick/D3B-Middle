@@ -3,6 +3,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Movement;
 using D3B.Data;
+using D3B.Data.Dungeons;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
 using D3B.Data.World;
@@ -28,6 +29,10 @@ public sealed class FarmEstimator
     public static readonly TimeSpan Between = TimeSpan.FromSeconds(11);
 
     private const int Prospecting = 48;
+
+    // The odds know the spells of a boss, not the riddle that makes it vulnerable: only the dungeons well under the character are reckoned.
+    private const int Ease = 20;
+    private const int HighestLevel = 200;
 
     // Measured on 3.8.4.9: open for a few weeks a year. Nowel's island, Vulkania, Pwâk's island, and Halouine's vegetable patch and pumpkin field.
     private static readonly FrozenSet<int> _seasonalAreas = [42, 50, 71];
@@ -65,12 +70,22 @@ public sealed class FarmEstimator
         return _seasonalAreas.Contains(subArea.AreaId) || _seasonalSubAreas.Contains(subArea.Id);
     }
 
-    /// <summary>Ranks the sub-areas a character may fight in, the most kamas an hour first.</summary>
+    private static TimeSpan TimeOf(FightOdds odds)
+    {
+        return (Turn * Math.Max(1, odds.TurnsToWin)) + Between;
+    }
+
+    private static IReadOnlyList<(int ItemId, double Worth)> BestOf(Dictionary<int, double> worth)
+    {
+        return [.. worth.OrderByDescending(pair => pair.Value).Take(3).Select(pair => (pair.Key, pair.Value))];
+    }
+
+    /// <summary>Ranks the sub-areas and the dungeons a character may fight in, the most kamas an hour first.</summary>
     /// <param name="state">The character.</param>
     /// <param name="prices">The average prices, by item.</param>
     /// <param name="now">The moment, which says whether the account is subscribed.</param>
     /// <param name="cancellationToken">Stops the reckoning.</param>
-    /// <returns>The sub-areas whose monsters drop something worth kamas and that the character should beat; none for a character whose characteristics are not known.</returns>
+    /// <returns>The sub-areas and the dungeons whose monsters drop something worth kamas and that the character should beat; none for a character whose characteristics are not known.</returns>
     public IReadOnlyList<FarmEstimate> Rank(CharacterState state, FrozenDictionary<int, long> prices, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(state);
@@ -93,6 +108,19 @@ public sealed class FarmEstimator
                 continue;
 
             if (Of(well, prices, facts with { SubAreaId = subArea.Id, AreaId = subArea.AreaId }, [.. _world.Atlas.MonstersOf(subArea)], shown[subArea.Id], tactics) is { } estimate)
+                estimates.Add(estimate with { IsSeasonal = IsSeasonal(subArea) });
+        }
+
+        foreach (var dungeon in _tables.Dungeons.Dungeons.ToArray())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (dungeon.OptimalLevel > Math.Min(level, HighestLevel) - Ease || _tables.Dungeons.SubAreasOf(dungeon) is not { Length: > 0 } held || !_world.Atlas.TryGetSubArea(held[0], out var subArea) || (!subscribed && !subArea.BasicAccountAllowed))
+                continue;
+
+            int[] listed = [.. held.ToArray().SelectMany(id => _world.Atlas.TryGetSubArea(id, out var part) ? _world.Atlas.MonstersOf(part).ToArray() : [])];
+
+            if (Of(well, prices, facts with { SubAreaId = subArea.Id, AreaId = subArea.AreaId }, dungeon, listed, tactics) is { PerFight: > 0 } estimate)
                 estimates.Add(estimate with { IsSeasonal = IsSeasonal(subArea) });
         }
 
@@ -149,8 +177,52 @@ public sealed class FarmEstimator
         if (met.Count is 0)
             return null;
 
-        var found = Math.Max(1, state.Characteristics.GetValueOrDefault(Prospecting) / 100.0);
         var worth = new Dictionary<int, double>();
+
+        Loot(worth, state, prices, facts, met, 1);
+
+        if (worth.Count is 0 || OddsOf(state, met, maps, tactics) is not { TurnsToWin: < 100 } odds || GroupJudge.Share(odds) < 1)
+            return null;
+
+        return new FarmEstimate(facts.SubAreaId!.Value, worth.Values.Sum(), TimeOf(odds), GroupJudge.Share(odds), BestOf(worth));
+    }
+
+    // A fight a room, as measured on the Royal Gobball's 100 fights in 20 runs: its bosses in the last, among the dungeon's own monsters.
+    private FarmEstimate? Of(CharacterState state, FrozenDictionary<int, long> prices, CriterionFacts facts, in Dungeon dungeon, int[] listed, FightTactics tactics)
+    {
+        var level = state.Level ?? 0;
+        var bosses = _tables.Dungeons.BossesOf(dungeon).ToArray().Where(boss => GradesOf(boss).Length > 0).Take(GroupSize).ToList();
+        var others = listed.Distinct().Where(monster => IsUsual(monster) && HuntingGround.WorthOf(_tables.Monsters, monster, level) > 0).ToList();
+        var rooms = _tables.Dungeons.RoomsOf(dungeon).ToArray();
+
+        if (bosses.Count is 0 || others.Count is 0 || rooms.Length is 0)
+            return null;
+
+        List<int> last = [.. bosses, .. Enumerable.Range(0, GroupSize - bosses.Count).Select(index => others[index % others.Count])];
+        var worth = new Dictionary<int, double>();
+
+        Loot(worth, state, prices, facts, others, rooms.Length - 1);
+        Loot(worth, state, prices, facts, last, 1);
+
+        if (worth.Count is 0
+            || OddsOf(state, last, rooms, tactics) is not { TurnsToWin: < 100 } end || GroupJudge.Share(end) < 1
+            || OddsOf(state, others, rooms, tactics) is not { TurnsToWin: < 100 } odds || GroupJudge.Share(odds) < 1)
+        {
+            return null;
+        }
+
+        var keys = _tables.Dungeons.ObjectsOf(dungeon).ToArray().Sum(key => prices.GetValueOrDefault(key.ItemId) * key.Quantity);
+
+        return new FarmEstimate(facts.SubAreaId!.Value, worth.Values.Sum() - keys, (TimeOf(odds) * (rooms.Length - 1)) + TimeOf(end), Math.Min(GroupJudge.Share(odds), GroupJudge.Share(end)), BestOf(worth))
+        {
+            DungeonId = dungeon.Id,
+        };
+    }
+
+    // What the group's loot is worth on average, the monsters met as often as each other.
+    private void Loot(Dictionary<int, double> worth, CharacterState state, FrozenDictionary<int, long> prices, CriterionFacts facts, List<int> met, int fights)
+    {
+        var found = Math.Max(1, state.Characteristics.GetValueOrDefault(Prospecting) / 100.0);
 
         foreach (var monster in met)
         {
@@ -162,19 +234,9 @@ public sealed class FarmEstimator
                 var chance = _tables.Drops.MeanChance(drop, GradesOf(monster).Length);
 
                 if (chance >= LeastChance)
-                    worth[drop.ItemId] = worth.GetValueOrDefault(drop.ItemId) + (Math.Min(1, chance * found / 100) * price * GroupSize / met.Count);
+                    worth[drop.ItemId] = worth.GetValueOrDefault(drop.ItemId) + (Math.Min(1, chance * found / 100) * price * GroupSize * fights / met.Count);
             }
         }
-
-        if (worth.Count is 0 || OddsOf(state, met, maps, tactics) is not { TurnsToWin: < 100 } odds || GroupJudge.Share(odds) < 1)
-            return null;
-
-        return new FarmEstimate(
-            facts.SubAreaId!.Value,
-            worth.Values.Sum(),
-            (Turn * Math.Max(1, odds.TurnsToWin)) + Between,
-            GroupJudge.Share(odds),
-            [.. worth.OrderByDescending(pair => pair.Value).Take(3).Select(pair => (pair.Key, pair.Value))]);
     }
 
     private FightOdds? OddsOf(CharacterState state, List<int> met, IEnumerable<long> maps, FightTactics tactics)

@@ -2,6 +2,7 @@ using Avalonia.Headless;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Quests;
+using D3B.Bot.Characters;
 using D3B.Bot.Quests;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
@@ -120,6 +121,18 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
             next.IsPicked = true;
 
             Assert.Equal("1 ticked + 1 quest to do before", page.PickedText);
+
+            // The quest to do before takes five ashes, of which the bag holds two once they are picked up (D686).
+            Assert.Equal(("0 / 5", 5L), (Assert.Single(page.Needs).Count, page.Needs[0].Missing));
+            Assert.Equal(["#900"], page.Before);
+            Assert.True(page.ShowsPrepared);
+
+            connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 51, ItemId = TestPlay.Ash, Quantity = 2 }, Position = InventoryItem.NotWorn } });
+            await bot.ProcessedAsync();
+            main.Refresh();
+
+            Assert.Equal(("2 / 5", 3L), (page.Needs[0].Count, page.Needs[0].Missing));
+            Assert.StartsWith("3 × ", page.NeedsList, StringComparison.Ordinal);
 
             // One the character may not begin yet is ticked all the same, and said (D681).
             blocked.PickCommand.Execute(null);

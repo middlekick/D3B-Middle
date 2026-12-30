@@ -292,6 +292,12 @@
                         TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <CheckBox
+                        Classes="Filter"
+                        Content="{l:Tr QuestsPrepares}"
+                        IsChecked="{Binding Prepares}"
+                        IsVisible="{Binding HasPrepared}"
+                        Margin="0,0,6,0" />
                     <Button
                         Classes="Outline"
                         Command="{Binding PickMineCommand}"
@@ -422,6 +428,87 @@
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
+        </Border>
+        <Border
+            BorderBrush="{DynamicResource BorderColor}"
+            BorderThickness="1,0,0,0"
+            DockPanel.Dock="Right"
+            IsVisible="{Binding ShowsPrepared}"
+            Width="340">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="14,12,10,8" Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                        <TextBlock Classes="Bright" Text="{l:Tr QuestsPrepare}" VerticalAlignment="Center" />
+                        <Button
+                            AutomationProperties.Name="{l:Tr QuestsNeedsCopy}"
+                            Classes="Link"
+                            Click="OnCopyNeedsClick"
+                            Grid.Column="1"
+                            IsVisible="{Binding HasNeeds}"
+                            ToolTip.Tip="{l:Tr QuestsNeedsCopyTip}">
+                            <TextBlock Text="{l:Tr QuestsNeedsCopy}" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="Dim" Text="{Binding NeedsText}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ScrollViewer>
+                    <StackPanel Margin="14,0,14,12" Spacing="16">
+                        <ItemsControl IsVisible="{Binding HasNeeds}" ItemsSource="{Binding Needs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:QuestNeedViewModel">
+                                    <Grid
+                                        ColumnDefinitions="28,*,Auto"
+                                        ColumnSpacing="8"
+                                        Margin="0,4"
+                                        ToolTip.Tip="{Binding Quests}">
+                                        <Image
+                                            Height="26"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Icon}"
+                                            Width="26" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="Aside" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Classes.Done="{Binding IsHeld}"
+                                                HorizontalAlignment="Right"
+                                                Text="{Binding Count}" />
+                                            <TextBlock
+                                                Classes="Aside"
+                                                HorizontalAlignment="Right"
+                                                IsVisible="{Binding !IsHeld}"
+                                                Text="{Binding Cost}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel IsVisible="{Binding HasBefore}" Spacing="6">
+                            <TextBlock Classes="GroupTitle" Text="{l:Tr QuestsBefore}" />
+                            <ItemsControl ItemsSource="{Binding Before}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasClosed}" Spacing="6">
+                            <TextBlock Classes="GroupTitle" Text="{l:Tr QuestsNotOpen}" />
+                            <ItemsControl ItemsSource="{Binding Closed}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Classes="Dim" Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
         <Grid ColumnDefinitions="250,*">
             <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">

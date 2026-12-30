@@ -6,10 +6,11 @@ using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Quests;
 using D3B.Bot.Characters;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Prices;
 using D3B.Data;
-using D3B.Data.Jobs;
+using D3B.Data.Items;
 using D3B.Data.Texts;
 using D3B.Data.World;
 using D3B.Storage.Runs;
@@ -23,6 +24,11 @@ internal sealed partial class PricesViewModel : ObservableObject
     // Longer lists are searched, not scrolled.
     private const int MostRows = 200;
 
+    private const int HighestLevel = 200;
+
+    // Measured on 3,386 crafted equipments: over that, the average price is a few exceptional rolls', not what a plain craft sells for.
+    private const int MostGain = 10;
+
     private static readonly TimeSpan _leastPlayed = TimeSpan.FromMinutes(10);
 
     private readonly BotsViewModel _bots;
@@ -35,7 +41,7 @@ internal sealed partial class PricesViewModel : ObservableObject
     private FarmEstimator? _estimator;
     private GameTables? _tables;
     private GameWorld? _world;
-    private GameTexts? _texts;
+    private ItemOrigins? _origins;
     private GameIcons? _icons;
     private CultureInfo? _culture;
     private FrozenDictionary<int, long>? _read;
@@ -43,6 +49,8 @@ internal sealed partial class PricesViewModel : ObservableObject
     private (CharacterKey Character, FrozenDictionary<int, long> Prices, int? Level)? _reckoned;
     private IReadOnlyList<FarmEstimate> _estimates = [];
     private (IReadOnlyList<FarmEstimate>, int, CharacterKey?, CultureInfo, FrozenDictionary<int, long>)? _shown;
+    private List<FarmZoneViewModel> _places = [];
+    private bool _filling;
 
     /// <summary>Gets the localizer.</summary>
     public Localizer Localizer { get; }
@@ -67,13 +75,60 @@ internal sealed partial class PricesViewModel : ObservableObject
     [ObservableProperty]
     public partial string Query { get; set; } = "";
 
-    /// <summary>Gets or sets whether only what a bot may farm shows.</summary>
+    /// <summary>Gets the category shown, or -1 for them all.</summary>
     [ObservableProperty]
-    public partial bool OnlyFarmed { get; set; } = true;
+    [NotifyPropertyChangedFor(nameof(IsEverything), nameof(IsEquipment), nameof(IsResource), nameof(IsConsumable))]
+    public partial int Category { get; private set; } = PriceChoiceViewModel.Everything;
 
-    /// <summary>Gets or sets whether the items that rose the most come first.</summary>
+    /// <summary>Gets the types of the category shown.</summary>
     [ObservableProperty]
-    public partial bool RisingFirst { get; set; }
+    public partial IReadOnlyList<PriceChoiceViewModel> Types { get; private set; } = [];
+
+    /// <summary>Gets or sets the type shown.</summary>
+    [ObservableProperty]
+    public partial PriceChoiceViewModel? Type { get; set; }
+
+    /// <summary>Gets where the items may come from.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<PriceChoiceViewModel> Sources { get; private set; } = [];
+
+    /// <summary>Gets or sets where the items shown come from.</summary>
+    [ObservableProperty]
+    public partial PriceChoiceViewModel? Source { get; set; }
+
+    /// <summary>Gets what may come first.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<PriceChoiceViewModel> Sorts { get; private set; } = [];
+
+    /// <summary>Gets or sets what comes first.</summary>
+    [ObservableProperty]
+    public partial PriceChoiceViewModel? Sort { get; set; }
+
+    /// <summary>Gets or sets the least level shown.</summary>
+    [ObservableProperty]
+    public partial decimal? LeastLevel { get; set; } = 1;
+
+    /// <summary>Gets or sets the most level shown.</summary>
+    [ObservableProperty]
+    public partial decimal? MostLevel { get; set; } = HighestLevel;
+
+    /// <summary>Gets how many items the filters keep.</summary>
+    [ObservableProperty]
+    public partial string Count { get; private set; } = "";
+
+    /// <summary>Gets whether the sub-areas of the open world show.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEveryPlace), nameof(IsOnlyOpen), nameof(IsOnlyDungeons))]
+    public partial bool ShowsOpen { get; private set; } = true;
+
+    /// <summary>Gets whether the dungeons show.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEveryPlace), nameof(IsOnlyOpen), nameof(IsOnlyDungeons))]
+    public partial bool ShowsDungeons { get; private set; } = true;
+
+    /// <summary>Gets or sets whether only the places already played show.</summary>
+    [ObservableProperty]
+    public partial bool OnlyMeasured { get; set; }
 
     /// <summary>Gets or sets whether the sub-areas open a few weeks a year show.</summary>
     [ObservableProperty]
@@ -95,6 +150,27 @@ internal sealed partial class PricesViewModel : ObservableObject
     /// <summary>Gets when the prices were read, and the day they are compared with.</summary>
     [ObservableProperty]
     public partial string Summary { get; private set; } = "";
+
+    /// <summary>Gets whether every category shows.</summary>
+    public bool IsEverything => Category is PriceChoiceViewModel.Everything;
+
+    /// <summary>Gets whether the equipments show.</summary>
+    public bool IsEquipment => Category is (int)ItemCategory.Equipment;
+
+    /// <summary>Gets whether the resources show.</summary>
+    public bool IsResource => Category is (int)ItemCategory.Resource;
+
+    /// <summary>Gets whether the consumables show.</summary>
+    public bool IsConsumable => Category is (int)ItemCategory.Consumable;
+
+    /// <summary>Gets whether sub-areas and dungeons show.</summary>
+    public bool IsEveryPlace => ShowsOpen && ShowsDungeons;
+
+    /// <summary>Gets whether only the sub-areas show.</summary>
+    public bool IsOnlyOpen => ShowsOpen && !ShowsDungeons;
+
+    /// <summary>Gets whether only the dungeons show.</summary>
+    public bool IsOnlyDungeons => ShowsDungeons && !ShowsOpen;
 
     /// <summary>Gets whether the items show.</summary>
     public bool ShowsItems => !ShowsZones;
@@ -127,11 +203,13 @@ internal sealed partial class PricesViewModel : ObservableObject
             _book = services.GetService<RunBook>();
             _tables = services.GetService<GameTables>();
             _world = services.GetService<GameWorld>();
-            _texts = services.GetService<GameTexts>();
             _icons = GameIcons.Of(_tables);
 
             if (_tables is not null && _world is not null && services.GetService<D3B.Data.Maps.GameMaps>() is not null)
                 _estimator = services.GetService<FarmEstimator>();
+
+            if (_tables is not null)
+                _origins = new ItemOrigins(Localizer, _tables, services.GetService<GameTexts>(), _world, _estimator);
         }
 
         if (_prices is null || _tables is null)
@@ -145,7 +223,8 @@ internal sealed partial class PricesViewModel : ObservableObject
             Summary = _prices.Day is not { } day ? ""
                 : _prices.DayBefore is { } before ? Localizer.Format("PricesSince", day.ToString("d", _culture), before.ToString("d", _culture))
                 : Localizer.Format("PricesOf", day.ToString("d", _culture));
-            ReadItems(_prices, _tables);
+            ReadItems(_prices, _tables, _origins!);
+            ReadChoices(_tables, _origins!);
             ShowItems();
         }
 
@@ -158,47 +237,105 @@ internal sealed partial class PricesViewModel : ObservableObject
         }
     }
 
-    private void ReadItems(PriceBook prices, GameTables tables)
+    private void ReadItems(PriceBook prices, GameTables tables, ItemOrigins origins)
     {
-        var skills = tables.Jobs.Skills.ToArray().Where(skill => skill.GatheredItemId != Skill.NoItem).GroupBy(skill => skill.GatheredItemId).ToDictionary(group => group.Key, group => group.MinBy(skill => skill.MinLevel));
-
         _known.Clear();
 
         foreach (var (id, price) in prices.Prices)
         {
-            if (!tables.Items.TryGetItem(id, out var item))
+            if (!tables.Items.TryGetItem(id, out var item) || !tables.Items.TryGetType(item.TypeId, out var type))
                 continue;
 
-            var where = "";
+            var (source, where) = origins.Of(id);
+            var cost = CraftCost.Of(tables.Recipes, id, prices.Prices);
 
-            if (skills.TryGetValue(id, out var skill) && tables.Jobs.TryGetJob(skill.JobId, out var job))
-                where = Localizer.Format("PricesGathered", Name(job.NameId, job.Id), skill.MinLevel);
-            else if (_estimator?.BestDropOf(id) is { } drop && tables.Monsters.TryGetMonster(drop.MonsterId, out var monster))
-                where = Localizer.Format("PricesDropped", Name(monster.NameId, monster.Id), drop.Chance.ToString("0.#", _culture), SubAreaName(drop.SubAreaId));
-
-            _known.Add(new Known(id, Name(item.NameId, id), price, prices.Before.TryGetValue(id, out var before) && before > 0 ? ((double)price / before) - 1 : null, where));
+            _known.Add(new Known(id, origins.Name(item.NameId, id), item.Level, type.CategoryId, type.Id, origins.Name(type.NameId, type.Id), price, prices.Before.TryGetValue(id, out var before) && before > 0 ? ((double)price / before) - 1 : null, source, where, cost));
         }
+    }
+
+    // The same choices in the language spoken now, the one made kept.
+    private void ReadChoices(GameTables tables, ItemOrigins origins)
+    {
+        _filling = true;
+
+        try
+        {
+            var source = Source?.Id;
+            var sort = Sort?.Id;
+
+            Sources = [new PriceChoiceViewModel(PriceChoiceViewModel.Everything, Localizer["PricesEverySource"]), .. Enum.GetValues<ItemSource>().Where(value => value is not ItemSource.Other).Select(value => new PriceChoiceViewModel((int)value, Localizer[$"PricesSource{value}"]))];
+            Source = Sources.FirstOrDefault(choice => choice.Id == source) ?? Sources[0];
+            Sorts = [.. Enum.GetValues<PriceSort>().Select(value => new PriceChoiceViewModel((int)value, Localizer[$"PricesSort{value}"]))];
+            Sort = Sorts.FirstOrDefault(choice => choice.Id == sort) ?? Sorts[0];
+            ReadTypes(tables, origins);
+        }
+        finally
+        {
+            _filling = false;
+        }
+    }
+
+    private void ReadTypes(GameTables tables, ItemOrigins origins)
+    {
+        var chosen = Type?.Id;
+        var held = _known.Where(item => IsEverything || item.CategoryId == Category).Select(item => item.TypeId).ToHashSet();
+
+        Types =
+        [
+            new PriceChoiceViewModel(PriceChoiceViewModel.Everything, Localizer["PricesEveryType"]),
+            .. tables.Items.Types.ToArray().Where(type => held.Contains(type.Id)).Select(type => new PriceChoiceViewModel(type.Id, origins.Name(type.NameId, type.Id))).OrderBy(choice => choice.Name, StringComparer.Create(Localizer.Culture, true)),
+        ];
+        Type = Types.FirstOrDefault(choice => choice.Id == chosen) ?? Types[0];
     }
 
     private void ShowItems()
     {
+        if (_filling)
+            return;
+
         var query = Query.Trim();
         var culture = Localizer.Culture;
-        var found = _known.Where(item => (!OnlyFarmed || item.Where.Length > 0) && (query.Length is 0 || Holds(item.Name, query) || Holds(item.Where, query)));
+        var type = Type?.Id ?? PriceChoiceViewModel.Everything;
+        var source = Source?.Id ?? PriceChoiceViewModel.Everything;
+        var found = _known.Where(item => (IsEverything || item.CategoryId == Category)
+                && (type is PriceChoiceViewModel.Everything || item.TypeId == type)
+                && (source is PriceChoiceViewModel.Everything || (int)item.Source == source)
+                && IsInLevels(item.Level)
+                && (query.Length is 0 || Holds(item.Name, query) || Holds(item.Where, query)))
+            .ToList();
+
+        IEnumerable<Known> sorted = (PriceSort)(Sort?.Id ?? 0) switch
+        {
+            PriceSort.Rise => found.Where(item => item.Change is not null).OrderByDescending(item => item.Change),
+            PriceSort.Gain => found.Where(item => item.Cost is { } cost && item.Price <= cost * MostGain).OrderByDescending(item => item.Price - item.Cost),
+            _ => found.OrderByDescending(item => item.Price),
+        };
 
         Items =
         [
-            .. (RisingFirst ? found.Where(item => item.Change is not null).OrderByDescending(item => item.Change) : found.OrderByDescending(item => item.Price))
+            .. sorted
                 .Take(MostRows)
-                .Select(item => new PriceItemViewModel(
-                    _icons?.Item(item.Id),
-                    item.Name,
-                    item.Where,
-                    Localizer.Format("PricesKamas", item.Price.ToString("N0", culture)),
-                    item.Change is { } change ? Percent(change) : "",
-                    item.Change > 0.005,
-                    item.Change < -0.005)),
+                .Select(item => new PriceItemViewModel
+                {
+                    Icon = _icons?.Item(item.Id),
+                    Name = item.Name,
+                    Kind = Localizer.Format("PricesKind", item.TypeName, item.Level),
+                    Where = item.Where,
+                    Craft = item.Cost is { } cost ? Localizer.Format("PricesCraft", cost.ToString("N0", culture), (item.Price - cost).ToString("+#,0;-#,0;0", culture)) : "",
+                    IsGain = item.Price > item.Cost,
+                    Price = Localizer.Format("PricesKamas", item.Price.ToString("N0", culture)),
+                    Change = item.Change is { } change ? Percent(change) : "",
+                    IsUp = item.Change > 0.005,
+                    IsDown = item.Change < -0.005,
+                }),
         ];
+        Count = found.Count > MostRows ? Localizer.Format("PricesFirst", MostRows, found.Count.ToString("N0", culture)) : Localizer.Plural("PricesCount", found.Count);
+    }
+
+    private bool IsInLevels(int level)
+    {
+        // An item, or a place, of no level is one of level 1.
+        return Math.Max(1, level) >= (LeastLevel ?? 1) && level <= (MostLevel ?? HighestLevel);
     }
 
     private void ReadCharacters()
@@ -257,68 +394,120 @@ internal sealed partial class PricesViewModel : ObservableObject
 
         _shown = shown;
 
-        var reckoned = _estimates.ToDictionary(estimate => estimate.SubAreaId);
-        var rows = Measured(_prices, reckoned).ToDictionary(row => row.Id);
+        var rows = Measured(_prices).ToDictionary(row => (row.DungeonId, row.DungeonId is null ? row.Id : 0));
 
         foreach (var estimate in _estimates)
         {
-            if (rows.ContainsKey(estimate.SubAreaId))
-                continue;
+            var fight = Localizer.Format(estimate.DungeonId is null ? "PricesFight" : "PricesRun", Math.Round(estimate.PerFight).ToString("N0", _culture), Span(estimate.Fight));
 
-            var fight = Localizer.Format("PricesFight", Math.Round(estimate.PerFight).ToString("N0", _culture), Math.Round(estimate.Fight.TotalSeconds));
-
-            rows[estimate.SubAreaId] = Row(estimate.SubAreaId, estimate.PerHour, false, fight, estimate.Best.Select(best => best.ItemId), estimate.IsSeasonal);
+            rows.TryAdd((estimate.DungeonId, estimate.DungeonId is null ? estimate.SubAreaId : 0), Row(estimate.SubAreaId, estimate.DungeonId, estimate.PerHour, false, fight, estimate.Best.Select(best => best.ItemId), estimate.IsSeasonal));
         }
 
-        Zones = [.. rows.Values.Where(row => ShowsSeasonal || !row.IsSeasonal || row.IsMeasured).OrderByDescending(row => row.PerHour)];
+        _places = [.. rows.Values.OrderByDescending(row => row.PerHour)];
+        FilterZones();
+    }
+
+    private void FilterZones()
+    {
+        var query = Query.Trim();
+        List<FarmZoneViewModel> kept =
+        [
+            .. _places.Where(row => (ShowsSeasonal || !row.IsSeasonal || row.IsMeasured)
+                && (row.IsDungeon ? ShowsDungeons : ShowsOpen)
+                && (row.IsMeasured || !OnlyMeasured)
+                && IsInLevels(row.Level)
+                && (query.Length is 0 || Holds(row.Name, query) || row.Best.Any(best => Holds(best.Name, query)))),
+        ];
+
+        foreach (var row in kept)
+            row.Share = kept[0].PerHour > 0 ? Math.Max(0, 100 * row.PerHour / kept[0].PerHour) : 0;
+
+        Zones = kept;
+    }
+
+    private string Span(TimeSpan time)
+    {
+        return time.TotalSeconds < 100 ? Localizer.Format("PricesSeconds", Math.Round(time.TotalSeconds)) : Localizer.Format("PricesMinutes", time.TotalMinutes.ToString("0.#", _culture));
     }
 
     // What the sessions played there brought, the character's own when one is connected.
-    private IEnumerable<FarmZoneViewModel> Measured(PriceBook prices, Dictionary<int, FarmEstimate> reckoned)
+    private IEnumerable<FarmZoneViewModel> Measured(PriceBook prices)
     {
         var own = Character?.Bot.Key;
+        var seasonal = _estimates.Where(estimate => estimate.IsSeasonal).Select(estimate => estimate.SubAreaId).ToHashSet();
         var runs = (_book?.Runs ?? []).Where(run => run.SubAreaId is not null && (own is not { } key || (run.AccountId == key.AccountId && run.CharacterId == key.CharacterId)));
 
-        foreach (var place in runs.GroupBy(run => run.SubAreaId!.Value))
+        foreach (var place in runs.GroupBy(run => (Dungeon: DungeonOf(run.SubAreaId!.Value), SubArea: run.SubAreaId!.Value)).GroupBy(group => (group.Key.Dungeon, group.Key.Dungeon is null ? group.Key.SubArea : 0), group => group.AsEnumerable()))
         {
-            var played = TimeSpan.FromTicks(place.Sum(run => Math.Max(0, ((run.EndedAt ?? run.LastAt) - run.StartedAt).Ticks)));
-            var kamas = place.Sum(run => run.Kamas + prices.WorthOf(run.Items));
+            var held = place.SelectMany(group => group).ToList();
+            var subArea = held[0].SubAreaId!.Value;
+            var played = TimeSpan.FromTicks(held.Sum(run => Math.Max(0, ((run.EndedAt ?? run.LastAt) - run.StartedAt).Ticks)));
+            var kamas = held.Sum(run => run.Kamas + prices.WorthOf(run.Items));
 
             if (played < _leastPlayed || kamas <= 0)
                 continue;
 
-            var best = place.SelectMany(run => run.Items).GroupBy(pair => pair.Key).OrderByDescending(item => item.Sum(pair => pair.Value) * prices.Prices.GetValueOrDefault(item.Key)).Take(3).Select(item => item.Key);
-            var detail = Localizer.Format("PricesPlayed", played.TotalHours.ToString("0.#", _culture), place.Sum(run => run.FightsWon).ToString("N0", _culture));
+            var best = held.SelectMany(run => run.Items).GroupBy(pair => pair.Key).OrderByDescending(item => item.Sum(pair => pair.Value) * prices.Prices.GetValueOrDefault(item.Key)).Take(3).Select(item => item.Key);
+            var detail = Localizer.Format("PricesPlayed", played.TotalHours.ToString("0.#", _culture), held.Sum(run => run.FightsWon).ToString("N0", _culture));
 
-            yield return Row(place.Key, kamas / played.TotalHours, true, detail, best, reckoned.TryGetValue(place.Key, out var estimate) && estimate.IsSeasonal);
+            yield return Row(subArea, place.Key.Dungeon, kamas / played.TotalHours, true, detail, best, seasonal.Contains(subArea));
         }
     }
 
-    private FarmZoneViewModel Row(int subArea, double perHour, bool isMeasured, string detail, IEnumerable<int> best, bool isSeasonal)
+    private int? DungeonOf(int subAreaId)
     {
-        return new FarmZoneViewModel(
-            subArea,
-            SubAreaName(subArea),
-            perHour,
-            Localizer.Format("PricesPerHour", (Math.Round(perHour / 1_000) * 1_000).ToString("N0", _culture)),
-            isMeasured,
-            Localizer[isMeasured ? "PricesMeasured" : "PricesReckoned"],
-            detail + " · " + string.Join(", ", best.Select(ItemName)),
-            isSeasonal,
-            Make);
+        foreach (var dungeon in _tables!.Dungeons.Dungeons.Span)
+        {
+            if (_tables.Dungeons.SubAreasOf(dungeon).Contains(subAreaId))
+                return dungeon.Id;
+        }
+
+        return null;
     }
 
-    private void Make(FarmZoneViewModel zone)
+    private FarmZoneViewModel Row(int subAreaId, int? dungeonId, double perHour, bool isMeasured, string detail, IEnumerable<int> best, bool isSeasonal)
     {
-        if (_world is null || !_world.Atlas.TryGetSubArea(zone.Id, out var subArea) || _profiles.Activities.FirstOrDefault(choice => choice.Definition?.Id == FightingModule.ActivityId) is not { Definition: { } definition } activity)
+        var name = _origins!.SubAreaName(subAreaId);
+        var level = _world!.Atlas.TryGetSubArea(subAreaId, out var subArea) ? subArea.Level : 0;
+
+        if (dungeonId is { } id && _tables!.Dungeons.TryGetDungeon(id, out var dungeon))
+        {
+            name = _origins.Name(dungeon.NameId, id);
+            level = dungeon.OptimalLevel;
+        }
+
+        return new FarmZoneViewModel(Make)
+        {
+            Id = subAreaId,
+            DungeonId = dungeonId,
+            Name = name,
+            Level = level,
+            LevelText = Localizer.Format("QuestsLevel", level),
+            PerHour = perHour,
+            PerHourText = Localizer.Format("PricesPerHour", (Math.Round(perHour / 1_000) * 1_000).ToString("N0", _culture)),
+            IsMeasured = isMeasured,
+            Basis = Localizer[isMeasured ? "PricesMeasured" : "PricesReckoned"],
+            Detail = detail,
+            Best = [.. best.Select(item => new FarmLootViewModel(_icons?.Item(item), _origins.ItemName(item)))],
+            IsSeasonal = isSeasonal,
+        };
+    }
+
+    private void Make(FarmZoneViewModel place)
+    {
+        if (_world is null || !_world.Atlas.TryGetSubArea(place.Id, out var subArea) || _profiles.Activities.FirstOrDefault(choice => choice.Definition?.Id == (place.IsDungeon ? DungeonsModule.ActivityId : FightingModule.ActivityId)) is not { Definition: { } definition } activity)
             return;
 
-        var name = zone.Name;
+        var name = place.Name;
 
         for (var number = 2; _profiles.IsTaken(name, null); number++)
-            name = $"{zone.Name} {number}";
+            name = $"{place.Name} {number}";
 
-        _profiles.Create(name, activity, definition.Settings.Write(new FightSettings { Place = FightPlace.Chosen, Area = subArea.AreaId, SubAreas = [subArea.Id] }));
+        object settings = place.DungeonId is { } dungeon
+            ? new DungeonSettings { Dungeons = [dungeon] }
+            : new FightSettings { Place = FightPlace.Chosen, Area = subArea.AreaId, SubAreas = [subArea.Id] };
+
+        _profiles.Create(name, activity, definition.Settings.Write(settings));
     }
 
     private bool Holds(string text, string query)
@@ -329,21 +518,6 @@ internal sealed partial class PricesViewModel : ObservableObject
     private string Percent(double change)
     {
         return change.ToString("+0.#%;-0.#%;0%", Localizer.Culture);
-    }
-
-    private string Name(int nameId, int id)
-    {
-        return _texts is not null && _texts.TryGet(Localizer.GameLanguage, nameId, out var name) ? name : $"#{id}";
-    }
-
-    private string ItemName(int id)
-    {
-        return _tables is not null && _tables.Items.TryGetItem(id, out var item) ? Name(item.NameId, id) : $"#{id}";
-    }
-
-    private string SubAreaName(int id)
-    {
-        return _world is not null && _world.Atlas.TryGetSubArea(id, out var subArea) ? Name(subArea.NameId, id) : $"#{id}";
     }
 
     private void ShowCharacter(BotViewModel bot)
@@ -357,22 +531,66 @@ internal sealed partial class PricesViewModel : ObservableObject
     partial void OnQueryChanged(string value)
     {
         ShowItems();
+        FilterZones();
     }
 
-    partial void OnOnlyFarmedChanged(bool value)
+    partial void OnTypeChanged(PriceChoiceViewModel? value)
     {
         ShowItems();
     }
 
-    partial void OnRisingFirstChanged(bool value)
+    partial void OnSourceChanged(PriceChoiceViewModel? value)
     {
         ShowItems();
+    }
+
+    partial void OnSortChanged(PriceChoiceViewModel? value)
+    {
+        ShowItems();
+    }
+
+    partial void OnLeastLevelChanged(decimal? value)
+    {
+        ShowItems();
+        FilterZones();
+    }
+
+    partial void OnMostLevelChanged(decimal? value)
+    {
+        ShowItems();
+        FilterZones();
+    }
+
+    partial void OnOnlyMeasuredChanged(bool value)
+    {
+        FilterZones();
     }
 
     partial void OnShowsSeasonalChanged(bool value)
     {
-        _shown = null;
-        ShowZones();
+        FilterZones();
+    }
+
+    [RelayCommand]
+    private void ShowCategory(int category)
+    {
+        Category = category;
+
+        if (_tables is null || _origins is null)
+            return;
+
+        _filling = true;
+        ReadTypes(_tables, _origins);
+        _filling = false;
+        ShowItems();
+    }
+
+    [RelayCommand]
+    private void ShowPlaces(string kind)
+    {
+        ShowsOpen = kind is not "Dungeons";
+        ShowsDungeons = kind is not "Open";
+        FilterZones();
     }
 
     [RelayCommand]
@@ -382,5 +600,5 @@ internal sealed partial class PricesViewModel : ObservableObject
         Refresh(null);
     }
 
-    private sealed record Known(int Id, string Name, long Price, double? Change, string Where);
+    private sealed record Known(int Id, string Name, int Level, int CategoryId, int TypeId, string TypeName, long Price, double? Change, ItemSource Source, string Where, long? Cost);
 }

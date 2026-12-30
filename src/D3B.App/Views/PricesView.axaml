@@ -8,6 +8,11 @@
     xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:vm="clr-namespace:D3B.App.ViewModels.Prices"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <x:Int32 x:Key="Equipment">0</x:Int32>
+        <x:Int32 x:Key="Consumable">1</x:Int32>
+        <x:Int32 x:Key="Resource">2</x:Int32>
+    </UserControl.Resources>
     <UserControl.Styles>
         <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
         <Style Selector="CheckBox.Filter">
@@ -39,6 +44,21 @@
             <Setter Property="Margin" Value="0,1" />
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.PriceRow.Place">
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ComboBox, NumericUpDown">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Border.Slot">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Background" Value="{DynamicResource VeilColor}" />
         </Style>
         <Style Selector="Border.PriceRow:pointerover">
             <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
@@ -102,25 +122,133 @@
                 <TextBox
                     AutomationProperties.Name="{l:Tr Search}"
                     Classes="Find"
-                    IsVisible="{Binding ShowsItems}"
                     PlaceholderText="{l:Tr PricesSearch}"
                     Text="{Binding Query}"
                     Width="220" />
+                <Border Classes="Segs" IsVisible="{Binding ShowsItems}">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsEverything}"
+                            Command="{Binding ShowCategoryCommand}"
+                            CommandParameter="{x:Static vm:PriceChoiceViewModel.Everything}"
+                            Content="{l:Tr PricesEverything}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsEquipment}"
+                            Command="{Binding ShowCategoryCommand}"
+                            CommandParameter="{StaticResource Equipment}"
+                            Content="{l:Tr PricesEquipment}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsResource}"
+                            Command="{Binding ShowCategoryCommand}"
+                            CommandParameter="{StaticResource Resource}"
+                            Content="{l:Tr PricesResources}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsConsumable}"
+                            Command="{Binding ShowCategoryCommand}"
+                            CommandParameter="{StaticResource Consumable}"
+                            Content="{l:Tr PricesConsumables}" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="Segs" IsVisible="{Binding ShowsZones}">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsEveryPlace}"
+                            Command="{Binding ShowPlacesCommand}"
+                            CommandParameter="All"
+                            Content="{l:Tr PricesEveryPlace}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsOnlyOpen}"
+                            Command="{Binding ShowPlacesCommand}"
+                            CommandParameter="Open"
+                            Content="{l:Tr PricesOnlyOpen}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsOnlyDungeons}"
+                            Command="{Binding ShowPlacesCommand}"
+                            CommandParameter="Dungeons"
+                            Content="{l:Tr PricesOnlyDungeons}" />
+                    </StackPanel>
+                </Border>
+                <ComboBox
+                    AutomationProperties.Name="{l:Tr PricesType}"
+                    IsVisible="{Binding ShowsItems}"
+                    ItemsSource="{Binding Types}"
+                    SelectedItem="{Binding Type}"
+                    ToolTip.Tip="{l:Tr PricesType}"
+                    Width="170">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PriceChoiceViewModel">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox
+                    AutomationProperties.Name="{l:Tr PricesSource}"
+                    IsVisible="{Binding ShowsItems}"
+                    ItemsSource="{Binding Sources}"
+                    SelectedItem="{Binding Source}"
+                    ToolTip.Tip="{l:Tr PricesSource}"
+                    Width="170">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PriceChoiceViewModel">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox
+                    AutomationProperties.Name="{l:Tr PricesSort}"
+                    IsVisible="{Binding ShowsItems}"
+                    ItemsSource="{Binding Sorts}"
+                    SelectedItem="{Binding Sort}"
+                    ToolTip.Tip="{l:Tr PricesSort}"
+                    Width="280">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PriceChoiceViewModel">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="Aside" Text="{l:Tr PricesLevels}" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr PricesLevels}"
+                        ClipValueToMinMax="True"
+                        FormatString="0"
+                        Increment="10"
+                        Maximum="200"
+                        Minimum="1"
+                        ShowButtonSpinner="False"
+                        Value="{Binding LeastLevel}"
+                        Width="60" />
+                    <TextBlock Classes="Aside" Text="–" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr PricesLevels}"
+                        ClipValueToMinMax="True"
+                        FormatString="0"
+                        Increment="10"
+                        Maximum="200"
+                        Minimum="1"
+                        ShowButtonSpinner="False"
+                        Value="{Binding MostLevel}"
+                        Width="60" />
+                </StackPanel>
                 <CheckBox
                     Classes="Filter"
-                    Content="{l:Tr PricesOnlyFarmed}"
-                    IsChecked="{Binding OnlyFarmed}"
-                    IsVisible="{Binding ShowsItems}" />
-                <CheckBox
-                    Classes="Filter"
-                    Content="{l:Tr PricesRisingFirst}"
-                    IsChecked="{Binding RisingFirst}"
-                    IsVisible="{Binding ShowsItems}" />
+                    Content="{l:Tr PricesOnlyMeasured}"
+                    IsChecked="{Binding OnlyMeasured}"
+                    IsVisible="{Binding ShowsZones}" />
                 <CheckBox
                     Classes="Filter"
                     Content="{l:Tr PricesSeasonal}"
                     IsChecked="{Binding ShowsSeasonal}"
                     IsVisible="{Binding ShowsZones}" />
+                <TextBlock Classes="Aside" IsVisible="{Binding ShowsItems}" Text="{Binding Count}" />
                 <TextBlock Classes="Aside" Text="{Binding Summary}" />
                 <TextBlock Classes="Aside" IsVisible="{Binding IsReckoning}" Text="{l:Tr PricesReckoning}" />
             </WrapPanel>
@@ -148,30 +276,37 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:PriceItemViewModel">
                             <Border Classes="PriceRow">
-                                <Grid ColumnDefinitions="24,1*,1.4*,140,64" ColumnSpacing="10">
-                                    <Image
-                                        Height="22"
-                                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                                        Source="{Binding Icon}"
-                                        Width="22" />
-                                    <TextBlock
-                                        Grid.Column="1"
-                                        Text="{Binding Name}"
-                                        TextTrimming="CharacterEllipsis"
-                                        ToolTip.Tip="{Binding Name}"
-                                        VerticalAlignment="Center" />
+                                <Grid ColumnDefinitions="36,1.1*,1.3*,1.1*,140,64" ColumnSpacing="12">
+                                    <Border Classes="Slot">
+                                        <Image
+                                            Height="28"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Icon}"
+                                            Width="28" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                        <TextBlock Classes="Aside" Text="{Binding Kind}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
                                     <TextBlock
                                         Classes="Aside"
                                         Grid.Column="2"
                                         Text="{Binding Where}"
                                         TextTrimming="CharacterEllipsis"
                                         ToolTip.Tip="{Binding Where}" />
-                                    <TextBlock Classes="Kamas" Grid.Column="3" Text="{Binding Price}" />
+                                    <TextBlock
+                                        Classes="Aside"
+                                        Classes.Up="{Binding IsGain}"
+                                        Grid.Column="3"
+                                        Text="{Binding Craft}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{l:Tr PricesCraftTip}" />
+                                    <TextBlock Classes="Kamas" Grid.Column="4" Text="{Binding Price}" />
                                     <TextBlock
                                         Classes="Aside"
                                         Classes.Down="{Binding IsDown}"
                                         Classes.Up="{Binding IsUp}"
-                                        Grid.Column="4"
+                                        Grid.Column="5"
                                         HorizontalAlignment="Right"
                                         Text="{Binding Change}" />
                                 </Grid>
@@ -189,35 +324,64 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:FarmZoneViewModel">
-                            <Border Classes="PriceRow">
-                                <Grid ColumnDefinitions="*,Auto,150,Auto" ColumnSpacing="10">
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <Border Classes="PriceRow Place">
+                                <Grid ColumnDefinitions="1.1*,1.4*,170,Auto" ColumnSpacing="16">
+                                    <StackPanel Spacing="4" VerticalAlignment="Center">
                                         <TextBlock
-                                            Classes="Aside"
-                                            Text="{Binding Detail}"
+                                            Classes="Bright"
+                                            Text="{Binding Name}"
                                             TextTrimming="CharacterEllipsis"
-                                            ToolTip.Tip="{Binding Detail}" />
+                                            ToolTip.Tip="{Binding Name}" />
+                                        <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                            <TextBlock Classes="Aside" Text="{Binding LevelText}" />
+                                            <Border Classes="Badge" IsVisible="{Binding IsDungeon}">
+                                                <TextBlock Text="{l:Tr PricesDungeon}" />
+                                            </Border>
+                                            <Border Classes="Badge" Classes.Good="{Binding IsMeasured}">
+                                                <TextBlock Text="{Binding Basis}" />
+                                            </Border>
+                                            <Border Classes="Badge Warn" IsVisible="{Binding IsSeasonal}">
+                                                <TextBlock Text="{l:Tr PricesSeason}" />
+                                            </Border>
+                                        </WrapPanel>
                                     </StackPanel>
-                                    <StackPanel
-                                        Grid.Column="1"
-                                        Orientation="Horizontal"
-                                        Spacing="6"
-                                        VerticalAlignment="Center">
-                                        <Border Classes="Badge Warn" IsVisible="{Binding IsSeasonal}">
-                                            <TextBlock Text="{l:Tr PricesSeason}" />
-                                        </Border>
-                                        <Border Classes="Badge" Classes.Good="{Binding IsMeasured}">
-                                            <TextBlock Text="{Binding Basis}" />
-                                        </Border>
+                                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                        <ItemsControl ItemsSource="{Binding Best}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel ItemSpacing="12" LineSpacing="2" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:FarmLootViewModel">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <Image
+                                                            Height="20"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Icon}"
+                                                            Width="20" />
+                                                        <TextBlock FontSize="12" Text="{Binding Name}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding PerHourText}" />
+                                    <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
+                                        <TextBlock Classes="Kamas" Text="{Binding PerHourText}" />
+                                        <c:ShareBar
+                                            Fill="{DynamicResource PlayingColor}"
+                                            Height="4"
+                                            Track="{DynamicResource VeilColor}"
+                                            Value="{Binding Share}" />
+                                    </StackPanel>
                                     <Button
                                         Classes="Outline"
                                         Command="{Binding MakeCommand}"
                                         Content="{l:Tr PricesMakeProfile}"
                                         Grid.Column="3"
-                                        ToolTip.Tip="{l:Tr PricesMakeProfileTip}" />
+                                        ToolTip.Tip="{l:Tr PricesMakeProfileTip}"
+                                        VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

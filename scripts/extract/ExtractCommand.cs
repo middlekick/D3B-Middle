@@ -142,6 +142,7 @@ internal static class ExtractCommand
         var effects = EffectsExtractor.Read(client);
         var (items, weapons, itemLines) = ItemsExtractor.Read(client, effects);
         var jobs = JobsExtractor.Read(client, items);
+        var recipes = JobsExtractor.ReadRecipes(client, items, jobs);
         var characteristics = CharacteristicsExtractor.Read(client, TextsExtractor.Held(client));
         var spells = SpellsExtractor.Read(client, effects);
         var states = StatesExtractor.Read(client, spells);
@@ -205,6 +206,7 @@ internal static class ExtractCommand
             writer.Add(AchievementCatalog.QuestsEntryName, questAchievements);
             writer.Add(ClueCatalog.EntryName, clues);
             writer.Add(ItemLineCatalog.EntryName, itemLines);
+            writer.Add(RecipeCatalog.EntryName, recipes);
             writer.Add(MapDrawings.EntryName, drawings);
             writer.Add(SpellCatalog.EntryName, spells);
             writer.Add(SpellStateCatalog.EntryName, states);

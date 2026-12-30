@@ -38,6 +38,7 @@ public sealed class GameTables
     private readonly Lazy<AchievementCatalog> _questAchievements;
     private readonly Lazy<ClueCatalog> _clues;
     private readonly Lazy<ItemLineCatalog> _itemLines;
+    private readonly Lazy<RecipeCatalog> _recipes;
     private readonly Lazy<MapDrawings> _drawings;
     private readonly Lazy<SpellCatalog> _spells;
     private readonly Lazy<SpellStateCatalog> _states;
@@ -118,6 +119,9 @@ public sealed class GameTables
     /// <summary>Gets what the equipments may be rolled with, and what the smithmagic runes give.</summary>
     public ItemLineCatalog ItemLines => _itemLines.Value;
 
+    /// <summary>Gets what the professions craft.</summary>
+    public RecipeCatalog Recipes => _recipes.Value;
+
     /// <summary>Gets the graphics each map is drawn with.</summary>
     public MapDrawings Drawings => _drawings.Value;
 
@@ -182,6 +186,7 @@ public sealed class GameTables
         _achievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _questAchievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.QuestsEntryName), LazyThreadSafetyMode.PublicationOnly);
         _itemLines = new Lazy<ItemLineCatalog>(() => pack.Read<ItemLineCatalog>(ItemLineCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _recipes = new Lazy<RecipeCatalog>(() => pack.Read<RecipeCatalog>(RecipeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _clues = new Lazy<ClueCatalog>(() => pack.Read<ClueCatalog>(ClueCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _drawings = new Lazy<MapDrawings>(() => pack.Read<MapDrawings>(MapDrawings.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _spells = new Lazy<SpellCatalog>(() => pack.Read<SpellCatalog>(SpellCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

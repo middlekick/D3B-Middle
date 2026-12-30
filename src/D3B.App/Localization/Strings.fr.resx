@@ -4088,12 +4088,6 @@
   <data name="PricesSearch" xml:space="preserve">
     <value>Un objet, un monstre, une zone…</value>
   </data>
-  <data name="PricesOnlyFarmed" xml:space="preserve">
-    <value>Seulement ce qui se farme</value>
-  </data>
-  <data name="PricesRisingFirst" xml:space="preserve">
-    <value>Plus fortes hausses d’abord</value>
-  </data>
   <data name="PricesSeasonal" xml:space="preserve">
     <value>Voir les zones saisonnières</value>
   </data>
@@ -4140,7 +4134,7 @@
     <value>{0} kamas/h</value>
   </data>
   <data name="PricesFight" xml:space="preserve">
-    <value>{0} kamas par combat de {1} s</value>
+    <value>{0} kamas par combat de {1}</value>
   </data>
   <data name="PricesPlayed" xml:space="preserve">
     <value>{0} h jouées, {1} combats gagnés</value>
@@ -4495,5 +4489,131 @@
   </data>
   <data name="ProfileStartTip" xml:space="preserve">
     <value>Enregistrer ce profil et le lancer sur ce personnage</value>
+  </data>
+  <data name="PricesCrafted" xml:space="preserve">
+    <value>{0}, niveau {1}</value>
+  </data>
+  <data name="PricesEverySource" xml:space="preserve">
+    <value>Toutes les sources</value>
+  </data>
+  <data name="PricesSourceGathered" xml:space="preserve">
+    <value>Récolte</value>
+  </data>
+  <data name="PricesSourceDropped" xml:space="preserve">
+    <value>Butin de monstres</value>
+  </data>
+  <data name="PricesSourceCrafted" xml:space="preserve">
+    <value>Fabrication</value>
+  </data>
+  <data name="PricesSortPrice" xml:space="preserve">
+    <value>Les plus chers d’abord</value>
+  </data>
+  <data name="PricesSortRise" xml:space="preserve">
+    <value>Plus fortes hausses d’abord</value>
+  </data>
+  <data name="PricesSortGain" xml:space="preserve">
+    <value>Meilleurs gains de fabrication d’abord</value>
+  </data>
+  <data name="PricesEveryType" xml:space="preserve">
+    <value>Tous les types</value>
+  </data>
+  <data name="PricesKind" xml:space="preserve">
+    <value>{0} · niveau {1}</value>
+  </data>
+  <data name="PricesCraft" xml:space="preserve">
+    <value>Fabrication {0} · {1}</value>
+  </data>
+  <data name="PricesFirst" xml:space="preserve">
+    <value>{0} objets sur {1}</value>
+  </data>
+  <data name="PricesCountOne" xml:space="preserve">
+    <value>{0} objet</value>
+  </data>
+  <data name="PricesCountOther" xml:space="preserve">
+    <value>{0} objets</value>
+  </data>
+  <data name="PricesRun" xml:space="preserve">
+    <value>{0} kamas par passage de {1}</value>
+  </data>
+  <data name="PricesSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="PricesMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="PricesEverything" xml:space="preserve">
+    <value>Tout</value>
+  </data>
+  <data name="PricesEquipment" xml:space="preserve">
+    <value>Équipements</value>
+  </data>
+  <data name="PricesResources" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="PricesConsumables" xml:space="preserve">
+    <value>Consommables</value>
+  </data>
+  <data name="PricesLevels" xml:space="preserve">
+    <value>Niveau</value>
+  </data>
+  <data name="PricesEveryPlace" xml:space="preserve">
+    <value>Tout</value>
+  </data>
+  <data name="PricesOnlyOpen" xml:space="preserve">
+    <value>Zones</value>
+  </data>
+  <data name="PricesOnlyDungeons" xml:space="preserve">
+    <value>Donjons</value>
+  </data>
+  <data name="PricesOnlyMeasured" xml:space="preserve">
+    <value>Seulement où j’ai joué</value>
+  </data>
+  <data name="PricesDungeon" xml:space="preserve">
+    <value>donjon</value>
+  </data>
+  <data name="PricesCraftTip" xml:space="preserve">
+    <value>Ce que coûtent les ingrédients aux prix moyens, et ce qu’il reste quand l’objet se vend au sien, avant la taxe. Le classement par gain écarte ce qui se vend plus de dix fois son coût : un tel prix vient de jets exceptionnels. Le prix moyen d’un équipement mélange les bons et les mauvais jets.</value>
+  </data>
+  <data name="PricesSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="PricesType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="PricesSort" xml:space="preserve">
+    <value>Ordre</value>
+  </data>
+  <data name="QuestsPrepare" xml:space="preserve">
+    <value>À préparer avant de partir</value>
+  </data>
+  <data name="QuestsPrepares" xml:space="preserve">
+    <value>Voir ce qu’il faut préparer</value>
+  </data>
+  <data name="QuestsNeedsCopy" xml:space="preserve">
+    <value>Copier la liste</value>
+  </data>
+  <data name="QuestsNeedsCopyTip" xml:space="preserve">
+    <value>Copie ce qui manque, un objet par ligne.</value>
+  </data>
+  <data name="QuestsNeedsNone" xml:space="preserve">
+    <value>Ces quêtes ne demandent aucun objet à acheter ou à farmer. Ce qu’elles donnent en chemin n’est pas compté.</value>
+  </data>
+  <data name="QuestsNeedsHeld" xml:space="preserve">
+    <value>Tu as tout ce que ces quêtes demandent.</value>
+  </data>
+  <data name="QuestsNeedsLackingOne" xml:space="preserve">
+    <value>{0} objet manquant</value>
+  </data>
+  <data name="QuestsNeedsLackingOther" xml:space="preserve">
+    <value>{0} objets manquants</value>
+  </data>
+  <data name="QuestsNeedsCost" xml:space="preserve">
+    <value>environ {0} kamas</value>
+  </data>
+  <data name="QuestsBefore" xml:space="preserve">
+    <value>Quêtes faites d’abord</value>
+  </data>
+  <data name="QuestsNotOpen" xml:space="preserve">
+    <value>Pas encore ouvertes</value>
   </data>
 </root>

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using D3B.App.ViewModels.Quests;
 
@@ -17,6 +18,12 @@ internal sealed partial class QuestsView : UserControl
     {
         if ((DataContext as QuestsViewModel)?.Run.Guide is { } page && TopLevel.GetTopLevel(this)?.Launcher is { } launcher)
             await launcher.LaunchUriAsync(page);
+    }
+
+    private async void OnCopyNeedsClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is QuestsViewModel { NeedsList: { Length: > 0 } list } && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(list);
     }
 
     private void OnMenuRowClick(object? sender, RoutedEventArgs e)
