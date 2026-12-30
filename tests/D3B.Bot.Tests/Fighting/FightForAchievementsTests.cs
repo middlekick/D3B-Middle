@@ -1,6 +1,10 @@
+using System.Globalization;
 using D3B.Bot.Activities;
+using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
+using D3B.Bot.Journal;
+using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Monsters;
 using D3B.Data.World;
@@ -14,6 +18,8 @@ public sealed class FightForAchievementsTests : IAsyncDisposable
     private const long LarvaeId = -3;
     private const long OthersId = -4;
     private const int GroupCell = 412;
+
+    private static readonly CultureInfo _english = CultureInfo.GetCultureInfo("en");
 
     private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
 
@@ -90,6 +96,40 @@ public sealed class FightForAchievementsTests : IAsyncDisposable
         connection.Server(Progress(larvaMet: true, archmonsterMet: false));
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task TheDungeonOfAMonsterThatLivesNowhereElseIsRunWithItsKeyAndLeftWithoutOne(bool key, bool dungeons)
+    {
+        // D713: the sub-area is a dungeon's, whose guardian is the larva.
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(GroupCell);
+
+        connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = new ObjectItem { Uid = 60, ItemId = key ? TestPlay.DungeonKeyId : TestPlay.Ash, Quantity = 1 }, Position = InventoryItem.NotWorn } } });
+        await bot.ProcessedAsync();
+
+        var activity = new FightActivity(new FightSettings { Mode = FightMode.Achievements, Heal = false, AchievementDungeons = dungeons }, play.World, play.Tables);
+        var run = bot.StartActivity(activity);
+
+        Assert.IsType<AchievementCategoryRequest>(await connection.SentAsync(1));
+        connection.Server(Progress(larvaMet: false, archmonsterMet: true));
+
+        if (key && dungeons)
+        {
+            await TestWalks.AdvanceUntilAsync(play.Time, () => activity.Report!.Doing!.Format.In(_english).StartsWith("Running", StringComparison.Ordinal));
+            Assert.Equal(52_013, Assert.Single(activity.Report!.Doing!.Values).Id);
+            run.Stop();
+            await run.Completion;
+
+            return;
+        }
+
+        await TestWalks.AdvanceUntilAsync(play.Time, () => run.Completion.IsCompleted);
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+        Assert.Equal(dungeons, bot.Journal.All().OfType<ActivityNoteEntry>().Any(entry => entry.Note.Format.In(_english).Contains("neither its key", StringComparison.Ordinal)));
     }
 
     [Fact]

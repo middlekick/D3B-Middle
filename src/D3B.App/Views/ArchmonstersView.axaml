@@ -1,0 +1,339 @@
+<UserControl
+    x:Class="D3B.App.Views.ArchmonstersView"
+    x:ClassModifier="internal"
+    x:DataType="vm:ArchmonstersViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Archmonsters"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel IsEnabled="{Binding IsAvailable}" ItemSpacing="8" LineSpacing="6">
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="q:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsArchmonsters}"
+                            Command="{Binding ShowGuardiansCommand}"
+                            Content="{l:Tr Archmonsters}">
+                            <Button.CommandParameter>
+                                <sys:Boolean>False</sys:Boolean>
+                            </Button.CommandParameter>
+                        </Button>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsGuardians}"
+                            Command="{Binding ShowGuardiansCommand}"
+                            Content="{l:Tr ArchmonstersGuardians}">
+                            <Button.CommandParameter>
+                                <sys:Boolean>True</sys:Boolean>
+                            </Button.CommandParameter>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <Border AutomationProperties.Name="{l:Tr QuestsLevels}" Classes="Segs">
+                    <ItemsControl ItemsSource="{Binding Bands}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="q:QuestBandViewModel">
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Content="{Binding Name}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+                <TextBox
+                    AutomationProperties.Name="{l:Tr ArchmonstersSearch}"
+                    Classes="Find"
+                    PlaceholderText="{l:Tr ArchmonstersSearch}"
+                    Text="{Binding Query}"
+                    Width="190" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr ArchmonstersOnlyMissing}"
+                    IsChecked="{Binding OnlyMissing}"
+                    IsEnabled="{Binding HasCharacter}" />
+                <CheckBox
+                    Classes="Filter"
+                    Content="{l:Tr ArchmonstersOnlyCurrent}"
+                    IsChecked="{Binding OnlyCurrent}"
+                    IsEnabled="{Binding HasCharacter}"
+                    ToolTip.Tip="{l:Tr ArchmonstersOnlyCurrentTip}" />
+                <Button Classes="Dd">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{l:Tr QuestsOptions}" VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" Padding="12" Width="380">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" ToolTip.Tip="{l:Tr ArchmonstersCopiesTip}">
+                                        <TextBlock Classes="Dim" Text="{l:Tr ArchmonstersCopies}" VerticalAlignment="Center" />
+                                        <NumericUpDown
+                                            AutomationProperties.Name="{l:Tr ArchmonstersCopies}"
+                                            ClipValueToMinMax="True"
+                                            FormatString="0"
+                                            Grid.Column="1"
+                                            Maximum="1000"
+                                            Minimum="1"
+                                            Value="{Binding Copies}"
+                                            Width="124" />
+                                    </Grid>
+                                    <CheckBox
+                                        Classes="Filter"
+                                        Content="{l:Tr ArchmonstersDuplicates}"
+                                        IsChecked="{Binding Duplicates}"
+                                        ToolTip.Tip="{l:Tr ArchmonstersDuplicatesTip}" />
+                                    <CheckBox
+                                        Classes="Filter"
+                                        Content="{l:Tr ArchmonstersUsesBank}"
+                                        IsChecked="{Binding UsesBank}" />
+                                    <CheckBox Classes="Filter" Content="{l:Tr ArchmonstersFairy}" IsEnabled="False" />
+                                    <TextBlock
+                                        Classes="Dim"
+                                        FontSize="11"
+                                        Text="{l:Tr ArchmonstersFairyWhy}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Classes="Dim"
+                                        FontSize="11"
+                                        Text="{l:Tr ArchmonstersOptionsMore}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </WrapPanel>
+        </Border>
+        <Border
+            BorderBrush="{DynamicResource BorderColor}"
+            BorderThickness="0,1,0,0"
+            DockPanel.Dock="Bottom"
+            Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="Bright" Text="{Binding CountText}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Classes="Dim"
+                        FontSize="11"
+                        Text="{Binding PlayTip}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding UnpickAllCommand}"
+                        Content="{l:Tr QuestsUnpickAll}"
+                        IsVisible="{Binding HasPicked}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding MakeProfileCommand}"
+                        Content="{l:Tr QuestsMakeProfile}"
+                        ToolTip.Tip="{l:Tr ArchmonstersMakeProfileTip}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding PlayPickedCommand}"
+                        Content="{l:Tr ArchmonstersPlayPicked}"
+                        IsVisible="{Binding HasPicked}"
+                        ToolTip.Tip="{l:Tr ArchmonstersPlayPickedTip}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding PlayMissingCommand}"
+                        Content="{l:Tr ArchmonstersPlayTour}"
+                        IsVisible="{Binding IsArchmonsters}"
+                        ToolTip.Tip="{l:Tr ArchmonstersPlayTourTip}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding PlayMissingCommand}"
+                        Content="{l:Tr ArchmonstersPlayGuardians}"
+                        IsVisible="{Binding IsGuardians}"
+                        ToolTip.Tip="{l:Tr ArchmonstersPlayGuardiansTip}" />
+                    <Button
+                        Classes="Primary"
+                        Command="{Binding PlayAllCommand}"
+                        Content="{l:Tr ArchmonstersPlayAll}"
+                        ToolTip.Tip="{l:Tr ArchmonstersPlayAllTip}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border
+            Classes="Banner Info Strip"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding !HasCharacter}">
+            <TextBlock Text="{l:Tr ArchmonstersNobody}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Border>
+        <Border
+            Classes="Banner Info Strip"
+            DockPanel.Dock="Top"
+            IsVisible="{Binding HasUnread}">
+            <TextBlock Text="{Binding Unread}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Border>
+        <Grid ColumnDefinitions="210,*">
+            <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Stages}" Margin="8">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="q:QuestGroupViewModel">
+                                <Button
+                                    AutomationProperties.Name="{Binding Name}"
+                                    Classes="Zone"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}">
+                                    <StackPanel Spacing="5" VerticalAlignment="Center">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Classes.Done="{Binding IsDone}"
+                                                Grid.Column="1"
+                                                Text="{Binding Count}" />
+                                        </Grid>
+                                        <c:ShareBar
+                                            Fill="{DynamicResource PlayingColor}"
+                                            Height="3"
+                                            Track="{DynamicResource VeilColor}"
+                                            Value="{Binding Share}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+            <Panel Grid.Column="1">
+                <TextBlock
+                    Classes="Empty"
+                    IsVisible="{Binding IsEmpty}"
+                    Text="{l:Tr ArchmonstersEmpty}" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ArchmonsterRowViewModel">
+                                <Border Classes="QuestRow" Classes.Done="{Binding IsDone}" Classes.Picked="{Binding IsPicked}">
+                                    <Grid ColumnDefinitions="24,*,92,72,104,84" ColumnSpacing="8">
+                                        <CheckBox
+                                            AutomationProperties.Name="{Binding Name}"
+                                            IsChecked="{Binding IsPicked}"
+                                            IsVisible="{Binding CanPick}"
+                                            VerticalAlignment="Center" />
+                                        <Button
+                                            AutomationProperties.Name="{Binding Name}"
+                                            Classes="Tick"
+                                            Command="{Binding PickCommand}"
+                                            Grid.Column="1">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <TextBlock Classes="QuestName" Text="{Binding Name}" />
+                                                    <TextBlock Classes="Aside" Text="{Binding Origin}" />
+                                                </StackPanel>
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    Text="{Binding Where}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip.Tip="{Binding Where}" />
+                                                <TextBlock
+                                                    Classes="Aside Done"
+                                                    IsVisible="{Binding WasSeen}"
+                                                    Text="{Binding SeenText}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip.Tip="{Binding SeenText}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <TextBlock Classes="Aside" Grid.Column="2" Text="{Binding LevelText}" />
+                                        <TextBlock Classes="Aside" Grid.Column="3" Text="{Binding StageText}" />
+                                        <Border
+                                            Classes="Badge"
+                                            Classes.Good="{Binding IsHeld}"
+                                            Classes.Warn="{Binding IsMissing}"
+                                            Grid.Column="4"
+                                            HorizontalAlignment="Left"
+                                            IsVisible="{Binding StandingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Text="{Binding StandingText}" />
+                                        </Border>
+                                        <Button
+                                            Classes="Link"
+                                            Command="{Binding SeekCommand}"
+                                            Grid.Column="5"
+                                            HorizontalAlignment="Right"
+                                            IsEnabled="{Binding $parent[ItemsControl].((vm:ArchmonstersViewModel)DataContext).IsReady}"
+                                            IsVisible="{Binding CanSeek}"
+                                            ToolTip.Tip="{l:Tr ArchmonstersSeekTip}">
+                                            <TextBlock Text="{l:Tr ArchmonstersSeek}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Panel>
+        </Grid>
+    </DockPanel>
+</UserControl>

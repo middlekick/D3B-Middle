@@ -1,3 +1,4 @@
+using D3B.Bot.Archmonsters;
 using D3B.Bot.Auctions;
 using D3B.Bot.Crafting;
 using D3B.Bot.Data;
@@ -132,10 +133,18 @@ public sealed class DefaultModulesTests
     }
 
     [Fact]
+    public void TheOcreModuleBuildsAfterTheCraftingModule()
+    {
+        var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true }).AddModules(new DefaultModules());
+
+        Assert.IsType<OcreModule>(bot.Modules[14]);
+    }
+
+    [Fact]
     public void TheDataModuleCanBeDisabledWithTheModulesRequiringIt()
     {
         var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true })
-            .AddModules(new DefaultModules(), group => group.Disable<CraftingModule>().Disable<HuntsModule>().Disable<QuestsModule>().Disable<AuctionsModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
+            .AddModules(new DefaultModules(), group => group.Disable<OcreModule>().Disable<CraftingModule>().Disable<HuntsModule>().Disable<QuestsModule>().Disable<AuctionsModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
 
         Assert.False(bot.HasModule<DataModule>());
     }

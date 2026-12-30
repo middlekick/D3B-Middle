@@ -51,8 +51,10 @@ public sealed class SettingsCategoriesTests
         Assert.Contains("AiFights", Keys(fights.Advanced));
         Assert.Equal($"{fights.AdvancedCount} more settings", fights.FoldText);
 
-        // No monster is attacked on the way, so there is no soul to capture: a category with nothing to settle hides.
-        Assert.False(editor.Sections[5].IsVisible);
+        // An archmonster met on the way may be captured though no monster is attacked (D711); the fights not the AI's, none
+        // is: a category with nothing to settle hides.
+        Assert.True(editor.Sections[5].IsVisible);
+        Assert.False(Edit(new HarvestSettings { Mode = HarvestMode.List, Resources = [TestReferences.Ash], AiFights = false }).Sections[5].IsVisible);
         Assert.Equal(["AfterFight", "AfterLostFight", "RestartAfterFailure"], Keys(editor.Sections[6].Advanced));
         Assert.Equal(editor.Sections.Count, editor.Sections.Select(section => section.Look.Icon).Distinct().Count());
         Assert.All(editor.Sections, section => Assert.Equal(section.Fields.Count, section.InView.Count + section.Advanced.Count));

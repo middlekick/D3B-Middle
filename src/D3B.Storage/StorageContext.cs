@@ -1,12 +1,13 @@
 using D3B.Storage.Accounts;
+using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
-using D3B.Storage.Runs;
 using D3B.Storage.Quests;
+using D3B.Storage.Runs;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
@@ -58,6 +59,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets what each item was last read at in the auction house (D694).</summary>
     public DbSet<KeptMarketPrice> Market => Set<KeptMarketPrice>();
+
+    /// <summary>Gets where each archmonster was last seen (D710).</summary>
+    public DbSet<KeptArchmonster> Archmonsters => Set<KeptArchmonster>();
 
     /// <summary>Gets the maps the treasure hunts' clues were found on (D660).</summary>
     public DbSet<KeptClue> Clues => Set<KeptClue>();
@@ -169,6 +173,13 @@ public sealed class StorageContext : DbContext
             market.ToTable("Market");
             market.HasKey(kept => kept.ItemId);
             market.Property(kept => kept.ItemId).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<KeptArchmonster>(archmonster =>
+        {
+            archmonster.ToTable("Archmonsters");
+            archmonster.HasKey(kept => kept.MonsterId);
+            archmonster.Property(kept => kept.MonsterId).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KeptClue>(clue =>

@@ -1,4 +1,5 @@
 using D3B.App.Hosting;
+using D3B.Bot.Archmonsters;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Fighting;
@@ -70,12 +71,14 @@ internal static class TestHosts
 
         QuestsModule.Register(modules);
         FightingModule.Register(modules);
+        OcreModule.Register(modules);
 
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
 
         Register(builder.Services, play);
         QuestsModule.Register(builder.Services);
         FightingModule.Register(builder.Services);
+        OcreModule.Register(builder.Services);
         builder.Services.AddSingleton(new ActivityCatalog(modules.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>()));
         builder.Services.AddSingleton(new PageCatalog([]));
         builder.Services.AddSingleton(new GameReferences(world.Atlas, tables.Jobs, tables.Items, world.Graph, monsters: tables.Monsters, achievements: tables.Achievements, quests: tables.Quests));

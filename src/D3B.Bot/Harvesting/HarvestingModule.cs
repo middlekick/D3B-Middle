@@ -166,21 +166,21 @@ public sealed class HarvestingModule : IModule
         settings.Number(s => s.AttackLeastMonsters, HarvestTexts.Text("AttackLeastMonsters"), 1, 8)
             .Unit(HarvestTexts.Text("AttackMonstersUnit"))
             .Advanced()
-            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+            .VisibleWhen(s => s.AiFights && (s.AttackMonsters.Count > 0 || s.CaptureSouls));
         settings.Number(s => s.AttackMostMonsters, HarvestTexts.Text("AttackMostMonsters"), 1, 8)
             .Unit(HarvestTexts.Text("AttackMonstersUnit"))
             .Advanced()
-            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+            .VisibleWhen(s => s.AiFights && (s.AttackMonsters.Count > 0 || s.CaptureSouls));
         settings.Flag(s => s.AttackOnlyWinnable, HarvestTexts.Text("AttackOnlyWinnable"))
             .Help(HarvestTexts.Text("AttackOnlyWinnableHelp"))
             .Advanced()
-            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+            .VisibleWhen(s => s.AiFights && (s.AttackMonsters.Count > 0 || s.CaptureSouls));
 
         settings.Section(FightTexts.Text("SectionCaptures"), SettingTopic.Capture);
         settings.Flag(s => s.CaptureSouls, HarvestTexts.Text("CaptureSouls"))
             .Help(HarvestTexts.Text("CaptureSoulsHelp"))
             .Advanced()
-            .VisibleWhen(s => s.AiFights && s.AttackMonsters.Count > 0);
+            .VisibleWhen(s => s.AiFights);
 
         settings.Section(FightTexts.Text("SectionFailures"), SettingTopic.Failure);
         settings.Choice(s => s.AfterFight, HarvestTexts.Text("AfterFight"), after => HarvestTexts.Text($"AfterFight{after}"))

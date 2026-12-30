@@ -87,6 +87,9 @@ public sealed class PackFormatTests
 
         // The skill a recipe is crafted with (D703).
         (24, "1db1e8c2d54d42f4601cff7a68096863080ac912e9c03b335e32f37335524d00"),
+
+        // The layout of 24: 25 also lists, among the items' lines, the monster whose soul an item is (D709).
+        (25, "1db1e8c2d54d42f4601cff7a68096863080ac912e9c03b335e32f37335524d00"),
     ];
 
     private static readonly string[] _criteria = ["c24"];

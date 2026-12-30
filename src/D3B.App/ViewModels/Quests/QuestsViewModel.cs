@@ -523,10 +523,10 @@ internal sealed partial class QuestsViewModel : ObservableObject
             if (objective.MonsterId <= 0)
                 continue;
 
-            // A monster that lives on no open map is a dungeon's, where this hunt does not go (D644).
+            // One that lives on no open map is a dungeon's, which the hunt runs with its key (D713).
             var name = tables.Monsters.TryGetMonster(objective.MonsterId, out var monster) ? Name(monster.NameId, monster.Id) : $"#{objective.MonsterId}";
 
-            parts.Add(Part([], name, planner.LairsOf(objective.MonsterId).Count > 0 ? QuestAutomation.Automatic : QuestAutomation.Manual, false));
+            parts.Add(Part([], name, planner.LairsOf(objective.MonsterId).Count > 0 || planner.DungeonOf(objective.MonsterId) is not null ? QuestAutomation.Automatic : QuestAutomation.Manual, false));
         }
 
         return Row(achievement.Id, achievement.CategoryId, achievement.NameId, achievement.Level, Together([.. parts.Select(part => part.Automation)]), parts, false);

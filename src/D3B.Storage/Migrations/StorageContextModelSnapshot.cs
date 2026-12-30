@@ -79,6 +79,28 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Characters", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Archmonsters.KeptArchmonster", b =>
+                {
+                    b.Property<int>("MonsterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GroupLevel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GroupSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("MapId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("MonsterId");
+
+                    b.ToTable("Archmonsters", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Banks.KeptBank", b =>
                 {
                     b.Property<long>("AccountId")
@@ -89,6 +111,10 @@ namespace D3B.Storage.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Souls")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("AccountId");

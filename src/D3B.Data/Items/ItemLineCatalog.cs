@@ -2,12 +2,15 @@ using MemoryPack;
 
 namespace D3B.Data.Items;
 
-/// <summary>The characteristics the equipments may be rolled with, and those the smithmagic runes give (D670).</summary>
+/// <summary>The characteristics the equipments may be rolled with, those the smithmagic runes give (D670), and the monsters whose souls the items are (D709).</summary>
 [MemoryPackable]
 public sealed partial class ItemLineCatalog
 {
     /// <summary>The name of the pack's entry.</summary>
     public const string EntryName = "items/lines";
+
+    /// <summary>The effect of an item that is a captured soul: its line's least and most are the monster's id.</summary>
+    public const int SoulEffect = 4_058;
 
     /// <summary>Gets the lines, by item in ascending order, each item's in the client's order.</summary>
     public ReadOnlyMemory<ItemLine> Lines { get; }

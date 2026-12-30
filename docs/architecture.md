@@ -632,9 +632,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps
   straight ahead of a flag, `ClueDrawings` over the pack's `MapDrawings` which of them show a clue, `ClueBook` where one was found
   before, taught by `ClueLearner` from every session. `HuntOffice` holds where a hunt is taken.
+- **The archmonsters** (D709 to D714), in `D3B.Bot.Archmonsters`, registered by `OcreModule`: `SoulHarvest` holds what the quest asks for and reads what a
+  character holds (`InventoryItem.Souls`, `KnownBank.Souls`); `ArchmonsterSightings`, taught by `ArchmonsterLearner` from every session and kept by
+  `ArchmonsterRecorder` (`D3B.Storage`), where each was last seen. `OcreActivity`, "Dofus Ocre", with `OcreSettings`, steps an inner
+  `DungeonActivity`, `FightActivity` or `CraftActivity`. The tab is `ArchmonstersViewModel`. `FightPlay.SparedForSoul` holds the last blow (D712).
 - **The achievements' monsters** (D644): `FightMode.Achievements` of the fight activity, `AchievementHunt` asking the server which are
   missing, from the pack's `AchievementCatalog` and `CharacterState.FinishedAchievements`. `MonsterCensus` (D650) counts the monsters
-  met in each sub-area, for `HuntingGround.Rank` to leave those that never show the ones sought.
+  met in each sub-area, for `HuntingGround.Rank` to leave those that never show the ones sought. `AchievementDungeons` (D713) then runs the dungeons
+  that hold the others.
 - **The quests' tab** (D647), in `D3B.App.ViewModels.Quests`: `QuestsViewModel`, a tab of the editor, lists the pack's two achievement
   catalogs and its quests (`QuestTab`), a `QuestRowViewModel` each, filed under `QuestGroupViewModel` zones and `QuestBandViewModel`
   levels. The rows are built once a language; their standing is read again when the bot's state holds other sets. The ticked ones

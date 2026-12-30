@@ -621,7 +621,7 @@
     <value>Capturer les âmes d'archimonstres</value>
   </data>
   <data name="CaptureSoulsHelp" xml:space="preserve">
-    <value>Avant d'attaquer un groupe qui contient un archimonstre, le perso équipe dans l'emplacement consommable de combat la plus petite pierre d'âme qu'il porte qui capture le niveau le plus haut du groupe, puis lance Capture d'âmes dès qu'il le peut pendant le combat. Les pierres d'âme vides ne vont pas à la banque.</value>
+    <value>Avant d'attaquer un groupe qui contient un archimonstre, le perso équipe dans l'emplacement consommable de combat la plus petite pierre d'âme qu'il porte qui capture le niveau le plus haut du groupe, puis lance Capture d'âmes dès qu'il le peut pendant le combat. Un archimonstre croisé en chemin est attaqué même si aucune liste ne le nomme, tant qu'une pierre portée capture son groupe. Les pierres d'âme vides ne vont pas à la banque.</value>
   </data>
   <data name="DoingAttackOne" xml:space="preserve">
     <value>Attaque un groupe de {0} monstre</value>

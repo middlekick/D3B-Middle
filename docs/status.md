@@ -77,6 +77,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **The archmonsters and the Dofus Ocre** (D709 to D714): a tab with what is held, missing and given; an activity that runs the guardians' dungeons, then
+  tours the zones of the missing archmonsters; an archmonster captured in passing; the last blow held for the capture; the achievements' dungeons run.
 - **The quests** (D645, D646): an activity takes the militias' wanted notices and hunts their monsters, gives the Almanax's offering
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
   first (D648), and the items an NPC asks for are fought for where they drop (D649). One quest at a time, to its end (D662), a guide's page
@@ -102,6 +104,9 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 ## Not measured in game
 
+- The archmonsters and the Dofus Ocre (D709 to D714): on the fake game only. To capture: a soul caught with a stone worn (the item and effect it gives), an
+  archmonster-seeking fairy used, a soul given to the quest's NPC. To look at: the last blow held until the capture is cast, a guardian's soul taken in its
+  dungeon, and a dungeon run for an achievement.
 - The loops (D707): the timings measured on the owner's captures, the loop itself never played. To look at in game: its order followed, and what an
   hour brings beside the reckoning. The insides of the hunt and the zones of floors (D706): on the fake game only.
 - The purchase, the craft and the quests that use them (D701 to D705): the messages measured on the owner's captures, the activities tested on the fake

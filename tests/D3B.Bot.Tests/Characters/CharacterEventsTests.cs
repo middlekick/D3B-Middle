@@ -195,7 +195,8 @@ public sealed class CharacterEventsTests
                   "Quantity": 40,
                   "Position": 63,
                   "IsWorn": false,
-                  "Effects": {}
+                  "Effects": {},
+                  "Souls": []
                 },
                 "30": {
                   "Uid": 30,
@@ -203,7 +204,8 @@ public sealed class CharacterEventsTests
                   "Quantity": 1,
                   "Position": 1,
                   "IsWorn": true,
-                  "Effects": {}
+                  "Effects": {},
+                  "Souls": []
                 }
               },
               "Sourced": {},
@@ -213,7 +215,8 @@ public sealed class CharacterEventsTests
                 "Quantity": 1,
                 "Position": 1,
                 "IsWorn": true,
-                "Effects": {}
+                "Effects": {},
+                "Souls": []
               },
               "Kamas": 12500,
               "Life": null,

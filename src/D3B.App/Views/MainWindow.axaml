@@ -22,6 +22,7 @@
     xmlns:myprofiles="clr-namespace:D3B.App.ViewModels.MyProfiles"
     xmlns:prices="clr-namespace:D3B.App.ViewModels.Prices"
     xmlns:smithmagic="clr-namespace:D3B.App.ViewModels.Smithmagic"
+    xmlns:archmonsters="clr-namespace:D3B.App.ViewModels.Archmonsters"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
@@ -143,6 +144,10 @@
                         Command="{Binding ShowQuestsCommand}"
                         Header="{l:Tr Quests}"
                         IsChecked="{Binding IsQuestsShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowArchmonstersCommand}"
+                        Header="{l:Tr Archmonsters}"
+                        IsChecked="{Binding IsArchmonstersShown, Mode=OneWay}" />
                     <MenuItem
                         Command="{Binding ShowPricesCommand}"
                         Header="{l:Tr Prices}"
@@ -361,6 +366,16 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <c:Icon Drawing="{StaticResource General.ListFiles}" />
                                 <TextBlock Text="{l:Tr Quests}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr Archmonsters}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsArchmonstersShown}"
+                            Command="{Binding ShowArchmonstersCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <c:Icon Drawing="{StaticResource Game.Capture}" />
+                                <TextBlock Text="{l:Tr Archmonsters}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button
@@ -822,6 +837,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="quests:QuestsViewModel">
                                                         <views:QuestsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="archmonsters:ArchmonstersViewModel">
+                                                        <views:ArchmonstersView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="myprofiles:MyProfilesViewModel">
                                                         <views:MyProfilesView />

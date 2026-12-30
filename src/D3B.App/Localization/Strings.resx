@@ -5005,4 +5005,145 @@ A focus turns the whole item into the runes of one line, that line in full and h
   <data name="ZoneLoopForget" xml:space="preserve">
     <value>Forget the order</value>
   </data>
+  <data name="Archmonsters" xml:space="preserve">
+    <value>Archmonsters</value>
+  </data>
+  <data name="CommandShowArchmonsters" xml:space="preserve">
+    <value>Show the archmonsters</value>
+  </data>
+  <data name="ArchmonstersGuardians" xml:space="preserve">
+    <value>Dungeon guardians</value>
+  </data>
+  <data name="ArchmonstersSearch" xml:space="preserve">
+    <value>Name or zone</value>
+  </data>
+  <data name="ArchmonstersOnlyMissing" xml:space="preserve">
+    <value>Missing only</value>
+  </data>
+  <data name="ArchmonstersOnlyCurrent" xml:space="preserve">
+    <value>Current step</value>
+  </data>
+  <data name="ArchmonstersOnlyCurrentTip" xml:space="preserve">
+    <value>Only the first step of “Eternal Harvest” that is not given yet.</value>
+  </data>
+  <data name="ArchmonstersCopies" xml:space="preserve">
+    <value>Captures of each ticked one</value>
+  </data>
+  <data name="ArchmonstersCopiesTip" xml:space="preserve">
+    <value>One ticked alone is sought in a loop until this many captures.</value>
+  </data>
+  <data name="ArchmonstersDuplicates" xml:space="preserve">
+    <value>Also capture duplicates on the way</value>
+  </data>
+  <data name="ArchmonstersDuplicatesTip" xml:space="preserve">
+    <value>To sell their souls.</value>
+  </data>
+  <data name="ArchmonstersUsesBank" xml:space="preserve">
+    <value>Take stones and keys from the bank</value>
+  </data>
+  <data name="ArchmonstersFairy" xml:space="preserve">
+    <value>Use archmonster-seeking fairies</value>
+  </data>
+  <data name="ArchmonstersFairyWhy" xml:space="preserve">
+    <value>Not available yet: what the game answers when a fairy is used was never recorded, so the bot would not know what to read.</value>
+  </data>
+  <data name="ArchmonstersOptionsMore" xml:space="preserve">
+    <value>Purchases, fights and care are set in a profile: “Make a profile”. To capture those met during a farm, turn on “Capture the archmonsters” in a fight or harvest profile.</value>
+  </data>
+  <data name="ArchmonstersMakeProfileTip" xml:space="preserve">
+    <value>Opens a new profile that goes for the ticked ones, or for all the Ocre lacks, to set fights, care and purchases.</value>
+  </data>
+  <data name="ArchmonstersProfile" xml:space="preserve">
+    <value>Dofus Ocre</value>
+  </data>
+  <data name="ArchmonstersPlayPicked" xml:space="preserve">
+    <value>Seek the ticked ones</value>
+  </data>
+  <data name="ArchmonstersPlayPickedTip" xml:space="preserve">
+    <value>Goes through their zones, whether or not they are already held.</value>
+  </data>
+  <data name="ArchmonstersPlayTour" xml:space="preserve">
+    <value>Tour of the missing</value>
+  </data>
+  <data name="ArchmonstersPlayTourTip" xml:space="preserve">
+    <value>Goes from zone to zone, first to those with the most missing for the fewest maps, and attacks only the groups that hold one.</value>
+  </data>
+  <data name="ArchmonstersPlayGuardians" xml:space="preserve">
+    <value>Dungeons in a row</value>
+  </data>
+  <data name="ArchmonstersPlayGuardiansTip" xml:space="preserve">
+    <value>Runs the dungeons whose guardian is missing, from the easiest to the hardest, with a stone worn for the boss.</value>
+  </data>
+  <data name="ArchmonstersPlayAll" xml:space="preserve">
+    <value>Everything the Ocre lacks</value>
+  </data>
+  <data name="ArchmonstersPlayAllTip" xml:space="preserve">
+    <value>The dungeons first, then the tour of the archmonsters. What cannot be done is left, with its reason.</value>
+  </data>
+  <data name="ArchmonstersSeek" xml:space="preserve">
+    <value>Seek it</value>
+  </data>
+  <data name="ArchmonstersSeekTip" xml:space="preserve">
+    <value>Seeks this one alone, in a loop through its zones.</value>
+  </data>
+  <data name="ArchmonstersNobody" xml:space="preserve">
+    <value>Enter the game with a character to see the souls it holds and gave.</value>
+  </data>
+  <data name="ArchmonstersStepUnread" xml:space="preserve">
+    <value>The game has not said which step of “Eternal Harvest” you are at: open it in your quest journal, or start a run.</value>
+  </data>
+  <data name="ArchmonstersBankUnread" xml:space="preserve">
+    <value>The bank was not read yet, so the souls it holds are not counted: open it once.</value>
+  </data>
+  <data name="ArchmonstersEmpty" xml:space="preserve">
+    <value>Nothing matches these filters.</value>
+  </data>
+  <data name="ArchmonstersEveryStage" xml:space="preserve">
+    <value>Every step</value>
+  </data>
+  <data name="ArchmonstersStage" xml:space="preserve">
+    <value>Step {0}</value>
+  </data>
+  <data name="ArchmonstersOutOfQuest" xml:space="preserve">
+    <value>Out of the quest</value>
+  </data>
+  <data name="ArchmonstersOrigin" xml:space="preserve">
+    <value>from {0}</value>
+  </data>
+  <data name="ArchmonstersDungeon" xml:space="preserve">
+    <value>{0} · advised level {1}</value>
+  </data>
+  <data name="ArchmonstersNoDungeon" xml:space="preserve">
+    <value>No dungeon known</value>
+  </data>
+  <data name="ArchmonstersNoZone" xml:space="preserve">
+    <value>No zone known</value>
+  </data>
+  <data name="ArchmonstersSeen" xml:space="preserve">
+    <value>Last seen at {0} {1}, {2}</value>
+  </data>
+  <data name="ArchmonstersStandingMissing" xml:space="preserve">
+    <value>missing</value>
+  </data>
+  <data name="ArchmonstersStandingHeld" xml:space="preserve">
+    <value>held</value>
+  </data>
+  <data name="ArchmonstersStandingHeldCount" xml:space="preserve">
+    <value>held × {0}</value>
+  </data>
+  <data name="ArchmonstersStandingGiven" xml:space="preserve">
+    <value>given</value>
+  </data>
+  <data name="ArchmonstersStandingGivenCount" xml:space="preserve">
+    <value>given, {0} left</value>
+  </data>
+  <data name="ArchmonstersStandingOutOfQuest" xml:space="preserve">
+    <value>out of quest</value>
+  </data>
+  <data name="ArchmonstersCount" xml:space="preserve">
+    <value>{0} missing · {1} held · {2} given</value>
+  </data>
+  <data name="ArchmonstersCountNobody" xml:space="preserve">
+    <value>{0} in the list</value>
+  </data>
 </root>

@@ -35,11 +35,17 @@ public sealed class BankLedger
         ArgumentNullException.ThrowIfNull(storage);
 
         var items = new Dictionary<int, long>();
+        var souls = new Dictionary<int, long>();
 
         foreach (var stack in storage.Stacks.Values)
+        {
             items[stack.ItemId] = items.GetValueOrDefault(stack.ItemId) + stack.Quantity;
 
-        _banks[accountId] = new KnownBank(items.ToFrozenDictionary(), at);
+            foreach (var monster in stack.Souls)
+                souls[monster] = souls.GetValueOrDefault(monster) + stack.Quantity;
+        }
+
+        _banks[accountId] = new KnownBank(items.ToFrozenDictionary(), at) { Souls = souls.ToFrozenDictionary() };
         Read?.Invoke(accountId);
     }
 
@@ -47,11 +53,12 @@ public sealed class BankLedger
     /// <param name="accountId">The account.</param>
     /// <param name="items">How many of each item it held.</param>
     /// <param name="at">When a bot read it.</param>
-    public void Remember(long accountId, IReadOnlyDictionary<int, long> items, DateTimeOffset at)
+    /// <param name="souls">How many souls of each monster its filled soul stones held; none when not given (D709).</param>
+    public void Remember(long accountId, IReadOnlyDictionary<int, long> items, DateTimeOffset at, IReadOnlyDictionary<int, long>? souls = null)
     {
         ArgumentNullException.ThrowIfNull(items);
 
-        _banks.TryAdd(accountId, new KnownBank(items.ToFrozenDictionary(), at));
+        _banks.TryAdd(accountId, new KnownBank(items.ToFrozenDictionary(), at) { Souls = souls?.ToFrozenDictionary() ?? FrozenDictionary<int, long>.Empty });
     }
 
     /// <summary>Finds what an account's bank held when last read.</summary>

@@ -449,7 +449,15 @@ public static class CharacterEvents
         return new InventoryItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity, item.Position)
         {
             Effects = effects.ToImmutableSortedDictionary(group => group.Key, group => group.Sum(effect => effect.Value)),
+            Souls = SoulsOf(item.Item),
         };
+    }
+
+    // One effect each soul, naming its monster (D709).
+    private static ImmutableArray<int> SoulsOf(ObjectItem item)
+    {
+        // Two stacks holding none are equal: the empty array is the one they share.
+        return item.Effects.Any(effect => effect.Soul is { MonsterId: > 0 }) ? [.. item.Effects.Where(effect => effect.Soul is { MonsterId: > 0 }).Select(effect => effect.Soul.MonsterId)] : [];
     }
 
     private static OpenAuctionHouse Opened(AuctionHouse house, bool isSelling)
@@ -464,7 +472,7 @@ public static class CharacterEvents
 
     private static StorageItem Stored(InventoryObject item)
     {
-        return new StorageItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity);
+        return new StorageItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity) { Souls = SoulsOf(item.Item) };
     }
 
     private static ImmutableSortedDictionary<int, CharacterJob> Described(ImmutableSortedDictionary<int, CharacterJob> jobs, JobDescriptionEvent description)

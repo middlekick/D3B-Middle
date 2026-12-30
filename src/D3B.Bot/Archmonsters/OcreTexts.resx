@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Dofus Ocre</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Souls to capture</value>
+  </data>
+  <data name="Souls" xml:space="preserve">
+    <value>Go for</value>
+  </data>
+  <data name="SoulsHelp" xml:space="preserve">
+    <value>What “Eternal Harvest” still lacks, counted from the quest’s steps, the bags and the bank: the dungeons’ guardians first, from the easiest dungeon to the hardest, then the archmonsters.</value>
+  </data>
+  <data name="SoulsBoth" xml:space="preserve">
+    <value>All that is missing</value>
+  </data>
+  <data name="SoulsArchmonsters" xml:space="preserve">
+    <value>The archmonsters</value>
+  </data>
+  <data name="SoulsGuardians" xml:space="preserve">
+    <value>The dungeons’ guardians</value>
+  </data>
+  <data name="Monsters" xml:space="preserve">
+    <value>Only these archmonsters</value>
+  </data>
+  <data name="MonstersHelp" xml:space="preserve">
+    <value>None chosen, the run goes for all those the quest still lacks. One chosen alone is sought in a loop through its zones.</value>
+  </data>
+  <data name="Copies" xml:space="preserve">
+    <value>Captures of each</value>
+  </data>
+  <data name="CopiesHelp" xml:space="preserve">
+    <value>The run ends once it captured each archmonster chosen this many times, whatever is already held.</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Also capture duplicates</value>
+  </data>
+  <data name="DuplicatesHelp" xml:space="preserve">
+    <value>An archmonster met on the way is captured even when its soul is already held, to sell it.</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>Stop after (minutes)</value>
+  </data>
+  <data name="MinutesHelp" xml:space="preserve">
+    <value>0: no limit. A dungeon entered is finished first.</value>
+  </data>
+  <data name="SectionStones" xml:space="preserve">
+    <value>Stones and dungeons</value>
+  </data>
+  <data name="UseBank" xml:space="preserve">
+    <value>Take stones and keys from the bank</value>
+  </data>
+  <data name="UseBankHelp" xml:space="preserve">
+    <value>What the bags lack is taken from the bank. The bank is also read once, for the souls it already holds.</value>
+  </data>
+  <data name="Stones" xml:space="preserve">
+    <value>Stones at a time</value>
+  </data>
+  <data name="StonesHelp" xml:space="preserve">
+    <value>How many soul stones are taken from the bank or bought when none carried is strong enough.</value>
+  </data>
+  <data name="DungeonTries" xml:space="preserve">
+    <value>Tries for each dungeon</value>
+  </data>
+  <data name="DungeonTriesHelp" xml:space="preserve">
+    <value>A dungeon lost, or whose guardian’s soul did not come, is run again until this many tries, then left for the run.</value>
+  </data>
+  <data name="LevelsAbove" xml:space="preserve">
+    <value>Levels above mine</value>
+  </data>
+  <data name="LevelsAboveHelp" xml:space="preserve">
+    <value>A group whose highest monster is further above the character is left, and the journal says where it was.</value>
+  </data>
+  <data name="PresetOcre" xml:space="preserve">
+    <value>Everything the Ocre lacks</value>
+  </data>
+  <data name="PresetGuardians" xml:space="preserve">
+    <value>Dungeons in a row</value>
+  </data>
+  <data name="PresetArchmonsters" xml:space="preserve">
+    <value>Tour of the missing archmonsters</value>
+  </data>
+  <data name="DoingStart" xml:space="preserve">
+    <value>Counting the souls missing</value>
+  </data>
+  <data name="DoingReadBank" xml:space="preserve">
+    <value>Reading the bank for the souls it holds</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>Banking</value>
+  </data>
+  <data name="DoingDone" xml:space="preserve">
+    <value>Nothing is missing any more</value>
+  </data>
+  <data name="DoingTimeOver" xml:space="preserve">
+    <value>The time given is over</value>
+  </data>
+  <data name="DoingNothingLeft" xml:space="preserve">
+    <value>Nothing more can be captured as things stand: the reasons are below</value>
+  </data>
+  <data name="DoingPrepare" xml:space="preserve">
+    <value>Preparing {0}</value>
+  </data>
+  <data name="DoingDungeon" xml:space="preserve">
+    <value>Capturing the guardian of {0}</value>
+  </data>
+  <data name="DoingTour" xml:space="preserve">
+    <value>{1} archmonsters sought in {0}</value>
+  </data>
+  <data name="DoingFetch" xml:space="preserve">
+    <value>Taking {0} from the bank</value>
+  </data>
+  <data name="DoingBuy" xml:space="preserve">
+    <value>Buying {0}</value>
+  </data>
+  <data name="NoteDungeonLevel" xml:space="preserve">
+    <value>{0} opens at level {1}.</value>
+  </data>
+  <data name="NoteDungeonKey" xml:space="preserve">
+    <value>{0}: neither its key nor a keyring that opens it, in the bags or the bank.</value>
+  </data>
+  <data name="NoteDungeonStone" xml:space="preserve">
+    <value>{0}: no soul stone that captures level {1}.</value>
+  </data>
+  <data name="NoteDungeonLost" xml:space="preserve">
+    <value>{0} left after {1} tries, the last one lost.</value>
+  </data>
+  <data name="NoteDungeonNoSoul" xml:space="preserve">
+    <value>{0} left after {1} tries: its guardian’s soul did not come.</value>
+  </data>
+  <data name="NoteDungeonShut" xml:space="preserve">
+    <value>{0} could not be gone through.</value>
+  </data>
+  <data name="NoteNoZone" xml:space="preserve">
+    <value>{0}: no zone of the game’s data shows it.</value>
+  </data>
+  <data name="NoteTooHigh" xml:space="preserve">
+    <value>{0} starts at level {1}, too far above the character.</value>
+  </data>
+  <data name="NoteZoneStone" xml:space="preserve">
+    <value>{0} left: no soul stone that captures level {1}.</value>
+  </data>
+  <data name="NoteZoneShut" xml:space="preserve">
+    <value>{0} left: the character cannot hunt there.</value>
+  </data>
+  <data name="NoteGroupTooHigh" xml:space="preserve">
+    <value>{0} seen at {1}, left: its group goes up to level {2}.</value>
+  </data>
+  <data name="NoteGroupStone" xml:space="preserve">
+    <value>{0} seen at {1}, left: no stone carried captures level {2}.</value>
+  </data>
+  <data name="NoteBeaten" xml:space="preserve">
+    <value>{0} left for the run: its group beat the character.</value>
+  </data>
+  <data name="MoreWarnings" xml:space="preserve">
+    <value>And {0} more reasons, all in the journal.</value>
+  </data>
+  <data name="CountMissingOne" xml:space="preserve">
+    <value>{0} soul missing</value>
+  </data>
+  <data name="CountMissingMany" xml:space="preserve">
+    <value>{0} souls missing</value>
+  </data>
+  <data name="CountCapturedOne" xml:space="preserve">
+    <value>{0} soul captured</value>
+  </data>
+  <data name="CountCapturedMany" xml:space="preserve">
+    <value>{0} souls captured</value>
+  </data>
+  <data name="FailStillFull" xml:space="preserve">
+    <value>Still full once the bank was visited: make room, then start again.</value>
+  </data>
+</root>

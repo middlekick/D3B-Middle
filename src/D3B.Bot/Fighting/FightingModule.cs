@@ -49,6 +49,9 @@ public sealed class FightingModule : IModule
             .VisibleWhen(s => s.Mode is FightMode.Achievements);
         settings.Number(s => s.MostAchievementLevel, FightTexts.Text("MostAchievementLevel"), 1, 200)
             .VisibleWhen(s => s.Mode is FightMode.Achievements);
+        settings.Flag(s => s.AchievementDungeons, FightTexts.Text("AchievementDungeons"))
+            .Help(FightTexts.Text("AchievementDungeonsHelp"))
+            .VisibleWhen(s => s.Mode is FightMode.Achievements && s.Place is FightPlace.Automatic);
         settings.Monsters(s => s.Excluded, FightTexts.Text("Excluded"))
             .Excluding()
             .Help(FightTexts.Text("ExcludedHelp"))

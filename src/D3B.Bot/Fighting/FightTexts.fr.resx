@@ -165,7 +165,7 @@
     <value>Capturer les âmes d’archimonstres</value>
   </data>
   <data name="CaptureSoulsHelp" xml:space="preserve">
-    <value>Avant d’attaquer un groupe qui contient un archimonstre, le personnage équipe dans l’emplacement consommable de combat la plus petite pierre d’âme qu’il porte qui capture le niveau le plus haut du groupe, puis lance Capture d’âmes dès qu’il le peut pendant le combat. Sans pierre assez grande, la chasse continue sans capturer et le journal le signale. En groupe, seul le personnage principal capture.</value>
+    <value>Avant d’attaquer un groupe qui contient un archimonstre, le personnage équipe dans l’emplacement consommable de combat la plus petite pierre d’âme qu’il porte qui capture le niveau le plus haut du groupe, puis lance Capture d’âmes dès qu’il le peut pendant le combat. Un archimonstre croisé en chemin est attaqué quoi que chasse le profil, tant qu’une pierre portée capture son groupe. Sans pierre assez grande, la chasse continue sans capturer et le journal le signale. En groupe, seul le personnage principal capture.</value>
   </data>
   <data name="FoodHelp" xml:space="preserve">
     <value>Dans l'ordre, jusqu'à la vie pleine ; sans choix, ce que l'inventaire contient qui ne fait que soigner, le plus petit soin d'abord ; sinon la vie se régénère jusqu'au seuil.</value>
@@ -598,5 +598,26 @@
   </data>
   <data name="InsidesHelp" xml:space="preserve">
     <value>Chasse aussi dans les grottes, mines, maisons et étages des sous-zones qui ont des cartes dehors. La plupart n’ont pas de monstre : la tournée est donc plus longue.</value>
+  </data>
+  <data name="AchievementDungeons" xml:space="preserve">
+    <value>Faire aussi les donjons</value>
+  </data>
+  <data name="AchievementDungeonsHelp" xml:space="preserve">
+    <value>Quand il ne reste plus de monstre manquant dehors, le bot fait les donjons où vivent les autres, d’abord celui qui compte pour le plus de succès. Il lui faut leur clé ou un trousseau ; sinon il le dit et passe au suivant.</value>
+  </data>
+  <data name="DoingAchievementsDungeon" xml:space="preserve">
+    <value>Fait {0} pour ses succès</value>
+  </data>
+  <data name="NoteDungeonLevel" xml:space="preserve">
+    <value>{0} est laissé : il s’ouvre au niveau {1}.</value>
+  </data>
+  <data name="NoteDungeonKey" xml:space="preserve">
+    <value>{0} est laissé : le perso ne porte ni sa clé ni un trousseau qui l’ouvre.</value>
+  </data>
+  <data name="NoteDungeonLost" xml:space="preserve">
+    <value>{0} est laissé : un combat y a été perdu.</value>
+  </data>
+  <data name="NoteDungeonLeft" xml:space="preserve">
+    <value>{0} n’a pas pu être fait.</value>
   </data>
 </root>

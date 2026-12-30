@@ -165,7 +165,7 @@
     <value>Capturar almas de archimonstruos</value>
   </data>
   <data name="CaptureSoulsHelp" xml:space="preserve">
-    <value>Antes de atacar a un grupo que contenga un archimonstruo, el personaje equipa en la ranura de consumible de combate la piedra de alma más pequeña que lleve que capture el nivel más alto del grupo, y luego lanza Captura de almas siempre que pueda durante el combate. Sin una piedra lo bastante grande, la caza continúa sin capturar y el diario lo indica. En grupo, solo captura el personaje principal.</value>
+    <value>Antes de atacar a un grupo que contenga un archimonstruo, el personaje equipa en la ranura de consumible de combate la piedra de alma más pequeña que lleve que capture el nivel más alto del grupo, y luego lanza Captura de almas siempre que pueda durante el combate. Un archimonstruo encontrado de camino se ataca sea cual sea la caza del perfil, siempre que una piedra llevada capture a su grupo. Sin una piedra lo bastante grande, la caza continúa sin capturar y el diario lo indica. En grupo, solo captura el personaje principal.</value>
   </data>
   <data name="FoodHelp" xml:space="preserve">
     <value>En orden, hasta tener la vida completa; sin elección, lo que el inventario contiene que solo cura, la cura más pequeña primero; si no, la vida se regenera hasta el umbral.</value>
@@ -598,5 +598,26 @@
   </data>
   <data name="InsidesHelp" xml:space="preserve">
     <value>Caza también en las cuevas, minas, casas y pisos de las subzonas que tienen mapas fuera. La mayoría no tiene monstruos, así que el recorrido es más largo.</value>
+  </data>
+  <data name="AchievementDungeons" xml:space="preserve">
+    <value>Hacer también las mazmorras</value>
+  </data>
+  <data name="AchievementDungeonsHelp" xml:space="preserve">
+    <value>Cuando ya no queda ningún monstruo que falte fuera, el bot hace las mazmorras donde viven los demás, primero la que cuenta para más logros. Necesita su llave o un llavero; si no, lo dice y pasa a la siguiente.</value>
+  </data>
+  <data name="DoingAchievementsDungeon" xml:space="preserve">
+    <value>Hace {0} por sus logros</value>
+  </data>
+  <data name="NoteDungeonLevel" xml:space="preserve">
+    <value>{0} se deja: se abre al nivel {1}.</value>
+  </data>
+  <data name="NoteDungeonKey" xml:space="preserve">
+    <value>{0} se deja: el personaje no lleva ni su llave ni un llavero que la abra.</value>
+  </data>
+  <data name="NoteDungeonLost" xml:space="preserve">
+    <value>{0} se deja: se perdió un combate allí.</value>
+  </data>
+  <data name="NoteDungeonLeft" xml:space="preserve">
+    <value>{0} no se pudo completar.</value>
   </data>
 </root>

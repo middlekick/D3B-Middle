@@ -165,7 +165,7 @@
     <value>Capture archmonsters’ souls</value>
   </data>
   <data name="CaptureSoulsHelp" xml:space="preserve">
-    <value>Before attacking a group holding an archmonster, the character wears in the fight consumable slot the smallest soul stone it carries that captures the group’s highest level, then casts Soul Capture whenever it can during the fight. With no stone big enough, the hunt goes on without capturing and the journal says so. In a group, only the main captures.</value>
+    <value>Before attacking a group holding an archmonster, the character wears in the fight consumable slot the smallest soul stone it carries that captures the group’s highest level, then casts Soul Capture whenever it can during the fight. An archmonster met on the way is attacked whatever the profile hunts, as long as a stone carried captures its group. With no stone big enough, the hunt goes on without capturing and the journal says so. In a group, only the main captures.</value>
   </data>
   <data name="FoodHelp" xml:space="preserve">
     <value>In order, until the life is whole; none chosen, what the inventory holds that only heals, the smallest heal first; else the life regenerates up to the share.</value>
@@ -598,5 +598,26 @@
   </data>
   <data name="InsidesHelp" xml:space="preserve">
     <value>Also hunts in the caves, mines, houses and floors of sub-areas that have maps outside. Most hold no monster, so the tour is longer.</value>
+  </data>
+  <data name="AchievementDungeons" xml:space="preserve">
+    <value>Run the dungeons too</value>
+  </data>
+  <data name="AchievementDungeonsHelp" xml:space="preserve">
+    <value>Once no missing monster is left outside, the bot runs the dungeons that hold the others, the one that counts for the most achievements first. It needs their key, or a keyring; without one, it says so and goes on.</value>
+  </data>
+  <data name="DoingAchievementsDungeon" xml:space="preserve">
+    <value>Running {0} for its achievements</value>
+  </data>
+  <data name="NoteDungeonLevel" xml:space="preserve">
+    <value>{0} is left: it opens at level {1}.</value>
+  </data>
+  <data name="NoteDungeonKey" xml:space="preserve">
+    <value>{0} is left: the character carries neither its key nor a keyring that opens it.</value>
+  </data>
+  <data name="NoteDungeonLost" xml:space="preserve">
+    <value>{0} is left: a fight was lost there.</value>
+  </data>
+  <data name="NoteDungeonLeft" xml:space="preserve">
+    <value>{0} could not be gone through.</value>
   </data>
 </root>

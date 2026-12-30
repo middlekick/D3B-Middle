@@ -56,6 +56,12 @@ public static class FightPlay
     // more, instead of 60.
     private const double SoulsLeft = 0.3;
 
+    // Turns the last blow waits for the soul capture in one fight, and the least share of its life the character waits at (D712):
+    // the spell comes back every 3 rounds, its state lasts the round it is cast in and the next.
+    private const int MostHeldTurns = 3;
+    private const double LeastLifeHolding = 0.5;
+    private const int SoulRounds = 2;
+
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
     private static readonly TimeSpan _placementWait = TimeSpan.FromSeconds(45);
@@ -574,6 +580,7 @@ public static class FightPlay
         var leftOut = unanswered.Where(spell => spell.Value >= UnansweredTurns).Select(spell => spell.Key).ToHashSet();
         var refusals = 0;
         var acted = 0;
+        var holding = false;
         (int ActionPoints, int MovementPoints)? turnPoints = context.State.Fight?.Fighters.GetValueOrDefault(self) is { } own ? (own.ActionPoints, own.MovementPoints) : null;
         ImmutableArray<int>? turnStates = null;
 
@@ -637,6 +644,20 @@ public static class FightPlay
             // The owner's choice (D668): the main casts the soul capture as the fight is about to end, its state lasting two turns.
             var souled = first.Actions.IsEmpty && EndsNext(context.State.Fight, plan, taming) ? SoulOf(context, tactics, tables, imagined, self, taming) : TamingPlan.None;
 
+            // The point the owner insists on (D712): what ends the fight waits for a turn the capture holds, one enemy left alive.
+            if (first.Actions.IsEmpty && souled.Actions.IsEmpty && plan.EnemyLifeLeft <= 0 && SparedForSoul(context, tables, imagined, self, taming) is { } spared)
+            {
+                if (!holding)
+                {
+                    holding = true;
+                    taming.HeldTurns++;
+                    FightLog.HoldsForSoul(context.Log, self);
+                }
+
+                asked = (imagined.Fight, imagined.Knowledge with { Spared = [.. imagined.Knowledge.Spared, spared] });
+                (plan, kept) = await PlanAsync(SearchAsync, challenges).ConfigureAwait(false);
+            }
+
             if (!souled.Actions.IsEmpty)
                 (plan, kept) = (new TurnPlan(souled.Actions, 0, 0, 0, plan.Elapsed), challenges.RemoveAll(challenge => !KeepsChallenge(souled, asked.Fight, challenge.Challenge)));
 
@@ -697,6 +718,10 @@ public static class FightPlay
                 if (++refusals >= MostRefusedATurn)
                     break;
             }
+            else if (action.SpellId is SoulCapture.SpellId)
+            {
+                taming.SoulRound = imagined.Fight.Round;
+            }
         }
 
         await EndTurnAsync(context, self, acted, cancellationToken).ConfigureAwait(false);
@@ -755,15 +780,41 @@ public static class FightPlay
         return plan.EnemyLifeLeft <= SoulsLeft * Math.Max(taming.MostTaken, life - plan.EnemyLifeLeft);
     }
 
+    private static bool SeeksSoul(BotContext context, GameTables tables, long self, Taming taming)
+    {
+        return context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, CapturesSouls: true } }
+            && !taming.SoulsOver
+            && Tames(context.Actor.Team?.Role ?? FightRole.Alone, self, context.State.Key.CharacterId)
+            && context.State.Fight is { } fight
+            && SoulCapture.HoldsSoul(fight, tables.Monsters);
+    }
+
+    // The enemy the last blow is held from until the capture is cast: the one with the most life left. None when the capture holds, may never be cast, or when the character is too weak to wait.
+    private static long? SparedForSoul(BotContext context, GameTables tables, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, long self, Taming taming)
+    {
+        var fight = imagined.Fight;
+        var actor = fight.Actor;
+        var worn = context.State.Inventory.Values.Any(stack => stack.Position is InventoryItem.FightConsumable && SoulCapture.Stones.ContainsKey(stack.ItemId));
+
+        if (!worn || !SeeksSoul(context, tables, self, taming) || fight.Round - taming.SoulRound < SoulRounds || actor.Life < LeastLifeHolding * actor.MaxLife
+            || !imagined.Knowledge.SpellsOf(self).Any(level => level.SpellId is SoulCapture.SpellId))
+        {
+            return null;
+        }
+
+        // The turn that begins past the last one held kills: the fight does not last for a soul.
+        if (taming.HeldTurns >= MostHeldTurns && taming.HeldRound != fight.Round)
+            return null;
+
+        taming.HeldRound = fight.Round;
+
+        return fight.Fighters.Where(fighter => fighter.IsAlive && fighter.Team != actor.Team).MaxBy(fighter => fighter.Life)?.Id;
+    }
+
     private static TamingPlan SoulOf(BotContext context, FightTactics tactics, GameTables tables, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, long self, Taming taming)
     {
-        var souls = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, CapturesSouls: true } };
-
-        if (!souls || taming.SoulsOver || !Tames(context.Actor.Team?.Role ?? FightRole.Alone, self, context.State.Key.CharacterId)
-            || context.State.Fight is not { } fight || !SoulCapture.HoldsSoul(fight, tables.Monsters))
-        {
+        if (!SeeksSoul(context, tables, self, taming) || imagined.Fight.Round - taming.SoulRound < SoulRounds)
             return TamingPlan.None;
-        }
 
         // The capture is cast on the caster itself, as a taming on its mount: the same rules, its cell the only target. With no
         // stone worn, the state it needs is missing and the rules refuse it.
@@ -864,5 +915,13 @@ public static class FightPlay
 
         // Whether a soul capture the server did not take ended the fight's.
         public bool SoulsOver { get; set; }
+
+        // The round the soul capture was last cast in, far behind before any (D712).
+        public int SoulRound { get; set; } = -100;
+
+        // The turns the last blow was held in, and the round of the last.
+        public int HeldTurns { get; set; }
+
+        public int HeldRound { get; set; } = -100;
     }
 }

@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Dofus Ocre</value>
+  </data>
+  <data name="SectionWhat" xml:space="preserve">
+    <value>Âmes à capturer</value>
+  </data>
+  <data name="Souls" xml:space="preserve">
+    <value>Chercher</value>
+  </data>
+  <data name="SoulsHelp" xml:space="preserve">
+    <value>Ce qui manque à « L’éternelle moisson », compté d’après les étapes de la quête, les sacs et la banque : d’abord les gardiens, du donjon le plus facile au plus dur, puis les archimonstres.</value>
+  </data>
+  <data name="SoulsBoth" xml:space="preserve">
+    <value>Tout ce qui manque</value>
+  </data>
+  <data name="SoulsArchmonsters" xml:space="preserve">
+    <value>Les archimonstres</value>
+  </data>
+  <data name="SoulsGuardians" xml:space="preserve">
+    <value>Les gardiens de donjon</value>
+  </data>
+  <data name="Monsters" xml:space="preserve">
+    <value>Seulement ces archimonstres</value>
+  </data>
+  <data name="MonstersHelp" xml:space="preserve">
+    <value>Aucun choisi, le bot cherche tous ceux qui manquent à la quête. Un seul choisi est cherché en boucle dans ses zones.</value>
+  </data>
+  <data name="Copies" xml:space="preserve">
+    <value>Captures de chacun</value>
+  </data>
+  <data name="CopiesHelp" xml:space="preserve">
+    <value>Le bot s’arrête quand il a capturé chaque archimonstre choisi autant de fois, quoi que tu possèdes déjà.</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Capturer aussi les doublons</value>
+  </data>
+  <data name="DuplicatesHelp" xml:space="preserve">
+    <value>Un archimonstre croisé en chemin est capturé même si tu as déjà son âme, pour la vendre.</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>S’arrêter après (minutes)</value>
+  </data>
+  <data name="MinutesHelp" xml:space="preserve">
+    <value>0 : sans limite. Un donjon commencé est d’abord terminé.</value>
+  </data>
+  <data name="SectionStones" xml:space="preserve">
+    <value>Pierres et donjons</value>
+  </data>
+  <data name="UseBank" xml:space="preserve">
+    <value>Prendre pierres et clés à la banque</value>
+  </data>
+  <data name="UseBankHelp" xml:space="preserve">
+    <value>Ce qui manque dans les sacs est pris à la banque. Elle est aussi lue une fois, pour les âmes qu’elle contient déjà.</value>
+  </data>
+  <data name="Stones" xml:space="preserve">
+    <value>Pierres à la fois</value>
+  </data>
+  <data name="StonesHelp" xml:space="preserve">
+    <value>Combien de pierres d’âme prendre à la banque ou acheter quand aucune portée n’est assez forte.</value>
+  </data>
+  <data name="DungeonTries" xml:space="preserve">
+    <value>Essais par donjon</value>
+  </data>
+  <data name="DungeonTriesHelp" xml:space="preserve">
+    <value>Un donjon perdu, ou dont l’âme du gardien n’est pas venue, est relancé jusqu’à ce nombre d’essais, puis laissé de côté.</value>
+  </data>
+  <data name="LevelsAbove" xml:space="preserve">
+    <value>Niveaux au-dessus du mien</value>
+  </data>
+  <data name="LevelsAboveHelp" xml:space="preserve">
+    <value>Un groupe dont le plus haut monstre dépasse le perso de plus que ça est laissé, et le journal dit où il était.</value>
+  </data>
+  <data name="PresetOcre" xml:space="preserve">
+    <value>Tout ce qui manque pour l’Ocre</value>
+  </data>
+  <data name="PresetGuardians" xml:space="preserve">
+    <value>Donjons à la suite</value>
+  </data>
+  <data name="PresetArchmonsters" xml:space="preserve">
+    <value>Tour des archimonstres manquants</value>
+  </data>
+  <data name="DoingStart" xml:space="preserve">
+    <value>Compte les âmes manquantes</value>
+  </data>
+  <data name="DoingReadBank" xml:space="preserve">
+    <value>Lit la banque pour les âmes qu’elle contient</value>
+  </data>
+  <data name="DoingBank" xml:space="preserve">
+    <value>Va à la banque</value>
+  </data>
+  <data name="DoingDone" xml:space="preserve">
+    <value>Il ne manque plus rien</value>
+  </data>
+  <data name="DoingTimeOver" xml:space="preserve">
+    <value>Le temps donné est écoulé</value>
+  </data>
+  <data name="DoingNothingLeft" xml:space="preserve">
+    <value>Plus rien n’est faisable en l’état : les raisons sont ci-dessous</value>
+  </data>
+  <data name="DoingPrepare" xml:space="preserve">
+    <value>Prépare {0}</value>
+  </data>
+  <data name="DoingDungeon" xml:space="preserve">
+    <value>Va capturer le gardien de {0}</value>
+  </data>
+  <data name="DoingTour" xml:space="preserve">
+    <value>Archimonstres cherchés dans {0} : {1}</value>
+  </data>
+  <data name="DoingFetch" xml:space="preserve">
+    <value>Prend {0} à la banque</value>
+  </data>
+  <data name="DoingBuy" xml:space="preserve">
+    <value>Achète {0}</value>
+  </data>
+  <data name="NoteDungeonLevel" xml:space="preserve">
+    <value>{0} s’ouvre au niveau {1}.</value>
+  </data>
+  <data name="NoteDungeonKey" xml:space="preserve">
+    <value>{0} : ni la clé ni un trousseau qui l’ouvre, dans les sacs ou la banque.</value>
+  </data>
+  <data name="NoteDungeonStone" xml:space="preserve">
+    <value>{0} : aucune pierre d’âme qui capture le niveau {1}.</value>
+  </data>
+  <data name="NoteDungeonLost" xml:space="preserve">
+    <value>{0} laissé après {1} essai(s), le dernier perdu.</value>
+  </data>
+  <data name="NoteDungeonNoSoul" xml:space="preserve">
+    <value>{0} laissé après {1} essai(s) : l’âme du gardien n’est pas venue.</value>
+  </data>
+  <data name="NoteDungeonShut" xml:space="preserve">
+    <value>{0} n’a pas pu être fait.</value>
+  </data>
+  <data name="NoteNoZone" xml:space="preserve">
+    <value>{0} : aucune zone connue dans les données du jeu.</value>
+  </data>
+  <data name="NoteTooHigh" xml:space="preserve">
+    <value>{0} commence au niveau {1}, trop au-dessus du perso.</value>
+  </data>
+  <data name="NoteZoneStone" xml:space="preserve">
+    <value>{0} laissée : aucune pierre d’âme qui capture le niveau {1}.</value>
+  </data>
+  <data name="NoteZoneShut" xml:space="preserve">
+    <value>{0} laissée : le perso ne peut pas y chasser.</value>
+  </data>
+  <data name="NoteGroupTooHigh" xml:space="preserve">
+    <value>{0} vu en {1}, laissé : son groupe monte au niveau {2}.</value>
+  </data>
+  <data name="NoteGroupStone" xml:space="preserve">
+    <value>{0} vu en {1}, laissé : aucune pierre portée ne capture le niveau {2}.</value>
+  </data>
+  <data name="NoteBeaten" xml:space="preserve">
+    <value>{0} laissé de côté : son groupe a battu le perso.</value>
+  </data>
+  <data name="MoreWarnings" xml:space="preserve">
+    <value>Et {0} autres raisons, toutes dans le journal.</value>
+  </data>
+  <data name="CountMissingOne" xml:space="preserve">
+    <value>{0} âme manquante</value>
+  </data>
+  <data name="CountMissingMany" xml:space="preserve">
+    <value>{0} âmes manquantes</value>
+  </data>
+  <data name="CountCapturedOne" xml:space="preserve">
+    <value>{0} âme capturée</value>
+  </data>
+  <data name="CountCapturedMany" xml:space="preserve">
+    <value>{0} âmes capturées</value>
+  </data>
+  <data name="FailStillFull" xml:space="preserve">
+    <value>Toujours plein après la banque : fais de la place, puis relance.</value>
+  </data>
+</root>

@@ -36,7 +36,7 @@ public sealed class BankRecorderTests : IDisposable
             await first.Services.GetRequiredService<BankRecorder>().WrittenAsync();
 
             // Read again: the last read stands.
-            ledger.Seen(7, Holding((303, 10)), start.AddMinutes(5));
+            ledger.Seen(7, new OpenStorage(0) { Stacks = Holding((303, 10)).Stacks.SetItem(1, new StorageItem(1, 7_010, 1) { Souls = [4_500] }) }, start.AddMinutes(5));
             await first.Services.GetRequiredService<BankRecorder>().WrittenAsync();
         }
 
@@ -44,7 +44,8 @@ public sealed class BankRecorderTests : IDisposable
         var known = next.Services.GetRequiredService<BankLedger>();
 
         Assert.True(known.TryGet(7, out var mine));
-        Assert.Equal(new Dictionary<int, long> { [303] = 10 }, mine.Items);
+        Assert.Equal(new Dictionary<int, long> { [303] = 10, [7_010] = 1 }, mine.Items);
+        Assert.Equal(new Dictionary<int, long> { [4_500] = 1 }, mine.Souls);
         Assert.Equal(start.AddMinutes(5), mine.At);
         Assert.True(known.TryGet(8, out var empty));
         Assert.Empty(empty.Items);

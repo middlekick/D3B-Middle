@@ -5005,4 +5005,145 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   <data name="ZoneLoopForget" xml:space="preserve">
     <value>Oublier l’ordre</value>
   </data>
+  <data name="Archmonsters" xml:space="preserve">
+    <value>Archimonstres</value>
+  </data>
+  <data name="CommandShowArchmonsters" xml:space="preserve">
+    <value>Afficher les archimonstres</value>
+  </data>
+  <data name="ArchmonstersGuardians" xml:space="preserve">
+    <value>Gardiens de donjon</value>
+  </data>
+  <data name="ArchmonstersSearch" xml:space="preserve">
+    <value>Nom ou zone</value>
+  </data>
+  <data name="ArchmonstersOnlyMissing" xml:space="preserve">
+    <value>Manquants seulement</value>
+  </data>
+  <data name="ArchmonstersOnlyCurrent" xml:space="preserve">
+    <value>Étape en cours</value>
+  </data>
+  <data name="ArchmonstersOnlyCurrentTip" xml:space="preserve">
+    <value>Seulement la première étape de « L’éternelle moisson » qui n’est pas encore rendue.</value>
+  </data>
+  <data name="ArchmonstersCopies" xml:space="preserve">
+    <value>Captures de chaque coché</value>
+  </data>
+  <data name="ArchmonstersCopiesTip" xml:space="preserve">
+    <value>Un seul coché est cherché en boucle jusqu’à ce nombre de captures.</value>
+  </data>
+  <data name="ArchmonstersDuplicates" xml:space="preserve">
+    <value>Capturer aussi les doublons en chemin</value>
+  </data>
+  <data name="ArchmonstersDuplicatesTip" xml:space="preserve">
+    <value>Pour vendre leurs âmes.</value>
+  </data>
+  <data name="ArchmonstersUsesBank" xml:space="preserve">
+    <value>Prendre pierres et clés à la banque</value>
+  </data>
+  <data name="ArchmonstersFairy" xml:space="preserve">
+    <value>Utiliser les fées à tête chercheuse</value>
+  </data>
+  <data name="ArchmonstersFairyWhy" xml:space="preserve">
+    <value>Pas encore disponible : la réponse du jeu quand on utilise une fée n’a jamais été enregistrée, le bot ne saurait donc pas quoi lire.</value>
+  </data>
+  <data name="ArchmonstersOptionsMore" xml:space="preserve">
+    <value>Achats, combats et soins se règlent dans un profil : « Créer un profil ». Pour capturer ceux croisés pendant un farm, active la capture des archimonstres dans un profil de combat ou de récolte.</value>
+  </data>
+  <data name="ArchmonstersMakeProfileTip" xml:space="preserve">
+    <value>Ouvre un nouveau profil pour les cochés, ou pour tout ce qui manque à l’Ocre, pour régler combats, soins et achats.</value>
+  </data>
+  <data name="ArchmonstersProfile" xml:space="preserve">
+    <value>Dofus Ocre</value>
+  </data>
+  <data name="ArchmonstersPlayPicked" xml:space="preserve">
+    <value>Chercher les cochés</value>
+  </data>
+  <data name="ArchmonstersPlayPickedTip" xml:space="preserve">
+    <value>Fait le tour de leurs zones, que tu les aies déjà ou non.</value>
+  </data>
+  <data name="ArchmonstersPlayTour" xml:space="preserve">
+    <value>Tour des manquants</value>
+  </data>
+  <data name="ArchmonstersPlayTourTip" xml:space="preserve">
+    <value>Va de zone en zone, d’abord là où il en manque le plus pour le moins de cartes, et n’attaque que les groupes qui en contiennent un.</value>
+  </data>
+  <data name="ArchmonstersPlayGuardians" xml:space="preserve">
+    <value>Donjons à la suite</value>
+  </data>
+  <data name="ArchmonstersPlayGuardiansTip" xml:space="preserve">
+    <value>Fait les donjons dont le gardien manque, du plus facile au plus dur, avec une pierre équipée pour le boss.</value>
+  </data>
+  <data name="ArchmonstersPlayAll" xml:space="preserve">
+    <value>Tout ce qui manque pour l’Ocre</value>
+  </data>
+  <data name="ArchmonstersPlayAllTip" xml:space="preserve">
+    <value>Les donjons d’abord, puis le tour des archimonstres. Ce qui n’est pas faisable est laissé, avec la raison.</value>
+  </data>
+  <data name="ArchmonstersSeek" xml:space="preserve">
+    <value>Chercher</value>
+  </data>
+  <data name="ArchmonstersSeekTip" xml:space="preserve">
+    <value>Cherche seulement celui-ci, en boucle dans ses zones.</value>
+  </data>
+  <data name="ArchmonstersNobody" xml:space="preserve">
+    <value>Entre en jeu avec un personnage pour voir les âmes qu’il possède et celles qu’il a rendues.</value>
+  </data>
+  <data name="ArchmonstersStepUnread" xml:space="preserve">
+    <value>Le jeu n’a pas encore dit à quelle étape de « L’éternelle moisson » tu es : ouvre-la dans ton journal de quêtes, ou lance une recherche.</value>
+  </data>
+  <data name="ArchmonstersBankUnread" xml:space="preserve">
+    <value>La banque n’a pas encore été lue, les âmes qu’elle contient ne sont donc pas comptées : ouvre-la une fois.</value>
+  </data>
+  <data name="ArchmonstersEmpty" xml:space="preserve">
+    <value>Rien ne correspond à ces filtres.</value>
+  </data>
+  <data name="ArchmonstersEveryStage" xml:space="preserve">
+    <value>Toutes les étapes</value>
+  </data>
+  <data name="ArchmonstersStage" xml:space="preserve">
+    <value>Étape {0}</value>
+  </data>
+  <data name="ArchmonstersOutOfQuest" xml:space="preserve">
+    <value>Hors quête</value>
+  </data>
+  <data name="ArchmonstersOrigin" xml:space="preserve">
+    <value>de {0}</value>
+  </data>
+  <data name="ArchmonstersDungeon" xml:space="preserve">
+    <value>{0} · niveau conseillé {1}</value>
+  </data>
+  <data name="ArchmonstersNoDungeon" xml:space="preserve">
+    <value>Aucun donjon connu</value>
+  </data>
+  <data name="ArchmonstersNoZone" xml:space="preserve">
+    <value>Aucune zone connue</value>
+  </data>
+  <data name="ArchmonstersSeen" xml:space="preserve">
+    <value>Vu en {0} {1}, le {2}</value>
+  </data>
+  <data name="ArchmonstersStandingMissing" xml:space="preserve">
+    <value>manquant</value>
+  </data>
+  <data name="ArchmonstersStandingHeld" xml:space="preserve">
+    <value>possédé</value>
+  </data>
+  <data name="ArchmonstersStandingHeldCount" xml:space="preserve">
+    <value>possédé × {0}</value>
+  </data>
+  <data name="ArchmonstersStandingGiven" xml:space="preserve">
+    <value>rendu</value>
+  </data>
+  <data name="ArchmonstersStandingGivenCount" xml:space="preserve">
+    <value>rendu, reste {0}</value>
+  </data>
+  <data name="ArchmonstersStandingOutOfQuest" xml:space="preserve">
+    <value>hors quête</value>
+  </data>
+  <data name="ArchmonstersCount" xml:space="preserve">
+    <value>{0} manquants · {1} possédés · {2} rendus</value>
+  </data>
+  <data name="ArchmonstersCountNobody" xml:space="preserve">
+    <value>{0} dans la liste</value>
+  </data>
 </root>

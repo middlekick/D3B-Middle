@@ -482,4 +482,7 @@
   <data name="AllowPurchasesQuestHelp" xml:space="preserve">
     <value>Désactivé, aucun kama n’est dépensé. Activé, le bot achète en hôtel de vente ce qu’une étape demande, une clé de donjon aussi.</value>
   </data>
+  <data name="AllowPurchasesOcreHelp" xml:space="preserve">
+    <value>Désactivé, aucun kama n’est dépensé. Activé, le bot achète en hôtel de vente les pierres d’âme et les clés de donjon qui manquent dans les sacs et la banque.</value>
+  </data>
 </root>

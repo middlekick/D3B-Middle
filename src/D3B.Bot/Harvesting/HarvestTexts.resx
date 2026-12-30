@@ -621,7 +621,7 @@
     <value>Capture archmonsters' souls</value>
   </data>
   <data name="CaptureSoulsHelp" xml:space="preserve">
-    <value>Before attacking a group holding an archmonster, the character wears in the fight consumable slot the smallest soul stone it carries that captures the group's highest level, then casts Soul Capture whenever it can during the fight. The empty soul stones stay out of the bank.</value>
+    <value>Before attacking a group holding an archmonster, the character wears in the fight consumable slot the smallest soul stone it carries that captures the group's highest level, then casts Soul Capture whenever it can during the fight. An archmonster met on the way is attacked even when no list names it, as long as a stone carried captures its group. The empty soul stones stay out of the bank.</value>
   </data>
   <data name="DoingAttackOne" xml:space="preserve">
     <value>Attacking a group of {0} monster</value>

@@ -1,4 +1,6 @@
 using System.Collections.Frozen;
+using D3B.Bot.Archmonsters;
+using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
@@ -9,7 +11,6 @@ using D3B.Bot.Movement;
 using D3B.Bot.Quests;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
-using D3B.Bot.Auctions;
 using D3B.Data;
 using D3B.Data.Dungeons;
 using D3B.Engine.World;
@@ -45,13 +46,14 @@ public static class Departure
             DungeonSettings dungeon => dungeon.UseZaaps,
             SellSettings sell => sell.UseZaaps,
             QuestSettings quest => quest.UseZaaps,
+            OcreSettings ocre => ocre.UseZaaps,
             _ => false,
         };
     }
 
     private static bool CapturesSouls(object? settings)
     {
-        return settings is FightSettings { CaptureSouls: true } or DungeonSettings { CaptureSouls: true } or HarvestSettings { CaptureSouls: true, AttackMonsters.Count: > 0 };
+        return settings is FightSettings { CaptureSouls: true } or DungeonSettings { CaptureSouls: true } or HarvestSettings { CaptureSouls: true, AiFights: true } or OcreSettings;
     }
 
     private static DepartureNote Fine(string key, params GameTextValue[] values)

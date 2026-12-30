@@ -390,13 +390,39 @@ public sealed class HarvestActivityAttacksTests : IAsyncDisposable
     }
 
     [Theory]
+    [InlineData(9_686, true)]
+    [InlineData(TestPlay.Ash, false)]
+    public async Task AHarvestCapturingSoulsStopsForAnArchmonsterNoListNamesWhenItCarriesAStone(int carried, bool attacks)
+    {
+        // D711: in passing, whatever the list says; with no stone, the harvest goes on.
+        var (connection, bot) = await _play.EnterAsync(433);
+
+        connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = new ObjectItem { Uid = 61, ItemId = carried, Quantity = 4 }, Position = InventoryItem.NotWorn } } });
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupCell, (Larva, 30), (Archmonster, 40)) } });
+        await bot.ProcessedAsync();
+
+        var settings = Attacking([]);
+
+        settings.CaptureSouls = true;
+
+        var run = bot.StartActivity(Activity(settings));
+        var first = await TestWalks.SentAsync(_play, connection, 1);
+
+        Assert.Equal(attacks, first is ObjectSetPositionRequest);
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Theory]
     [InlineData(true, true, true)]
     [InlineData(false, true, false)]
     [InlineData(true, false, false)]
     public void TheEmptySoulStonesStayOutOfTheBankWhileTheHarvestCapturesSouls(bool captures, bool attacks, bool kept)
     {
-        // A capture the editor hides, no monster named, keeps no stone either.
-        var activity = Activity(new HarvestSettings { Deposit = HarvestDeposit.AllButWorn, KeepEquipment = false, CaptureSouls = captures, AttackMonsters = attacks ? [Archmonster] : [] });
+        // A capture the editor hides, the fights not the AI's, keeps no stone either; no monster named, it does (D711).
+        var activity = Activity(new HarvestSettings { Deposit = HarvestDeposit.AllButWorn, KeepEquipment = false, CaptureSouls = captures, AiFights = attacks });
         var stone = new InventoryItem(61, 9_686, 4, InventoryItem.NotWorn);
 
         Assert.Equal(kept, activity.CapturesSouls);

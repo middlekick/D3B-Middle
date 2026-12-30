@@ -1,4 +1,5 @@
 using D3B.Bot.Activities;
+using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Data;
 using D3B.Bot.Fights;
@@ -11,8 +12,8 @@ using D3B.Bot.Network;
 using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
 using D3B.Bot.Prices;
-using D3B.Bot.Settings;
 using D3B.Bot.Quests;
+using D3B.Bot.Settings;
 using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
 using D3B.Data;
@@ -92,6 +93,10 @@ public sealed class BotsModule : IModule
         // Whoever puts a hunt's flags, a stage dug right teaches where its clues are (D660).
         bot.Services.TryAddSingleton<ClueBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new ClueLearner(services.GetRequiredService<ClueBook>()));
+
+        // Whoever plays, every archmonster a map shows is noted, with where and when (D710).
+        bot.Services.TryAddSingleton<ArchmonsterSightings>();
+        bot.Services.AddSingleton<IGameObserver>(services => new ArchmonsterLearner(services.GetRequiredService<ArchmonsterSightings>(), () => services.GetRequiredService<GameTables>().Monsters, services.GetRequiredService<TimeProvider>()));
 
         // Whoever does a quest's step, by hand or not, teaches it to the other characters, and whoever reads a notice where it hangs (D664, D665).
         bot.Services.TryAddSingleton<QuestBook>();

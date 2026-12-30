@@ -122,12 +122,19 @@ internal static class ItemsExtractor
     {
         var lines = new List<ItemLine>();
         var runes = 0;
+        var souls = 0;
 
         foreach (var record in records.OrderBy(record => record.Int32("id")))
         {
             var id = record.Int32("id");
             var typeId = record.UInt16("typeId");
             var isRune = typeId is ItemType.SmithmagicRune;
+
+            foreach (var soul in record.Items("possibleEffects").Select(item => references[item.Reference("rid")]).Where(fields => fields.UInt16("actionId") is ItemLineCatalog.SoulEffect))
+            {
+                lines.Add(new ItemLine(id, ItemLineCatalog.SoulEffect, soul.Int32("value"), soul.Int32("value")));
+                souls++;
+            }
 
             if (!isRune && (!items.TryGetType(typeId, out var type) || type.CategoryId is not (int)ItemCategory.Equipment))
                 continue;
@@ -155,7 +162,10 @@ internal static class ItemsExtractor
         if (runes is 0)
             throw new InvalidDataException($"No item of type {ItemType.SmithmagicRune} gives a characteristic: the smithmagic runes moved.");
 
-        Console.WriteLine($"Items' lines: {lines.Count:N0}, of which {runes:N0} runes'");
+        if (souls is 0)
+            throw new InvalidDataException($"No item is a captured soul: the effect {ItemLineCatalog.SoulEffect} moved.");
+
+        Console.WriteLine($"Items' lines: {lines.Count:N0}, of which {runes:N0} runes' and {souls:N0} souls'");
 
         return new ItemLineCatalog(lines.ToArray());
     }

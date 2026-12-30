@@ -482,4 +482,7 @@
   <data name="AllowPurchasesQuestHelp" xml:space="preserve">
     <value>Off, no kama is spent. On, the bot buys in the auction house what a step asks for, a dungeon’s key too.</value>
   </data>
+  <data name="AllowPurchasesOcreHelp" xml:space="preserve">
+    <value>Off, no kama is spent. On, the bot buys in the auction house the soul stones and dungeon keys the bags and the bank lack.</value>
+  </data>
 </root>

@@ -1421,3 +1421,12 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D706](decisions/d706-zones-and-loops.md#d706-a-sub-area-hidden-under-another-is-found-by-its-name-and-one-no-way-leads-to-says-why) A sub-area hidden under another is found by its name, and one no way leads to says why (2026-12-30)
 - [D707](decisions/d706-zones-and-loops.md#d707-the-best-loop-for-the-resources-asked-for-is-reckoned-compared-and-corrected-by-the-runs) The best loop for the resources asked for is reckoned, compared, and corrected by the runs (2026-12-30)
 - [D708](decisions/d706-zones-and-loops.md#d708-a-route-is-put-in-a-shorter-order-when-asked) A route is put in a shorter order when asked (2026-12-30)
+
+## The archmonsters, the Dofus Ocre and the achievements in dungeons (D709 to D714)
+
+- [D709](decisions/d709-archmonsters-and-the-ocre.md#d709-a-captured-soul-is-read-from-its-item-and-an-old-stone-from-what-it-holds) A captured soul is read from its item, and an old stone from what it holds (2026-12-30)
+- [D710](decisions/d709-archmonsters-and-the-ocre.md#d710-an-activity-gathers-what-the-dofus-ocre-lacks-dungeons-first-and-never-wanders) An activity gathers what the Dofus Ocre lacks, dungeons first, and never wanders (2026-12-30)
+- [D711](decisions/d709-archmonsters-and-the-ocre.md#d711-an-archmonster-met-in-passing-is-captured-with-a-stone-carried) An archmonster met in passing is captured with a stone carried (2026-12-30)
+- [D712](decisions/d709-archmonsters-and-the-ocre.md#d712-the-last-blow-waits-for-the-capture) The last blow waits for the capture (2026-12-30)
+- [D713](decisions/d709-archmonsters-and-the-ocre.md#d713-the-achievements-hunt-runs-the-dungeons-that-hold-what-no-other-place-does) The achievements' hunt runs the dungeons that hold what no other place does (2026-12-30)
+- [D714](decisions/d709-archmonsters-and-the-ocre.md#d714-the-archmonsters-have-their-tab-and-the-seeking-fairy-waits-for-a-measure) The archmonsters have their tab, and the seeking fairy waits for a measure (2026-12-30)

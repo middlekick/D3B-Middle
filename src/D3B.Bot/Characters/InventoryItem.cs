@@ -23,4 +23,7 @@ public sealed record InventoryItem(int Uid, int ItemId, int Quantity, int Positi
 
     /// <summary>Gets what the item was rolled at, by effect id: the effects of one value only (D670).</summary>
     public ImmutableSortedDictionary<int, int> Effects { get; init; } = ImmutableSortedDictionary<int, int>.Empty;
+
+    /// <summary>Gets the monsters whose souls the stack holds, a filled soul stone's: one by soul, by their ids in the client's table (D709).</summary>
+    public ImmutableArray<int> Souls { get; init; } = [];
 }

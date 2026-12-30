@@ -1,13 +1,14 @@
 using D3B.Bot.Hosting;
 using D3B.Storage.Accounts;
+using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
-using D3B.Storage.Runs;
 using D3B.Storage.Quests;
+using D3B.Storage.Runs;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
@@ -42,10 +43,11 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly BankRecorder _banks;
     private readonly PriceRecorder _prices;
     private readonly ClueRecorder _clues;
+    private readonly ArchmonsterRecorder _archmonsters;
     private readonly QuestRecorder _quests;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ClueRecorder clues, QuestRecorder quests, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -60,6 +62,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _banks = banks;
         _prices = prices;
         _clues = clues;
+        _archmonsters = archmonsters;
         _quests = quests;
         _log = log;
     }
@@ -95,6 +98,7 @@ internal sealed class StoragePreparation : IHostPreparation
 
             await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _clues.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _archmonsters.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _quests.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);

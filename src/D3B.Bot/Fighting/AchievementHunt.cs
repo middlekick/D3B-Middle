@@ -103,6 +103,33 @@ internal sealed class AchievementHunt
         return true;
     }
 
+    /// <summary>Counts the achievements sought that ask for one of some monsters.</summary>
+    /// <param name="state">The character's state.</param>
+    /// <param name="monsters">The monsters.</param>
+    /// <returns>How many achievements a win against them brings nearer.</returns>
+    public int AskingFor(CharacterState state, IReadOnlySet<int> monsters)
+    {
+        var count = 0;
+
+        foreach (var achievement in _achievements.Achievements.Span)
+        {
+            if (!IsSought(state, achievement))
+                continue;
+
+            foreach (var objective in _achievements.ObjectivesOf(achievement))
+            {
+                if (monsters.Contains(objective.MonsterId))
+                {
+                    count++;
+
+                    break;
+                }
+            }
+        }
+
+        return count;
+    }
+
     /// <summary>Forgets the categories that asked for a monster just beaten, which the server is asked again.</summary>
     /// <param name="beaten">The monsters beaten.</param>
     public void Forget(IReadOnlyCollection<int> beaten)

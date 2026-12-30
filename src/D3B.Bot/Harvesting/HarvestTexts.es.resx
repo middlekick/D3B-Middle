@@ -621,7 +621,7 @@
     <value>Capturar almas de archimonstruos</value>
   </data>
   <data name="CaptureSoulsHelp" xml:space="preserve">
-    <value>Antes de atacar a un grupo que contenga un archimonstruo, el personaje equipa en la ranura de consumible de combate la piedra de alma más pequeña que lleve que capture el nivel más alto del grupo, y luego lanza Captura de almas siempre que pueda durante el combate. Las piedras de alma vacías no van al banco.</value>
+    <value>Antes de atacar a un grupo que contenga un archimonstruo, el personaje equipa en la ranura de consumible de combate la piedra de alma más pequeña que lleve que capture el nivel más alto del grupo, y luego lanza Captura de almas siempre que pueda durante el combate. Un archimonstruo encontrado de camino se ataca aunque ninguna lista lo nombre, siempre que una piedra llevada capture a su grupo. Las piedras de alma vacías no van al banco.</value>
   </data>
   <data name="DoingAttackOne" xml:space="preserve">
     <value>Atacando a un grupo de {0} monstruo</value>

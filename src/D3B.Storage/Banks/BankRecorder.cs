@@ -42,7 +42,7 @@ internal sealed class BankRecorder : BackgroundService
             foreach (var bank in banks)
             {
                 if (JsonSerializer.Deserialize<Dictionary<int, long>>(bank.Items) is { } items)
-                    _ledger.Remember(bank.AccountId, items, bank.ReadAt);
+                    _ledger.Remember(bank.AccountId, items, bank.ReadAt, JsonSerializer.Deserialize<Dictionary<int, long>>(bank.Souls));
             }
 
             return banks.Count;
@@ -122,6 +122,7 @@ internal sealed class BankRecorder : BackgroundService
                     context.Banks.Add(kept = new KeptBank { AccountId = accountId });
 
                 kept.Items = JsonSerializer.Serialize(bank.Items.OrderBy(pair => pair.Key).ToDictionary());
+                kept.Souls = JsonSerializer.Serialize(bank.Souls.OrderBy(pair => pair.Key).ToDictionary());
                 kept.ReadAt = bank.At;
             }
 

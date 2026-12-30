@@ -21,7 +21,7 @@ public sealed class GamePack : IDisposable
     /// (D626); and whenever an extraction fix changes the content of a published pack, which is never replaced (D33), such as
     /// more keepers' replies (D600).
     /// </remarks>
-    public const int FormatVersion = 24;
+    public const int FormatVersion = 25;
 
     private readonly SafeFileHandle _file;
     private readonly string _path;

@@ -68,6 +68,20 @@ public static class SoulCapture
         return group.Monsters.Any(member => HasSoul(member.MonsterId, monsters));
     }
 
+    /// <summary>Gets whether a group on the map holds an archmonster a stone the character carries captures: what a run capturing souls stops for on its way, whatever it hunts (D711).</summary>
+    /// <param name="group">The group on the map.</param>
+    /// <param name="inventory">The character's stacks.</param>
+    /// <param name="monsters">The pack's monsters, whose flags each has.</param>
+    /// <returns>Whether it does.</returns>
+    public static bool IsWorthStopping(MapMonsterGroup group, IEnumerable<InventoryItem> inventory, MonsterCatalog monsters)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(monsters);
+
+        return group.Monsters.Any(member => monsters.TryGetMonster(member.MonsterId, out var monster) && (monster.Properties & MonsterProperties.IsMiniBoss) is not 0)
+            && StoneFor(inventory, group.Monsters.Max(member => member.Level)) is not null;
+    }
+
     /// <summary>Gets whether an archmonster is among a fight's enemies, alive or dead: the souls of those vanquished are captured as it ends.</summary>
     /// <param name="fight">The fight, as the bot knows it.</param>
     /// <param name="monsters">The pack's monsters, whose flags each has.</param>

@@ -1,6 +1,7 @@
+using D3B.Bot.Archmonsters;
 using D3B.Bot.Auctions;
-using D3B.Bot.Data;
 using D3B.Bot.Crafting;
+using D3B.Bot.Data;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
@@ -16,7 +17,7 @@ using D3B.Core.Modules;
 
 namespace D3B.Bot;
 
-/// <summary>The standard modules of a bot: network, protocol, data, world, movement, harvesting and bank, fighting, groups, the zaaps' discovery, the transfer between the bank and the guild's chest, the dungeons, the auction houses, the quests, and the treasure hunts.</summary>
+/// <summary>The standard modules of a bot: network, protocol, data, world, movement, harvesting and bank, fighting, groups, the zaaps' discovery, the transfer between the bank and the guild's chest, the dungeons, the auction houses, the quests, the treasure hunts, the crafts, and the Dofus Ocre's souls.</summary>
 /// <remarks>
 /// D3B's own features are modules like any other, so whoever adds the group may disable one. Each roadmap step lists here
 /// the modules it writes.
@@ -42,5 +43,6 @@ public sealed class DefaultModules : IModuleGroup
         group.Add<QuestsModule>();
         group.Add<HuntsModule>();
         group.Add<CraftingModule>();
+        group.Add<OcreModule>();
     }
 }

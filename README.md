@@ -33,7 +33,10 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   finished marked; tick some and start. New.
 - **Treasure hunts**: takes a hunt, finds its clues on the maps, flags, digs and beats the chest; it asks you for the clues it does not
   know, and remembers where you found them. New, not yet seen in game.
-- **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight. New, not yet seen in game.
+- **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight, then runs the dungeons that hold
+  the others, with their key. New, not yet seen in game.
+- **Archmonsters and the Dofus Ocre**: a tab says which souls you hold, lack and gave, and where each archmonster was last seen; one button runs
+  the guardians' dungeons, then tours the missing archmonsters, a stone worn and the last blow held until the capture is cast. New, not yet seen in game.
 - **Auction house**: sells your resources, consumables, runes, equipment, creatures and souls at the lowest price of each lot size, and
   reads the real prices of everything on sale. New, not yet seen in game.
 - **Buying and crafting**: buys a list of items at the lowest price of the auction houses, or gathers the ingredients of a list and crafts

@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using D3B.Bot.Archmonsters;
 using D3B.Bot.Characters;
 using D3B.Bot.Interactives;
 using D3B.Bot.Network;
@@ -172,6 +173,16 @@ internal sealed class TestPlay : IAsyncDisposable
     /// <summary>A quest whose first objective is words alone, "Tuer une dizaine de larves", its second an NPC to see in <see cref="OtherInsideMapId"/>.</summary>
     public const int WordsQuestId = 911;
 
+    /// <summary>The soul of <see cref="ArchmonsterId"/>, in a play whose sub-area shows it (D709).</summary>
+    public const int SoulItemId = 34_001;
+
+    /// <summary>The soul two guardians beaten together share.</summary>
+    public const int SharedSoulItemId = 34_002;
+    public const int GuardianStepId = 106;
+    public const int ArchmonsterStepId = 107;
+    public const int GuardianObjectiveId = 9_140;
+    public const int ArchmonsterSoulObjectiveId = 9_141;
+
     /// <summary>A quest that asks to craft an ash.</summary>
     public const int CraftQuestId = 912;
     public const int CraftObjectiveId = 9_120;
@@ -305,11 +316,11 @@ internal sealed class TestPlay : IAsyncDisposable
     {
     }
 
-    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool dungeonArea = true)
+    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool dungeonArea = true, bool archmonster = false)
     {
         var path = _directory.Combine("data-3.pack");
 
-        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, dungeonArea));
+        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, dungeonArea, archmonster));
         _pack = GamePack.Open(path);
         Maps = new GameMaps(_pack);
         World = new GameWorld(_pack);
@@ -333,6 +344,12 @@ internal sealed class TestPlay : IAsyncDisposable
     public static TestPlay WithAnOpenSubArea()
     {
         return new TestPlay([], [], [], dungeonArea: false);
+    }
+
+    /// <summary>A play whose sub-area no dungeon names and shows <see cref="ArchmonsterId"/>, with "L'éternelle moisson" asking for its soul, after the first dungeon's guardian's (D710).</summary>
+    public static TestPlay WithAnArchmonster()
+    {
+        return new TestPlay([], [], [], dungeonArea: false, archmonster: true);
     }
 
     /// <summary>A play whose first map has cells in a second roleplay zone, the character's own being the first (D424); the second leaves east from the first of its cells, and is entered from east by a map action from <see cref="EastOtherZoneActionCell"/> (D425).</summary>
@@ -498,9 +515,23 @@ internal sealed class TestPlay : IAsyncDisposable
     }
 
     /// <summary>A zone's quest the way's NPC starts and takes ashes for, a notice for the larva brought back to the same NPC, an offering, and a quest to craft.</summary>
-    private static QuestCatalog Quests()
+    private static QuestCatalog Quests(bool harvest)
     {
         const int nowhere = QuestObjective.NoCoordinate;
+
+        if (harvest)
+        {
+            return new QuestCatalog(
+                new Quest[] { new() { Id = SoulHarvest.QuestId, NameId = 54_004, CategoryId = QuestZoneId, Level = 10, ObjectiveCount = 2 } },
+                new QuestObjective[]
+                {
+                    new() { Id = GuardianObjectiveId, StepId = GuardianStepId, Kind = QuestObjectiveKind.BringSouls, Target = WayNpcId, Detail = MuldoId, X = nowhere, Y = nowhere },
+                    new() { Id = ArchmonsterSoulObjectiveId, StepId = ArchmonsterStepId, Kind = QuestObjectiveKind.BringSouls, Target = WayNpcId, Detail = ArchmonsterId, X = nowhere, Y = nowhere },
+                },
+                Array.Empty<QuestStart>(),
+                Enumerable.Repeat("", 1).ToArray(),
+                new QuestCategory[] { new(QuestZoneId, 54_021) });
+        }
 
         return new QuestCatalog(
             new Quest[]
@@ -566,7 +597,7 @@ internal sealed class TestPlay : IAsyncDisposable
             new[] { DungeonExitReplyId });
     }
 
-    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool dungeonArea)
+    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool dungeonArea, bool archmonster)
     {
         var cells = Enumerable.Range(0, MapData.CellCount).Select(cell => blocked.Contains(cell) ? Wall() : Walkable(cell, otherZone.Contains(cell) ? 2 : 1, ledge.Contains(cell) ? LedgeFloor : 0, ledge.Length > 0 && cell == StairCell ? 1 : 0)).ToArray();
         var open = Enumerable.Range(0, MapData.CellCount).Select(cell => Walkable(cell)).ToArray();
@@ -586,7 +617,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 writer.Add(MapData.EntryName(ShutMapId), new MapData(ShutMapId, 0, 0, 0, 0, open, new[] { new MapInteractive(NeighboursElementId + 1, TreeCell, TreeGfxId) }));
 
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
-            writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
+            writer.Add(WorldAtlas.EntryName, Atlas(shutMap, archmonster));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
             writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(VitalityRune, 7_001, ItemType.SmithmagicRune, 1, 1, 0), new Item(GreatVitalityRune, 7_002, ItemType.SmithmagicRune, 10, 1, 0), new Item(ActionPointRune, 7_003, ItemType.SmithmagicRune, 100, 1, 0), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(HuntChest, 32_382, 172, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment, Jewelmagus), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(ItemType.SmithmagicRune, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(172, 1_172, 6, 1) }));
             writer.Add(HintCatalog.EntryName, new HintCatalog(new Hint[] { new(1, 2, 226, 1, InsideMapId, 1, 0, 0, 0), new(2, 2, 228, 1, InsideMapId, 1, 0, 0, 0), new(3, 2, 220, 1, InsideMapId, 1, 0, 0, 0), new(4, 2, 227, 1, InsideMapId, 1, 0, 0, 0) }, Array.Empty<HintCategory>(), new IconTable(2, Array.Empty<int>(), Array.Empty<byte>())));
@@ -602,11 +633,11 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(DungeonCatalog.EntryName, Dungeons(dungeonArea));
             writer.Add(AchievementCatalog.EntryName, Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
-            writer.Add(QuestCatalog.EntryName, Quests());
+            writer.Add(QuestCatalog.EntryName, Quests(archmonster));
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));
             writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(Ash, Lumberjack, Chestnut, 2, CraftSkill), new(Amulet, Lumberjack, Ash, 3, CraftSkill) }));
-            writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10) }));
+            writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10), new(SoulItemId, ItemLineCatalog.SoulEffect, ArchmonsterId, ArchmonsterId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, MuldoId, MuldoId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, LarvaId, LarvaId) }));
             writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));
             writer.Add(MapDrawings.EntryName, MapDrawings.Of(new Dictionary<long, int[]> { [NorthMapId] = [CandleGraphic], [EastMapId] = [CandleGraphic] }));
@@ -729,7 +760,7 @@ internal sealed class TestPlay : IAsyncDisposable
         return new WorldTransition(type, direction, cell, WorldTransition.None, mapId, WorldTransition.None, WorldTransition.None);
     }
 
-    private static WorldAtlas Atlas(bool shutMap)
+    private static WorldAtlas Atlas(bool shutMap, bool archmonster)
     {
         MapPosition[] positions =
         [
@@ -740,12 +771,12 @@ internal sealed class TestPlay : IAsyncDisposable
             new(InsideMapId, 4, -18, SubAreaId, -1, 0, 0),
             new(OtherInsideMapId, 4, -18, SubAreaId, -1, 0, 0),
         ];
-        SubArea[] subAreas = [new(SubAreaId, 0, 1, 10, SubArea.NoZaap, true, 0, 2, 0, 1)];
+        SubArea[] subAreas = [new(SubAreaId, 0, 1, 10, SubArea.NoZaap, true, 0, 2, 0, archmonster ? 2 : 1)];
 
         // The zaaps of the three maps outside, one the client leaves unactivated, and one on a map the graph does not hold.
         Waypoint[] waypoints = [new(EastZaapId, EastMapId, SubAreaId, true), new(NorthZaapId, NorthMapId, SubAreaId, true), new(InsideZaapId, InsideMapId, SubAreaId, false), new(AwayZaapId, AwayZaapMapId, SubAreaId, true), new(MapZaapId, MapId, SubAreaId, true)];
 
-        return new WorldAtlas(positions, subAreas, new[] { new Area(1, 0, 0) }, waypoints, new[] { Ash, Chestnut }, new[] { LarvaId });
+        return new WorldAtlas(positions, subAreas, new[] { new Area(1, 0, 0) }, waypoints, new[] { Ash, Chestnut }, archmonster ? new[] { LarvaId, ArchmonsterId } : new[] { LarvaId });
     }
 
     /// <summary>A game connection, its first request presenting a ticket the connection phase gave an account, or none.</summary>

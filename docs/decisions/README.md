@@ -216,3 +216,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [What a run brings, the bank sold from the house, the placement of a profile and the prospecting (D697 to D700)](d697-what-a-run-brings.md): 4 decisions, 4 KB.
 - [Bought, crafted, and the quests that ask for it (D701 to D705)](d701-bought-crafted-and-shown.md): 5 decisions, 5 KB.
 - [The zones that were missing, and the loops that bring the most (D706 to D708)](d706-zones-and-loops.md): 3 decisions, 4 KB.
+- [The archmonsters, the Dofus Ocre and the achievements in dungeons (D709 to D714)](d709-archmonsters-and-the-ocre.md): 6 decisions, 5 KB.

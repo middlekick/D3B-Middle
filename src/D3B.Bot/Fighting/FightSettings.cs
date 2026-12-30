@@ -129,6 +129,9 @@ public sealed class FightSettings
     /// <summary>Gets or sets whether the run restarts the activity, once the character is put back in order, after a failure that may pass or ten minutes with nothing done; on unless the profile says otherwise (D519).</summary>
     public bool RestartAfterFailure { get; set; } = true;
 
+    /// <summary>Gets or sets whether a hunt for the achievements runs the dungeons that hold the monsters no other place does (D713).</summary>
+    public bool AchievementDungeons { get; set; } = true;
+
     /// <summary>Gets these settings seeking given monsters, as a hunt for the achievements finds which are missing (D644).</summary>
     /// <param name="monsters">The monsters a group is attacked for.</param>
     /// <returns>The settings, whose other values are shared.</returns>

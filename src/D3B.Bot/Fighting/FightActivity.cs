@@ -72,12 +72,14 @@ public sealed class FightActivity : BotActivity
     private readonly HashSet<int> _met = [];
     private readonly HashSet<int> _said = [];
     private readonly AchievementHunt? _achievements;
+    private readonly AchievementDungeons? _dungeons;
     private readonly MonsterCensus _census = new();
     private Dictionary<int, long> _held = [];
     private Dictionary<int, int> _lacking = [];
     private HashSet<int>? _setAside;
     private int? _setAsideAt;
     private bool _bankRead;
+    private BotContext? _context;
     private FightSettings _hunt;
     private int _unread;
     private int? _achievedBefore;
@@ -102,6 +104,15 @@ public sealed class FightActivity : BotActivity
     private int _lost;
     private int _lostInARow;
     private int _banks;
+
+    /// <summary>Gets or sets which of the groups the settings allow are attacked, for an activity leading this one, which then attacks them on any map of its way (D710); null for all.</summary>
+    internal Func<CharacterState, MapMonsterGroup, bool>? Takes { get; init; }
+
+    /// <summary>Gets the monsters of the group last attacked.</summary>
+    internal IReadOnlyList<int> Attacked => _attacked;
+
+    /// <summary>Gets how many times a place was gone through whole.</summary>
+    internal int Tours { get; private set; }
 
     private int FullAt => _banking.FullAtOf(_settings.OwnBanking, _settings.FullAt);
 
@@ -164,6 +175,9 @@ public sealed class FightActivity : BotActivity
     public override bool CapturesSouls => _settings.CaptureSouls;
 
     /// <inheritdoc/>
+    public override int? DungeonInside => _dungeons?.Delve?.DungeonInside;
+
+    /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
 
     /// <summary>Initializes a new instance of the <see cref="FightActivity"/> class.</summary>
@@ -187,6 +201,7 @@ public sealed class FightActivity : BotActivity
         _tables = tables;
         _random = random ?? Random.Shared;
         _banking = banking ?? new BankingPreferences();
+        _dungeons = _achievements is not null && settings is { AchievementDungeons: true, Place: FightPlace.Automatic } ? new AchievementDungeons(settings, tables, _atlas, _banking, Note) : null;
         _zones = zones;
         _report = new ActivityReport { Doing = GameText.Of(FightTexts.Text("DoingStart")) };
     }
@@ -221,6 +236,7 @@ public sealed class FightActivity : BotActivity
         ArgumentNullException.ThrowIfNull(context);
 
         SeeFull(context.State);
+        _context = context;
 
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false) || context.State is not { MapId: { } mapId })
             return true;
@@ -232,6 +248,10 @@ public sealed class FightActivity : BotActivity
         }
 
         await RenewElixirAsync(context, cancellationToken).ConfigureAwait(false);
+
+        // A dungeon entered is gone through to its door, where the hunt's own rests and rounds have no place (D713).
+        if (_dungeons is { Delve: not null } && _achievements is { } sought)
+            return await DelveAsync(context, _dungeons, sought, cancellationToken).ConfigureAwait(false);
 
         if (await HealAsync(context, cancellationToken).ConfigureAwait(false))
             return true;
@@ -246,7 +266,7 @@ public sealed class FightActivity : BotActivity
         }
 
         if (_achievements is { } hunt && !await SeekAsync(context, hunt, cancellationToken).ConfigureAwait(false))
-            return false;
+            return hunt.Missing.Count > 0 && _dungeons is not null && await DelveAsync(context, _dungeons, hunt, cancellationToken).ConfigureAwait(false);
 
         var current = CurrentOf(context);
 
@@ -271,7 +291,7 @@ public sealed class FightActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(state);
 
-        return !_settings.GoOnFull && state.MaxWeight > 0 && state.Weight * 100L >= (long)FullAt * state.MaxWeight;
+        return !_settings.GoOnFull && DungeonInside is null && state.MaxWeight > 0 && state.Weight * 100L >= (long)FullAt * state.MaxWeight;
     }
 
     /// <inheritdoc/>
@@ -288,7 +308,7 @@ public sealed class FightActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return _settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId);
+        return (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId)) || _dungeons?.Delve?.Keeps(stack) is true;
     }
 
     /// <inheritdoc/>
@@ -332,6 +352,7 @@ public sealed class FightActivity : BotActivity
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
         _busy.Reset();
+        _dungeons?.Delve?.OnInterrupted(reason);
 
         if (reason is Interruption.Fight)
             Publish(GameText.Of(FightTexts.Text("DoingFight")));
@@ -348,6 +369,9 @@ public sealed class FightActivity : BotActivity
             foreach (var (item, quantity) in end.Items)
                 _loot[item] = _loot.GetValueOrDefault(item) + quantity;
         }
+
+        if (_dungeons is { Delve: not null } dungeons && _achievements is not null)
+            dungeons.OnFightOver(ending, response, _achievements);
 
         if (ending is not { Outcome: FightOutcome.Lost })
         {
@@ -386,6 +410,7 @@ public sealed class FightActivity : BotActivity
     {
         _busy.Reset();
         _bankings.Reset();
+        _dungeons?.Restart();
         _skipped.Clear();
         _unusable.Clear();
         _grounds = [];
@@ -642,12 +667,25 @@ public sealed class FightActivity : BotActivity
         return true;
     }
 
+    // The monsters that live in dungeons alone, once none is left to hunt outside (D713).
+    private async Task<bool> DelveAsync(BotContext context, AchievementDungeons dungeons, AchievementHunt hunt, CancellationToken cancellationToken)
+    {
+        var goesOn = await dungeons.StepAsync(context, hunt, Challenges, cancellationToken).ConfigureAwait(false);
+
+        if (goesOn && dungeons.Delve is not null)
+            Publish(GameText.Of(FightTexts.Text("DoingAchievementsDungeon"), dungeons.Name));
+        else if (!goesOn)
+            Publish(GameText.Of(FightTexts.Text("DoingAchievementsElsewhere"), GameTextValue.Number(hunt.Missing.Count)));
+
+        return goesOn;
+    }
+
     // Whether the activity attacks the groups of a map: its ground's, and for the achievements, whose monsters live here and there,
     // those of any map on the way in a place the activity chose (D650).
     private bool HuntsOn(CharacterState state, HuntingGround ground, long mapId)
     {
         return ground.Maps.ContainsKey(mapId)
-            || (_achievements is not null && _settings.Place is FightPlace.Automatic && _atlas.TryGetPosition(mapId, out var position)
+            || ((Takes is not null || (_achievements is not null && _settings.Place is FightPlace.Automatic)) && _atlas.TryGetPosition(mapId, out var position)
                 && _atlas.TryGetSubArea(position.SubAreaId, out var subArea) && subArea.Level <= (state.Level ?? 1));
     }
 
@@ -685,6 +723,12 @@ public sealed class FightActivity : BotActivity
         context.Actor.Journal.Add(new ActivityNoteEntry(context.Time.GetUtcNow(), Name, note));
     }
 
+    private void Note(GameText note)
+    {
+        if (_context is { } context)
+            Note(context, note);
+    }
+
     private void Say(FightRotationZone zone)
     {
         if (zone.Ground.SubAreas is [var subArea])
@@ -713,11 +757,22 @@ public sealed class FightActivity : BotActivity
 
         foreach (var group in groups)
         {
-            if (!_skipped.Contains(group.ActorId) && GroupJudge.Allows(_hunt, group, _tables.Monsters))
+            if (!_skipped.Contains(group.ActorId) && IsSought(state, group))
                 return group;
         }
 
         return null;
+    }
+
+    // A profile capturing souls stops for an archmonster a stone it carries captures, whatever it hunts (D711); a leading activity
+    // that says which groups are for it has the last word.
+    private bool IsSought(CharacterState state, MapMonsterGroup group)
+    {
+        if (Takes is { } takes)
+            return GroupJudge.Allows(_hunt, group, _tables.Monsters) && takes(state, group);
+
+        return GroupJudge.Allows(_hunt, group, _tables.Monsters)
+            || (_settings.CaptureSouls && GroupJudge.Fits(_hunt, group) && SoulCapture.IsWorthStopping(group, state.Inventory.Values, _tables.Monsters));
     }
 
     private async Task AttackAsync(BotContext context, MapMonsterGroup group, CancellationToken cancellationToken)
@@ -872,6 +927,7 @@ public sealed class FightActivity : BotActivity
         _skipped.Clear();
         current.CompletedAt = context.Time.GetUtcNow();
         current.Done = true;
+        Tours++;
 
         // A level gained since moves the place the activity chose at the next round (D166).
         if (_settings.Place is FightPlace.Automatic && _grounds.TrueForAll(ground => ground.Done))

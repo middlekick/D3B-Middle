@@ -85,16 +85,28 @@ message InventorySourcesRequest {
   InventoryUse use = 3;
 }
 
-// An effect of an item: a value for a characteristic, and other shapes for the rest (a soul, a date, a signature), left out.
+// An effect of an item: a value for a characteristic, the monster of a captured soul, and other shapes for the rest (a date, a
+// signature), left out.
 message ObjectEffect {
   option (d3b.readable.partial) = true;
 
   oneof kind {
     int32 value = 2;
+
+    ObjectSoul soul = 11;
   }
 
   // The effect's id in the client's tables.
   int32 effect_id = 8;
+}
+
+// The monster whose soul a stone holds, one effect each: read on the filled stone of the owner's bank, the effect 623 of its 19
+// readings naming an archmonster of the pack (D709).
+message ObjectSoul {
+  option (d3b.readable.partial) = true;
+
+  // The monster's id in the client's table, as a group's.
+  int32 monster_id = 1;
 }
 
 // A new stack in the inventory, as a harvest gives one.

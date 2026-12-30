@@ -34,8 +34,8 @@ internal sealed class HarvestAttacks
     private readonly HashSet<long> _lostOn = [];
     private long? _visit;
 
-    /// <summary>Gets whether the harvest attacks any group: a list of monsters given, the AI playing the fights.</summary>
-    public bool IsOn => _settings.AiFights && _settings.AttackMonsters.Count > 0;
+    /// <summary>Gets whether the harvest attacks any group: a list of monsters given or souls to capture (D711), the AI playing the fights.</summary>
+    public bool IsOn => _settings.AiFights && (_settings.AttackMonsters.Count > 0 || _settings.CaptureSouls);
 
     /// <summary>Gets whether the step that ended sent an attack: the fight that cut it is the harvest's own.</summary>
     public bool Attacking { get; private set; }
@@ -116,11 +116,19 @@ internal sealed class HarvestAttacks
 
         // As the hunt's (D622): a harvest capturing souls attacks a group holding an archmonster before the others of the map.
         return state.MonsterGroups.Values
-            .Where(group => !_left.Contains(group.ActorId) && Allows(_settings, group))
+            .Where(group => !_left.Contains(group.ActorId) && (Allows(_settings, group) || IsArchmonster(state, group)))
             .OrderBy(group => _settings.CaptureSouls && SoulCapture.HoldsSoul(group, _tables.Monsters) ? 0 : 1)
             .ThenBy(group => MapGeometry.Distance(here, group.Cell!.Value))
             .ThenBy(group => group.ActorId)
             .FirstOrDefault(group => Winnable(context, state, mapId, group));
+    }
+
+    // An archmonster a stone carried captures is stopped for, whether or not the list names it (D711).
+    private bool IsArchmonster(CharacterState state, MapMonsterGroup group)
+    {
+        return _settings.CaptureSouls
+            && MapFight.Allows(group, [], _settings.AttackLeastMonsters, _settings.AttackMostMonsters)
+            && SoulCapture.IsWorthStopping(group, state.Inventory.Values, _tables.Monsters);
     }
 
     /// <summary>Attacks a group of the map: the soul stone worn first when the profile captures, then the walk onto its cell and the attack.</summary>

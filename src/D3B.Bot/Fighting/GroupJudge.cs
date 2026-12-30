@@ -40,20 +40,28 @@ public static class GroupJudge
     /// <returns>Whether they allow it.</returns>
     public static bool Allows(FightSettings settings, MapMonsterGroup group, MonsterCatalog monsters)
     {
-        ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(monsters);
 
-        var size = group.Monsters.Length;
-
-        if (size < settings.LeastMonsters || size > settings.MostMonsters || group.Cell is null)
-            return false;
-
-        if (group.Monsters.Any(monster => settings.Excluded.Contains(monster.MonsterId)))
+        if (!Fits(settings, group))
             return false;
 
         // No judgement of the group's strength: the owner asked that no group be left alone for it (D387).
         return !ChosenMonsters.Only(settings) || group.Monsters.Any(monster => ChosenMonsters.Holds(settings, monsters, monster.MonsterId));
+    }
+
+    /// <summary>Tells whether a group is of a size the settings allow and holds no monster they exclude, whatever they hunt.</summary>
+    /// <param name="settings">The activity's settings.</param>
+    /// <param name="group">The group.</param>
+    /// <returns>Whether it is.</returns>
+    public static bool Fits(FightSettings settings, MapMonsterGroup group)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(group);
+
+        return group.Cell is not null
+            && group.Monsters.Length >= settings.LeastMonsters
+            && group.Monsters.Length <= settings.MostMonsters
+            && !group.Monsters.Any(monster => settings.Excluded.Contains(monster.MonsterId));
     }
 
     /// <summary>Tells whether the AI expects the character to beat a group: the group would not take its life in under a quarter of the turns it takes to beat the group, over the fight's course (D249).</summary>

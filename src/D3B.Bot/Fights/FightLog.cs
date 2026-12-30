@@ -57,6 +57,9 @@ internal static partial class FightLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: casts the soul capture against the fight's archmonster")]
     public static partial void SoulCapture(ILogger logger, long character);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: holds the fight's last blow until the soul capture is cast")]
+    public static partial void HoldsForSoul(ILogger logger, long character);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: casts spell {Spell} on cell {Cell}, {Outcome}")]
     public static partial void Cast(ILogger logger, long character, int spell, int cell, string outcome);
 

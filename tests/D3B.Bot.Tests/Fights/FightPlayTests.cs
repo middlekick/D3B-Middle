@@ -1,3 +1,4 @@
+using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
@@ -145,12 +146,12 @@ public sealed class FightPlayTests : IAsyncDisposable
         }
     }
 
-    private static void Cast(TestConnection connection, int cell, int apLeft, int actionId)
+    private static void Cast(TestConnection connection, int cell, int apLeft, int actionId, int loss = 11)
     {
         // As the server answers a cast, then the client once it showed it (client.md).
         connection.Server(new SequenceStartEvent { Type = SequenceType.Spell, AuthorId = Self });
         connection.Server(new GameActionFightEvent { ActionId = 300, SourceId = Self, Cast = new FightCast { Spell = new FightCastSpell { SpellId = TestPlay.BlowSpellId, LevelId = TestPlay.BlowLevelId }, CellId = cell, TargetId = Monster } });
-        connection.Server(new GameActionFightEvent { ActionId = 97, SourceId = Self, LifeLost = new FightLifeLost { TargetId = Monster, Loss = 11, Element = 1 } });
+        connection.Server(new GameActionFightEvent { ActionId = 97, SourceId = Self, LifeLost = new FightLifeLost { TargetId = Monster, Loss = loss, Element = 1 } });
         connection.Server(new FightRefreshCharacterStatsEvent { FighterId = Self, Stats = new FightCharacteristics { Characteristics = { Usable(1, apLeft, spent: 6 - apLeft), Usable(23, 0) } } });
         connection.Server(new SequenceEndEvent { ActionId = actionId, Type = SequenceType.Spell, AuthorId = Self });
         connection.Client(new GameActionAcknowledgementRequest { ActionId = actionId, Valid = true });
@@ -1147,6 +1148,28 @@ public sealed class FightPlayTests : IAsyncDisposable
         var first = Assert.IsType<GameActionFightCastRequest>(await SentAsync(connection, sent + 5));
 
         Assert.Equal((TestPlay.BlowSpellId, monster), (first.SpellId, first.CellId));
+    }
+
+    [Fact]
+    public async Task TheLastBlowWaitsForTheTurnTheCaptureIsCastIn()
+    {
+        // D712: a first blow that strikes harder than foreseen leaves the archmonster to the second, with too few action
+        // points for the capture. Killed there, its soul is lost: the turn ends, and the next begins by the capture.
+        var (connection, sent, monster, near) = await SoulTurnAsync(souls: true, stone: true, life: 26);
+
+        connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = new ObjectItem { Uid = 61, ItemId = 9_690, Quantity = 1 }, Position = InventoryItem.FightConsumable } } });
+        Assert.Equal(TestPlay.BlowSpellId, Assert.IsType<GameActionFightCastRequest>(await SentAsync(connection, sent + 5)).SpellId);
+        Cast(connection, monster, 3, 1, loss: 22);
+
+        Assert.IsType<FightTurnFinishRequest>(await SentAsync(connection, sent + 6));
+
+        // The next turn gives the action points back (client.md).
+        connection.Server(new FightRefreshCharacterStatsEvent { FighterId = Self, Stats = new FightCharacteristics { Characteristics = { Usable(1, 6), Usable(23, 0) } } });
+        NextTurn(connection, 2);
+
+        var capture = Assert.IsType<GameActionFightCastRequest>(await SentAsync(connection, sent + 7));
+
+        Assert.Equal((SoulCapture.SpellId, near), (capture.SpellId, capture.CellId));
     }
 
     [Theory]
