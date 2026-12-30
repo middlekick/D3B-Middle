@@ -56,6 +56,9 @@ internal sealed class QuestAttempt
     /// <summary>Gets the maps the replies led to, the quest's own rooms.</summary>
     public HashSet<long> Rooms { get; } = [];
 
+    /// <summary>Gets the questions each NPC asked, whose replies not given yet are worth talking to it again.</summary>
+    public HashSet<(int NpcId, int? MessageId)> Questions { get; } = [];
+
     /// <summary>Gets how many times each NPC of a map was talked to.</summary>
     public Dictionary<(long MapId, int NpcId), int> TalksWith { get; } = [];
 

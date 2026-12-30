@@ -18,4 +18,7 @@ public sealed record TurnPlan(ImmutableArray<TacticAction> Actions, double Score
 
     /// <summary>Gets how many of the ends the search found it weighed against the enemies' reply, ending the turn now among them.</summary>
     public int Replied { get; init; }
+
+    /// <summary>Gets the life left to the enemies alive once the plan is played, before anyone replies; 0 when it beats them all.</summary>
+    public long EnemyLifeLeft { get; init; }
 }

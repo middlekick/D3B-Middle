@@ -4001,6 +4001,12 @@
   <data name="QuestsAfterOther" xml:space="preserve">
     <value>after {0:N0} quests</value>
   </data>
+  <data name="QuestsPickedClosedOne" xml:space="preserve">
+    <value>of which {0:N0} not open to the character yet</value>
+  </data>
+  <data name="QuestsPickedClosedOther" xml:space="preserve">
+    <value>of which {0:N0} not open to the character yet</value>
+  </data>
   <data name="QuestsPickedBeforeOne" xml:space="preserve">
     <value>+ {0:N0} quest to do before</value>
   </data>

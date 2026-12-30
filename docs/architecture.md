@@ -609,7 +609,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   each name. What an NPC asks for and the bags lack is hunted where `DropPlanner` ranks it (D649). One quest is finished before the next
   (D662): `QuestActivity.Agenda` says where it is, `QuestBlock` what stopped each quest set aside. `QuestGuide` finds and keeps a
   quest's `GuidePage`, its `GuideStop`s the places of a step the pack does not place, and a `DungeonActivity` plays a boss's dungeon
-  (D663). `QuestBook` holds the lessons (`QuestLesson`, D664) and the notices (`WantedNotice`, D665) that `QuestLearner` takes from every
+  (D663). `QuestReader` makes a `QuestLead` of an objective: the names its words hold, and the guide's sentence about it (D677).
+  `QuestBook` holds the lessons (`QuestLesson`, D664) and the notices (`WantedNotice`, D665) that `QuestLearner` takes from every
   session.
 - **The treasure hunts** (D658 to D661), in `D3B.Bot.TreasureHunts`, registered by `HuntsModule` after the quests': `HuntActivity`,
   "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps

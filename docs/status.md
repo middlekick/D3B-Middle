@@ -60,7 +60,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   largest lots first, each at the lowest price shown for its size and never under a share of the average price; a dry run says
   what would be sold. The dearest lots go first, those under a least value left out, and the profile may have the bank sold too,
   taken out by the pods the character has left (D651).
-- **The bosses' souls** (D652): a dungeon's profile wears a carried soul stone before the boss's room and casts the capture.
+- **The bosses' souls** (D652): a dungeon's profile wears a carried soul stone before the boss's room and casts the capture, as the
+  fight is one or two turns from its end (D682, measured on 517 fights, no soul seen taken).
 - **What each map gives** (D653): the zone editor counts the resources of each map, seen or foretold, and keeps the maps of one.
 - **Prices and farming** (D654 to D656): the average prices day by day, where each item comes from, the kamas an hour of each sub-area measured or estimated, and what each session is worth.
 - **The treasure hunts** (D658 to D661): an activity takes a classic hunt, finds each clue by what the maps are drawn with, flags,
@@ -70,7 +71,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   of the day, or does the quests of the zones chosen; what it cannot do is set aside with its reason. The quests one asks for are done
   first (D648), and the items an NPC asks for are fought for where they drop (D649). One quest at a time, to its end (D662), a guide's page
   read for the steps the game does not place, a boss's dungeon played (D663), and what the player shows learned (D664), the notices'
-  boards too (D665). Tested, not yet seen in game.
+  boards too (D665). Each objective is read in its words and the guide's sentence about it (D677), and tried again once the quest
+  went on (D680): on a made-up server, 138 of 157 quests ended instead of 96. Not yet seen in game.
 - **The monsters' achievements** (D644): a mode of the fights goes where most of the monsters the achievements still ask for live, and
   wins a challenge against each. What another character of the account did is still to do (D667).
 - **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished

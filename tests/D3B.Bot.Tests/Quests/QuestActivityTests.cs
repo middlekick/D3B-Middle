@@ -597,6 +597,33 @@ public sealed class QuestActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AReplyThatMeetsAnotherObjectiveIsTakenAndTheOneBegunIsTriedAnewAfterIt()
+    {
+        // D680: one NPC holds several of the quest's objectives, and says something else once the first is met.
+        var met = Reply(8, (NpcReplyMark.MeetsObjectives, TestPlay.BringObjectiveId));
+        var (connection, bot) = await InsideAsync(null, TestPlay.ZoneQuestId);
+
+        connection.Server(Details(TestPlay.ZoneQuestId, 91, TestPlay.LastObjectiveId, TestPlay.BringObjectiveId));
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.ZoneQuestId] }, _play.World, _play.Tables));
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
+        Asked(connection, TestPlay.WayActorId, Reply(5), met);
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 8 }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new QuestObjectiveMetEvent { QuestId = TestPlay.ZoneQuestId, ObjectiveId = TestPlay.BringObjectiveId });
+        connection.Server(Details(TestPlay.ZoneQuestId, 91, TestPlay.LastObjectiveId));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 3));
+        Asked(connection, TestPlay.WayActorId, Reply(5), met);
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 5 }, await TestWalks.SentAsync(_play, connection, 4));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
     public async Task WhatThePlayerShowedIsDoneAgainThoughTheReplyIsMarkedForSomethingElse()
     {
         var book = new QuestBook([]);

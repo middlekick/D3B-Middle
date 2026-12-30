@@ -18,7 +18,7 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 {
     private readonly TemporaryDirectory _directory = new();
     private readonly TestGameData _game = new();
-    private readonly TestPlay _play = new();
+    private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
     private readonly Localizer _localizer = new(Localizer.English);
     private IHost? _host;
 
@@ -81,8 +81,8 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             // The quest to craft, the one that asks for it and the notice of a board unknown are the player's, the offering the keeper's;
             // those that wait for another come after those that wait for none (D648).
-            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
-            Assert.Equal("7 ticked", page.PickedText);
+            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.WordsQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
+            Assert.Equal("8 ticked", page.PickedText);
             Assert.True(page.PlayCommand.CanExecute(null));
 
             page.PlayCommand.Execute(null);
@@ -115,11 +115,21 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
             var blocked = Row(page, TestPlay.BlockedQuestId);
 
             Assert.Equal((QuestStanding.Waiting, "after 1 quest", "First: #900"), (next.Standing, next.StandingText, next.Note));
-            Assert.Equal((QuestStanding.Closed, "Needs first: #903", false), (blocked.Standing, blocked.Note, blocked.CanPick));
+            Assert.Equal((QuestStanding.Closed, "Needs first: #903", false), (blocked.Standing, blocked.Note, blocked.IsAdvised));
 
             next.IsPicked = true;
 
             Assert.Equal("1 ticked + 1 quest to do before", page.PickedText);
+
+            // One the character may not begin yet is ticked all the same, and said (D681).
+            blocked.PickCommand.Execute(null);
+
+            Assert.True(blocked.IsPicked);
+            Assert.Equal("2 ticked + 1 quest to do before · of which 1 not open to the character yet", page.PickedText);
+
+            blocked.PickCommand.Execute(null);
+
+            Assert.False(blocked.IsPicked);
 
             page.OnlyOpen = true;
 
@@ -179,7 +189,7 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
             Assert.Equal("1 / 2 quests", achievement.StandingText);
             Assert.Equal([true, false], achievement.Parts.Select(part => part.IsDone));
             Assert.Equal(QuestAutomation.Partial, achievement.Automation);
-            Assert.False(Row(page, TestPlay.QuestAchievementId + 1).CanPick);
+            Assert.False(Row(page, TestPlay.QuestAchievementId + 1).IsAdvised);
         });
     }
 
@@ -274,7 +284,7 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
     }
 
     [Fact]
-    public Task AQuestWithNoLeadIsTickedOnlyOnceThePlayerAcceptsToHelpAndItsRowOpensOnItsSteps()
+    public Task AQuestWithNoLeadIsAdvisedOnlyOnceThePlayerAcceptsToHelpAndItsRowOpensOnItsSteps()
     {
         return OnTheUIThreadAsync(async () =>
         {
@@ -285,16 +295,18 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             var craft = Row(page, TestPlay.CraftQuestId);
 
-            Assert.Equal(("needs your help", false), (craft.AutomationText, craft.CanPick));
+            Assert.Equal(("needs your help", false), (craft.AutomationText, craft.IsAdvised));
             Assert.Empty(craft.Shown);
             craft.ToggleCommand.Execute(null);
             Assert.StartsWith("Craft: ", Assert.Single(craft.Shown).Name, StringComparison.Ordinal);
 
             page.TakesUnled = true;
-            Assert.True(craft.CanPick);
-            craft.IsPicked = true;
+            Assert.True(craft.IsAdvised);
             page.TakesUnled = false;
-            Assert.False(craft.IsPicked);
+            craft.IsPicked = true;
+            Assert.True(craft.IsPicked);
+            page.MakeProfileCommand.Execute(null);
+            Assert.Contains("\"startUnled\":true", Assert.IsType<ProfileViewModel>(main.Profiles.Editing).Editor!.Write()!.Replace(" ", "", StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
         });
     }
 

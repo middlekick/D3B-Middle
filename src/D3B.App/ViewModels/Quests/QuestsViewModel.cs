@@ -612,7 +612,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
             return compare.IndexOf(name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
         }
 
-        Rows =
+        IReadOnlyList<QuestRowViewModel> shown =
         [
             .. rows.Where(row => (category is null || row.CategoryId == category)
                 && !(HidesDone && row.IsDone)
@@ -621,6 +621,11 @@ internal sealed partial class QuestsViewModel : ObservableObject
                 && (query.Length is 0 || IsNamed(row.Name) || row.Parts.Any(part => IsNamed(part.Name)) || (row.Detail is { } detail && IsNamed(detail))))
                 .OrderBy(Rank),
         ];
+
+        // The same rows stay as they are: drawn anew under the mouse, a box would lose its click.
+        if (!shown.SequenceEqual(Rows))
+            Rows = shown;
+
         ReadPicked();
     }
 
@@ -640,6 +645,11 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
         if (before > 0)
             PickedText += " " + Localizer.Plural("QuestsPickedBefore", before);
+
+        var closed = ticked.Count(row => row.Standing is QuestStanding.Closed);
+
+        if (closed > 0)
+            PickedText += " · " + Localizer.Plural("QuestsPickedClosed", closed);
     }
 
     private void ReadPlay()
@@ -668,14 +678,16 @@ internal sealed partial class QuestsViewModel : ObservableObject
         // An achievement stands for the quests it still asks for that the bot does some of.
         IReadOnlyList<int> quests = IsListed(Tab)
             ? [.. picked.Select(row => row.Id)]
-            : [.. picked.SelectMany(row => row.Parts).Where(part => !part.IsDone && part.Automation is not QuestAutomation.Manual).SelectMany(part => part.Quests).Distinct()];
+            : [.. picked.SelectMany(row => row.Parts).Where(part => !part.IsDone).SelectMany(part => part.Quests).Distinct()];
 
         var chosen = new QuestSettings
         {
             Mode = IsWanted ? QuestMode.Wanted : QuestMode.Chosen,
             Quests = quests,
             WhenBlocked = Waits ? QuestBlocking.Wait : QuestBlocking.Next,
-            StartUnled = TakesUnled,
+
+            // One ticked by hand that asks for the player's help is an agreement to give it.
+            StartUnled = TakesUnled || picked.Exists(row => row.Automation is QuestAutomation.Manual),
             UseGuide = UsesGuide,
             TakeTogether = IsWanted && TakesTogether,
         };
@@ -760,7 +772,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
     [RelayCommand]
     private void PickAll()
     {
-        Pick(Rows.Where(row => row.CanPick), true);
+        Pick(Rows.Where(row => row.IsAdvised), true);
     }
 
     /// <summary>Ticks the notices the character's level opens, whichever their board (D665).</summary>
@@ -769,7 +781,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
     {
         var level = Character?.Bot.State.Level ?? LastLevel;
 
-        Pick(All.Where(row => row.CanPick && row.Level <= level), true);
+        Pick(All.Where(row => row.IsAdvised && row.Level <= level), true);
     }
 
     private void PickCourse(int categoryId)
@@ -777,7 +789,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         ShowTab(QuestTab.Quests);
         Keep(Bands[0]);
         Pick(All, false);
-        Pick(All.Where(row => row.CategoryId == categoryId && row.CanPick), true);
+        Pick(All.Where(row => row.CategoryId == categoryId && row.IsAdvised), true);
         List(Groups.First(group => group.Id == categoryId));
     }
 

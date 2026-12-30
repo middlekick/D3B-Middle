@@ -4001,6 +4001,12 @@
   <data name="QuestsAfterOther" xml:space="preserve">
     <value>tras {0:N0} misiones</value>
   </data>
+  <data name="QuestsPickedClosedOne" xml:space="preserve">
+    <value>{0:N0} aún cerrada para este personaje</value>
+  </data>
+  <data name="QuestsPickedClosedOther" xml:space="preserve">
+    <value>{0:N0} aún cerradas para este personaje</value>
+  </data>
   <data name="QuestsPickedBeforeOne" xml:space="preserve">
     <value>+ {0:N0} misión previa</value>
   </data>

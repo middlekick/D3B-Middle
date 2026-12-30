@@ -51,8 +51,10 @@ public static class FightPlay
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
 
-    // How near the fight's end the soul capture is cast, in turns of the side's best damage (D668). Not measured.
-    private const double TurnsCaptured = 1.5;
+    // How little of a good turn's damage the enemies may have left after this one for the soul capture to be cast (D682): on 517
+    // fights won of the owner's captures, 487 had the state as they ended, 458 with D668's rule; 91 of the 115 of three turns or
+    // more, instead of 60.
+    private const double SoulsLeft = 0.3;
 
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
@@ -570,9 +572,7 @@ public static class FightPlay
             if (tamed.Plan.IsPending)
                 imagined = (imagined.Fight, imagined.Knowledge with { Spared = tamed.Mounts });
 
-            // The owner's choice (D668): the main casts the soul capture as the fight is about to end, its state lasting two turns.
-            var souled = tamed.Plan.Actions.IsEmpty ? await SoulAsync(context, tactics, searches, tables, imagined, self, taming, cancellationToken).ConfigureAwait(false) : TamingPlan.None;
-            var first = !tamed.Plan.Actions.IsEmpty ? tamed.Plan : souled;
+            var first = tamed.Plan;
 
             var asked = imagined;
 
@@ -587,6 +587,12 @@ public static class FightPlay
 
             if (first.Actions.IsEmpty)
                 turnGain ??= Math.Max(0, plan.Score - plan.Standing);
+
+            // The owner's choice (D668): the main casts the soul capture as the fight is about to end, its state lasting two turns.
+            var souled = first.Actions.IsEmpty && EndsNext(context.State.Fight, plan, taming) ? SoulOf(context, tactics, tables, imagined, self, taming) : TamingPlan.None;
+
+            if (!souled.Actions.IsEmpty)
+                (plan, kept) = (new TurnPlan(souled.Actions, 0, 0, 0, plan.Elapsed), challenges.RemoveAll(challenge => !KeepsChallenge(souled, asked.Fight, challenge.Challenge)));
 
             // Nothing more is worth doing: a challenge left on the way may still be kept by what is left of the turn (D639).
             if (plan.IsEmpty && !dropped.IsEmpty)
@@ -692,7 +698,18 @@ public static class FightPlay
         return (plan, mounts);
     }
 
-    private static async Task<TamingPlan> SoulAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, long self, Taming taming, CancellationToken cancellationToken)
+    // Whether the turn's plan ends the fight, or leaves so little that the next turn does: the two the capture's state covers.
+    private static bool EndsNext(FightState? fight, TurnPlan plan, Taming taming)
+    {
+        if (fight is null)
+            return false;
+
+        var life = fight.Fighters.Values.Where(fighter => fighter.IsAlive && fighter.Team != fight.Team).Sum(fighter => (long)fighter.Life);
+
+        return plan.EnemyLifeLeft <= SoulsLeft * Math.Max(taming.MostTaken, life - plan.EnemyLifeLeft);
+    }
+
+    private static TamingPlan SoulOf(BotContext context, FightTactics tactics, GameTables tables, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, long self, Taming taming)
     {
         var souls = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, CapturesSouls: true } };
 
@@ -704,21 +721,7 @@ public static class FightPlay
 
         // The capture is cast on the caster itself, as a taming on its mount: the same rules, its cell the only target. With no
         // stone worn, the state it needs is missing and the rules refuse it.
-        var plan = tactics.Taming(imagined.Fight, imagined.Knowledge, _soulSpells, new HashSet<long> { self });
-
-        if (plan.Actions.IsEmpty)
-            return plan;
-
-        // About to end: within what one round took already, allies included, or within what the AI foresees of this turn less the
-        // cast's AP and of the next, the two the state covers.
-        var life = fight.Fighters.Values.Where(fighter => fighter.IsAlive && fighter.Team != fight.Team).Sum(fighter => (long)fighter.Life);
-
-        if (life <= taming.MostTaken)
-            return plan;
-
-        var odds = await searches.RunAsync(() => tactics.Odds(imagined.Fight, imagined.Knowledge), cancellationToken).ConfigureAwait(false);
-
-        return odds.TurnsToWin <= TurnsCaptured ? plan : TamingPlan.None;
+        return tactics.Taming(imagined.Fight, imagined.Knowledge, _soulSpells, new HashSet<long> { self });
     }
 
     private static bool KeepsChallenge(TamingPlan taming, ImaginedFight fight, TurnChallenge challenge)

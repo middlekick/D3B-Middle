@@ -100,8 +100,11 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     /// <summary>Gets whether something is said of what comes before it.</summary>
     public bool HasNote => Note is not null;
 
-    /// <summary>Gets whether it can be ticked: neither finished nor closed, and the bot does some of what is left of it.</summary>
-    public bool CanPick => IsOffered && (TakesManual || Automation is not QuestAutomation.Manual) && Standing is not (QuestStanding.Done or QuestStanding.Closed) && (!HasParts || Parts.Any(part => !part.IsDone && (TakesManual || part.Automation is not QuestAutomation.Manual)));
+    /// <summary>Gets whether it can be ticked: all but one finished, and one the bot has nowhere to take from (D681).</summary>
+    public bool CanPick => (IsOffered || IsUnderWay) && !IsDone;
+
+    /// <summary>Gets whether the bot does some of what is left of it by itself, for the character as it stands.</summary>
+    public bool IsAdvised => CanPick && Standing is not QuestStanding.Closed && (TakesManual || Automation is not QuestAutomation.Manual) && (!HasParts || Parts.Any(part => !part.IsDone && (TakesManual || part.Automation is not QuestAutomation.Manual)));
 
     /// <summary>Initializes a new instance of the <see cref="QuestRowViewModel"/> class.</summary>
     /// <param name="id">Its id.</param>
@@ -152,6 +155,13 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     partial void OnIsPickedChanged(bool value)
     {
         _picked();
+    }
+
+    // Its name ticks it as its box does.
+    [RelayCommand]
+    private void Pick()
+    {
+        IsPicked = CanPick && !IsPicked;
     }
 
     [RelayCommand]

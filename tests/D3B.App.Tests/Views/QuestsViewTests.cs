@@ -17,7 +17,7 @@ public sealed class QuestsViewTests : IAsyncDisposable
 {
     private readonly TemporaryDirectory _directory = new();
     private readonly TestGameData _game = new();
-    private readonly TestPlay _play = new();
+    private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
 
     public async ValueTask DisposeAsync()
     {

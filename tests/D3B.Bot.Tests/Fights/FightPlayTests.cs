@@ -1106,6 +1106,17 @@ public sealed class FightPlayTests : IAsyncDisposable
         Assert.Equal((TestPlay.BlowSpellId, monster), (first.SpellId, first.CellId));
     }
 
+    [Fact]
+    public async Task ACaptureWaitsForTheTurnBeforeTheLast()
+    {
+        // D682: a turn deals about 18, and what this one would leave is still too much for the next to be surely the last.
+        var (connection, sent, monster, _) = await SoulTurnAsync(souls: true, stone: true, life: 26);
+
+        var first = Assert.IsType<GameActionFightCastRequest>(await SentAsync(connection, sent + 5));
+
+        Assert.Equal((TestPlay.BlowSpellId, monster), (first.SpellId, first.CellId));
+    }
+
     [Theory]
     [InlineData(true, false, TestPlay.ArchmonsterId)]
     [InlineData(false, true, TestPlay.ArchmonsterId)]

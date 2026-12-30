@@ -745,7 +745,7 @@ public sealed class FightTactics
             }
         }
 
-        return (new TurnPlan(chosen.Actions, chosenScore, standingScore, weighed, clock.Elapsed) { KeepsChallenge = challenge is not null && chosen.Keeps, Replied = replied }, chosen.End);
+        return (new TurnPlan(chosen.Actions, chosenScore, standingScore, weighed, clock.Elapsed) { KeepsChallenge = challenge is not null && chosen.Keeps, Replied = replied, EnemyLifeLeft = chosen.End.Fighters.Where(fighter => fighter.IsAlive && fighter.Team != fight.Actor.Team).Sum(fighter => (long)fighter.Life) }, chosen.End);
     }
 
     /// <summary>Gets the fight once the fighter playing's summons, then the enemies, played their next turns after its, as greedily as the search imagines them.</summary>

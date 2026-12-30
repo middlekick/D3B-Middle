@@ -42,4 +42,13 @@ public sealed record GameText(LocalizedText Format, ImmutableArray<GameTextValue
 
         return new GameText(one, [GameTextValue.Number(count), .. values]) { Many = many, Count = count };
     }
+
+    /// <summary>Writes the sentence for a journal's file, where no pack names what its values stand for.</summary>
+    /// <returns>The format, then each value: its text, its number, or what it is and its id.</returns>
+    public override string ToString()
+    {
+        var values = Values.Select(value => value.Text ?? (value.Kind is GameTextKind.Number ? $"{value.Id}" : $"{value.Kind} {value.Id}"));
+
+        return Values.IsDefaultOrEmpty ? $"{Format}" : $"{Format} [{string.Join(", ", values)}]";
+    }
 }

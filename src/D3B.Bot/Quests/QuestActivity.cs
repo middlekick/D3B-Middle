@@ -79,6 +79,8 @@ public sealed class QuestActivity : BotActivity
     private readonly RecoveryLadder _bankings = new();
     private readonly SortedDictionary<int, GameText> _aside = [];
     private readonly Dictionary<int, GameText> _shut = [];
+    private readonly Dictionary<int, ImmutableArray<int>> _open = [];
+    private readonly HashSet<int> _spent = [];
     private readonly Dictionary<int, int> _asked = [];
     private readonly HashSet<int> _followed = [];
     private readonly Dictionary<int, QuestProgress> _asideAt = [];
@@ -479,6 +481,7 @@ public sealed class QuestActivity : BotActivity
         foreach (var objective in _quests.ObjectivesOf(quest))
         {
             _shut.Remove(objective.Id);
+            _spent.Remove(objective.Id);
             _until.Remove(objective.Id);
         }
     }
@@ -807,7 +810,24 @@ public sealed class QuestActivity : BotActivity
 
         var reason = GameText.Of(QuestTexts.Text("AsideUnknown"), NameOf(quest));
 
-        foreach (var id in progress.Objectives)
+        // An objective tried before its time is tried again once the quest went on; one hunted for long is not (D680).
+        if (_open.TryGetValue(quest.Id, out var before) && before.Any(id => !progress.Objectives.Contains(id)))
+        {
+            foreach (var id in progress.Objectives)
+            {
+                if (!_spent.Contains(id))
+                    _shut.Remove(id);
+            }
+
+            // Who was talked to in vain has something else to say now.
+            if (_attempt is { Hunt: null, IsHunted: false })
+                _attempt = null;
+        }
+
+        _open[quest.Id] = [.. progress.Objectives];
+
+        // What was begun is ended; then what is to be done where the character stands comes before a journey.
+        foreach (var id in progress.Objectives.OrderByDescending(id => _attempt?.ObjectiveId == id).ThenByDescending(id => IsHere(context.State, ObjectiveOf(quest, id))))
         {
             if (_shut.TryGetValue(id, out var shut))
             {
@@ -825,6 +845,11 @@ public sealed class QuestActivity : BotActivity
         }
 
         PutAside(quest.Id, reason);
+    }
+
+    private static bool IsHere(CharacterState state, QuestObjective objective)
+    {
+        return objective.MapId > 0 ? objective.MapId == state.MapId : objective.IsTalk && state.Npcs.Values.Any(npc => npc.NpcId == objective.Target);
     }
 
     private QuestObjective ObjectiveOf(in Quest quest, int id)
@@ -1203,7 +1228,9 @@ public sealed class QuestActivity : BotActivity
 
         Publish(GameText.Of(QuestTexts.Text("DoingTalk"), NameOf(quest)));
 
-        if (!context.State.Npcs.Values.Any(npc => npc.NpcId == objective.Target))
+        var here = context.State.MapId ?? 0;
+
+        if (attempt.Visited.Contains(here) || !context.State.Npcs.Values.Any(npc => npc.NpcId == objective.Target))
         {
             if (!await GoAsync(context, attempt, places, cancellationToken).ConfigureAwait(false))
                 Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideNoNpc"), NameOf(quest)));
@@ -1213,13 +1240,19 @@ public sealed class QuestActivity : BotActivity
 
         await TalkAsync(context, attempt, objective.Target, Meets(context, quest, objective), state => !IsActive(state, quest.Id, objective.Id), cancellationToken).ConfigureAwait(false);
 
-        if (attempt.Talks >= MostTalks && IsActive(context.State, quest.Id, objective.Id))
+        if (attempt.Talks < MostTalks || !IsActive(context.State, quest.Id, objective.Id))
+            return;
+
+        // An NPC may stand on several maps, and have what is sought to say on the objective's own alone.
+        if (objective.MapId > 0 && objective.MapId != here && attempt.Visited.Add(here))
+            attempt.Talks = 0;
+        else
             Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideNoReply"), NameOf(quest)));
     }
 
     private static Func<NpcReplyMark, bool> Meets(BotContext context, Quest quest, QuestObjective objective)
     {
-        return mark => mark.Type is NpcReplyMark.MeetsObjectives && mark.Ids.Contains(objective.Id)
+        return mark => mark.Type is NpcReplyMark.MeetsObjectives && mark.Ids.Any(id => id == objective.Id || IsActive(context.State, quest.Id, id))
             || mark.Type is NpcReplyMark.FinishesStep && context.State.Quests.TryGetValue(quest.Id, out var progress) && progress.StepId is { } step && mark.Ids.Contains(step);
     }
 
@@ -1415,17 +1448,33 @@ public sealed class QuestActivity : BotActivity
         return true;
     }
 
+    // The maps next to one that lead back to it, by ways open to all: a temple's door leaves the character far from there.
     private HashSet<long> NeighborsOf(long mapId)
     {
+        var graph = _world.Graph;
         var around = new HashSet<long>();
+
+        bool Leads(WorldEdge edge)
+        {
+            foreach (var transition in graph.TransitionsOf(edge))
+            {
+                if (graph.CriterionOf(transition) is null)
+                    return true;
+            }
+
+            return false;
+        }
 
         for (var zone = 0; zone <= WorldVertex.MaxZone; zone++)
         {
-            if (!_world.Graph.TryGetVertex(mapId, zone, out var vertex))
+            if (!graph.TryGetVertex(mapId, zone, out var vertex))
                 continue;
 
-            foreach (var edge in _world.Graph.EdgesFrom(vertex))
-                around.Add(_world.Graph.Vertices.Span[edge.To].MapId);
+            foreach (var edge in graph.EdgesFrom(vertex))
+            {
+                if (Leads(edge) && graph.EdgesFrom(edge.To).ToArray().Any(back => back.To == vertex && Leads(back)))
+                    around.Add(graph.Vertices.Span[edge.To].MapId);
+            }
         }
 
         around.Remove(mapId);
@@ -1460,7 +1509,6 @@ public sealed class QuestActivity : BotActivity
     private async Task<bool> TalkAsync(BotContext context, QuestAttempt attempt, int npcId, Func<NpcReplyMark, bool> wanted, Func<CharacterState, bool> reached, CancellationToken cancellationToken)
     {
         var given = new HashSet<int>();
-        var asked = new HashSet<int?>();
         var isMarked = false;
         var tried = attempt.Replies.Values.Count(times => times > 0);
         var mapId = context.State.MapId;
@@ -1471,7 +1519,7 @@ public sealed class QuestActivity : BotActivity
                 return null;
 
             isMarked |= dialog.Marks.Any(wanted);
-            asked.Add(dialog.MessageId);
+            attempt.Questions.Add((npcId, dialog.MessageId));
 
             // An NPC often offers the next quest as it ends one: taken there and then when it is wanted too.
             // What the player answered here is answered again, though the server marks the reply for something else.
@@ -1507,7 +1555,7 @@ public sealed class QuestActivity : BotActivity
         if (attempt.ObjectiveId > 0 && context.State is { MapId: { } now, IsFighting: false } && now != mapId)
             attempt.Rooms.Add(now);
 
-        return attempt.Replies.Any(reply => reply.Value is 0 && asked.Contains(reply.Key.MessageId));
+        return attempt.Replies.Any(reply => reply.Value is 0 && attempt.Questions.Contains((npcId, reply.Key.MessageId)));
     }
 
     // Taken as it is offered only when nothing else is under way, and nothing of it is still to be looked up (D662).
@@ -1590,6 +1638,9 @@ public sealed class QuestActivity : BotActivity
     private void Shut(int objectiveId, GameText reason)
     {
         _shut[objectiveId] = reason;
+
+        if (_attempt is { } attempt && (attempt.IsHunted || attempt.Hunt is not null))
+            _spent.Add(objectiveId);
         _attempt = null;
     }
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using D3B.Bot.Hosting;
 using D3B.Bot.Journal;
+using D3B.Bot.Localization;
 using D3B.Bot.Movement;
 using Microsoft.Extensions.Logging;
 
@@ -40,6 +41,15 @@ public sealed class JournalTextTests
         {
             CultureInfo.CurrentCulture = culture;
         }
+    }
+
+    [Fact]
+    public void ANotesValuesAreWrittenAfterItsSentence()
+    {
+        var note = GameText.Of(LocalizedText.Invariant("“{0}”: {1} left, says {2}"), GameTextValue.Named(77), GameTextValue.Number(3), GameTextValue.Of("Pat"));
+        var line = JournalText.Of(new ActivityNoteEntry(_at, "Quests", note));
+
+        Assert.Contains("“{0}”: {1} left, says {2} [Named 77, 3, Pat]", line.Text, StringComparison.Ordinal);
     }
 
     [Fact]
