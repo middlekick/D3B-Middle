@@ -4139,9 +4139,6 @@
   <data name="PricesPlayed" xml:space="preserve">
     <value>{0} h played, {1} fights won</value>
   </data>
-  <data name="StatisticsWorth" xml:space="preserve">
-    <value>Estimated value</value>
-  </data>
   <data name="StatisticsChange" xml:space="preserve">
     <value>{0} an hour since last time</value>
   </data>
@@ -4615,5 +4612,38 @@
   </data>
   <data name="QuestsNotOpen" xml:space="preserve">
     <value>Not open yet</value>
+  </data>
+  <data name="StatisticsKamas" xml:space="preserve">
+    <value>Kamas gained</value>
+  </data>
+  <data name="StatisticsKamasDetail" xml:space="preserve">
+    <value>items {0} · fights {1}</value>
+  </data>
+  <data name="StatisticsPerHour" xml:space="preserve">
+    <value>Kamas an hour</value>
+  </data>
+  <data name="StatisticsPerHourDetail" xml:space="preserve">
+    <value>items at the average price, {0} picked up</value>
+  </data>
+  <data name="StatisticsTime" xml:space="preserve">
+    <value>Time played</value>
+  </data>
+  <data name="StatisticsSessionCountOne" xml:space="preserve">
+    <value>{0} session</value>
+  </data>
+  <data name="StatisticsSessionCountOther" xml:space="preserve">
+    <value>{0} sessions</value>
+  </data>
+  <data name="StatisticsFightsWon" xml:space="preserve">
+    <value>Fights won</value>
+  </data>
+  <data name="StatisticsFightsDetail" xml:space="preserve">
+    <value>{0} won · {1} lost · {2} deaths</value>
+  </data>
+  <data name="StatisticsPerDay" xml:space="preserve">
+    <value>Kamas by day</value>
+  </data>
+  <data name="StatisticsProfiles" xml:space="preserve">
+    <value>Your profiles, the most profitable first</value>
   </data>
 </root>

@@ -29,6 +29,8 @@ namespace D3B.App.ViewModels.Statistics;
 internal sealed partial class StatisticsViewModel : ObservableObject
 {
     private const int LatestCount = 5;
+    private const int DayCount = 14;
+    private const double DayHeight = 90;
 
     private RunBook? _book;
     private GameTextFormatter? _says;
@@ -55,6 +57,19 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     /// <summary>Gets the experience and kamas the runs' fights gave, and by hour of the runs that fought (D505).</summary>
     public ObservableCollection<SessionFigureViewModel> FightFigures { get; } = [];
+
+    /// <summary>Gets the figures at the top: the kamas, those of an hour, the time and the fights (D687).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<StatisticsTileViewModel> Tiles { get; private set; } = [];
+
+    /// <summary>Gets what each of the last days brought, the oldest first; none over a single day.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDays))]
+    public partial IReadOnlyList<StatisticsDayViewModel> Days { get; private set; } = [];
+
+    /// <summary>Gets the profiles played, the one that brings the most an hour first.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<StatisticsProfileViewModel> Profiles { get; private set; } = [];
 
     /// <summary>Gets the runs counted, the latest first.</summary>
     public ObservableCollection<StatisticsRunViewModel> Runs { get; } = [];
@@ -99,10 +114,6 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     [ObservableProperty]
     public partial string FightsSummary { get; private set; } = "";
 
-    /// <summary>Gets what the period is worth, its loot at the average prices and the kamas won, with the kamas an hour (D656); empty before any price is known.</summary>
-    [ObservableProperty]
-    public partial string WorthValue { get; private set; } = "";
-
     /// <summary>Gets whether a run counted fought, so that what its fights gave shows.</summary>
     [ObservableProperty]
     public partial bool HasFights { get; private set; }
@@ -115,6 +126,9 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsAllRuns))]
     public partial bool IsEmpty { get; private set; } = true;
+
+    /// <summary>Gets whether the period has days to compare.</summary>
+    public bool HasDays => Days.Count > 0;
 
     /// <summary>Gets whether the page counts today's runs.</summary>
     public bool IsToday => Period is StatisticsPeriod.Today;
@@ -191,6 +205,16 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         return run.Items.Values.Sum();
     }
 
+    private static string TitleOf(RunRecord run)
+    {
+        return run.Title is { Length: > 0 } named ? named : run.Activity;
+    }
+
+    private static double? PerHour(long kamas, TimeSpan time)
+    {
+        return time >= TimeSpan.FromMinutes(1) ? Math.Round(kamas / time.TotalHours) : null;
+    }
+
     private static TimeSpan DurationOf(RunRecord run)
     {
         var duration = (run.EndedAt ?? run.LastAt) - run.StartedAt;
@@ -227,9 +251,6 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         var counts = runs.SelectMany(run => run.Items).GroupBy(pair => pair.Key).Select(pair => (Item: pair.Key, Count: pair.Sum(each => each.Value))).OrderByDescending(pair => WorthOf(pair.Item, pair.Count)).ThenByDescending(pair => pair.Count).ThenBy(pair => pair.Item).ToList();
         var most = counts.Count > 0 ? counts.Max(pair => pair.Count) : 0;
         var dearest = counts.Count > 0 ? WorthOf(counts[0].Item, counts[0].Count) : 0;
-        var worth = runs.Sum(run => run.Kamas) + counts.Sum(pair => WorthOf(pair.Item, pair.Count));
-
-        WorthValue = _priced is not { Count: > 0 } || worth <= 0 ? "" : KamasText(worth, hours >= 1.0 / 60 ? worth / hours : null);
 
         foreach (var (item, count) in counts)
         {
@@ -239,10 +260,61 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         }
 
         RebuildFights(runs);
+        RebuildOverview(runs, now, time);
         Runs.Clear();
 
         foreach (var run in runs)
             Runs.Add(RunOf(run, now, all));
+    }
+
+    // The figures at the top, the days and the profiles: the answers looked for first (D687).
+    private void RebuildOverview(List<RunRecord> runs, DateTimeOffset now, TimeSpan time)
+    {
+        var culture = Localizer.Culture;
+        var kamas = runs.Sum(run => run.Kamas);
+        var loot = runs.Sum(LootOf);
+        var (won, lost) = (runs.Sum(run => run.FightsWon), runs.Sum(run => run.FightsLost));
+
+        Tiles =
+        [
+            new StatisticsTileViewModel(Localizer["StatisticsKamas"], (kamas + loot).ToString("N0", culture), Localizer.Format("StatisticsKamasDetail", loot.ToString("N0", culture), kamas.ToString("N0", culture))),
+            new StatisticsTileViewModel(Localizer["StatisticsPerHour"], PerHour(kamas + loot, time)?.ToString("N0", culture) ?? "–", Localizer.Format("StatisticsPerHourDetail", ResourcesValue)),
+            new StatisticsTileViewModel(Localizer["StatisticsTime"], TimeValue, Localizer.Plural("StatisticsSessionCount", runs.Count)),
+            new StatisticsTileViewModel(Localizer["StatisticsFightsWon"], won.ToString("N0", culture), won + lost > 0 ? Localizer.Format("StatisticsFightsDetail", (won / (double)(won + lost)).ToString("P0", culture), lost.ToString("N0", culture), runs.Sum(run => run.Deaths).ToString("N0", culture)) : ""),
+        ];
+
+        var profiles = runs.GroupBy(TitleOf)
+            .Select(group => (Name: group.Key, Runs: group.ToList(), Time: TimeSpan.FromTicks(group.Sum(run => DurationOf(run).Ticks))))
+            .Select(group => (group.Name, group.Runs, group.Time, Rate: PerHour(group.Runs.Sum(run => run.Kamas + LootOf(run)), group.Time) ?? 0))
+            .OrderByDescending(group => group.Rate)
+            .ToList();
+        var best = Math.Max(1, profiles.Count > 0 ? profiles[0].Rate : 0);
+
+        Profiles = [.. profiles.Select(group => new StatisticsProfileViewModel(group.Name, group.Rate > 0 ? Localizer.Format("PricesPerHour", group.Rate.ToString("N0", culture)) : "–", $"{Localizer.Plural("StatisticsSessionCount", group.Runs.Count)} · {DurationText(group.Time)}{FightsOf(group.Runs.Sum(run => run.FightsWon), group.Runs.Sum(run => run.FightsLost))}", Math.Max(0, 100 * group.Rate / best)))];
+
+        if (IsToday || runs.Count is 0)
+        {
+            Days = [];
+
+            return;
+        }
+
+        var first = Enumerable.Range(0, IsWeek ? 7 : DayCount).Select(back => now.Date.AddDays(-back)).Reverse().ToList();
+        var days = first.Select(day => runs.Where(run => run.StartedAt.ToOffset(now.Offset).Date == day).ToList()).ToList();
+        var worths = days.ConvertAll(day => day.Sum(run => run.Kamas + LootOf(run)));
+        var most = Math.Max(1, worths.Max());
+
+        Days = [.. first.Select((day, index) => new StatisticsDayViewModel(day.ToString("ddd d", culture), worths[index] > 0 ? Math.Max(2, DayHeight * worths[index] / most) : 0, $"{day.ToString("D", culture)}\n{Localizer.Format("PricesKamas", worths[index].ToString("N0", culture))} · {DurationText(TimeSpan.FromTicks(days[index].Sum(run => DurationOf(run).Ticks)))}"))];
+    }
+
+    private long LootOf(RunRecord run)
+    {
+        return run.Items.Sum(pair => WorthOf(pair.Key, pair.Value));
+    }
+
+    private string FightsOf(int won, int lost)
+    {
+        return won + lost > 0 ? " · " + Localizer.Format("StatisticsRunFights", won, won + lost) : "";
     }
 
     private long WorthOf(int item, long count)
@@ -350,22 +422,20 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             ? Localizer.Format("StatisticsSince", from)
             : Localizer.Format("StatisticsSpan", from, ended.ToOffset(now.Offset).ToString("t", culture));
 
-        // A run stopped or done ended as runs do, its length said: only one going on, or failed, says so.
-        var end = isLive ? Localizer["StatisticsOngoing"] : isFailed ? Localizer["ActivityFailed"] : DurationText(DurationOf(run));
+        // A run stopped or done ended as runs do, and its figures say its length: only one going on, or failed, says so.
+        var end = isLive ? Localizer["StatisticsOngoing"] : isFailed ? Localizer["ActivityFailed"] : "";
         var key = new CharacterKey(run.AccountId, run.CharacterId);
         var known = _accounts?.Find(key);
         var head = known?.BreedId is { } breed ? _icons?.Head(breed, known.IsFemale ?? false) : null;
-        var title = run.Title is { Length: > 0 } named ? named : run.Activity;
 
         var (worth, change, isBetter, best) = BalanceOf(run, all);
 
         var reasons = run.Reasons.Select(reason => _says?.Say(reason.In(culture)) ?? "").Where(said => said.Length > 0).ToList();
-        var fights = run.FightsWon + run.FightsLost > 0 ? " · " + Localizer.Format("StatisticsRunFights", run.FightsWon, run.FightsWon + run.FightsLost) : "";
 
-        return new StatisticsRunViewModel(title, run.CharacterName, span, end, isLive, isFailed, AvatarInitials.Of(run.CharacterName), BreedColors.Of(known?.BreedId), head, worth, change, isBetter, best)
+        return new StatisticsRunViewModel(TitleOf(run), run.CharacterName, span, end, isLive, isFailed, AvatarInitials.Of(run.CharacterName), BreedColors.Of(known?.BreedId), head, worth, change, isBetter, best)
         {
             Key = key,
-            Figures = DurationText(DurationOf(run)) + fights,
+            Figures = DurationText(DurationOf(run)) + FightsOf(run.FightsWon, run.FightsLost),
             Reason = isLive || reasons.Count is 0 ? "" : reasons[0],
             Reasons = string.Join("\n", reasons),
         };

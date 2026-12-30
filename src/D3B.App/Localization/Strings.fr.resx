@@ -4139,9 +4139,6 @@
   <data name="PricesPlayed" xml:space="preserve">
     <value>{0} h jouées, {1} combats gagnés</value>
   </data>
-  <data name="StatisticsWorth" xml:space="preserve">
-    <value>Valeur estimée</value>
-  </data>
   <data name="StatisticsChange" xml:space="preserve">
     <value>{0} par heure depuis la dernière fois</value>
   </data>
@@ -4615,5 +4612,38 @@
   </data>
   <data name="QuestsNotOpen" xml:space="preserve">
     <value>Pas encore ouvertes</value>
+  </data>
+  <data name="StatisticsKamas" xml:space="preserve">
+    <value>Kamas gagnés</value>
+  </data>
+  <data name="StatisticsKamasDetail" xml:space="preserve">
+    <value>objets {0} · combats {1}</value>
+  </data>
+  <data name="StatisticsPerHour" xml:space="preserve">
+    <value>Kamas par heure</value>
+  </data>
+  <data name="StatisticsPerHourDetail" xml:space="preserve">
+    <value>objets au prix moyen, {0} ramassés</value>
+  </data>
+  <data name="StatisticsTime" xml:space="preserve">
+    <value>Temps joué</value>
+  </data>
+  <data name="StatisticsSessionCountOne" xml:space="preserve">
+    <value>{0} session</value>
+  </data>
+  <data name="StatisticsSessionCountOther" xml:space="preserve">
+    <value>{0} sessions</value>
+  </data>
+  <data name="StatisticsFightsWon" xml:space="preserve">
+    <value>Combats gagnés</value>
+  </data>
+  <data name="StatisticsFightsDetail" xml:space="preserve">
+    <value>{0} de victoires · {1} perdus · {2} morts</value>
+  </data>
+  <data name="StatisticsPerDay" xml:space="preserve">
+    <value>Kamas par jour</value>
+  </data>
+  <data name="StatisticsProfiles" xml:space="preserve">
+    <value>Tes profils, le plus rentable d’abord</value>
   </data>
 </root>
