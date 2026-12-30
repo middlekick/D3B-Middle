@@ -1,3 +1,6 @@
+using D3B.Bot.Prices;
+using System.Collections.Immutable;
+using System.Collections.Frozen;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -464,15 +467,21 @@ public sealed class MainWindowTests : IAsyncDisposable
         builder.Services.AddSingleton(_play.Maps);
         builder.Services.AddSingleton(_play.World);
         builder.Services.AddSingleton(game.Texts);
-        builder.Services.AddSingleton(game.Tables);
+        builder.Services.AddSingleton(_play.Tables);
         builder.Services.AddSingleton<TimeProvider>(_play.Time);
         builder.Services.AddSingleton(new ActivityCatalog([]));
         builder.Services.AddSingleton(new PageCatalog([]));
 
+        // The ash the fights left is worth 12,000 kamas, beside the 300 they gave (D683).
+        var prices = new PriceBook();
+
+        prices.Learn(new DateOnly(2026, 12, 30), new Dictionary<int, long> { [TestPlay.Ash] = 120 }.ToFrozenDictionary());
+        builder.Services.AddSingleton(prices);
+
         using var host = builder.Build();
         var runner = await TestHosts.RunningAsync(host);
         var (connection, bot) = await _play.EnterAsync(300);
-        var run = bot.StartActivity(new TestActivity(), "Bouftous");
+        var run = bot.StartActivity(new TestActivity { Brought = new ActivityStatistics { Items = ImmutableDictionary<int, long>.Empty.Add(TestPlay.Ash, 100) } }, "Bouftous");
 
         Fight(connection, FightOutcome.Won, 2_400, 300, dies: false);
         Fight(connection, FightOutcome.Lost, 0, 0, dies: true);
@@ -522,6 +531,9 @@ public sealed class MainWindowTests : IAsyncDisposable
         Assert.Contains("Experience", english);
         Assert.Contains("1,200/h", english);
         Assert.Contains("150/h", english);
+        Assert.Contains("6,000/h", english);
+        Assert.Contains("12,300", english);
+        Assert.Contains("6,150/h", english);
         Assert.DoesNotContain(english, text => text.StartsWith('[') && text.EndsWith(']'));
         Assert.Contains("Combats 2", french);
         Assert.Contains("Gagnés 1 · Perdus 1", french);

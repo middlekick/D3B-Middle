@@ -1,4 +1,4 @@
-# The quests played through, ticked freely, and the capture's turn (D677 to D682)
+# The quests played through, ticked freely, and the capture's turn (D677 to D683)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
@@ -47,3 +47,10 @@ A part of [the decisions](README.md); each decision has one line in [the index](
   fight, the two the state covers.
 - **Measured** on the owner's captures, 517 fights won: the state would be on at the end of 487 instead of 458, and of 91 of the 115 fights
   of three turns or more instead of 60. The cast's own 4 AP are not in that count, and no capture holds a soul taken.
+
+## D683: A session's kamas an hour count its items at the average price
+
+*2026-12-30, the owner's ask: a farm was judged by the fights' kamas alone.*
+
+- The character's tab and the statistics show the fights' kamas, the items at the day's average price, and both together by hour. With
+  no price known yet, the fights' kamas alone. An average price is not what a sale brings.

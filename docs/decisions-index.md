@@ -1372,7 +1372,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D675](decisions/d673-light-redesign.md#d675-the-home-page-is-where-an-activity-starts-and-the-menu-says-its-names) The home page is where an activity starts, and the menu says its names (2026-12-30)
 - [D676](decisions/d673-light-redesign.md#d676-a-form-opens-on-what-matters-and-starts-from-its-page) A form opens on what matters, and starts from its page (2026-12-30)
 
-## The quests played through, ticked freely, and the capture's turn (D677 to D682)
+## The quests played through, ticked freely, and the capture's turn (D677 to D683)
 
 - [D677](decisions/d677-quests-played-through.md#d677-an-objective-is-read-in-the-games-words-and-in-the-guides-sentence-that-is-about-it) An objective is read in the game's words and in the guide's sentence that is about it (2026-12-30)
 - [D678](decisions/d677-quests-played-through.md#d678-a-reply-that-acts-is-given-once-the-others-said-nothing-and-a-talk-goes-on-when-the-server-opens-another) A reply that acts is given once the others said nothing, and a talk goes on when the server opens another (2026-12-30)
@@ -1380,3 +1380,4 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D680](decisions/d677-quests-played-through.md#d680-an-objective-tried-too-early-is-tried-again-once-the-quest-went-on-one-hunted-for-long-is-not) An objective tried too early is tried again once the quest went on; one hunted for long is not (2026-12-30)
 - [D681](decisions/d677-quests-played-through.md#d681-every-quest-not-finished-may-be-ticked) Every quest not finished may be ticked (2026-12-30)
 - [D682](decisions/d677-quests-played-through.md#d682-the-soul-capture-is-cast-when-what-the-turn-would-leave-is-less-than-a-third-of-a-good-turn) The soul capture is cast when what the turn would leave is less than a third of a good turn (2026-12-30)
+- [D683](decisions/d677-quests-played-through.md#d683-a-sessions-kamas-an-hour-count-its-items-at-the-average-price) A session's kamas an hour count its items at the average price (2026-12-30)

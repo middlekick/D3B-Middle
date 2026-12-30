@@ -10,6 +10,7 @@ using D3B.App.ViewModels.Studio;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
+using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Icons;
@@ -41,6 +42,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     private readonly Dictionary<int, (int Level, long Experience)> _jobsAtStart = [];
     private AccountBook? _book;
     private GameTables? _tables;
+    private PriceBook? _prices;
     private GameTexts? _texts;
     private GameWorld? _world;
     private GameIcons? _icons;
@@ -245,6 +247,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         {
             _book = services.GetService<AccountBook>();
             _tables = services.GetService<GameTables>();
+            _prices = services.GetService<PriceBook>();
             _texts = services.GetService<GameTexts>();
             _world = services.GetService<GameWorld>();
             _icons = GameIcons.Of(_tables);
@@ -452,12 +455,19 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         OnPropertyChanged(nameof(HasTiles));
         RefreshProfession(state);
 
-        // What a fighting profile is judged by, once the run fought: the fights' experience and kamas, by hour.
+        // What a profile is judged by: the fights' experience and kamas, and what its items are worth at the average prices, by hour (D683).
         var fights = run.Fights;
+        var worth = _prices?.WorthOf(statistics?.Items ?? []) ?? 0;
+        var figures = new List<SessionFigureViewModel>();
 
-        IReadOnlyList<SessionFigureViewModel> figures = fights.Fought > 0
-            ? [Figure(GameGlyph.Experience, "SessionExperience", fights.Experience, hours), Figure(GameGlyph.Kamas, "SessionKamas", fights.Kamas, hours)]
-            : [];
+        if (fights.Fought > 0)
+            figures.AddRange([Figure(GameGlyph.Experience, "SessionExperience", fights.Experience, hours), Figure(GameGlyph.Kamas, "SessionKamas", fights.Kamas, hours)]);
+
+        if (worth > 0)
+            figures.Add(Figure(GameGlyph.Kamas, "SessionWorth", worth, hours));
+
+        if (worth > 0 && fights.Kamas > 0)
+            figures.Add(Figure(GameGlyph.Kamas, "SessionTotal", fights.Kamas + worth, hours));
 
         // Read every 250 ms: a list made again would draw its rows again each time.
         if (!figures.SequenceEqual(FightFigures))

@@ -3606,7 +3606,13 @@
     <value>Expérience</value>
   </data>
   <data name="SessionKamas" xml:space="preserve">
-    <value>Kamas</value>
+    <value>Kamas des combats</value>
+  </data>
+  <data name="SessionWorth" xml:space="preserve">
+    <value>Valeur des objets</value>
+  </data>
+  <data name="SessionTotal" xml:space="preserve">
+    <value>Total</value>
   </data>
   <data name="StatisticsFights" xml:space="preserve">
     <value>Combats</value>

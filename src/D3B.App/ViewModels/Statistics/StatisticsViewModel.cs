@@ -288,6 +288,15 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         FightFigures.Add(FigureOf(GameGlyph.Experience, "SessionExperience", fought.Sum(run => run.Experience), hours));
         FightFigures.Add(FigureOf(GameGlyph.Kamas, "SessionKamas", fought.Sum(run => run.Kamas), hours));
+
+        // What the fights left in the bags counts as much as their kamas (D683).
+        var worth = fought.Sum(run => run.Items.Sum(pair => WorthOf(pair.Key, pair.Value)));
+
+        if (worth <= 0)
+            return;
+
+        FightFigures.Add(FigureOf(GameGlyph.Kamas, "SessionWorth", worth, hours));
+        FightFigures.Add(FigureOf(GameGlyph.Kamas, "SessionTotal", fought.Sum(run => run.Kamas) + worth, hours));
     }
 
     private SessionFigureViewModel FigureOf(GameGlyph glyph, string name, long count, double hours)

@@ -27,6 +27,11 @@ internal sealed class TestActivity : BotActivity
     /// <summary>Gets or sets whether a step throws instead of waiting.</summary>
     public bool Throws { get; init; }
 
+    /// <summary>Gets or sets what it brought; nothing, by default.</summary>
+    public ActivityStatistics? Brought { get; init; }
+
+    public override ActivityStatistics? Statistics => Brought;
+
     /// <summary>Gets the number of steps started.</summary>
     public int Started => Volatile.Read(ref _started);
 
