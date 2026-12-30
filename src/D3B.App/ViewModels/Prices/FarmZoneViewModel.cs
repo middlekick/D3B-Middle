@@ -43,6 +43,9 @@ internal sealed partial class FarmZoneViewModel
     /// <summary>Gets what it is reckoned or measured on.</summary>
     public string Detail { get; init; } = "";
 
+    /// <summary>Gets the fights' kamas and the items' value an hour, apart, of the runs played there (D697).</summary>
+    public string Split { get; init; } = "";
+
     /// <summary>Gets the items that bring the most.</summary>
     public IReadOnlyList<FarmLootViewModel> Best { get; init; } = [];
 

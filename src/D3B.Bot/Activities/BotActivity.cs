@@ -91,6 +91,10 @@ public abstract class BotActivity
     /// <remarks>No by default: it strikes them as any enemy.</remarks>
     public virtual bool IgnoresSummons => false;
 
+    /// <summary>Gets where the AI places the character and its companion in the fights it plays (D699).</summary>
+    /// <remarks>As the host's settings say by default.</remarks>
+    public virtual PlacementChoice Placement => PlacementChoice.Settings;
+
     /// <summary>Gets the families of the wild mounts the character tames in the fights the AI plays, by their race's id (D533).</summary>
     /// <remarks>None by default: the AI tames none.</remarks>
     public virtual IReadOnlyList<int> MountRaces => [];

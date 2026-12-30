@@ -47,7 +47,7 @@ internal sealed partial class PricesViewModel : ObservableObject
     private CultureInfo? _culture;
     private FrozenDictionary<int, long>? _read;
     private CharacterKey? _chosen;
-    private (CharacterKey Character, FrozenDictionary<int, long> Prices, int? Level)? _reckoned;
+    private (CharacterKey Character, FrozenDictionary<int, long> Prices, int? Level, int Prospecting)? _reckoned;
     private IReadOnlyList<FarmEstimate> _estimates = [];
     private (IReadOnlyList<FarmEstimate>, int, CharacterKey?, CultureInfo, FrozenDictionary<int, long>)? _shown;
     private List<FarmZoneViewModel> _places = [];
@@ -63,6 +63,10 @@ internal sealed partial class PricesViewModel : ObservableObject
     /// <summary>Gets the sub-areas shown, the most kamas an hour first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<FarmZoneViewModel> Zones { get; private set; } = [];
+
+    /// <summary>Gets the prospecting the estimates count, said; <see langword="null"/> before any (D700).</summary>
+    [ObservableProperty]
+    public partial string? ProspectingNote { get; private set; }
 
     /// <summary>Gets the characters connected, whose stats the sub-areas are reckoned with.</summary>
     public ObservableCollection<QuestCharacterViewModel> Characters { get; } = [];
@@ -375,10 +379,10 @@ internal sealed partial class PricesViewModel : ObservableObject
         if (_estimator is not { } estimator || Character?.Bot is not { } bot || IsReckoning || bot.State is not { Characteristics.IsEmpty: false, IsFighting: false } state || _read is not { Count: > 0 } prices)
             return;
 
-        if (_reckoned is { } last && last.Character == bot.Key && ReferenceEquals(last.Prices, prices) && last.Level == state.Level)
+        if (_reckoned is { } last && last.Character == bot.Key && ReferenceEquals(last.Prices, prices) && last.Level == state.Level && last.Prospecting == DropOdds.ProspectingOf(state))
             return;
 
-        _reckoned = (bot.Key, prices, state.Level);
+        _reckoned = (bot.Key, prices, state.Level, DropOdds.ProspectingOf(state));
         Reckoning = ReckonAsync(estimator, state, prices);
     }
 
@@ -409,6 +413,7 @@ internal sealed partial class PricesViewModel : ObservableObject
             return;
 
         _shown = shown;
+        ProspectingNote = _reckoned is { Prospecting: > 0 } last ? Localizer.Format("PricesProspecting", last.Prospecting) : null;
 
         var rows = Measured(_prices).ToDictionary(row => (row.DungeonId, row.DungeonId is null ? row.Id : 0));
 
@@ -451,14 +456,16 @@ internal sealed partial class PricesViewModel : ObservableObject
     {
         var own = Character?.Bot.Key;
         var seasonal = _estimates.Where(estimate => estimate.IsSeasonal).Select(estimate => estimate.SubAreaId).ToHashSet();
-        var runs = (_book?.Runs ?? []).Where(run => run.SubAreaId is not null && (own is not { } key || (run.AccountId == key.AccountId && run.CharacterId == key.CharacterId)));
+        var runs = (_book?.Runs ?? []).Where(run => run.SubAreaId is not null && !run.IsLootUnknown && (own is not { } key || (run.AccountId == key.AccountId && run.CharacterId == key.CharacterId)));
 
         foreach (var place in runs.GroupBy(run => (Dungeon: DungeonOf(run.SubAreaId!.Value), SubArea: run.SubAreaId!.Value)).GroupBy(group => (group.Key.Dungeon, group.Key.Dungeon is null ? group.Key.SubArea : 0), group => group.AsEnumerable()))
         {
             var held = place.SelectMany(group => group).ToList();
             var subArea = held[0].SubAreaId!.Value;
             var played = TimeSpan.FromTicks(held.Sum(run => Math.Max(0, ((run.EndedAt ?? run.LastAt) - run.StartedAt).Ticks)));
-            var kamas = held.Sum(run => run.Kamas + prices.WorthOf(run.Items));
+            var fought = held.Sum(run => run.Kamas);
+            var worth = held.Sum(run => prices.WorthOf(run.Items));
+            var kamas = fought + worth;
 
             if (played < _leastPlayed || kamas <= 0)
                 continue;
@@ -466,7 +473,7 @@ internal sealed partial class PricesViewModel : ObservableObject
             var best = held.SelectMany(run => run.Items).GroupBy(pair => pair.Key).OrderByDescending(item => item.Sum(pair => pair.Value) * prices.Prices.GetValueOrDefault(item.Key)).Take(3).Select(item => item.Key);
             var detail = Localizer.Format("PricesPlayed", played.TotalHours.ToString("0.#", _culture), held.Sum(run => run.FightsWon).ToString("N0", _culture));
 
-            yield return Row(subArea, place.Key.Dungeon, kamas / played.TotalHours, true, detail, best, seasonal.Contains(subArea));
+            yield return Row(subArea, place.Key.Dungeon, kamas / played.TotalHours, true, detail, best, seasonal.Contains(subArea), Localizer.Format("PricesSplit", Rounded(fought / played.TotalHours), Rounded(worth / played.TotalHours)));
         }
     }
 
@@ -481,7 +488,7 @@ internal sealed partial class PricesViewModel : ObservableObject
         return null;
     }
 
-    private FarmZoneViewModel Row(int subAreaId, int? dungeonId, double perHour, bool isMeasured, string detail, IEnumerable<int> best, bool isSeasonal)
+    private FarmZoneViewModel Row(int subAreaId, int? dungeonId, double perHour, bool isMeasured, string detail, IEnumerable<int> best, bool isSeasonal, string split = "")
     {
         var name = _origins!.SubAreaName(subAreaId);
         var level = _world!.Atlas.TryGetSubArea(subAreaId, out var subArea) ? subArea.Level : 0;
@@ -500,13 +507,19 @@ internal sealed partial class PricesViewModel : ObservableObject
             Level = level,
             LevelText = Localizer.Format("QuestsLevel", level),
             PerHour = perHour,
-            PerHourText = Localizer.Format("PricesPerHour", (Math.Round(perHour / 1_000) * 1_000).ToString("N0", _culture)),
+            PerHourText = Localizer.Format("PricesPerHour", Rounded(perHour)),
             IsMeasured = isMeasured,
             Basis = Localizer[isMeasured ? "PricesMeasured" : "PricesReckoned"],
             Detail = detail,
+            Split = split,
             Best = [.. best.Select(item => new FarmLootViewModel(_icons?.Item(item), _origins.ItemName(item)))],
             IsSeasonal = isSeasonal,
         };
+    }
+
+    private string Rounded(double perHour)
+    {
+        return (Math.Round(perHour / 1_000) * 1_000).ToString("N0", _culture);
     }
 
     private void Make(FarmZoneViewModel place)

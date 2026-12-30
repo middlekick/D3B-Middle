@@ -87,6 +87,7 @@ public sealed class FightingModule : IModule
             .Required()
             .Help(FightTexts.Text("ChosenChallengesHelp"))
             .VisibleWhen(s => s.Challenges is ChallengePlay.Chosen);
+        settings.Choice(s => s.Placement, FightTexts.Text("Placement"), choice => FightTexts.Text($"Placement{choice}")).Help(FightTexts.Text("PlacementHelp"));
         settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
         settings.Flag(s => s.Mule, FightTexts.Text("Mule")).Help(FightTexts.Text("MuleHelp")).Advanced();
 

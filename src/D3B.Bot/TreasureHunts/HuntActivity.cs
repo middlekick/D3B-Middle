@@ -86,6 +86,9 @@ public sealed class HuntActivity : BotActivity
     /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
 
+    /// <inheritdoc/>
+    public override PlacementChoice Placement => _settings.Placement;
+
     /// <summary>Initializes a new instance of the <see cref="HuntActivity"/> class.</summary>
     /// <param name="settings">How many hunts, and how their chest is fought.</param>
     /// <param name="world">The world, whose maps' coordinates say what is ahead.</param>

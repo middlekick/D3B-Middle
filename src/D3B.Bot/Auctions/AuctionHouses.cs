@@ -242,9 +242,33 @@ public static class AuctionHouses
         return await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) as AuctionPricesEvent;
     }
 
-    /// <summary>Puts a lot of a stack of the inventory on sale, the house open to sell.</summary>
+    /// <summary>Asks a house open to sell for the bank's and the haven bag's stacks beside the bags', as the client's buttons do (D698).</summary>
     /// <param name="context">The behavior's context.</param>
-    /// <param name="uid">The inventory's stack.</param>
+    /// <param name="sources">The places asked for, the bags aside, always shown.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>Whether the server answered: <see cref="CharacterState.Sourced"/> then holds the stacks, none when those places are empty.</returns>
+    public static async Task<bool> ShowSourcesAsync(this BotContext context, IReadOnlyCollection<InventorySource> sources, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        if (context.State.Auction is not { IsSelling: true })
+            return false;
+
+        var answered = context.Expect((side, message, _) => side is RelayDirection.FromServer && message is InventoryContentEvent);
+
+        await context.SendAsync(new InventorySourcesRequest { Sources = { sources }, Use = InventoryUse.Auction }, cancellationToken).ConfigureAwait(false);
+
+        if (await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) is null)
+            return false;
+
+        await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
+
+        return context.State.Auction is { IsSelling: true };
+    }
+
+    /// <summary>Puts a lot of a stack on sale, the house open to sell: one of the bags, or of another place the house shows (D698).</summary>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="uid">The stack.</param>
     /// <param name="lotSize">The lot's size, one of the house's.</param>
     /// <param name="price">The price of the whole lot.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
@@ -257,7 +281,9 @@ public static class AuctionHouses
 
         var state = context.State;
 
-        if (state.Auction is not { IsSelling: true } || !state.Inventory.TryGetValue(uid, out var stack) || stack.IsWorn || stack.Quantity < lotSize)
+        var stack = state.Sourced.GetValueOrDefault(uid)?.Stack ?? state.Inventory.GetValueOrDefault(uid);
+
+        if (state.Auction is not { IsSelling: true } || stack is null || stack.IsWorn || stack.Quantity < lotSize)
             return AuctionSaleOutcome.Closed;
 
         var answered = context.Expect((side, message, _) => side is RelayDirection.FromServer && message is AuctionLotAddedEvent or TextInformationEvent { Type: TextInformationType.Error });

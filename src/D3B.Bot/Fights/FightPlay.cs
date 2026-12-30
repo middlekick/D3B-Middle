@@ -437,12 +437,8 @@ public static class FightPlay
         await ChooseBonusAsync(context, cancellationToken).ConfigureAwait(false);
 
         var order = (context.State.Fight ?? fight).TurnOrder;
-        var cell = conduct.Placement switch
-        {
-            PlacementRule.NearestEnemies => FightTactics.PlaceByDistance(imagined.Fight, fight.OwnCells, nearest: true),
-            PlacementRule.FurthestFromEnemies => FightTactics.PlaceByDistance(imagined.Fight, fight.OwnCells, nearest: false),
-            _ => await searches.RunAsync(() => tactics.Place(imagined.Fight, fight.OwnCells, imagined.Knowledge, weights, order), cancellationToken).ConfigureAwait(false),
-        };
+        var rule = RuleOf(context.Actor, conduct);
+        var cell = await CellAsync(imagined.Fight, imagined.Knowledge).ConfigureAwait(false);
 
         if (!await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
             return;
@@ -459,6 +455,10 @@ public static class FightPlay
         }
 
         FightLog.Placed(context.Log, self, context.State.Fight?.Fighters.GetValueOrDefault(self)?.Cell ?? cell);
+
+        // Its companions next, by the same rule: the request names the fighter it places (D699).
+        foreach (var companion in context.State.Fight?.Fighters.Values.Where(fighter => fighter.MasterId == self).Select(fighter => fighter.Id).ToArray() ?? [])
+            await PlaceCompanionAsync(companion).ConfigureAwait(false);
 
         // In a group the game follows, the server sets the follower ready as its master is (D477): the owner's ask, a readiness
         // of each follower is needless.
@@ -481,6 +481,52 @@ public static class FightPlay
 
         await context.SendAsync(new FightReadyRequest { Ready = true }, cancellationToken).ConfigureAwait(false);
         await ready.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+
+        async Task<int> CellAsync(ImaginedFight placing, FightKnowledge knowledge)
+        {
+            return rule switch
+            {
+                PlacementRule.NearestEnemies => FightTactics.PlaceByDistance(placing, fight.OwnCells, nearest: true),
+                PlacementRule.FurthestFromEnemies => FightTactics.PlaceByDistance(placing, fight.OwnCells, nearest: false),
+                _ => await searches.RunAsync(() => tactics.Place(placing, fight.OwnCells, knowledge, weights, order), cancellationToken).ConfigureAwait(false),
+            };
+        }
+
+        async Task PlaceCompanionAsync(long id)
+        {
+            if (ImaginedFights.Of(context.State, map, tables, tactics.Blows, null) is not { } now || now.Fight.Fighters.FirstOrDefault(fighter => fighter.Id == id) is not { } companion)
+                return;
+
+            // Its spells not listed yet, there is nothing to judge a cell by: it stays where the server put it.
+            if (rule is PlacementRule.Judged && !now.Knowledge.Spells.ContainsKey(id))
+                return;
+
+            var wanted = await CellAsync(now.Fight with { ActorId = id }, now.Knowledge).ConfigureAwait(false);
+
+            if (wanted == companion.Cell || !await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
+                return;
+
+            var placed = context.Expect((side, _, state) => side is RelayDirection.FromServer && state.Fight?.Fighters.GetValueOrDefault(id)?.Cell == wanted);
+
+            await context.SendAsync(new FightPlacementPositionRequest { CellId = wanted, FighterId = id }, cancellationToken).ConfigureAwait(false);
+
+            if (await placed.WaitAsync(_placedWait < context.Delays.Answer ? _placedWait : context.Delays.Answer, cancellationToken).ConfigureAwait(false) is null)
+                FightLog.CompanionNotPlaced(context.Log, self, id, companion.Cell);
+            else
+                FightLog.CompanionPlaced(context.Log, self, id, wanted);
+        }
+    }
+
+    // The profile's choice, for a fight its activity has the AI play; else the host's (D699).
+    private static PlacementRule RuleOf(BotActor actor, FightConduct conduct)
+    {
+        return (actor.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } ? activity.Placement : PlacementChoice.Settings) switch
+        {
+            PlacementChoice.Judged => PlacementRule.Judged,
+            PlacementChoice.NearestEnemies => PlacementRule.NearestEnemies,
+            PlacementChoice.FurthestFromEnemies => PlacementRule.FurthestFromEnemies,
+            _ => conduct.Placement,
+        };
     }
 
     private static async Task ChooseBonusAsync(BotContext context, CancellationToken cancellationToken)

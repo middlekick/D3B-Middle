@@ -330,6 +330,38 @@ public sealed class FightPlayTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AProfilesPlacementGoesBeforeTheHostsAndItsCompanionIsPlacedByTheSameRuleBeforeTheReadiness()
+    {
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var behind = Beside(Far, 0, 1);
+        var sent = connection.Sent.Count;
+
+        _play.Bots.Conduct = new FightConduct { Placement = PlacementRule.FurthestFromEnemies };
+        bot.StartActivity(new RewardActivity { Reward = ChallengeReward.Client, Place = PlacementChoice.NearestEnemies });
+        await bot.ProcessedAsync();
+        Placement(connection, near, monster);
+        connection.Server(new FightFighterShowEvent { Fighter = CompanionActor(behind) });
+
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+
+        // The host's rule would leave the character on Far, already the furthest.
+        Assert.Equal(new FightPlacementPositionRequest { CellId = near, FighterId = Self }, await SentAsync(connection, sent + 3));
+        connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = Self, CellId = near } } });
+
+        // The nearest cell left is the one the character came from.
+        Assert.Equal(new FightPlacementPositionRequest { CellId = Far, FighterId = Knight }, await SentAsync(connection, sent + 4));
+        connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = Knight, CellId = Far } } });
+
+        Assert.True(Assert.IsType<FightReadyRequest>(await SentAsync(connection, sent + 5)).Ready);
+        Assert.Contains(_play.Log.GetSnapshot(), record => record.Message.Contains($"its companion {Knight} placed on cell {Far}", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task TheAISaysItIsReadyAtOnceWhenTheHostSaysSo()
     {
         var (connection, bot) = await _play.EnterAsync(Far);

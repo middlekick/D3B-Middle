@@ -7,6 +7,7 @@ using D3B.Engine.Maps;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
 using Google.Protobuf;
+using Google.Protobuf.Collections;
 
 namespace D3B.Bot.Characters;
 
@@ -253,18 +254,15 @@ public static class CharacterEvents
             {
                 Exchange = ready.CharacterId == self ? open with { IsReady = ready.Ready } : open with { IsOtherReady = ready.Ready },
             },
-            InventoryContentEvent content => state with { Inventory = Stacks(content.Objects), Kamas = content.Kamas },
+            InventoryContentEvent content => state with { Inventory = Carried(content.Objects), Sourced = Sourced(content.Objects), Kamas = content.Kamas },
             ObjectAddedEvent { Object: { Item: not null } added } => state with { Inventory = state.Inventory.SetItem(added.Item.Uid, Stack(added)) },
             ObjectsAddedEvent added => state with
             {
                 Inventory = state.Inventory.SetItems(added.Objects.Where(stack => stack.Item is not null).Select(stack => KeyValuePair.Create(stack.Item.Uid, Stack(stack)))),
             },
-            ObjectQuantityEvent { Object: { } changed } when state.Inventory.TryGetValue(changed.Uid, out var stack) => state with
-            {
-                Inventory = state.Inventory.SetItem(changed.Uid, stack with { Quantity = changed.Quantity }),
-            },
-            ObjectsDeletedEvent deleted => state with { Inventory = state.Inventory.RemoveRange(deleted.Uids) },
-            ObjectDeletedEvent deleted => state with { Inventory = state.Inventory.Remove(deleted.Uid) },
+            ObjectQuantityEvent { Object: not null } changed => Requantified(state, changed),
+            ObjectsDeletedEvent deleted => state with { Inventory = state.Inventory.RemoveRange(deleted.Uids), Sourced = state.Sourced.RemoveRange(deleted.Uids) },
+            ObjectDeletedEvent deleted => state with { Inventory = state.Inventory.Remove(deleted.Uid), Sourced = state.Sourced.Remove(deleted.Uid) },
             ObjectMovementEvent moved when state.Inventory.TryGetValue(moved.Uid, out var stack) => state with
             {
                 Inventory = state.Inventory.SetItem(moved.Uid, stack with { Position = moved.Position }),
@@ -408,9 +406,38 @@ public static class CharacterEvents
         return new ElementSkill(skill.SkillId, skill.InstanceId);
     }
 
-    private static ImmutableSortedDictionary<int, InventoryItem> Stacks(IEnumerable<InventoryObject> objects)
+    // The bags' own: a house or a workshop may list the bank's and the haven bag's objects too, which are not carried (D698).
+    private static ImmutableSortedDictionary<int, InventoryItem> Carried(IEnumerable<InventoryObject> objects)
     {
-        return objects.Where(item => item.Item is not null).Select(Stack).ToImmutableSortedDictionary(stack => stack.Uid, stack => stack);
+        return objects.Where(item => item.Item is not null)
+            .Select(item => Stack(item) with { Quantity = CarriedOf(item.Item.Sources, item.Item.Quantity) })
+            .Where(stack => stack.Quantity > 0)
+            .ToImmutableSortedDictionary(stack => stack.Uid, stack => stack);
+    }
+
+    private static ImmutableSortedDictionary<int, SourcedItem> Sourced(IReadOnlyCollection<InventoryObject> objects)
+    {
+        return objects.Any(item => item.Item?.Sources.Any(place => place.Source is not InventorySource.Bags) is true)
+            ? objects.Where(item => item.Item is not null && item.Position is InventoryItem.NotWorn).ToImmutableSortedDictionary(item => item.Item.Uid, item => new SourcedItem(Stack(item), CarriedOf(item.Item.Sources, item.Item.Quantity)))
+            : ImmutableSortedDictionary<int, SourcedItem>.Empty;
+    }
+
+    private static int CarriedOf(RepeatedField<SourcedQuantity> places, int quantity)
+    {
+        return places.Count is 0 ? quantity : places.Where(place => place.Source is InventorySource.Bags).Sum(place => place.Quantity);
+    }
+
+    private static CharacterState Requantified(CharacterState state, ObjectQuantityEvent changed)
+    {
+        var (uid, quantity) = (changed.Object.Uid, changed.Object.Quantity);
+        var carried = CarriedOf(changed.Sources, quantity);
+
+        if (state.Inventory.TryGetValue(uid, out var stack))
+            state = state with { Inventory = carried > 0 ? state.Inventory.SetItem(uid, stack with { Quantity = carried }) : state.Inventory.Remove(uid) };
+
+        return state.Sourced.TryGetValue(uid, out var sourced)
+            ? state with { Sourced = state.Sourced.SetItem(uid, new SourcedItem(sourced.Stack with { Quantity = quantity }, carried)) }
+            : state;
     }
 
     private static InventoryItem Stack(InventoryObject item)

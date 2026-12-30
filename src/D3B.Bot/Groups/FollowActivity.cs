@@ -176,6 +176,14 @@ public sealed class FollowActivity : BotActivity, IDisposable
             && leader.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } && activity is not FollowActivity && activity.IgnoresSummons;
 
     /// <inheritdoc/>
+    /// <remarks>Its master's profile's, as the challenges.</remarks>
+    public override PlacementChoice Placement
+        => CharacterKey.TryParseId(_masterId, out var master) && _bots.TryGet(master, out var leader)
+            && leader.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } && activity is not FollowActivity
+            ? activity.Placement
+            : PlacementChoice.Settings;
+
+    /// <inheritdoc/>
     /// <remarks>Its master's profile's, as the challenges: a boss's achievement asks of every ally.</remarks>
     public override bool PlaysAchievement(int challengeId)
     {

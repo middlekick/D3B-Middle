@@ -100,6 +100,34 @@ public sealed class DropPlannerTests
         Assert.Equal((0.5 + 0.1) / 2 / 100, ranking[1].Score, 9);
     }
 
+    [Theory]
+    [InlineData(10, 0, 0.10)] // Not known.
+    [InlineData(10, 106, 0.11)]
+    [InlineData(10, 165, 0.127)]
+    [InlineData(55, 165, 0.699)]
+    [InlineData(90, 165, 1)] // One object a monster at most, as measured.
+    public void AMonstersOddsFollowTheProspectingAsMeasured(double chance, int prospecting, double expected)
+    {
+        Assert.Equal(expected, DropOdds.Of(chance, prospecting), 3);
+    }
+
+    [Fact]
+    public void TheFightsLeftAreThoseOfTheSlowestGoalAndFewerWithProspecting()
+    {
+        var (atlas, _) = World();
+        int? Fights(Dictionary<int, int> lacking, int prospecting, int subArea)
+        {
+            return DropPlanner.FightsFor(new FightSettings { Mode = FightMode.Items }, atlas, Monsters(), Drops(), _level12, lacking, prospecting, subArea);
+        }
+
+        // Four larvae a fight, half a hide each; four tofus, a tenth of a hide and of a feather each.
+        Assert.Equal(50, Fights(new() { [Hide] = 100 }, 0, Plain));
+        Assert.Equal(40, Fights(new() { [Hide] = 100 }, 165, Plain));
+        Assert.Equal(250, Fights(new() { [Hide] = 100, [Feather] = 5 }, 0, Meadow));
+        Assert.Null(Fights(new() { [Feather] = 5 }, 0, Plain));
+        Assert.Null(Fights(new() { [Hide] = 0 }, 0, Plain));
+    }
+
     [Fact]
     public void EachGoalWeighsByWhatItStillLacksSoThatAPlaceServingSeveralComesFirst()
     {

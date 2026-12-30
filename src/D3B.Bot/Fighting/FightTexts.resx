@@ -563,4 +563,34 @@
   <data name="SectionJourneys" xml:space="preserve">
     <value>Journeys</value>
   </data>
+  <data name="Placement" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="PlacementHelp" xml:space="preserve">
+    <value>Where your character stands before the first turn, and its companion if you have one. As in Settings: the choice of the Settings page. Judged: the AI weighs what it can strike against what can reach it. As near or as far as possible: by the distance to the enemies alone.</value>
+  </data>
+  <data name="PlacementSettings" xml:space="preserve">
+    <value>As in Settings</value>
+  </data>
+  <data name="PlacementJudged" xml:space="preserve">
+    <value>Judged</value>
+  </data>
+  <data name="PlacementNearestEnemies" xml:space="preserve">
+    <value>As near as possible</value>
+  </data>
+  <data name="PlacementFurthestFromEnemies" xml:space="preserve">
+    <value>As far as possible</value>
+  </data>
+  <data name="CountAhead" xml:space="preserve">
+    <value>About {0} fights left here, with {1} prospecting</value>
+  </data>
+  <data name="CountAheadTimed" xml:space="preserve">
+    <value>About {0} fights left here, some {1} min at this pace, with {2} prospecting</value>
+  </data>
+  <data name="FigureFights" xml:space="preserve">
+    <value>~{0} fights, {1} min</value>
+  </data>
+  <data name="FigureFightsLabel" xml:space="preserve">
+    <value>to gather it all, prospecting {0}</value>
+  </data>
 </root>

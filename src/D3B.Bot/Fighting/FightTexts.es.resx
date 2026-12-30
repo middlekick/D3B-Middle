@@ -563,4 +563,34 @@
   <data name="SectionJourneys" xml:space="preserve">
     <value>Trayectos</value>
   </data>
+  <data name="Placement" xml:space="preserve">
+    <value>Colocación</value>
+  </data>
+  <data name="PlacementHelp" xml:space="preserve">
+    <value>Dónde se coloca tu personaje antes del primer turno, y su compañero si tienes uno. Como en Ajustes: la elección de la página Ajustes. Juzgada: la IA compara desde dónde golpea con dónde la alcanzan los enemigos. Lo más cerca o lo más lejos: solo según la distancia a los enemigos.</value>
+  </data>
+  <data name="PlacementSettings" xml:space="preserve">
+    <value>Como en Ajustes</value>
+  </data>
+  <data name="PlacementJudged" xml:space="preserve">
+    <value>Juzgada</value>
+  </data>
+  <data name="PlacementNearestEnemies" xml:space="preserve">
+    <value>Lo más cerca</value>
+  </data>
+  <data name="PlacementFurthestFromEnemies" xml:space="preserve">
+    <value>Lo más lejos</value>
+  </data>
+  <data name="CountAhead" xml:space="preserve">
+    <value>Quedan unos {0} combates aquí, con {1} de prospección</value>
+  </data>
+  <data name="CountAheadTimed" xml:space="preserve">
+    <value>Quedan unos {0} combates aquí, unos {1} min a este ritmo, con {2} de prospección</value>
+  </data>
+  <data name="FigureFights" xml:space="preserve">
+    <value>~{0} combates, {1} min</value>
+  </data>
+  <data name="FigureFightsLabel" xml:space="preserve">
+    <value>para reunirlo todo, prospección {0}</value>
+  </data>
 </root>

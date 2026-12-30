@@ -144,6 +144,7 @@ public sealed class HarvestingModule : IModule
 
         settings.Section(FightTexts.Text("SectionFights"), SettingTopic.Fight);
         settings.Flag(s => s.AiFights, HarvestTexts.Text("AiFights")).Help(HarvestTexts.Text("AiFightsHelp")).Advanced();
+        settings.Choice(s => s.Placement, FightTexts.Text("Placement"), choice => FightTexts.Text($"Placement{choice}")).Help(FightTexts.Text("PlacementHelp")).VisibleWhen(s => s.AiFights).Advanced();
         settings.Choice(s => s.ChallengeReward, HarvestTexts.Text("ChallengeReward"), reward => HarvestTexts.Text($"ChallengeReward{reward}"))
             .Help(HarvestTexts.Text("ChallengeRewardHelp"))
             .VisibleWhen(s => s.AiFights).Advanced();

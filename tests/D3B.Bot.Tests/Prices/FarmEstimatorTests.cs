@@ -39,8 +39,8 @@ public sealed class FarmEstimatorTests
         Assert.Equal((TestPlay.LarvaId, TestPlay.SubAreaId, 50.0), estimator.BestDropOf(TestPlay.Ash));
         Assert.Null(estimator.BestDropOf(TestPlay.Bread));
 
-        // Twice the prospecting would drop each of them for sure; what has no price is worth nothing, and an unknown character fights nobody.
-        var lucky = state with { Characteristics = state.Characteristics.SetItem(48, 400) };
+        // At 500 of prospecting each drops one for sure, and never more; what has no price is worth nothing, and an unknown character fights nobody.
+        var lucky = state with { Characteristics = state.Characteristics.SetItem(48, 500) };
 
         Assert.Equal(400, Assert.Single(estimator.Rank(lucky, prices, DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken)).PerFight);
         Assert.Empty(estimator.Rank(state, FrozenDictionary<int, long>.Empty, DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));

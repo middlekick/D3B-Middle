@@ -56,8 +56,13 @@ public sealed class AuctionsModule : IModule
         settings.ItemTypes(s => s.ExcludedTypes, SellTexts.Text("ExcludedTypes")).Help(SellTexts.Text("ExcludedTypesHelp")).Advanced();
         settings.Items(s => s.ExcludedItems, SellTexts.Text("ExcludedItems")).Help(SellTexts.Text("ExcludedItemsHelp")).Advanced();
         settings.Number(s => s.Keep, SellTexts.Text("Keep"), 0, MostKept).Help(SellTexts.Text("KeepHelp")).Advanced();
-        settings.Flag(s => s.FromBank, SellTexts.Text("FromBank")).Help(SellTexts.Text("FromBankHelp"));
         settings.Rule(s => s.Houses.Count + s.Types.Count + s.Items.Count > 0, SellTexts.Text("RuleSomething"));
+
+        settings.Section(SellTexts.Text("SectionSources"), SettingTopic.Bank);
+        settings.Flag(s => s.FromBags, SellTexts.Text("FromBags"));
+        settings.Flag(s => s.FromBank, SellTexts.Text("FromBank")).Help(SellTexts.Text("FromBankHelp"));
+        settings.Flag(s => s.FromHavenBag, SellTexts.Text("FromHavenBag")).Help(SellTexts.Text("FromHavenBagHelp"));
+        settings.Rule(s => s.FromBags || s.FromBank || s.FromHavenBag, SellTexts.Text("RuleSource"));
 
         settings.Section(SellTexts.Text("SectionPrices"), SettingTopic.Price);
         settings.Number(s => s.LeastPrice, SellTexts.Text("LeastPrice"), 0, 100).Percent().Help(SellTexts.Text("LeastPriceHelp"));

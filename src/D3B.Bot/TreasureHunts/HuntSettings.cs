@@ -1,3 +1,5 @@
+using D3B.Bot.Fights;
+
 namespace D3B.Bot.TreasureHunts;
 
 /// <summary>The treasure hunts' settings (D661).</summary>
@@ -14,6 +16,9 @@ public sealed class HuntSettings
 
     /// <summary>Gets or sets the food the character eats, by item, in this order; the bags' when none is chosen.</summary>
     public IReadOnlyList<int> Food { get; set; } = [];
+
+    /// <summary>Gets or sets where the character and its companion stand as a fight starts; as the host's settings say unless the profile says otherwise (D699).</summary>
+    public PlacementChoice Placement { get; set; }
 
     /// <summary>Gets or sets whether the AI strikes the enemies' summons only when nothing else is in reach (D634).</summary>
     public bool IgnoreSummons { get; set; }

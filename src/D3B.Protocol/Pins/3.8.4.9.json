@@ -650,6 +650,10 @@
       "obfuscated": "ctti"
     },
     {
+      "readable": "d3b.game.InventorySourcesRequest",
+      "obfuscated": "crev"
+    },
+    {
       "readable": "d3b.game.InventoryWeightEvent",
       "obfuscated": "crdi"
     },
@@ -996,6 +1000,10 @@
     {
       "readable": "d3b.game.SequenceStartEvent",
       "obfuscated": "csfj"
+    },
+    {
+      "readable": "d3b.game.SourcedQuantity",
+      "obfuscated": "ctzv"
     },
     {
       "readable": "d3b.game.SpellItem",

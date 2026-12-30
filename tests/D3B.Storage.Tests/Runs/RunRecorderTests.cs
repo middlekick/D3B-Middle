@@ -26,7 +26,7 @@ public sealed class RunRecorderTests : IDisposable
         return new JobExperiencesEvent { Jobs = { new JobExperience { JobId = 2, Level = level, Experience = experience, LevelFloor = 0, NextLevelFloor = 10_000 } } };
     }
 
-    private static FightResult Result(FightOutcome outcome, long experience, long kamas)
+    private static FightResult Result(FightOutcome outcome, long experience, long kamas, int ashes = 0)
     {
         return new FightResult
         {
@@ -36,7 +36,7 @@ public sealed class RunRecorderTests : IDisposable
                 FighterId = TestPlay.CharacterId,
                 Character = new FightResultCharacter { Data = { new FightResultData { Experience = new FightExperience { Gained = experience } } } },
             },
-            Loot = new FightLoot { Kamas = kamas },
+            Loot = new FightLoot { Kamas = kamas, Objects = { new FightLootObjects { Objects = { new FightLootObject { ItemId = 303, Quantity = ashes } } } } },
         };
     }
 
@@ -149,7 +149,7 @@ public sealed class RunRecorderTests : IDisposable
             await recorder.PollAsync(cancellation);
 
             connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
-            connection.Server(new FightEndEvent { Results = { Result(FightOutcome.Won, 1_250, 40) } });
+            connection.Server(new FightEndEvent { Results = { Result(FightOutcome.Won, 1_250, 40, ashes: 7) } });
             connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
             connection.Server(new FightEndEvent { Results = { Result(FightOutcome.Lost, 0, 0) } });
             await bot.ProcessedAsync();
@@ -162,6 +162,8 @@ public sealed class RunRecorderTests : IDisposable
         await using var next = await new TestStorage(path).StartedAsync();
         var kept = Assert.Single(next.Services.GetRequiredService<RunBook>().Runs);
 
+        // The items come from the run's fights, though its activity says nothing of them (D697).
+        Assert.Equal(7, kept.Items[303]);
         Assert.Equal((1, 1, 0, 1_250L, 40L), (kept.FightsWon, kept.FightsLost, kept.Deaths, kept.Experience, kept.Kamas));
     }
 

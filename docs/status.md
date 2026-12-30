@@ -59,7 +59,7 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The sale in the auction houses** (D642, D693): an activity sells in the seven houses, resources and consumables unless chosen otherwise, or chosen types and items, the
   largest lots first, each at the lowest price shown for its size and never under a share of the average price; a dry run says
   what would be sold. The dearest lots go first, those under a least value left out, and the profile may have the bank sold too,
-  taken out by the pods the character has left (D651).
+  and the haven bag, from the house itself (D698).
 - **The real prices** (D694): an activity reads the lowest price of every item in the auction houses, which then stands for the game's
   average in the prices' tab, the estimates and the balances, for seven days.
 - **The profile's cards and the activities' colours** (D695, D696): the settings by topic, each card folded alone; one icon and one colour an
@@ -67,7 +67,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The bosses' souls** (D652): a dungeon's profile wears a carried soul stone before the boss's room and casts the capture, as the
   fight is one or two turns from its end (D682, measured on 517 fights, no soul seen taken).
 - **What each map gives** (D653): the zone editor counts the resources of each map, seen or foretold, and keeps the maps of one.
-- **Prices and farming** (D654 to D656): the average prices day by day, where each item comes from, the kamas an hour of each sub-area measured or estimated, and what each session is worth.
+- **Prices and farming** (D654 to D656): the average prices day by day, where each item comes from, the kamas an hour of each sub-area measured or estimated, and what each session is worth,
+  its fights' kamas and its items apart (D697). The odds of a drop follow the prospecting as measured on 3,883 fights, and a fight for items says the time left (D700).
 - **The treasure hunts** (D658 to D661): an activity takes a classic hunt, finds each clue by what the maps are drawn with, flags,
   digs, and has the AI beat the chest. It knows 139 of the 179 clues and asks the player for the others, whose places it keeps.
 - **A planned stop** (D657): every character stopped after a while, its fight finished, then the computer shut down if asked.
@@ -96,6 +97,9 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 ## Not measured in game
 
+- The bank and the haven bag sold from the house (D698): the messages measured, the activity tested on the fake game only. The companion's placement
+  (D699): no capture holds a companion. To look at in game: a sale of the bank with no way to it, and a fight with a companion, recorded.
+- The odds of a drop over 200 of prospecting (D700): the line of two prospectings, 106 and 165.
 - The seven houses and the price reading (D693, D694): the messages measured on the owner's captures, the activities tested on the fake game
   only. To look at in game: the houses of the souls and of the cosmetics found at all, a whole house read without a refusal.
 - What a monster answers (D692): tested on the engine's fights and replayed on the owner's captures, no boss seen fought with it. A

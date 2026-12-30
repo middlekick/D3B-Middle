@@ -444,20 +444,21 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             return;
 
         var statistics = run.Activity.Statistics;
+        var brought = run.Items;
         var hours = Math.Max(((run.EndedAt ?? _time.GetUtcNow()) - run.StartedAt).TotalHours, 1.0 / 60);
 
         Since = _localizer.Format("SessionSince", run.StartedAt.ToLocalTime().DateTime);
         // What the activity wants counts from zero, as its report lists it; then what it brought besides, such as loot.
         var wanted = run.Activity.Report?.Counts.Select(count => count.ItemId).OfType<int>().ToList() ?? [];
-        var items = wanted.Concat((statistics?.Items ?? []).OrderByDescending(item => item.Value).Select(item => item.Key)).Distinct();
+        var items = wanted.Concat(brought.OrderByDescending(item => item.Value).Select(item => item.Key)).Distinct();
 
-        Tiles = [.. items.Select(item => (Id: item, Count: statistics?.Items.GetValueOrDefault(item) ?? 0)).Select(item => new SessionTileViewModel(_icons?.Item(item.Id), item.Count.ToString("N0", _localizer.Culture), _localizer.Format("SessionTileDetail", ItemName(item.Id), item.Count / hours)))];
+        Tiles = [.. items.Select(item => (Id: item, Count: brought.GetValueOrDefault(item))).Select(item => new SessionTileViewModel(_icons?.Item(item.Id), item.Count.ToString("N0", _localizer.Culture), _localizer.Format("SessionTileDetail", ItemName(item.Id), item.Count / hours)))];
         OnPropertyChanged(nameof(HasTiles));
         RefreshProfession(state);
 
         // What a profile is judged by: the fights' experience and kamas, and what its items are worth at the average prices, by hour (D683).
         var fights = run.Fights;
-        var worth = _prices?.WorthOf(statistics?.Items ?? []) ?? 0;
+        var worth = _prices?.WorthOf(brought) ?? 0;
         var figures = new List<SessionFigureViewModel>();
 
         if (fights.Fought > 0)

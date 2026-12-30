@@ -21,10 +21,12 @@ internal sealed class StateVisit : IDisposable
     private readonly HashSet<string> _done = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _passes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, BotActivity> _activities = new(StringComparer.Ordinal);
+    private readonly Lock _counting = new();
     private readonly IServiceProvider _services;
     private readonly ImmutableArray<string> _list;
     private volatile BotActivity? _current;
     private volatile string? _at;
+    private ActivityStatistics? _kept;
     private bool _begun;
 
     /// <summary>Gets the leaf.</summary>
@@ -38,6 +40,16 @@ internal sealed class StateVisit : IDisposable
 
     /// <summary>Gets the activity the visit plays, the last step's or the one it starts, whose first step comes at the next (D458).</summary>
     public BotActivity? Current => _current;
+
+    /// <summary>Gets what every activity the visit played brought, those it is done with too, from any thread (D697).</summary>
+    public ActivityStatistics? Statistics
+    {
+        get
+        {
+            lock (_counting)
+                return _activities.Values.Aggregate(_kept, (sum, activity) => ActivityStatistics.Sum(sum, activity.Statistics));
+        }
+    }
 
     /// <summary>Gets the step being played, until it returns, for the trace to say which one a cut or a failure ended.</summary>
     public PlayedStep? InFlight { get; private set; }
@@ -87,8 +99,7 @@ internal sealed class StateVisit : IDisposable
     {
         foreach (var id in _done.Where(_activities.ContainsKey).ToList())
         {
-            (_activities[id] as IDisposable)?.Dispose();
-            _activities.Remove(id);
+            Leave(id);
         }
 
         _done.Clear();
@@ -153,7 +164,9 @@ internal sealed class StateVisit : IDisposable
                         if (!_activities.TryGetValue(activity.Id, out var running))
                         {
                             running = activity.Definition.Create(_services, activity.Settings.Resolve(evaluation));
-                            _activities[activity.Id] = running;
+
+                            lock (_counting)
+                                _activities[activity.Id] = running;
                         }
 
                         var starting = !ReferenceEquals(_current, running);
@@ -248,10 +261,23 @@ internal sealed class StateVisit : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        foreach (var activity in _activities.Values)
-            (activity as IDisposable)?.Dispose();
+        foreach (var id in _activities.Keys.ToList())
+            Leave(id);
 
-        _activities.Clear();
         _current = null;
+    }
+
+    private void Leave(string id)
+    {
+        var activity = _activities[id];
+
+        // Read before it is let go: what it brought outlives it.
+        lock (_counting)
+        {
+            _kept = ActivityStatistics.Sum(_kept, activity.Statistics);
+            _activities.Remove(id);
+        }
+
+        (activity as IDisposable)?.Dispose();
     }
 }

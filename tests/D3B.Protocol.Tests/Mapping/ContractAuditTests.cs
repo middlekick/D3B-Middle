@@ -10,10 +10,10 @@ namespace D3B.Protocol.Tests.Mapping;
 public sealed class ContractAuditTests
 {
     // The readable protocol's size, which the audit checks whole: messages, fields, enums and enum values.
-    private const int ReadableMessages = 322;
-    private const int ReadableFields = 635;
-    private const int ReadableEnums = 34;
-    private const int ReadableValues = 203;
+    private const int ReadableMessages = 324;
+    private const int ReadableFields = 642;
+    private const int ReadableEnums = 36;
+    private const int ReadableValues = 210;
 
     /// <summary>Maps the readable protocol against its obfuscation, then audits the mapping against the schema as a test changed it.</summary>
     private static AuditReport Audit(Action<Obfuscation>? change = null, Action<ProtocolMapping>? edit = null)

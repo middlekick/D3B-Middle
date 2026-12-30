@@ -4136,6 +4136,9 @@
   <data name="PricesFight" xml:space="preserve">
     <value>{0} kamas par combat de {1}</value>
   </data>
+  <data name="PricesSplit" xml:space="preserve">
+    <value>Par heure : {0} kamas des combats, {1} en objets</value>
+  </data>
   <data name="PricesPlayed" xml:space="preserve">
     <value>{0} h jouées, {1} combats gagnés</value>
   </data>
@@ -4869,5 +4872,8 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   </data>
   <data name="SectionLess" xml:space="preserve">
     <value>Replier</value>
+  </data>
+  <data name="PricesProspecting" xml:space="preserve">
+    <value>Prospection prise en compte dans les estimations : {0}. Le bonus des challenges réussis s’ajoute en plus.</value>
   </data>
 </root>

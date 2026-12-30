@@ -35,6 +35,7 @@ public sealed class HuntsModule : IModule
         settings.Items(s => s.Food, FightTexts.Text("Food"))
             .OfItemTypes([.. Food.Types])
             .Help(FightTexts.Text("FoodHelp")).Advanced();
+        settings.Choice(s => s.Placement, FightTexts.Text("Placement"), choice => FightTexts.Text($"Placement{choice}")).Help(FightTexts.Text("PlacementHelp"));
         settings.Flag(s => s.IgnoreSummons, FightTexts.Text("IgnoreSummons")).Help(FightTexts.Text("IgnoreSummonsHelp")).Advanced();
         settings.Flag(s => s.UseZaaps, HuntTexts.Text("UseZaaps")).Advanced();
     }

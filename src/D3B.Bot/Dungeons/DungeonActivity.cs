@@ -115,6 +115,9 @@ public sealed class DungeonActivity : BotActivity
     public override ActivityReport? Report => Volatile.Read(ref _report);
 
     /// <inheritdoc/>
+    public override ActivityStatistics? Statistics => new() { Banks = Volatile.Read(ref _banks) };
+
+    /// <inheritdoc/>
     public override bool UsesTeleports => _settings.UseZaaps;
 
     /// <inheritdoc/>
@@ -144,6 +147,9 @@ public sealed class DungeonActivity : BotActivity
 
     /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
+
+    /// <inheritdoc/>
+    public override PlacementChoice Placement => _settings.Placement;
 
     /// <inheritdoc/>
     public override bool CapturesSouls => _settings.CaptureSouls;

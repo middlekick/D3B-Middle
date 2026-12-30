@@ -4136,6 +4136,9 @@
   <data name="PricesFight" xml:space="preserve">
     <value>{0} kamas a fight of {1}</value>
   </data>
+  <data name="PricesSplit" xml:space="preserve">
+    <value>An hour: {0} kamas from the fights, {1} of items</value>
+  </data>
   <data name="PricesPlayed" xml:space="preserve">
     <value>{0} h played, {1} fights won</value>
   </data>
@@ -4869,5 +4872,8 @@ A focus turns the whole item into the runes of one line, that line in full and h
   </data>
   <data name="SectionLess" xml:space="preserve">
     <value>Fold</value>
+  </data>
+  <data name="PricesProspecting" xml:space="preserve">
+    <value>Prospecting counted in the estimates: {0}. The bonus of the challenges won comes on top.</value>
   </data>
 </root>

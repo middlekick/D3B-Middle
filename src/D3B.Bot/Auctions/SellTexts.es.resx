@@ -183,10 +183,10 @@
     <value>Sigue caminando tras dos minutos, incluso tras volver a ponerlo en orden.</value>
   </data>
   <data name="FromBank" xml:space="preserve">
-    <value>Vender también lo que hay en el banco</value>
+    <value>Banco</value>
   </data>
   <data name="FromBankHelp" xml:space="preserve">
-    <value>Va al banco, saca los lotes más caros que permiten los pods, los vende y vuelve hasta que no quede nada por vender o el mercadillo esté lleno. Lo que no se vende vuelve al banco. Cada apertura del banco se paga como en el juego.</value>
+    <value>Se vende directamente desde el mercadillo, como con el botón del juego: nada pasa por el inventario. Solo si el mercadillo no muestra el banco, el bot va allí, saca lo que permiten los pods, lo vende y vuelve a empezar.</value>
   </data>
   <data name="LeastLotValue" xml:space="preserve">
     <value>Valor mínimo de un lote, en kamas</value>
@@ -373,5 +373,23 @@
   </data>
   <data name="WarningUnreachedCosmetics" xml:space="preserve">
     <value>No se puede llegar a ningún mercadillo de cosméticos: se omite</value>
+  </data>
+  <data name="SectionSources" xml:space="preserve">
+    <value>Vender desde</value>
+  </data>
+  <data name="FromBags" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="FromHavenBag" xml:space="preserve">
+    <value>Merkasako</value>
+  </data>
+  <data name="FromHavenBagHelp" xml:space="preserve">
+    <value>Lo que contiene el cofre del merkasako, vendido directamente desde el mercadillo.</value>
+  </data>
+  <data name="RuleSource" xml:space="preserve">
+    <value>Elige al menos un lugar desde donde vender.</value>
+  </data>
+  <data name="WarningNoSources" xml:space="preserve">
+    <value>El mercadillo no ha mostrado el banco o el merkasako</value>
   </data>
 </root>

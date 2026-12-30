@@ -98,6 +98,7 @@ public sealed class QuestActivity : BotActivity
     private ImmutableHashSet<int>? _before;
     private ImmutableArray<int> _next = [];
     private DungeonActivity? _delve;
+    private int _banks;
     private RecentItems<JournalEntry>? _journal;
     private TimeProvider _time = TimeProvider.System;
     private int _target;
@@ -118,6 +119,9 @@ public sealed class QuestActivity : BotActivity
     public override bool FightsItsFights => true;
 
     /// <inheritdoc/>
+    public override ActivityStatistics? Statistics => new() { Banks = Volatile.Read(ref _banks) };
+
+    /// <inheritdoc/>
     public override ChallengePlay Challenges => _settings.Challenges;
 
     /// <inheritdoc/>
@@ -125,6 +129,9 @@ public sealed class QuestActivity : BotActivity
 
     /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
+
+    /// <inheritdoc/>
+    public override PlacementChoice Placement => _settings.Placement;
 
     /// <inheritdoc/>
     public override int? DungeonInside => Volatile.Read(ref _delve)?.DungeonInside;
@@ -373,6 +380,8 @@ public sealed class QuestActivity : BotActivity
 
         if (IsFull(context.State))
             throw new ActivityException("The character is still full once banked.", GameText.Of(QuestTexts.Text("FailStillFull"))) { IsFinal = true };
+
+        _banks++;
 
         return true;
     }
@@ -1020,6 +1029,7 @@ public sealed class QuestActivity : BotActivity
                     Challenges = _settings.Challenges,
                     ChosenChallenges = _settings.ChosenChallenges,
                     IgnoreSummons = _settings.IgnoreSummons,
+                    Placement = _settings.Placement,
                     RestartAfterFailure = false,
                 },
                 _tables,
@@ -1101,6 +1111,7 @@ public sealed class QuestActivity : BotActivity
                 GoOnFull = true,
                 Challenges = _settings.Challenges,
                 IgnoreSummons = _settings.IgnoreSummons,
+                Placement = _settings.Placement,
             },
             _world,
             _tables,
@@ -1189,7 +1200,7 @@ public sealed class QuestActivity : BotActivity
         var lacking = missing.GroupBy(objective => objective.Detail).ToDictionary(item => item.Key, item => item.Max(objective => objective.Count) - Carried(state, item.Key));
 
         // A dungeon's sub-area ranks first for its monsters, and holds no group to attack: measured, the Kankreblath's hideout for Cindy Cah's quest.
-        var ranking = DropPlanner.Rank(new FightSettings(), _world.Atlas, _world.Graph, _tables.Monsters, _tables.Drops, FactsOf(context), state.IsSubscribedAt(now), lacking)
+        var ranking = DropPlanner.Rank(new FightSettings(), _world.Atlas, _world.Graph, _tables.Monsters, _tables.Drops, FactsOf(context), state.IsSubscribedAt(now), lacking, DropOdds.ProspectingOf(state))
             .Where(place => !_tables.Dungeons.SubAreas.Span.Contains(place.SubAreaId))
             .ToList();
 

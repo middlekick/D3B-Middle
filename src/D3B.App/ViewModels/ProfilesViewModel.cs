@@ -8,6 +8,7 @@ using D3B.App.ViewModels.Sequences;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Settings;
 using D3B.Bot.Activities;
+using D3B.Bot.Fighting;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Data.Texts;
@@ -242,7 +243,7 @@ internal sealed partial class ProfilesViewModel : ObservableObject
         return
         [
             .. PlayersOf(id).Select(character => bots is not null && bots.TryGet(character.Key, out var bot)
-                ? new PreviewPlayer(character.Name, bot.State.Level ?? 0, bot.State.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level), bot.State.MapId)
+                ? new PreviewPlayer(character.Name, bot.State.Level ?? 0, bot.State.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level), bot.State.MapId) { Prospecting = DropOdds.ProspectingOf(bot.State) }
                 : new PreviewPlayer(character.Name, 0, new Dictionary<int, int>(), null)),
         ];
     }

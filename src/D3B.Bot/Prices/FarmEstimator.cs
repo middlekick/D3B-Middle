@@ -19,16 +19,11 @@ public sealed class FarmEstimator
     /// <summary>The chance of a drop, in percent, under which it is left out: a rare one's price is seldom paid, and an hour seldom sees it.</summary>
     public const double LeastChance = 3;
 
-    /// <summary>How many monsters the group reckoned with holds.</summary>
-    public const int GroupSize = 4;
-
     /// <summary>How long a turn lasts, the group's included.</summary>
     public static readonly TimeSpan Turn = TimeSpan.FromSeconds(13);
 
     /// <summary>How long goes by between two fights.</summary>
     public static readonly TimeSpan Between = TimeSpan.FromSeconds(11);
-
-    private const int Prospecting = 48;
 
     // The odds know the spells of a boss, not the riddle that makes it vulnerable: only the dungeons well under the character are reckoned.
     private const int Ease = 20;
@@ -191,14 +186,14 @@ public sealed class FarmEstimator
     private FarmEstimate? Of(CharacterState state, FrozenDictionary<int, long> prices, CriterionFacts facts, in Dungeon dungeon, int[] listed, FightTactics tactics)
     {
         var level = state.Level ?? 0;
-        var bosses = _tables.Dungeons.BossesOf(dungeon).ToArray().Where(boss => GradesOf(boss).Length > 0).Take(GroupSize).ToList();
+        var bosses = _tables.Dungeons.BossesOf(dungeon).ToArray().Where(boss => GradesOf(boss).Length > 0).Take(DropOdds.GroupSize).ToList();
         var others = listed.Distinct().Where(monster => IsUsual(monster) && HuntingGround.WorthOf(_tables.Monsters, monster, level) > 0).ToList();
         var rooms = _tables.Dungeons.RoomsOf(dungeon).ToArray();
 
         if (bosses.Count is 0 || others.Count is 0 || rooms.Length is 0)
             return null;
 
-        List<int> last = [.. bosses, .. Enumerable.Range(0, GroupSize - bosses.Count).Select(index => others[index % others.Count])];
+        List<int> last = [.. bosses, .. Enumerable.Range(0, DropOdds.GroupSize - bosses.Count).Select(index => others[index % others.Count])];
         var worth = new Dictionary<int, double>();
 
         Loot(worth, state, prices, facts, others, rooms.Length - 1);
@@ -222,7 +217,7 @@ public sealed class FarmEstimator
     // What the group's loot is worth on average, the monsters met as often as each other.
     private void Loot(Dictionary<int, double> worth, CharacterState state, FrozenDictionary<int, long> prices, CriterionFacts facts, List<int> met, int fights)
     {
-        var found = Math.Max(1, state.Characteristics.GetValueOrDefault(Prospecting) / 100.0);
+        var prospecting = DropOdds.ProspectingOf(state);
 
         foreach (var monster in met)
         {
@@ -234,14 +229,14 @@ public sealed class FarmEstimator
                 var chance = _tables.Drops.MeanChance(drop, GradesOf(monster).Length);
 
                 if (chance >= LeastChance)
-                    worth[drop.ItemId] = worth.GetValueOrDefault(drop.ItemId) + (Math.Min(1, chance * found / 100) * price * GroupSize * fights / met.Count);
+                    worth[drop.ItemId] = worth.GetValueOrDefault(drop.ItemId) + (DropOdds.Of(chance, prospecting) * price * DropOdds.GroupSize * fights / met.Count);
             }
         }
     }
 
     private FightOdds? OddsOf(CharacterState state, List<int> met, IEnumerable<long> maps, FightTactics tactics)
     {
-        var members = Enumerable.Range(0, GroupSize).Select(index => met[index * met.Count / GroupSize % met.Count]).Select(monster =>
+        var members = Enumerable.Range(0, DropOdds.GroupSize).Select(index => met[index * met.Count / DropOdds.GroupSize % met.Count]).Select(monster =>
         {
             var grades = GradesOf(monster);
             var grade = grades[grades.Length / 2];

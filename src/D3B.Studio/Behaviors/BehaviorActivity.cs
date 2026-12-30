@@ -33,6 +33,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     private readonly CharacterVariables _characters;
     private readonly SharedVariables _shared;
     private readonly Lock _attaching = new();
+    private readonly Lock _counting = new();
     private readonly ImmutableArray<OutlineState> _always;
     private readonly ImmutableArray<OutlineState> _states;
 
@@ -45,6 +46,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     private volatile bool _idle;
     private volatile bool _stopping;
     private volatile bool _halt;
+    private ActivityStatistics? _kept;
     private bool _entered;
     private DateTimeOffset _started;
 
@@ -60,7 +62,15 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
         : null;
 
     /// <inheritdoc/>
-    public override ActivityStatistics? Statistics => _visit?.Current?.Statistics;
+    /// <remarks>Of every activity the behavior played since it began, and still once it is over: the last look at a run is the one kept (D697).</remarks>
+    public override ActivityStatistics? Statistics
+    {
+        get
+        {
+            lock (_counting)
+                return ActivityStatistics.Sum(_kept, _visit?.Statistics);
+        }
+    }
 
     /// <inheritdoc/>
     public override ImmutableArray<ActivityWatch> Watches => _visit?.Current?.Watches ?? [];
@@ -96,6 +106,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
 
     /// <inheritdoc/>
     public override bool IgnoresSummons => _visit?.Current?.IgnoresSummons ?? false;
+
+    /// <inheritdoc/>
+    public override PlacementChoice Placement => _visit?.Current?.Placement ?? PlacementChoice.Settings;
 
     /// <inheritdoc/>
     public override IReadOnlyList<int> MountRaces => _visit?.Current?.MountRaces ?? [];
@@ -395,8 +408,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
         if (_variables is { } variables)
             variables.Changed -= OnVariableChanged;
 
-        _visit?.Dispose();
-        _visit = null;
+        Visit(null);
     }
 
     private void Attach(BotActor bot)
@@ -429,8 +441,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     private void Enter(CompiledState? leaf, BotActor bot)
     {
         _entered = true;
-        _visit?.Dispose();
-        _visit = leaf is null ? null : new StateVisit(leaf, _services);
+        Visit(leaf is null ? null : new StateVisit(leaf, _services));
         _weighed.Clear();
 
         var name = leaf is null ? null : NameOf(leaf);
@@ -442,6 +453,19 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
 
         bot.Journal.Add(new StateEnteredEntry(bot.Time.GetUtcNow(), _name, name));
         Trace(bot, name is null ? TraceKind.Waiting : TraceKind.Entered, TraceOutcome.None);
+    }
+
+    private void Visit(StateVisit? next)
+    {
+        var left = _visit;
+
+        left?.Dispose();
+
+        lock (_counting)
+        {
+            _kept = ActivityStatistics.Sum(_kept, left?.Statistics);
+            _visit = next;
+        }
     }
 
     private void Trace(BotActor bot, TraceKind kind, TraceOutcome outcome, string? subject = null, PlayedStep? step = null, ActivityWatch? watch = null)

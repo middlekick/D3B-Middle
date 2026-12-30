@@ -62,6 +62,9 @@ public sealed class QuestSettings
     /// <summary>Gets or sets the challenges played for when <see cref="Challenges"/> is <see cref="ChallengePlay.Chosen"/> (D638).</summary>
     public IReadOnlyList<int> ChosenChallenges { get; set; } = [];
 
+    /// <summary>Gets or sets where the character and its companion stand as a fight starts; as the host's settings say unless the profile says otherwise (D699).</summary>
+    public PlacementChoice Placement { get; set; }
+
     /// <summary>Gets or sets whether the fights leave the enemies' summons for last (D634).</summary>
     public bool IgnoreSummons { get; set; }
 

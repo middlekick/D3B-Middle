@@ -101,7 +101,7 @@ public static class Departure
         if (settings is HarvestSettings { Mode: HarvestMode.List } harvests && services.GetService<GameReferences>() is { } game)
             notes.AddRange(OfResources(state, harvests, game));
 
-        var preview = activity.Settings.Preview(settings, services, [new PreviewPlayer(state.Name, state.Level ?? 0, state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level), state.MapId)]);
+        var preview = activity.Settings.Preview(settings, services, [new PreviewPlayer(state.Name, state.Level ?? 0, state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level), state.MapId) { Prospecting = DropOdds.ProspectingOf(state) }]);
 
         if (preview is { Zone.IsEmpty: false } && IsReached(bot, preview.Zone.Select(map => map.MapId).ToFrozenSet(), UsesZaaps(settings)) is { } reached)
             notes.Add(reached ? Fine("DepartureWay") : Problem("DepartureNoWay"));

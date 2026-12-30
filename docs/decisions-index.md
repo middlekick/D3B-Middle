@@ -1400,3 +1400,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D694](decisions/d693-every-auction-house.md#d694-the-prices-are-read-in-the-auction-houses-and-stand-for-the-average) The prices are read in the auction houses, and stand for the average (2026-12-30)
 - [D695](decisions/d693-every-auction-house.md#d695-a-profiles-settings-are-cards-by-topic-folded-one-by-one) A profile's settings are cards by topic, folded one by one (2026-12-30)
 - [D696](decisions/d693-every-auction-house.md#d696-an-activity-has-one-icon-and-one-colour-everywhere) An activity has one icon and one colour everywhere (2026-12-30)
+
+## What a run brings, the bank sold from the house, the placement of a profile and the prospecting (D697 to D700)
+
+- [D697](decisions/d697-what-a-run-brings.md#d697-a-run-counts-what-its-fights-gave-and-keeps-it-once-over) A run counts what its fights gave, and keeps it once over (2026-12-30)
+- [D698](decisions/d697-what-a-run-brings.md#d698-the-bank-and-the-haven-bag-are-sold-from-the-auction-house) The bank and the haven bag are sold from the auction house (2026-12-30)
+- [D699](decisions/d697-what-a-run-brings.md#d699-a-profile-says-where-it-places-the-character-and-the-companion-follows-the-same-rule) A profile says where it places the character, and the companion follows the same rule (2026-12-30)
+- [D700](decisions/d697-what-a-run-brings.md#d700-the-odds-of-a-drop-follow-the-prospecting-as-measured) The odds of a drop follow the prospecting as measured (2026-12-30)

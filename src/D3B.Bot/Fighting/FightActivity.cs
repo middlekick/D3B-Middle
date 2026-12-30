@@ -44,6 +44,7 @@ public sealed class FightActivity : BotActivity
     private const int MinorUchronicElixir = 20_962;
     private const int MostFailedElixirs = 3;
     private const int MostLostInARow = 3;
+    private const int LeastWonForPace = 5;
     private const int MostFailedJourneys = 3;
     private const int MostWalksToAGroup = 3;
 
@@ -93,6 +94,10 @@ public sealed class FightActivity : BotActivity
     private bool _regaining;
     private int _failedJourneys;
     private int _won;
+
+    // Since when the goals are pursued, for the pace of the fights, and what they still ask for in the place (D700).
+    private DateTimeOffset? _pursuedSince;
+    private (int Fights, int Prospecting, TimeSpan? Time)? _ahead;
     private int _achieved;
     private int _lost;
     private int _lostInARow;
@@ -147,6 +152,9 @@ public sealed class FightActivity : BotActivity
 
     /// <inheritdoc/>
     public override bool IgnoresSummons => _settings.IgnoreSummons;
+
+    /// <inheritdoc/>
+    public override PlacementChoice Placement => _settings.Placement;
 
     /// <inheritdoc/>
     public override IReadOnlyList<int> MountRaces => !_settings.CaptureMounts ? [] :
@@ -445,7 +453,7 @@ public sealed class FightActivity : BotActivity
         if (_settings.Place is FightPlace.Automatic)
         {
             var ranking = _settings.Mode is FightMode.Items
-                ? DropPlanner.Rank(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, WorldTravel.FactsOf(state, context.Time.GetUtcNow()), subscribed, _lacking)
+                ? DropPlanner.Rank(_settings, _atlas, _graph, _tables.Monsters, _tables.Drops, WorldTravel.FactsOf(state, context.Time.GetUtcNow()), subscribed, _lacking, DropOdds.ProspectingOf(state))
                 : HuntingGround.Rank(_hunt, _atlas, _graph, _tables.Monsters, level, subscribed, _census.Lacks);
 
             // A dungeon's sub-area shows no group on its maps, only the fights of its rooms (D649, D650).
@@ -539,6 +547,8 @@ public sealed class FightActivity : BotActivity
             }
         }
 
+        _pursuedSince ??= context.Time.GetUtcNow();
+        _ahead = AheadOf(context, lacking);
         Tally();
 
         if (lacking.Values.All(count => count is 0))
@@ -572,6 +582,18 @@ public sealed class FightActivity : BotActivity
         }
 
         return true;
+    }
+
+    // The fights left in the place, and their time at the run's own pace once a few were won, its walks and rests with them.
+    private (int Fights, int Prospecting, TimeSpan? Time)? AheadOf(BotContext context, Dictionary<int, int> lacking)
+    {
+        var state = context.State;
+        var prospecting = DropOdds.ProspectingOf(state);
+
+        if (_current is not { SubAreaId: { } place } || DropPlanner.FightsFor(_settings, _atlas, _tables.Monsters, _tables.Drops, WorldTravel.FactsOf(state, context.Time.GetUtcNow()), lacking, prospecting, place) is not { } fights)
+            return null;
+
+        return (fights, prospecting, _won >= LeastWonForPace ? (context.Time.GetUtcNow() - _pursuedSince!.Value) / _won * fights : null);
     }
 
     // Learns which monsters the achievements still ask for, and draws the place again as they are met (D644): false once none is
@@ -988,6 +1010,14 @@ public sealed class FightActivity : BotActivity
             .. _settings.Mode is FightMode.Items
                 ? _settings.Goals.Select(goal => new ActivityCount(GameText.Of(FightTexts.Text("CountGoal"), GameTextValue.Number(_held.GetValueOrDefault(goal.ItemId)), GameTextValue.Number(goal.Amount), GameTextValue.Item(goal.ItemId)), goal.ItemId))
                 : [],
+            .. _ahead is { } ahead
+                ? new[]
+                {
+                    new ActivityCount(ahead.Time is { } time
+                        ? GameText.Of(FightTexts.Text("CountAheadTimed"), GameTextValue.Number(ahead.Fights), GameTextValue.Number(Math.Max(1, (long)Math.Round(time.TotalMinutes))), GameTextValue.Number(ahead.Prospecting))
+                        : GameText.Of(FightTexts.Text("CountAhead"), GameTextValue.Number(ahead.Fights), GameTextValue.Number(ahead.Prospecting))),
+                }
+                : [],
             .. _achievements is { } hunt
                 ? new[]
                 {
@@ -1003,7 +1033,7 @@ public sealed class FightActivity : BotActivity
 
     private void Tally()
     {
-        Volatile.Write(ref _statistics, new ActivityStatistics { Items = _loot.ToImmutableDictionary(), Banks = _banks });
+        Volatile.Write(ref _statistics, new ActivityStatistics { Banks = _banks });
 
         if (Report is { } report)
             Volatile.Write(ref _report, report with { Counts = CountsOf() });

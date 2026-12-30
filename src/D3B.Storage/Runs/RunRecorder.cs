@@ -63,7 +63,7 @@ internal sealed class RunRecorder : BackgroundService
             tracked.Warnings = report.Warnings;
 
         record.Reasons = [.. run.Reasons.Concat(tracked.Warnings.Take(MostWarnings)).Select(RunReason.Of)];
-        record.Items = statistics?.Items.ToDictionary() ?? [];
+        record.Items = run.Items.ToDictionary();
         record.Banks = statistics?.Banks ?? 0;
         record.Protectors = statistics?.Fights.GetValueOrDefault(FightKind.Protector) ?? 0;
         record.Aggressions = statistics?.Fights.GetValueOrDefault(FightKind.Aggression) ?? 0;

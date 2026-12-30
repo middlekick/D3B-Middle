@@ -270,7 +270,14 @@
             Classes="Banner Info Strip"
             DockPanel.Dock="Top"
             IsVisible="{Binding ShowsZones}">
-            <TextBlock Text="{l:Tr PricesZonesHelp}" TextWrapping="Wrap" />
+            <StackPanel Spacing="4">
+                <TextBlock Text="{l:Tr PricesZonesHelp}" TextWrapping="Wrap" />
+                <TextBlock
+                    FontWeight="SemiBold"
+                    IsVisible="{Binding ProspectingNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Text="{Binding ProspectingNote}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
         </Border>
         <Panel>
             <ScrollViewer IsVisible="{Binding ShowsItems}">
@@ -380,6 +387,11 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                         <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            IsVisible="{Binding Split, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                            Text="{Binding Split}"
+                                            TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
                                         <TextBlock Classes="Kamas" Text="{Binding PerHourText}" />

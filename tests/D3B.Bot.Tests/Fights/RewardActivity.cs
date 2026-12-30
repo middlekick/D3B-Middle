@@ -28,11 +28,16 @@ internal sealed class RewardActivity : BotActivity
     /// <summary>Gets or sets whether the profile leaves the enemies' summons and plays for the achievements (D633, D634).</summary>
     public bool Bosses { get; init; }
 
+    /// <summary>Gets where the profile places the character.</summary>
+    public PlacementChoice Place { get; init; }
+
     public override bool FightsItsFights => Fights;
 
     public override bool IgnoresSummons => Bosses;
 
     public override ChallengeReward ChallengeReward => Reward;
+
+    public override PlacementChoice Placement => Place;
 
     public override ChallengePlay Challenges => Play;
 

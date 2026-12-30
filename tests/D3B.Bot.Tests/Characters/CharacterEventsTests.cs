@@ -205,6 +205,7 @@ public sealed class CharacterEventsTests
                   "Effects": {}
                 }
               },
+              "Sourced": {},
               "Weapon": {
                 "Uid": 30,
                 "ItemId": 2400,

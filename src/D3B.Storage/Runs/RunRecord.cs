@@ -44,6 +44,10 @@ public sealed class RunRecord
     /// <summary>Gets or sets the items the run brought, by item.</summary>
     public Dictionary<int, long> Items { get; set; } = [];
 
+    /// <summary>Gets whether its fights' items went unrecorded, as those of most runs before D697: it says nothing of what its place brings.</summary>
+    /// <remarks>Five fights won without one item do not happen where one farms; a shorter run counts for little either way.</remarks>
+    public bool IsLootUnknown => Items.Count is 0 && FightsWon >= 5;
+
     /// <summary>Gets or sets the professions the character gained experience in.</summary>
     public List<RunJob> Jobs { get; set; } = [];
 

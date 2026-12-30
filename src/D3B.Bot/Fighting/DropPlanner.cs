@@ -17,7 +17,7 @@ namespace D3B.Bot.Fighting;
 /// <para>
 /// A drop's condition (D625) is answered on what the bot knows of the character and of the sub-area: one that fails leaves
 /// the drop out; one that holds, or asks what the bot cannot know, such as a quest, counts it at its chance. The character's
-/// prospecting and the challenges' bonus scale every place alike, and are left out.
+/// prospecting raises it to one object a monster at most (<see cref="DropOdds"/>, D700), so that it weighs more for a rare drop.
 /// </para>
 /// </remarks>
 public static class DropPlanner
@@ -31,8 +31,9 @@ public static class DropPlanner
     /// <param name="facts">What the bot knows of the character, which its drops' conditions ask: its level among it.</param>
     /// <param name="subscribed">Whether the character's account is subscribed, which opens the sub-areas a basic account cannot enter.</param>
     /// <param name="lacking">How many of each goal's item the character still lacks; a goal lacking none is met and counts for nothing.</param>
+    /// <param name="prospecting">The character's prospecting; 0 when not known.</param>
     /// <returns>The sub-areas where a monster drops something a goal lacks, as <see cref="HuntingGround.Rank"/> orders them.</returns>
-    public static IReadOnlyList<RotationCandidate> Rank(FightSettings settings, WorldAtlas atlas, WorldGraph graph, MonsterCatalog monsters, DropCatalog drops, CriterionFacts facts, bool subscribed, IReadOnlyDictionary<int, int> lacking)
+    public static IReadOnlyList<RotationCandidate> Rank(FightSettings settings, WorldAtlas atlas, WorldGraph graph, MonsterCatalog monsters, DropCatalog drops, CriterionFacts facts, bool subscribed, IReadOnlyDictionary<int, int> lacking, int prospecting = 0)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(atlas);
@@ -60,10 +61,43 @@ public static class DropPlanner
                 return 0;
 
             foreach (var (item, count) in unmet)
-                score += Expected(met, monsters, drops, item, here, criteria) / count;
+                score += Expected(met, monsters, drops, item, here, criteria, prospecting) / count;
 
             return score;
         });
+    }
+
+    /// <summary>Reckons how many fights a sub-area asks to gather what the goals lack, against groups of <see cref="DropOdds.GroupSize"/> monsters (D700).</summary>
+    /// <param name="settings">The activity's settings: the monsters it leaves out.</param>
+    /// <param name="atlas">The world's sub-areas.</param>
+    /// <param name="monsters">The pack's monsters.</param>
+    /// <param name="drops">The pack's drops.</param>
+    /// <param name="facts">What the bot knows of the character.</param>
+    /// <param name="lacking">How many of each goal's item the character still lacks.</param>
+    /// <param name="prospecting">The character's prospecting; 0 when not known.</param>
+    /// <param name="subAreaId">The sub-area hunted in.</param>
+    /// <returns>The fights the slowest of the goals dropped there asks for; <see langword="null"/> when none is.</returns>
+    public static int? FightsFor(FightSettings settings, WorldAtlas atlas, MonsterCatalog monsters, DropCatalog drops, CriterionFacts facts, IReadOnlyDictionary<int, int> lacking, int prospecting, int subAreaId)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(atlas);
+        ArgumentNullException.ThrowIfNull(monsters);
+        ArgumentNullException.ThrowIfNull(drops);
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(lacking);
+
+        if (!atlas.TryGetSubArea(subAreaId, out var subArea) || Faced(atlas.MonstersOf(subArea), monsters, [.. settings.Excluded], facts.Level ?? 1) is not { Count: > 0 } met)
+            return null;
+
+        var here = facts with { SubAreaId = subArea.Id, AreaId = subArea.AreaId, MapId = null, Cell = null };
+        var criteria = new Dictionary<int, Criterion>();
+        var fights = lacking.Where(pair => pair.Value > 0)
+            .Select(pair => pair.Value / (Expected(met, monsters, drops, pair.Key, here, criteria, prospecting) * DropOdds.GroupSize))
+            .Where(double.IsFinite)
+            .DefaultIfEmpty()
+            .Max();
+
+        return fights > 0 ? (int)Math.Min(int.MaxValue, Math.Ceiling(fights)) : null;
     }
 
     /// <summary>Gets the goals no monster the character may face drops, which the activity sets aside (D625).</summary>
@@ -136,7 +170,7 @@ public static class DropPlanner
     }
 
     // What a monster met among those drops of an item, at the mean of its grades' chances, its conditions answered.
-    private static double Expected(List<int> met, MonsterCatalog monsters, DropCatalog drops, int item, CriterionFacts facts, Dictionary<int, Criterion> criteria)
+    private static double Expected(List<int> met, MonsterCatalog monsters, DropCatalog drops, int item, CriterionFacts facts, Dictionary<int, Criterion> criteria, int prospecting)
     {
         var sum = 0.0;
 
@@ -150,7 +184,7 @@ public static class DropPlanner
                 if (drop.ItemId != item || (drop.Criterion is not MonsterDrop.NoCriterion && CriterionOf(drops, drop, criteria).Evaluate(facts) is CriterionAnswer.False))
                     continue;
 
-                sum += drops.MeanChance(drop, monster.GradeCount) / 100.0;
+                sum += DropOdds.Of(drops.MeanChance(drop, monster.GradeCount), prospecting);
             }
         }
 

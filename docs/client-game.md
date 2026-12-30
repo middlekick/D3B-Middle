@@ -1793,6 +1793,23 @@ Measured again on 2026-12-30 for D693 and D694, on the owner's captures of 28 an
   two openings by hand: 408 ms at the least, 677 ms for the fastest tenth, 2.7 s in the middle.
 - **The lowest price against the average**, by item: 0.36 for the lowest tenth, 0.86 in the middle, 1.19 for the highest tenth, 2.08 at most.
 
+Measured on 2026-12-30 for D698, on the owner's captures of 28 to 30 December:
+
+- **The places of an inventory.** The buttons under the client's sale send `InventorySourcesRequest`: the places asked for, 2 the bank, 3 the
+  haven bag, both or none, and what for, 1 a house, 2 a workshop. `InventoryContentEvent` answers within 45 ms, whole, the bags always in it.
+  Place 2 is the bank by its contents: 383 of its 386 items are in the bank D3B last read, none of place 3's 88.
+- **A stack's places.** Each object lists how many are where, their sum its quantity in all 76,216 stacks not worn; a worn one lists none.
+  One stack of the bags and one of the bank may share their id, and are then one object of two places.
+- **Selling from them.** The same `AuctionSellRequest`: 1,089 lots sold by the bot and 48 by hand of stacks out of the bags or shared with them. The
+  quantity event that follows says the places left, their sum its quantity, 2,064 times of 2,064.
+- The client asks again for its player's last choice each time a house opens; leaving it gives the bags' list again.
+
+## The loot of a fight
+
+Measured on 2026-12-30 for D700, on 3,933 fights won in the owner's captures, 3,883 of them alone. The odds and the table are in
+[D700](decisions/d697-what-a-run-brings.md). `FightEndEvent`'s seventh field, not read by D3B, is a bonus in percent: 0 in 1,980 fights, 19 in 1,379,
+up to 120; the odds of the drops go up by as much. Its other numbers never moved, but the fight's length.
+
 ## A treasure hunt
 
 Measured on 2026-12-29 for D658 to D661: one classic hunt the owner did by hand, client 3.8.4.9, 30 minutes with a break.

@@ -183,10 +183,10 @@
     <value>Still walking after two minutes, even once put back in order.</value>
   </data>
   <data name="FromBank" xml:space="preserve">
-    <value>Also sell what the bank holds</value>
+    <value>Bank</value>
   </data>
   <data name="FromBankHelp" xml:space="preserve">
-    <value>Goes to the bank, takes out the dearest lots its pods hold, sells them, and goes back until nothing is left to sell or the auction house is full. What is not sold goes back to the bank. Each opening of the bank is paid as in the game.</value>
+    <value>Sold straight from the auction house, as with the game’s own button: nothing is taken into the bags. Only if the house does not show the bank does the bot go there, take out what the pods allow, sell it and start again.</value>
   </data>
   <data name="LeastLotValue" xml:space="preserve">
     <value>Least value of a lot, in kamas</value>
@@ -373,5 +373,23 @@
   </data>
   <data name="WarningUnreachedCosmetics" xml:space="preserve">
     <value>No auction house for the cosmetics can be reached: skipped</value>
+  </data>
+  <data name="SectionSources" xml:space="preserve">
+    <value>Sell from</value>
+  </data>
+  <data name="FromBags" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="FromHavenBag" xml:space="preserve">
+    <value>Haven bag</value>
+  </data>
+  <data name="FromHavenBagHelp" xml:space="preserve">
+    <value>What the haven bag’s chest holds, sold straight from the auction house.</value>
+  </data>
+  <data name="RuleSource" xml:space="preserve">
+    <value>Choose at least one place to sell from.</value>
+  </data>
+  <data name="WarningNoSources" xml:space="preserve">
+    <value>The auction house did not show the bank or the haven bag</value>
   </data>
 </root>

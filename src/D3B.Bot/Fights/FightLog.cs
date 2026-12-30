@@ -27,6 +27,12 @@ internal static partial class FightLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: placed on cell {Cell}")]
     public static partial void Placed(ILogger logger, long character, int cell);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: its companion {Companion} placed on cell {Cell}")]
+    public static partial void CompanionPlaced(ILogger logger, long character, long companion, int cell);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: its companion {Companion} stays on cell {Cell}, the server not answering its placement")]
+    public static partial void CompanionNotPlaced(ILogger logger, long character, long companion, int cell);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: plans {Actions} actions, worth {Score:F0} against {Standing:F0} ending now, {Weighed} weighed in {Milliseconds} ms")]
     public static partial void Planned(ILogger logger, long character, int actions, double score, double standing, int weighed, long milliseconds);
 

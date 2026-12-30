@@ -13,7 +13,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Auctions;
 
-/// <summary>Sells what the bags hold in the auction houses, each lot at the lowest price shown for its size, then says what it sold (D642).</summary>
+/// <summary>Sells what the bags, the bank and the haven bag hold in the auction houses, each lot at the lowest price shown for its size, then says what it sold (D642).</summary>
 /// <remarks>
 /// <para>
 /// It goes to the resources' house, then the consumables', each only when the bags hold something for it. There it asks each item's
@@ -24,6 +24,10 @@ namespace D3B.Bot.Auctions;
 /// The lowest price may be a mistake or a trap: under the share of the average price the settings give, the size is left out, and
 /// over <see cref="MostTimesAverage"/> times it too, since the house takes its tax on the asked price at once. What stays unsold is
 /// said with its reason.
+/// </para>
+/// <para>
+/// The bank's and the haven bag's objects are sold from the house itself, which lists them when asked (D698). A house that does not
+/// answer leaves the bank to the older way: its dearest lots taken out by the pods left, sold, and so on (D651).
 /// </para>
 /// </remarks>
 public sealed class SellActivity : BotActivity
@@ -54,6 +58,15 @@ public sealed class SellActivity : BotActivity
     // Each item taken out of the bank, with the lots of it sold by then: taken out in part, it is taken again only once more were
     // sold, so that a bank no price sells is not gone through for ever; taken whole, never again.
     private readonly Dictionary<int, int> _drawn = [];
+
+    // The houses the profile may sell in, and the places beside the bags it sells from (D698).
+    private readonly FrozenSet<AuctionHouseKind> _wanted;
+    private readonly ImmutableArray<InventorySource> _sources;
+
+    // What the last house showed as it was left, to know which houses are worth the way; not known before the first is open.
+    private List<InventoryItem>? _shown;
+    private bool _showsSources;
+    private bool _asksSources;
 
     // What a dry run found in the bank, which it takes nothing out of.
     private List<InventoryItem> _wouldTake = [];
@@ -88,11 +101,14 @@ public sealed class SellActivity : BotActivity
 
         _settings = settings;
         _banking = banking ?? new BankingPreferences();
-        _bankOver = !settings.FromBank;
         _items = tables.Items;
 
-        if (_bankOver)
-            SeekHouses();
+        // The bank is gone to only once a house did not show it.
+        _bankOver = true;
+        _sources = [.. settings.FromBank ? [InventorySource.Bank] : Array.Empty<InventorySource>(), .. settings.FromHavenBag ? [InventorySource.HavenBag] : Array.Empty<InventorySource>()];
+        _asksSources = _sources.Length > 0;
+        _wanted = [.. settings.Houses, .. settings.Types.Concat(settings.Items.Select(id => _items.TryGetItem(id, out var item) ? item.TypeId : 0)).Select(HouseOf).OfType<AuctionHouseKind>()];
+        SeekHouses();
 
         _filter = new TransferFilter(
             new TransferSettings
@@ -129,7 +145,7 @@ public sealed class SellActivity : BotActivity
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false))
             return true;
 
-        while (_left.TryPeek(out var next) && ItemsFor(context.State, next).Count is 0)
+        while (_left.TryPeek(out var next) && ItemsFor(context.State, next).Count is 0 && !IsUnknown(next))
             _left.Dequeue();
 
         if (!_left.TryPeek(out var kind))
@@ -149,10 +165,17 @@ public sealed class SellActivity : BotActivity
         Publish($"Doing{kind}");
         await OpenAsync(context, kind, cancellationToken).ConfigureAwait(false);
 
+        if (_asksSources && !await ShowSourcesAsync(context, cancellationToken).ConfigureAwait(false))
+            return true;
+
         var over = await SellAllAsync(context, kind, cancellationToken).ConfigureAwait(false);
 
         // The client shows the last sale before the leaving closes the house (D132).
         await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
+
+        // A house closed by itself took what it showed with it: the next one says it again.
+        _shown = _asksSources && context.State.Auction is not null ? Shown(context.State) : null;
+        _showsSources = false;
         await context.LeaveBankAsync(cancellationToken).ConfigureAwait(false);
 
         // What was sold left the bags: a house opened again goes on with the rest.
@@ -182,6 +205,41 @@ public sealed class SellActivity : BotActivity
 
         if (outcome is not BankOutcome.Done)
             throw Failure($"The auction house could not be opened to sell, even after the recovery ladder: {outcome}.", "FailNotOpened");
+    }
+
+    // Asks the house for the other places' stacks. One that does not answer is left for the bank's own way, as before D698.
+    private async Task<bool> ShowSourcesAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        _showsSources = await context.ShowSourcesAsync(_sources, cancellationToken).ConfigureAwait(false);
+
+        // Closed meanwhile, it is opened again.
+        if (_showsSources || context.State.Auction is not { IsSelling: true })
+            return _showsSources || ++_closings < ClosingsTried ? _showsSources : throw Failure("The auction house closed under the sale, three times.", "FailClosed");
+
+        SellLog.NoSources(context.Log, context.State.Key.CharacterId);
+        _asksSources = false;
+        _bankOver = !_settings.FromBank;
+
+        // The bank's dearest lots come before the bags' own.
+        if (_settings.FromBank)
+            _left.Clear();
+
+        await context.LeaveBankAsync(cancellationToken).ConfigureAwait(false);
+
+        return false;
+    }
+
+    // Tells whether a house may hold something to sell that only an open house says.
+    private bool IsUnknown(AuctionHouseKind kind)
+    {
+        return _asksSources && _shown is null && _wanted.Contains(kind) && !_full.ContainsKey(kind);
+    }
+
+    private List<InventoryItem> Shown(CharacterState state)
+    {
+        return state.Sourced.Count > 0
+            ? [.. state.Sourced.Values.Where(sourced => _settings.FromBags || sourced.Carried is 0).Select(sourced => sourced.Stack)]
+            : _settings.FromBags ? [.. state.Inventory.Values.Where(stack => !stack.IsWorn)] : [];
     }
 
     // Tells whether the house was gone through, rather than closed under the sale.
@@ -355,7 +413,14 @@ public sealed class SellActivity : BotActivity
 
     private IEnumerable<InventoryItem> Carried(CharacterState state)
     {
-        return state.Inventory.Values.Where(stack => !stack.IsWorn).Concat(_wouldTake).Where(stack => !IsWellRolled(stack));
+        return Held(state).Concat(_wouldTake).Where(stack => !IsWellRolled(stack));
+    }
+
+    // A house that shows the other places is read as it changes; between two, what the last showed stands.
+    private IEnumerable<InventoryItem> Held(CharacterState state)
+    {
+        return _showsSources ? Shown(state)
+            : _shown ?? state.Inventory.Values.Where(stack => !stack.IsWorn && (_settings.FromBags || _own.ContainsKey(stack.ItemId)));
     }
 
     // An equipment sells at its worst roll's price: a better one is left to its owner (D693).
@@ -363,6 +428,11 @@ public sealed class SellActivity : BotActivity
     {
         return !stack.Effects.IsEmpty && _filter.Moves(stack.ItemId) && IsFor(stack.ItemId, AuctionHouseKind.Equipment)
             && RuneBook.QualityOf(_runes.Value.LinesOf(stack)) * 100 > _settings.MostQuality;
+    }
+
+    private AuctionHouseKind? HouseOf(int typeId)
+    {
+        return _items.TryGetType(typeId, out var type) ? AuctionHouses.HouseOf(type) : null;
     }
 
     private bool IsFor(int itemId, AuctionHouseKind kind)
@@ -579,7 +649,7 @@ public sealed class SellActivity : BotActivity
 
     private void End(BotContext context)
     {
-        foreach (var kept in context.State.Inventory.Values.Where(stack => !stack.IsWorn && IsWellRolled(stack)).Select(stack => stack.ItemId).Distinct())
+        foreach (var kept in Held(context.State).Where(IsWellRolled).Select(stack => stack.ItemId).Distinct())
             LeaveUnsold(context, kept, UnsoldReason.WellRolled);
 
         var lots = _sold.Values.Sum(sold => sold.Lots);
@@ -598,6 +668,7 @@ public sealed class SellActivity : BotActivity
             Warnings =
             [
                 .. _full.Select(full => GameText.Of(SellTexts.Text($"WarningFull{full.Key}"), GameTextValue.Number(full.Value))),
+                .. _sources.Length > 0 && !_asksSources ? [GameText.Of(SellTexts.Text("WarningNoSources"))] : Array.Empty<GameText>(),
                 .. _noRoom && _bankOver ? [GameText.Of(SellTexts.Text("WarningNoRoom"))] : Array.Empty<GameText>(),
                 .. _unsold.Select(left => GameText.Of(SellTexts.Text($"Warning{left.Value}"), GameTextValue.Item(left.Key))),
             ],

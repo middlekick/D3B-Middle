@@ -183,10 +183,10 @@
     <value>Toujours en train de marcher après deux minutes, même remis en ordre.</value>
   </data>
   <data name="FromBank" xml:space="preserve">
-    <value>Vendre aussi ce qui est en banque</value>
+    <value>Banque</value>
   </data>
   <data name="FromBankHelp" xml:space="preserve">
-    <value>Va à la banque, prend les lots les plus chers que tes pods permettent, les vend, puis recommence jusqu’à ce qu’il n’y ait plus rien à vendre ou que l’hôtel de vente soit plein. Ce qui n’est pas vendu retourne en banque. Chaque ouverture de la banque se paie comme en jeu.</value>
+    <value>Vendu directement depuis l’hôtel de vente, comme avec le bouton du jeu : rien ne passe par le sac. Seulement si l’hôtel de vente n’affiche pas la banque, le bot y va, prend ce que tes pods permettent, vend et recommence.</value>
   </data>
   <data name="LeastLotValue" xml:space="preserve">
     <value>Valeur minimale d’un lot, en kamas</value>
@@ -373,5 +373,23 @@
   </data>
   <data name="WarningUnreachedCosmetics" xml:space="preserve">
     <value>Aucun hôtel des cosmétiques n’est accessible : passé</value>
+  </data>
+  <data name="SectionSources" xml:space="preserve">
+    <value>Vendre depuis</value>
+  </data>
+  <data name="FromBags" xml:space="preserve">
+    <value>Inventaire</value>
+  </data>
+  <data name="FromHavenBag" xml:space="preserve">
+    <value>Havre-sac</value>
+  </data>
+  <data name="FromHavenBagHelp" xml:space="preserve">
+    <value>Ce que contient le coffre du havre-sac, vendu directement depuis l’hôtel de vente.</value>
+  </data>
+  <data name="RuleSource" xml:space="preserve">
+    <value>Choisis au moins un endroit d’où vendre.</value>
+  </data>
+  <data name="WarningNoSources" xml:space="preserve">
+    <value>L’hôtel de vente n’a pas affiché la banque ou le havre-sac</value>
   </data>
 </root>

@@ -81,6 +81,9 @@ public sealed class HarvestSettings
     /// <summary>Gets or sets whether the AI plays the fights the harvest meets; else the player does (D235).</summary>
     public bool AiFights { get; set; } = true;
 
+    /// <summary>Gets or sets where the character and its companion stand as a fight starts; as the host's settings say unless the profile says otherwise (D699).</summary>
+    public PlacementChoice Placement { get; set; }
+
     /// <summary>Gets or sets what the challenges of each fight the AI plays give, set during the placement; the drops unless the profile says otherwise (D438).</summary>
     public ChallengeReward ChallengeReward { get; set; } = ChallengeReward.Drop;
 

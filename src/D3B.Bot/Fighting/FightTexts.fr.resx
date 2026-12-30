@@ -563,4 +563,34 @@
   <data name="SectionJourneys" xml:space="preserve">
     <value>Trajets</value>
   </data>
+  <data name="Placement" xml:space="preserve">
+    <value>Placement</value>
+  </data>
+  <data name="PlacementHelp" xml:space="preserve">
+    <value>Où se met ton personnage avant le premier tour, et son compagnon si tu en as un. Comme les Paramètres : le choix de la page Paramètres. Jugé : l’IA pèse d’où elle frappe contre là où les ennemis l’atteignent. Au plus près ou au plus loin : selon la seule distance aux ennemis.</value>
+  </data>
+  <data name="PlacementSettings" xml:space="preserve">
+    <value>Comme les Paramètres</value>
+  </data>
+  <data name="PlacementJudged" xml:space="preserve">
+    <value>Jugé</value>
+  </data>
+  <data name="PlacementNearestEnemies" xml:space="preserve">
+    <value>Au plus près</value>
+  </data>
+  <data name="PlacementFurthestFromEnemies" xml:space="preserve">
+    <value>Au plus loin</value>
+  </data>
+  <data name="CountAhead" xml:space="preserve">
+    <value>Encore environ {0} combats ici, avec {1} de prospection</value>
+  </data>
+  <data name="CountAheadTimed" xml:space="preserve">
+    <value>Encore environ {0} combats ici, soit {1} min à ce rythme, avec {2} de prospection</value>
+  </data>
+  <data name="FigureFights" xml:space="preserve">
+    <value>~{0} combats, {1} min</value>
+  </data>
+  <data name="FigureFightsLabel" xml:space="preserve">
+    <value>pour tout réunir, prospection {0}</value>
+  </data>
 </root>

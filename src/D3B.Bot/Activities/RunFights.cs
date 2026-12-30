@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using D3B.Bot.Fights;
 using D3B.Protocol.Game;
 
@@ -25,6 +26,9 @@ public sealed record RunFights
 
     /// <summary>Gets the kamas the fights gave the character.</summary>
     public long Kamas { get; init; }
+
+    /// <summary>Gets the items the fights gave the character, by item, with how many: the run's, whatever its activity plays or keeps of them (D697).</summary>
+    public ImmutableDictionary<int, long> Items { get; init; } = ImmutableDictionary<int, long>.Empty;
 
     /// <summary>Gets how long the fights lasted, from their placement to their end, of those the bot saw begin.</summary>
     public TimeSpan Lasted { get; init; }
@@ -54,6 +58,7 @@ public sealed record RunFights
             Deaths = Deaths + (died ? 1 : 0),
             Experience = Experience + end.Experience,
             Kamas = Kamas + end.Kamas,
+            Items = Items.SetItems(end.Items.Select(pair => KeyValuePair.Create(pair.Key, pair.Value + Items.GetValueOrDefault(pair.Key)))),
             Lasted = Lasted + (lasted ?? TimeSpan.Zero),
             Timed = Timed + (lasted is null ? 0 : 1),
         };

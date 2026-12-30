@@ -5,4 +5,8 @@ namespace D3B.Bot.Settings;
 /// <param name="Level">Its level; 0 while no bot saw it.</param>
 /// <param name="JobLevels">Its professions' levels, by profession; empty while no bot saw them.</param>
 /// <param name="MapId">The map it stands on, if its bot saw it.</param>
-public sealed record PreviewPlayer(string Name, int Level, IReadOnlyDictionary<int, int> JobLevels, long? MapId);
+public sealed record PreviewPlayer(string Name, int Level, IReadOnlyDictionary<int, int> JobLevels, long? MapId)
+{
+    /// <summary>Gets its prospecting; 0 while no bot saw it (D700).</summary>
+    public int Prospecting { get; init; }
+}

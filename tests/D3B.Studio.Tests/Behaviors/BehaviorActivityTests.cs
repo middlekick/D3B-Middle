@@ -432,6 +432,25 @@ public sealed class BehaviorActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task WhatEachActivityBroughtIsAddedUpAndStaysOnceTheBehaviorIsOver()
+    {
+        // The owner's farms were recorded without an item: a behavior over spoke for no activity any more (D697).
+        var (connection, bot) = await _behaviors.Play.EnterAsync(300);
+        var run = await _behaviors.StartAsync(bot, Behavior(
+            new BehaviorState("list", "List") { Repeat = StepRepeat.Times(2), Actions = Chain(Node("one", BringingActivityId), Note("n", "between"), Node("two", BringingActivityId)) }));
+
+        for (var activity = 1; activity <= 4; activity++)
+        {
+            await UntilAsync(() => _behaviors.Activities.OfType<D3B.Bot.Tests.Activities.TestActivity>().Count(made => made.Started > 0) == activity);
+            Assert.Equal(5 * activity, run.Items[303]);
+            connection.Server(new KamasUpdateEvent { Kamas = 0 });
+        }
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+        Assert.Equal((20L, 4), (run.Items[303], run.Activity.Statistics!.Banks));
+    }
+
+    [Fact]
     public async Task AListOnAStepThatIsNoActivityLeavesTheChallengesBonusToTheClient()
     {
         // A list's choice is its step's activity's (D438): a wait has none, so no request is sent.
@@ -444,6 +463,7 @@ public sealed class BehaviorActivityTests : IAsyncDisposable
         Assert.Equal(ChallengeReward.Client, run.Activity.ChallengeReward);
         Assert.Equal(ChallengePlay.None, run.Activity.Challenges);
         Assert.False(run.Activity.IgnoresSummons || run.Activity.PlaysAchievement(118));
+        Assert.Equal(PlacementChoice.Settings, run.Activity.Placement);
         Assert.Empty(run.Activity.ChosenChallenges);
 
         await _behaviors.Play.AdvanceUntilAsync(() => run.Completion.IsCompleted, TimeSpan.FromSeconds(60));

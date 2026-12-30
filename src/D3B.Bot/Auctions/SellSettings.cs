@@ -22,8 +22,14 @@ public sealed class SellSettings
     /// <summary>Gets or sets the items never sold, whatever chose them.</summary>
     public IReadOnlyList<int> ExcludedItems { get; set; } = [];
 
-    /// <summary>Gets or sets whether what the bank holds is sold too, taken out by the pods the character has left, the dearest lots first (D651).</summary>
+    /// <summary>Gets or sets whether what the bags hold is sold.</summary>
+    public bool FromBags { get; set; } = true;
+
+    /// <summary>Gets or sets whether what the bank holds is sold too: from the house itself (D698), or, should the house not show it, taken out by the pods the character has left, the dearest lots first (D651).</summary>
     public bool FromBank { get; set; }
+
+    /// <summary>Gets or sets whether what the haven bag holds is sold too, from the house itself (D698).</summary>
+    public bool FromHavenBag { get; set; }
 
     /// <summary>Gets or sets how many of each item are never sold, in the bags or back in the bank they came from.</summary>
     public int Keep { get; set; }

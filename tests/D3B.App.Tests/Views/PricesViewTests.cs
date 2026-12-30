@@ -146,6 +146,9 @@ public sealed class PricesViewTests : IAsyncDisposable
             {
                 context.Runs.Add(new RunRecord { AccountId = TestPlay.AccountId, CharacterId = TestPlay.CharacterId, CharacterName = "Character", Title = "Larves", Activity = "Fights", SubAreaId = TestPlay.SubAreaId, StartedAt = now.AddHours(-9), LastAt = now.AddHours(-7), EndedAt = now.AddHours(-7), Outcome = ActivityOutcome.Stopped, Items = new() { [TestPlay.Ash] = 100 }, Kamas = 6_000, FightsWon = 90 });
                 context.Runs.Add(new RunRecord { AccountId = TestPlay.AccountId, CharacterId = TestPlay.CharacterId, CharacterName = "Character", Title = "Larves", Activity = "Fights", SubAreaId = TestPlay.SubAreaId, StartedAt = now.AddHours(-3), LastAt = now.AddHours(-1), EndedAt = now.AddHours(-1), Outcome = ActivityOutcome.Stopped, Items = new() { [TestPlay.Ash] = 100 }, Kamas = 24_000, FightsWon = 110 });
+
+                // A session whose loot was lost, as before D697: nine hours of fights said to bring their kamas alone count for nothing.
+                context.Runs.Add(new RunRecord { AccountId = TestPlay.AccountId, CharacterId = TestPlay.CharacterId, CharacterName = "Character", Title = "Larves", Activity = "Fights", SubAreaId = TestPlay.SubAreaId, StartedAt = now.AddHours(-30), LastAt = now.AddHours(-21), EndedAt = now.AddHours(-21), Outcome = ActivityOutcome.Stopped, Kamas = 900, FightsWon = 400 });
                 await context.SaveChangesAsync(cancellation);
             }
 
@@ -187,8 +190,9 @@ public sealed class PricesViewTests : IAsyncDisposable
         // (12,000 + 6,000 + 12,000 + 24,000) in four hours, rounded to the thousand.
         Assert.Contains("mesuré", measured);
         Assert.Contains(measured, text => Plain(text) == "14 000 kamas/h");
-        Assert.Contains(balance, text => Plain(text) == "54 000");
-        Assert.Contains(balance, text => Plain(text) == "13 500");
+        Assert.Contains(measured, text => Plain(text) == "Par heure : 8 000 kamas des combats, 6 000 en objets");
+        Assert.Contains(balance, text => Plain(text) == "54 900");
+        Assert.Contains(balance, text => Plain(text) == "4 223");
         Assert.Contains(balance, text => Plain(text) == "36 000 kamas · 18 000 kamas/h");
         Assert.Contains("+100% par heure depuis la dernière fois", balance);
         Assert.All(items.Concat(estimated).Concat(measured).Concat(balance), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));

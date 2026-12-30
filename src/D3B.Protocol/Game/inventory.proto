@@ -41,6 +41,48 @@ message ObjectItem {
 
   // The stack's own id, which the requests moving it name.
   int32 uid = 4;
+
+  // Where its objects are, one entry a place, their sum the quantity: read in an InventoryContentEvent, where a worn object
+  // has none (D698).
+  repeated SourcedQuantity sources = 1;
+}
+
+// How many objects of a stack a place holds. A stack of the bank and one of the bags may share their id, and are then one
+// stack of two sources.
+message SourcedQuantity {
+  option (d3b.readable.partial) = true;
+
+  int32 quantity = 1;
+
+  InventorySource source = 2;
+}
+
+// A place the objects listed by an InventoryContentEvent come from, measured on the owner's captures of 2026-12-28 to 30: the
+// bags always, the bank and the haven bag when an InventorySourcesRequest asks for them (D698).
+enum InventorySource {
+  INVENTORY_SOURCE_VALUE_0 = 0;
+  INVENTORY_SOURCE_BAGS = 1;
+  INVENTORY_SOURCE_BANK = 2;
+  INVENTORY_SOURCE_HAVEN_BAG = 3;
+}
+
+// What an inventory of several sources is shown for: a house open to sell, or a workshop.
+enum InventoryUse {
+  INVENTORY_USE_VALUE_0 = 0;
+  INVENTORY_USE_AUCTION = 1;
+  INVENTORY_USE_WORKSHOP = 2;
+}
+
+// Asks for the objects of the bank and the haven bag beside the bags' own, from an auction house or a workshop: the client's
+// buttons under its inventory. Answered 20 to 45 ms later by InventoryContentEvent; none asked for gives the bags' alone. The
+// client asks for those its player chose last each time it opens a house. The house then sells any stack listed, wherever it is.
+message InventorySourcesRequest {
+  repeated InventorySource sources = 1;
+
+  // Never sent by the client in the captures: what they mean is not known.
+  repeated bool flags = 2;
+
+  InventoryUse use = 3;
 }
 
 // An effect of an item: a value for a characteristic, and other shapes for the rest (a soul, a date, a signature), left out.
@@ -72,6 +114,9 @@ message ObjectQuantityEvent {
   option (d3b.readable.partial) = true;
 
   ObjectQuantity object = 2;
+
+  // Where its objects are now, their sum the new quantity.
+  repeated SourcedQuantity sources = 3;
 }
 
 // A stack's new quantity.

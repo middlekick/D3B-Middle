@@ -4136,6 +4136,9 @@
   <data name="PricesFight" xml:space="preserve">
     <value>{0} kamas por combate de {1}</value>
   </data>
+  <data name="PricesSplit" xml:space="preserve">
+    <value>Por hora: {0} kamas de los combates, {1} en objetos</value>
+  </data>
   <data name="PricesPlayed" xml:space="preserve">
     <value>{0} h jugadas, {1} combates ganados</value>
   </data>
@@ -4869,5 +4872,8 @@ Un foco convierte todo el objeto en runas de una sola línea: esa línea entera 
   </data>
   <data name="SectionLess" xml:space="preserve">
     <value>Plegar</value>
+  </data>
+  <data name="PricesProspecting" xml:space="preserve">
+    <value>Prospección tenida en cuenta en las estimaciones: {0}. La bonificación de los desafíos superados se añade aparte.</value>
   </data>
 </root>

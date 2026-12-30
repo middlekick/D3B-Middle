@@ -141,6 +141,9 @@ public sealed record CharacterState
     /// <summary>Gets the stacks the character carries, by their own id.</summary>
     public ImmutableSortedDictionary<int, InventoryItem> Inventory { get; init; } = ImmutableSortedDictionary<int, InventoryItem>.Empty;
 
+    /// <summary>Gets every stack not worn that the house or the workshop open shows, the bags', the bank's and the haven bag's together; empty while it shows the bags alone (D698).</summary>
+    public ImmutableSortedDictionary<int, SourcedItem> Sourced { get; init; } = ImmutableSortedDictionary<int, SourcedItem>.Empty;
+
     /// <summary>Gets the weapon the character wears, the stack at <see cref="InventoryItem.Weapon"/>, or null for none.</summary>
     public InventoryItem? Weapon => Inventory.Values.FirstOrDefault(item => item.Position is InventoryItem.Weapon);
 

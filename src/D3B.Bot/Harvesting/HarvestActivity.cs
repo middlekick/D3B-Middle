@@ -165,6 +165,9 @@ public sealed class HarvestActivity : BotActivity
     public override ChallengeReward ChallengeReward => _settings.ChallengeReward;
 
     /// <inheritdoc/>
+    public override PlacementChoice Placement => _settings.Placement;
+
+    /// <inheritdoc/>
     public override ChallengePlay Challenges => _settings.Challenges;
 
     /// <inheritdoc/>

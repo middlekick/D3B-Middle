@@ -2,6 +2,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Localization;
 using D3B.Bot.Movement;
+using D3B.Bot.Prices;
 using D3B.Bot.Settings;
 using D3B.Data;
 using D3B.Data.World;
@@ -20,6 +21,9 @@ namespace D3B.Bot.Fighting;
 /// </remarks>
 public sealed class FightPreviews
 {
+    // Two turns a fight, as the farming's reckoning has them (D655).
+    private static readonly TimeSpan _paceReckoned = (FarmEstimator.Turn * 2) + FarmEstimator.Between;
+
     private readonly GameWorld _world;
     private readonly GameTables _tables;
     private readonly IPlaceZones? _zones;
@@ -43,9 +47,14 @@ public sealed class FightPreviews
         _pathfinder = new Lazy<WorldPathfinder>(() => new WorldPathfinder(world.Graph, world.Atlas, NpcWays.Measured), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
+    private static Dictionary<int, int> LackingOf(FightSettings settings)
+    {
+        return settings.Goals.GroupBy(goal => goal.ItemId).ToDictionary(goals => goals.Key, goals => goals.Max(goal => goal.Amount));
+    }
+
     private string KeyOf(FightSettings settings, IReadOnlyList<PreviewPlayer> players)
     {
-        var who = string.Join(';', players.Select(player => $"{player.Name}:{player.Level}"));
+        var who = string.Join(';', players.Select(player => $"{player.Name}:{player.Level}:{player.Prospecting}"));
 
         return $"{settings.Mode}|{string.Join(',', settings.Monsters)}|{string.Join(',', settings.Families)}|{string.Join(',', settings.Excluded)}|{settings.Place}|{settings.Area}|{string.Join(',', settings.SubAreas)}|{string.Join(',', settings.Goals)}|{settings.IsolatedMaps}|{PlaceZoneKey.Of(_zones, settings.Zone, settings.Place is FightPlace.Zone)}|{who}";
     }
@@ -85,6 +94,7 @@ public sealed class FightPreviews
         var notes = new List<PreviewPlayerNote>();
         HuntingGround? ground = null;
         int? forLevel = null;
+        (int? Fights, int Prospecting) ahead = default;
 
         if (settings is { Place: FightPlace.Automatic, Mode: FightMode.Achievements })
         {
@@ -107,7 +117,7 @@ public sealed class FightPreviews
                     continue;
                 }
 
-                var chosen = settings.Mode is FightMode.Items ? ForGoals(settings, player.Level) : HuntingGround.Of(settings, atlas, _world.Graph, monsters, player.Level, subscribed: true);
+                var chosen = settings.Mode is FightMode.Items ? ForGoals(settings, player.Level, player.Prospecting) : HuntingGround.Of(settings, atlas, _world.Graph, monsters, player.Level, subscribed: true);
 
                 if (chosen.SubAreas is not [var subArea] || chosen.Maps.Count is 0)
                 {
@@ -117,6 +127,10 @@ public sealed class FightPreviews
                 }
 
                 notes.Add(new PreviewPlayerNote(player.Name, GameText.Counted(FightTexts.Text("PlaceOne"), FightTexts.Text("PlaceMany"), chosen.Maps.Count, GameTextValue.SubArea(subArea))));
+
+                if (ground is null && settings.Mode is FightMode.Items)
+                    ahead = (DropPlanner.FightsFor(settings, atlas, monsters, _tables.Drops, new CriterionFacts { Level = player.Level }, LackingOf(settings), player.Prospecting, subArea), player.Prospecting);
+
                 ground ??= chosen;
             }
 
@@ -180,6 +194,14 @@ public sealed class FightPreviews
                 : new(GameText.Counted(FightTexts.Text("FigureBankOne"), FightTexts.Text("FigureBankMany"), changes), GameText.Of(FightTexts.Text("FigureBank"))),
         ]);
 
+        if (ahead.Fights is { } fights)
+        {
+            // What each goal asks from nothing: what is held is not known here.
+            figures.Add(new(
+                GameText.Of(FightTexts.Text("FigureFights"), GameTextValue.Number(fights), GameTextValue.Number(Math.Max(1, (long)Math.Round(fights * _paceReckoned.TotalMinutes)))),
+                GameText.Of(FightTexts.Text("FigureFightsLabel"), GameTextValue.Number(ahead.Prospecting))));
+        }
+
         if (ground.Isolated.Count > 0)
         {
             figures.Add(new(
@@ -222,10 +244,9 @@ public sealed class FightPreviews
     }
 
     // The place a fight for items chooses first for a character of a level, each goal lacking whole: what it holds is not known here (D624).
-    private HuntingGround ForGoals(FightSettings settings, int level)
+    private HuntingGround ForGoals(FightSettings settings, int level, int prospecting)
     {
-        var lacking = settings.Goals.GroupBy(goal => goal.ItemId).ToDictionary(goals => goals.Key, goals => goals.Max(goal => goal.Amount));
-        var ranking = DropPlanner.Rank(settings, _world.Atlas, _world.Graph, _tables.Monsters, _tables.Drops, new CriterionFacts { Level = level }, subscribed: true, lacking);
+        var ranking = DropPlanner.Rank(settings, _world.Atlas, _world.Graph, _tables.Monsters, _tables.Drops, new CriterionFacts { Level = level }, subscribed: true, LackingOf(settings), prospecting);
 
         return HuntingGround.In(settings, _world.Atlas, _world.Graph, ranking is [var best, ..] ? [best.SubAreaId] : []);
     }

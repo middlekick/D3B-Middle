@@ -303,7 +303,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   An activity gives its figures (`BotActivity.Statistics`,
   `ActivityStatistics`), and a run keeps the character it started with (`ActivityRun.StartedWith`, D146) and counts the
   fights that end while it goes on, the AI's and the player's: won, lost, the character's deaths, the experience and kamas
-  they gave (`ActivityRun.Fights`, `RunFights`, written by the bot's loop beside the journal's `FightEndEntry`, D505).
+  they gave (`ActivityRun.Fights`, `RunFights`, written by the bot's loop beside the journal's `FightEndEntry`, D505), their items too: a
+  run's are its fights' and what its activity gathered (D697).
 - **Harvesting, grown in 6e**: the resources by profession, the professions chosen, `Base`'s among them, but those left
   out, the nearest first or the highest level first, or a list as before (`HarvestMode`, `HarvestOrder`,
   `HarvestZone.TargetsOf`, D165); the place chosen, or chosen by the activity for each character at each tour, the sub-area
@@ -416,7 +417,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
   D478; instead, when the host's `Fights:Placement` says so, the free cell nearest an enemy or furthest from them,
-  `FightTactics.PlaceByDistance`, D620) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  `FightTactics.PlaceByDistance`, D620; the profile's `PlacementChoice` goes before the host's, and its companion is placed by the same rule, D699) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
   it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608; the spells the host's
   `Fights:ExcludedSpells` lists left out of the character's own, D621), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
@@ -538,7 +539,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`BankLedger`, one per host, `Bots.Ledger` and `BotContext.Ledger`, which each `BotActor` tells what the bank held as it
   closes, whatever opened it, D627, kept in the database),
   goes to the bank first when no run read it yet and the bags alone miss a goal, and ends the activity once each is met. The
-  place chosen by the activity is then ranked by `DropPlanner` (each unmet goal's expected drops per monster met over what it
+  place chosen by the activity is then ranked by `DropPlanner` (each unmet goal's expected drops per monster met, its prospecting counted (D700), over what it
   lacks, summed, through `HuntingGround.RankBy`, the pack's drops' conditions answered by `D3B.Engine.Criteria`, one it cannot
   answer counted), drawn again as a goal is met; a goal no monster the character may face drops is set aside
   (`DropPlanner.Unplanned`, judged again at each level gained), the activity failing finally once only those are left. The journal says a goal met, set aside or
@@ -596,12 +597,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   seven (D693), each only when the bags hold something for it; an equipment rolled above `MostQuality` stays. `CharacterState.Auction` (`OpenAuctionHouse`) holds what the open house
   takes. As it turns to sell, `BotActor.WithholdsLeaving` keeps the client's own leaving from the server. Its report counts the lots
   and kamas of each item and warns of each left unsold, with its `UnsoldReason`. The dearest lots go first, by
-  `CharacterState.AveragePrices`; with `FromBank`, rounds take them out of the bank by the pods left (D651).
+  `CharacterState.AveragePrices`. The bank's and the haven bag's stacks are sold from the house itself, which lists them when asked
+  (`ShowSourcesAsync`, `CharacterState.Sourced`, D698); a house that does not leaves `FromBank` to rounds that take them out by the pods left (D651).
 - **The price reading** (D694): `PriceScanActivity`, `auction-prices`, lists the types of each house chosen and opens every item's row, the
   dearest average first, buying nothing. A house out of reach is a warning.
 - **Prices** (`D3B.Bot/Prices`): `PriceBook` holds the average prices day by day and what was read in the auction houses, which stands
   for the average seven days (D694); `PriceLearner` fills both from every session, whoever opens a row, and
-  `FarmEstimator` ranks the sub-areas and the dungeons by the kamas an hour of their fights (D654, D655, D685); `CraftCost` adds up
+  `FarmEstimator` ranks the sub-areas and the dungeons by the kamas an hour of their fights (D654, D655, D685), a drop's odds by the character's prospecting as measured (`DropOdds`, D700); `CraftCost` adds up
   what an item's ingredients cost, and `QuestNeeds` what the ticked quests ask for (D686).
 - **The quests** (D645, D646), in `D3B.Bot.Quests`, registered by `QuestsModule` after the auctions': `QuestActivity`, "Quests", with
   `QuestSettings` and its three modes. `QuestPlanner` reads the pack's `QuestCatalog` (D643): how much of a quest the bot does, where

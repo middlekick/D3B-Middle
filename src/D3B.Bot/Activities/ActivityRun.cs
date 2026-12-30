@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using D3B.Bot.Characters;
@@ -93,6 +94,9 @@ public sealed class ActivityRun
 
     /// <summary>Gets the fights the character fought while the activity ran, and what they gave it (D505).</summary>
     public RunFights Fights => Volatile.Read(ref _fights);
+
+    /// <summary>Gets everything the run brought, by item, with how many: what its activity gathered and what its fights gave (D697).</summary>
+    public ImmutableDictionary<int, long> Items => ActivityStatistics.Sum(Activity.Statistics?.Items ?? ImmutableDictionary<int, long>.Empty, Fights.Items);
 
     /// <summary>Gets the error that made the activity fail, as it threw it; none when it failed for a character still full.</summary>
     public Exception? Failure => Volatile.Read(ref _failure);

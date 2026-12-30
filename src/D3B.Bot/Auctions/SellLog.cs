@@ -17,6 +17,9 @@ internal static partial class SellLog
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: the {House} house takes no more lots, {Items} items left")]
     public static partial void Full(ILogger logger, long character, AuctionHouseKind house, int items);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: the house did not show what is out of the bags")]
+    public static partial void NoSources(ILogger logger, long character);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: took {Quantity} of item {Item} out of the bank to sell")]
     public static partial void Took(ILogger logger, long character, int quantity, int item);
 
