@@ -12,4 +12,12 @@ public interface IPlaceZones
     /// <param name="maps">The maps, by their ids, when the zone is in the project; empty when it holds none.</param>
     /// <returns>Whether the project holds the zone.</returns>
     bool TryResolve(string zone, out IReadOnlySet<long> maps);
+
+    /// <summary>Gets the order a zone's maps are gone through in, when it has one (D707).</summary>
+    /// <param name="zone">The zone's id.</param>
+    /// <returns>The maps of the loop, in order; none for a zone gone through to the nearest map each time.</returns>
+    IReadOnlyList<long> LoopOf(string zone)
+    {
+        return [];
+    }
 }

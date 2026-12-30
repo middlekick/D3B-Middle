@@ -61,4 +61,10 @@ public sealed class ProjectZones : IPlaceZones
             return true;
         }
     }
+
+    /// <inheritdoc/>
+    public IReadOnlyList<long> LoopOf(string zone)
+    {
+        return _library.Find<ZoneAsset>(zone) is { } asset ? asset.Loop : [];
+    }
 }

@@ -62,6 +62,78 @@ public sealed class ZoneEditorViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ALoopFoundOnTheMapMakesAZoneThatKeepsItsOrderUntilItIsForgotten()
+    {
+        var (zones, _) = await OpenAsync();
+        var made = await zones.CreateAsync("", "Circuit", [3, 1, 2]);
+
+        Assert.Equal("Circuit", made!.Name);
+        Assert.Equal([3L, 1L, 2L], made.Current.Loop);
+        Assert.Equal(3, made.MapCount);
+        Assert.True(made.HasLoop);
+        Assert.Equal([(3, 1), (1, 2), (2, 3)], made.Scene.Legs.Select(leg => (leg.Squares[0].X, leg.Squares[1].X)));
+
+        made.ForgetLoopCommand.Execute(null);
+
+        Assert.False(made.HasLoop);
+        Assert.True(made.IsDirty);
+
+        made.Undo();
+
+        Assert.Equal([3L, 1L, 2L], made.Current.Loop);
+    }
+
+    [Fact]
+    public async Task TheFloorsAndMinesUnderASquareAreTickedOneByOneInItsChoice()
+    {
+        var (_, editor) = await OpenAsync();
+
+        editor.TraceSquare(2, 0, isDrag: false);
+        editor.OpenChoice(2, 0, null);
+
+        // Map 2 is walked to and held; map 9, the vault, is an inside no way leads to.
+        Assert.Equal([2L, 9L], editor.Choice!.Items.Select(item => item.MapId));
+        Assert.Equal(["World · in the zone", "Inside · no way there"], editor.Choice.Items.Select(item => item.Kind));
+
+        editor.Choice.ChooseCommand.Execute(editor.Choice.Items[1]);
+
+        Assert.Equal(2, editor.MapCount);
+        Assert.True(editor.HasChoice);
+
+        editor.Choice.ChooseCommand.Execute(editor.Choice.Items[0]);
+
+        Assert.Equal(1, editor.MapCount);
+
+        editor.Choice.CloseCommand.Execute(null);
+
+        Assert.False(editor.HasChoice);
+    }
+
+    [Fact]
+    public async Task ASubAreaTheMapHidesUnderAnotherIsFoundByItsNameWithWhyNoneWalksThere()
+    {
+        var (_, editor) = await OpenAsync();
+
+        editor.SubAreaText = "96";
+
+        var found = Assert.Single(editor.Found);
+
+        Assert.Equal(TestRouteWorld.VaultSubAreaId, found.Id);
+        Assert.False(found.IsReached);
+        Assert.Contains("no known way", found.Detail, StringComparison.Ordinal);
+
+        found.AddCommand.Execute(null);
+
+        Assert.Equal([TestRouteWorld.VaultSubAreaId], editor.SubAreas.Select(subArea => subArea.Id));
+        Assert.Equal("", editor.SubAreaText);
+        Assert.Empty(editor.Found);
+
+        editor.SubAreaText = "nowhere";
+
+        Assert.True(editor.IsNoneFound);
+    }
+
+    [Fact]
     public async Task AGestureAcrossManyMapsIsOneChangeToUndoAndRedoPutsItBack()
     {
         var (_, editor) = await OpenAsync();

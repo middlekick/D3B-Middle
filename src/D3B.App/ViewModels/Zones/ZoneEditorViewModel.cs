@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
+using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls.WorldMaps;
@@ -7,7 +8,9 @@ using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Studio;
 using D3B.Bot.Harvesting;
 using D3B.Data;
+using D3B.Data.World;
 using D3B.Data.WorldMaps;
+using D3B.Engine.World;
 using D3B.Studio.Assets;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -23,6 +26,8 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
 {
     // How many resources the line under the pointer names.
     private const int MostNamed = 5;
+    private const int MostFound = 12;
+    private const int MostShared = 60;
 
     private readonly ZonesViewModel _page;
     private readonly RouteServices _services;
@@ -34,13 +39,20 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
     private readonly Dictionary<long, MapStock> _stocks = [];
     private readonly MapStocks? _known;
     private readonly GameTables? _tables;
+    private readonly Lazy<SubAreaAccess> _access;
     private HashSet<int> _around = [];
     private IReadOnlySet<long> _held = new HashSet<long>();
     private string? _run;
     private int _gestures;
 
+    /// <summary>Gets whether the zone keeps the order of a loop (D707).</summary>
+    public bool HasLoop => !_state.Loop.IsEmpty;
+
+    /// <summary>Gets what the zone's loop is, said.</summary>
+    public string LoopText => _page.Localizer.Format("ZoneLoop", _state.Loop.Count(_held.Contains));
+
     /// <summary>Gets the zone as it is now, changes not saved included, for the world's map to draw it by while another is edited.</summary>
-    public ZoneAsset Current => _saved with { SubAreas = [.. _state.SubAreas], Maps = [.. _state.Maps], Excluded = [.. _state.Excluded] };
+    public ZoneAsset Current => _saved with { SubAreas = [.. _state.SubAreas], Maps = [.. _state.Maps], Excluded = [.. _state.Excluded], Loop = _state.Loop };
 
     /// <summary>Gets the zone's id.</summary>
     public string Id => _saved.Id;
@@ -113,6 +125,26 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
     /// <summary>Gets whether the zone holds sub-areas, which a list names.</summary>
     public bool HasSubAreas => SubAreas.Count > 0;
 
+    /// <summary>Gets or sets what is typed to find a sub-area by its name, whether the map shows it or not (D706).</summary>
+    [ObservableProperty]
+    public partial string SubAreaText { get; set; } = "";
+
+    /// <summary>Gets the sub-areas whose name holds what is typed, those a character reaches first.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ZoneSubAreaFoundViewModel> Found { get; private set; } = [];
+
+    /// <summary>Gets whether something is typed that no sub-area is named by.</summary>
+    [ObservableProperty]
+    public partial bool IsNoneFound { get; private set; }
+
+    /// <summary>Gets the choice among the maps that share a square, or <see langword="null"/> while none is open (D706).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasChoice))]
+    public partial SharedChoiceViewModel? Choice { get; private set; }
+
+    /// <summary>Gets whether the choice among shared maps is open.</summary>
+    public bool HasChoice => Choice is not null;
+
     /// <summary>Gets whether there is a world layer to choose another from.</summary>
     public bool HasWorlds => Worlds.Count > 1;
 
@@ -148,6 +180,7 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         _services = page.Services ?? throw new InvalidOperationException("The zones are edited once the host runs.");
         _known = _services.Provider?.GetService<MapStocks>();
         _tables = _services.Provider?.GetService<GameTables>();
+        _access = new Lazy<SubAreaAccess>(() => new SubAreaAccess(_services.Planner.World));
         _state = StateOf(zone);
         _history = new UndoHistory<ZoneState>(_state, SameState);
         Source = new WorldMapSource(_services.Catalog, _services.Index, _services.ReadTile);
@@ -225,7 +258,13 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
             : maps.ToArray().Any(_state.Excluded.Contains) ? localizer["ZoneStateLeftOut"]
             : localizer["ZoneStateOutside"];
 
-        Hud = localizer.Format("ZoneHudSquare", localizer.Format("Coordinates", hit.X, hit.Y), SubAreaName(maps[0]), state);
+        var shown = _services.Planner.Primary(maps);
+        var others = maps.ToArray().Select(SubAreaName).Distinct().Where(name => name != SubAreaName(shown)).ToList();
+
+        Hud = localizer.Format("ZoneHudSquare", localizer.Format("Coordinates", hit.X, hit.Y), SubAreaName(shown), state);
+
+        if (others.Count > 0)
+            Hud += " · " + localizer.Format("ZoneHudOthers", string.Join(", ", others.Take(MostNamed)) + (others.Count > MostNamed ? ", …" : ""));
 
         if (StockText(maps) is { } stock)
             Hud += " · " + stock;
@@ -264,7 +303,8 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         switch (Tool)
         {
             case WorldMapTool.Trace:
-                Paint(maps[0]);
+                // The map walked through most, not the first by its number: that one may be a copy no way leads to (D706).
+                Paint(_services.Planner.Primary(maps));
 
                 break;
             case WorldMapTool.Erase:
@@ -273,7 +313,7 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
 
                 break;
             case WorldMapTool.Region when !isDrag:
-                ToggleSubArea(maps[0]);
+                ToggleSubArea(_services.Planner.Primary(maps));
 
                 break;
         }
@@ -285,6 +325,45 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
     {
         if (_services.Atlas.TryGetPosition(map, out _))
             Paint(map);
+    }
+
+    /// <summary>Opens the choice among the maps that share a square: a house's floors, a mine, another sub-area underneath (D706).</summary>
+    /// <param name="x">The abscissa.</param>
+    /// <param name="y">The ordinate.</param>
+    /// <param name="at">The point of the view it opens at, or <see langword="null"/>.</param>
+    public void OpenChoice(int x, int y, Point? at)
+    {
+        var maps = _services.Index.MapsAt(Layer, x, y).ToArray();
+
+        if (maps.Length == 0)
+            return;
+
+        var localizer = _page.Localizer;
+        var graph = _services.Planner.World.Graph;
+
+        string Kind(long map)
+        {
+            var isInside = _services.Atlas.TryGetPosition(map, out var position) && position.WorldMap < 0;
+            var kind = localizer[isInside ? "RouteSharedInside" : "RouteSharedOutside"];
+
+            if (_held.Contains(map))
+                kind += " · " + localizer["ZoneStateHeld"];
+
+            return graph.Contains(map) ? kind : kind + " · " + localizer["ZoneSharedNoWay"];
+        }
+
+        // Some squares hold hundreds of maps no way leads to, such as the fights' copies: those reached come first.
+        var items = maps.OrderByDescending(graph.Contains).Take(MostShared)
+            .Select(map => new MapChoiceViewModel(map, SubAreaName(map), _services.Atlas.TryGetPosition(map, out var position) && position.WorldMap < 0, Kind(map)))
+            .ToList();
+
+        Choice = new SharedChoiceViewModel(localizer.Format("RouteSharedTitle", maps.Length, localizer.Format("Coordinates", x, y)), items, at, map => Choose(map, x, y, at), CloseChoice);
+    }
+
+    /// <summary>Closes the choice among shared maps.</summary>
+    public void CloseChoice()
+    {
+        Choice = null;
     }
 
     /// <summary>Takes a sub-area out of the zone, every map of it.</summary>
@@ -319,6 +398,7 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
             return;
 
         Layer = world;
+        Choice = null;
         Relabel();
         FitRequested?.Invoke();
     }
@@ -329,6 +409,88 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         ReadStocksAround();
         ListResources();
         BuildScene();
+    }
+
+    // The choice stays open, so that several floors are ticked in a row.
+    private void Choose(MapChoiceViewModel map, int x, int y, Point? at)
+    {
+        if (_held.Contains(map.MapId))
+            Erase(map.MapId);
+        else
+            Paint(map.MapId);
+
+        OpenChoice(x, y, at);
+    }
+
+    private void Find()
+    {
+        var typed = SubAreaText.Trim();
+
+        if (typed.Length < 2)
+        {
+            Found = [];
+            IsNoneFound = false;
+
+            return;
+        }
+
+        var compare = _page.Localizer.Culture.CompareInfo;
+        const System.Globalization.CompareOptions Loose = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+
+        Found =
+        [
+            .. _services.Atlas.SubAreas.ToArray()
+                .Where(subArea => !_state.SubAreas.Contains(subArea.Id) && _mapsOf.ContainsKey(subArea.Id))
+                .Select(subArea => (SubArea: subArea, Name: SubAreaNameOf(subArea.Id)))
+                .Where(found => compare.IndexOf(found.Name, typed, Loose) >= 0)
+                .Select(found => (found.SubArea, found.Name, Access: _access.Value.Of(found.SubArea.Id)))
+                .OrderBy(found => found.Access)
+                .ThenBy(found => compare.IsPrefix(found.Name, typed, Loose) ? 0 : 1)
+                .ThenBy(found => found.Name, StringComparer.Create(_page.Localizer.Culture, true))
+                .Take(MostFound)
+                .Select(found => new ZoneSubAreaFoundViewModel(found.SubArea.Id, found.Name, Detail(found.SubArea, found.Access), found.Access is SubAreaAccessKind.Reached, AddSubArea)),
+        ];
+        IsNoneFound = Found.Count == 0;
+    }
+
+    private string Detail(SubArea subArea, SubAreaAccessKind access)
+    {
+        var localizer = _page.Localizer;
+        var insides = _access.Value.InsidesOf(subArea.Id);
+        var parts = new List<string> { localizer.Format("Level", subArea.Level), localizer.Plural("RouteWorldMaps", _mapsOf[subArea.Id]) };
+
+        if (insides > 0)
+            parts.Add(localizer.Plural("ZoneInsides", insides));
+
+        if (access is not SubAreaAccessKind.Reached)
+            parts.Add(localizer["ZoneAccess" + access]);
+
+        return string.Join(" · ", parts);
+    }
+
+    // Added by its name, a sub-area is shown: the map goes to the world that draws it, when one does.
+    private void AddSubArea(int subArea)
+    {
+        var its = MapsOfSubArea(subArea);
+
+        Change(_state with { SubAreas = _state.SubAreas.Add(subArea), Maps = _state.Maps.Except(its), Excluded = _state.Excluded.Except(its) });
+        SubAreaText = "";
+
+        var layers = its.Select(map => _services.Index.TryPlace(map, out var layer, out _, out _) && _services.Catalog.TryGet(layer, out _) ? layer : -1).Where(layer => layer >= 0).ToList();
+
+        if (layers.Count == 0)
+            return;
+
+        if (layers.Contains(Layer))
+            FitRequested?.Invoke();
+        else
+            UseLayer(layers.CountBy(layer => layer).MaxBy(pair => pair.Value).Key);
+    }
+
+    [RelayCommand]
+    private void ForgetLoop()
+    {
+        Change(_state with { Loop = [] });
     }
 
     [RelayCommand]
@@ -353,7 +515,7 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
     private void HoldOnly(ImmutableSortedSet<long> maps)
     {
         if (!maps.IsEmpty)
-            Change(new ZoneState([], maps, []));
+            Change(new ZoneState([], maps, [], []));
     }
 
     private bool Gives(long map)
@@ -464,7 +626,7 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
     {
         try
         {
-            _saved = await _services.Library.SaveAsync(_saved with { SubAreas = [.. _state.SubAreas], Maps = [.. _state.Maps], Excluded = [.. _state.Excluded] }, CancellationToken.None).ConfigureAwait(true);
+            _saved = await _services.Library.SaveAsync(_saved with { SubAreas = [.. _state.SubAreas], Maps = [.. _state.Maps], Excluded = [.. _state.Excluded], Loop = _state.Loop }, CancellationToken.None).ConfigureAwait(true);
             Name = _saved.Name;
             IsDirty = false;
             _page.Saved(this);
@@ -490,17 +652,17 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
 
     private static ZoneState StateOf(ZoneAsset zone)
     {
-        return new ZoneState([.. zone.SubAreas], [.. zone.Maps], [.. zone.Excluded]);
+        return new ZoneState([.. zone.SubAreas], [.. zone.Maps], [.. zone.Excluded], zone.Loop);
     }
 
     private static bool SameState(ZoneState first, ZoneState second)
     {
-        return first.SubAreas.SetEquals(second.SubAreas) && first.Maps.SetEquals(second.Maps) && first.Excluded.SetEquals(second.Excluded);
+        return first.SubAreas.SetEquals(second.SubAreas) && first.Maps.SetEquals(second.Maps) && first.Excluded.SetEquals(second.Excluded) && first.Loop.SequenceEqual(second.Loop);
     }
 
     private ZoneAsset Asset()
     {
-        return _saved with { SubAreas = [.. _state.SubAreas], Maps = [.. _state.Maps], Excluded = [.. _state.Excluded] };
+        return _saved with { SubAreas = [.. _state.SubAreas], Maps = [.. _state.Maps], Excluded = [.. _state.Excluded], Loop = _state.Loop };
     }
 
     private void Paint(long map)
@@ -572,6 +734,8 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
 
     private void Moved()
     {
+        OnPropertyChanged(nameof(HasLoop));
+        OnPropertyChanged(nameof(LoopText));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
     }
@@ -615,7 +779,21 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
                 leftOut.Add((x, y));
         }
 
-        Scene = new WorldMapScene([], [], [.. held.Select(square => new WorldMapZoneSquare(square.X, square.Y, false)), .. leftOut.Select(square => new WorldMapZoneSquare(square.X, square.Y, true))]) { Stocks = Marks() };
+        Scene = new WorldMapScene([], LoopLegs(), [.. held.Select(square => new WorldMapZoneSquare(square.X, square.Y, false)), .. leftOut.Select(square => new WorldMapZoneSquare(square.X, square.Y, true))]) { Stocks = Marks() };
+    }
+
+    // The order of the zone's loop, a line from each of its maps to the next; those of another layer or under the same square are passed over.
+    private List<WorldMapLeg> LoopLegs()
+    {
+        var squares = new List<(int X, int Y)>();
+
+        foreach (var map in _state.Loop.Where(_held.Contains))
+        {
+            if (_services.Index.TryPlace(map, out var layer, out var x, out var y) && layer == Layer && (squares.Count is 0 || squares[^1] != (x, y)))
+                squares.Add((x, y));
+        }
+
+        return [.. squares.Select((square, i) => new WorldMapLeg([square, squares[(i + 1) % squares.Count]], WorldMapLegKind.Path, i == squares.Count - 1)).Where(leg => leg.Squares[0] != leg.Squares[1])];
     }
 
     // The squares of the zone's sub-areas that give something chosen, or anything while nothing is; a map never seen that holds
@@ -680,6 +858,11 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
             : localizer.Format("SubArea", id);
     }
 
+    partial void OnSubAreaTextChanged(string value)
+    {
+        Find();
+    }
+
     partial void OnToolChanged(WorldMapTool value)
     {
         OnPropertyChanged(nameof(IsPainting));
@@ -688,5 +871,5 @@ internal sealed partial class ZoneEditorViewModel : ObservableObject, IUndoable
         OnPropertyChanged(nameof(IsSelecting));
     }
 
-    private sealed record ZoneState(ImmutableSortedSet<int> SubAreas, ImmutableSortedSet<long> Maps, ImmutableSortedSet<long> Excluded);
+    private sealed record ZoneState(ImmutableSortedSet<int> SubAreas, ImmutableSortedSet<long> Maps, ImmutableSortedSet<long> Excluded, ImmutableArray<long> Loop);
 }

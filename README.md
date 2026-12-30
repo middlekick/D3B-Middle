@@ -15,6 +15,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
 ## Features
 
 - **Harvest**: tours the zones that suit your level and banks what it gathers. Ready-made profiles for each profession.
+- **The best loop**: tick resources on the world map, and D3B finds the loop that brings the most, compares it with the former way and makes
+  the zone and the profile. Your own runs correct the figures.
 - **Hunt**: attacks the groups of monsters your profile allows, only those it expects to beat; to farm anomaly fragments, it
   can keep a Minor Uchronic Elixir going; it wears the best capture net it carries to capture wild Dragodindes, Muldos and
   Volkornes, and the smallest soul stone that suffices to capture archmonsters' souls. Or it hunts for items: name them and

@@ -46,6 +46,7 @@ internal sealed class HarvestTour
     private int _harvests;
     private int _noWays;
     private int _doneAtArrival = -1;
+    private int _place = -1;
 
     /// <summary>Gets the tour's number, from 1.</summary>
     public int Round { get; private set; } = 1;
@@ -153,6 +154,35 @@ internal sealed class HarvestTour
             return probable;
 
         return near.Any(map => !zone.Insides.Contains(map)) ? [.. near.Where(map => !zone.Insides.Contains(map))] : near;
+    }
+
+    /// <summary>Gets the next map of a loop among those still to go through (D707).</summary>
+    /// <param name="loop">The zone's maps, in the order of its loop; none for the nearest each time.</param>
+    /// <param name="mapId">The map the character stands on: the loop goes on from it when it holds it, else from the last of its maps the character stood on.</param>
+    /// <param name="remaining">The maps still to go through.</param>
+    /// <returns>That map alone; every one remaining when the loop has none of them.</returns>
+    public HashSet<long> Follow(IReadOnlyList<long> loop, long? mapId, HashSet<long> remaining)
+    {
+        ArgumentNullException.ThrowIfNull(loop);
+        ArgumentNullException.ThrowIfNull(remaining);
+
+        for (var i = 0; i < loop.Count; i++)
+        {
+            if (loop[i] == mapId)
+                _place = i;
+        }
+
+        // Nowhere on the loop yet, it is joined at its nearest map.
+        if (_place < 0 && remaining.Any(loop.Contains))
+            return [.. remaining.Where(loop.Contains)];
+
+        for (var i = 1; i <= loop.Count; i++)
+        {
+            if (remaining.Contains(loop[(_place + i) % loop.Count]))
+                return [loop[(_place + i) % loop.Count]];
+        }
+
+        return remaining;
     }
 
     /// <summary>Gets how many maps of the zone still grow back.</summary>

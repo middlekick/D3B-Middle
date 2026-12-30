@@ -4,6 +4,7 @@ using D3B.App.Localization;
 using D3B.App.ViewModels.World;
 using D3B.Bot.Interactives;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.WorldMaps;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.Tests.ViewModels.World;
@@ -71,6 +72,32 @@ public sealed class WorldResourcesViewModelTests : IAsyncDisposable
             Assert.Equal(2, resources.Ticked);
             resources.ClearCommand.Execute(null);
             Assert.False(resources.HasTicked);
+
+            return 0;
+        }, cancel);
+    }
+
+    [Fact]
+    public async Task AMinesOreShowsWhereTheMineIsEnteredThoughAnInsideIsOnNoWorldMap()
+    {
+        var cancel = TestContext.Current.CancellationToken;
+
+        await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(WorldResourcesViewModelTests).Assembly).Dispatch(async () =>
+        {
+            _play.World.Atlas.TryGetPosition(TestPlay.InsideMapId, out var inside);
+            _skills.Remember(TestPlay.ChestGfxId, [TestPlay.TreeSkillId]);
+
+            Assert.True(inside.WorldMap < 0);
+            Assert.True(new WorldMapIndex(_play.World.Atlas).TryPlace(TestPlay.InsideMapId, out var world, out var x, out var y));
+
+            var resources = Resources();
+
+            resources.UseLayer(world);
+            resources.Open();
+            await resources.Reading.WaitAsync(TimeSpan.FromSeconds(30), cancel);
+            resources.Jobs[0].Resources.Single(resource => resource.ItemId == TestPlay.Ash).IsOn = true;
+
+            Assert.Contains((x, y), resources.Visible.Select(mark => (mark.X, mark.Y)));
 
             return 0;
         }, cancel);

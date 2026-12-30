@@ -446,6 +446,19 @@ public sealed class WorldViewportViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheMapsOfASharedSquareOpenForAZoneAsForARoute()
+    {
+        var (_, zones, selection, world) = await WorldAsync();
+        var zone = await zones.CreateAsync("");
+
+        selection.SelectZone(zone!.Id);
+        world.OpenChoice(2, 0, default);
+
+        Assert.True(world.HasChoice);
+        Assert.Equal([2L, 9L], world.Choice!.Items.Select(item => item.MapId));
+    }
+
+    [Fact]
     public async Task WithoutHintsInThePackTheMapDrawsNoneAndTheMenuOffersNone()
     {
         var (_, _, _, world) = await WorldAsync();

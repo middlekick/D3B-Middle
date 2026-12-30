@@ -8,6 +8,7 @@ using D3B.App.Controls.WorldMaps;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Zones;
+using D3B.Bot.Characters;
 using D3B.Data;
 using D3B.Data.WorldMaps;
 using D3B.Studio.Assets;
@@ -62,6 +63,12 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
 
     /// <summary>Gets the gathered resources the map may show, job by job (D691).</summary>
     public WorldResourcesViewModel Resources { get; }
+
+    /// <summary>Gets the best loop for the resources ticked (D707).</summary>
+    public WorldCircuitViewModel Circuit { get; }
+
+    /// <summary>Gets or sets what starts a harvest's profile: its name, the zone's id and the resources.</summary>
+    public Action<string, string, IReadOnlyList<int>>? ProfileRequested { get; set; }
 
     /// <summary>Gets the pictures the map draws: the points of interest and the resources ticked.</summary>
     public IReadOnlyList<WorldMapHint> Pictures => Resources.Visible.Count is 0 ? Hints.Visible : [.. Hints.Visible, .. Resources.Visible];
@@ -139,10 +146,10 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     public bool IsFramed => FrameText is not null;
 
     /// <summary>Gets the choice among maps that share coordinates, while the route selected has one open.</summary>
-    public SharedChoiceViewModel? Choice => Route?.Choice;
+    public SharedChoiceViewModel? Choice => Route is { } route ? route.Choice : Zone?.Choice;
 
     /// <summary>Gets whether a choice among shared maps is open.</summary>
-    public bool HasChoice => Route?.Choice is not null;
+    public bool HasChoice => Choice is not null;
 
     /// <summary>Gets whether the zone selected holds sub-areas, which its panel lists.</summary>
     public bool ShowsSubAreas => Zone is { HasSubAreas: true };
@@ -182,7 +189,8 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     /// <param name="characters">The characters online, whose places the map shows.</param>
     /// <param name="framed">Says the name of the character that plays, or <see langword="null"/> when none does.</param>
     /// <param name="followed">The characters that follow a route now, which the map marks, or <see langword="null"/> for none (D419).</param>
-    public WorldViewportViewModel(Localizer localizer, RoutesViewModel routes, ZonesViewModel zones, WorldSelection selection, Func<IEnumerable<WorldCharacterSnapshot>> characters, Func<string?> framed, FollowedRuns? followed = null)
+    /// <param name="state">Gets the character a loop is sought for, or <see langword="null"/> for none.</param>
+    public WorldViewportViewModel(Localizer localizer, RoutesViewModel routes, ZonesViewModel zones, WorldSelection selection, Func<IEnumerable<WorldCharacterSnapshot>> characters, Func<string?> framed, FollowedRuns? followed = null, Func<CharacterState?>? state = null)
     {
         _followed = followed ?? FollowedRuns.None;
         _localizer = localizer;
@@ -192,7 +200,8 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         _characters = characters;
         _framed = framed;
         Hints = new WorldHintsViewModel(localizer);
-        Resources = new WorldResourcesViewModel(localizer);
+        Circuit = new WorldCircuitViewModel(localizer, state ?? (() => null)) { Make = MakeCircuitAsync };
+        Resources = new WorldResourcesViewModel(localizer) { Seek = Circuit.SeekAsync };
         Hints.PropertyChanged += OnPicturesChanged;
         Resources.PropertyChanged += OnPicturesChanged;
         Hud = localizer["WorldHudNothing"];
@@ -243,6 +252,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             Hints.Use(services.Provider?.GetService<GameTables>(), services.Texts);
             Hints.UseLayer(Layer);
             Resources.Use(services.Provider);
+            Circuit.Use(services.Provider);
             Resources.UseLayer(Layer);
             Relabel();
             Compose();
@@ -268,6 +278,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         Hud = _localizer["WorldHudNothing"];
         Hints.Relabel();
         Resources.Relabel();
+        Circuit.CloseCommand.Execute(null);
 
         if (_routes.Services is not { } services)
             return;
@@ -405,7 +416,10 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     /// <param name="at">The point of the view the choice opens at.</param>
     public void OpenChoice(int x, int y, Point at)
     {
-        Route?.OpenChoice(x, y, at);
+        if (Route is { } route)
+            route.OpenChoice(x, y, at);
+        else
+            Zone?.OpenChoice(x, y, at);
     }
 
     /// <summary>Selects what was pressed: a character, a step of another route, a zone.</summary>
@@ -530,6 +544,13 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             return true;
         }
 
+        if (Zone is { HasChoice: true } zone)
+        {
+            zone.CloseChoice();
+
+            return true;
+        }
+
         if (Tool is WorldTool.Select)
             return false;
 
@@ -576,6 +597,16 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             _selection.SelectZone(zone.Id);
             Tool = WorldTool.Zone;
         }
+    }
+
+    // The loop becomes a zone of the project, which keeps its order, then a harvest's profile that goes through it.
+    private async Task MakeCircuitAsync(string name, IReadOnlyList<long> maps, IReadOnlyList<int> items)
+    {
+        if (await _zones.CreateAsync("", name, maps).ConfigureAwait(true) is not { } zone)
+            return;
+
+        _selection.SelectZone(zone.Id);
+        ProfileRequested?.Invoke(zone.Name, zone.Id, items);
     }
 
     // The editor of what is selected has the map's gestures: the others stay drawn as they are saved.
@@ -752,6 +783,11 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         {
             case nameof(ZoneEditorViewModel.Scene):
                 Compose();
+
+                break;
+            case nameof(ZoneEditorViewModel.Choice):
+                OnPropertyChanged(nameof(Choice));
+                OnPropertyChanged(nameof(HasChoice));
 
                 break;
             case nameof(ZoneEditorViewModel.Layer) when Zone is { } zone:

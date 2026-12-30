@@ -593,4 +593,10 @@
   <data name="FigureFightsLabel" xml:space="preserve">
     <value>pour tout réunir, prospection {0}</value>
   </data>
+  <data name="Insides" xml:space="preserve">
+    <value>Aller aussi à l’intérieur</value>
+  </data>
+  <data name="InsidesHelp" xml:space="preserve">
+    <value>Chasse aussi dans les grottes, mines, maisons et étages des sous-zones qui ont des cartes dehors. La plupart n’ont pas de monstre : la tournée est donc plus longue.</value>
+  </data>
 </root>

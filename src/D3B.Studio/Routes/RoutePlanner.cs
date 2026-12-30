@@ -26,11 +26,16 @@ public sealed class RoutePlanner
     public const int ZaapSaving = 5;
 
     private const int KeptLegs = 8192;
+    private const int MostAround = 20;
+    private const int NoWay = 10_000;
     private const int PrimaryCandidates = 64;
 
     private readonly WorldPathRules _rules;
     private readonly WorldPathfinder _pathfinder;
     private readonly ConcurrentDictionary<(long From, long To), RouteLeg> _legs = new();
+
+    /// <summary>Gets the world the legs are found in.</summary>
+    public WorldPathfinder World => _pathfinder;
 
     /// <summary>Initializes a new instance of the <see cref="RoutePlanner"/> class.</summary>
     /// <param name="pathfinder">The pathfinder over the world graph.</param>
@@ -122,6 +127,37 @@ public sealed class RoutePlanner
         }
 
         return best;
+    }
+
+    /// <summary>Finds an order of maps that makes a course short (D708).</summary>
+    /// <param name="maps">The maps, in their order now.</param>
+    /// <param name="closes">Whether the course comes back to its first map; one that does not keeps its first and last.</param>
+    /// <returns>The places of the maps in their new order, and the map changes before and after.</returns>
+    public (int[] Order, long Before, long After) Shorten(IReadOnlyList<long> maps, bool closes)
+    {
+        ArgumentNullException.ThrowIfNull(maps);
+
+        var changes = new int[maps.Count, maps.Count];
+
+        for (var from = 0; from < maps.Count; from++)
+        {
+            var near = _pathfinder.Around(maps[from], MostAround, _rules);
+
+            for (var to = 0; to < maps.Count; to++)
+            {
+                // A map farther than that, or on another world, is asked of the path itself, which knows the zaaps.
+                changes[from, to] = near.TryGetValue(maps[to], out var found) ? found : Find(maps[from], maps[to]) is { Kind: RouteLegKind.Path } leg ? leg.Between.Length + 1 + (leg.Zaaps.Length * (ZaapSaving - 1)) : NoWay;
+            }
+        }
+
+        int Between(int from, int to)
+        {
+            return changes[from, to];
+        }
+
+        var order = LoopOrder.Of(maps.Count, Between, closes);
+
+        return (order, LoopOrder.LengthOf([.. Enumerable.Range(0, maps.Count)], Between, closes), LoopOrder.LengthOf(order, Between, closes));
     }
 
     private RouteLeg Search(long from, long to)

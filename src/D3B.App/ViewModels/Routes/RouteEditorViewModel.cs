@@ -630,6 +630,32 @@ internal sealed partial class RouteEditorViewModel : ObservableObject, IUndoable
         AddFailed = true;
     }
 
+    /// <summary>Puts the steps in the order that makes the course short, their actions with them; a course that does not come back keeps its first and last (D708).</summary>
+    [RelayCommand]
+    private async Task ShortenAsync()
+    {
+        if (_page.Services is not { } services || _anchors.Count < 4)
+            return;
+
+        List<RouteAnchor> anchors = [.. _anchors];
+        var closes = Mode is RouteMode.Loop;
+        var (order, before, after) = await Task.Run(() => services.Planner.Shorten(anchors.ConvertAll(anchor => anchor.MapId), closes)).ConfigureAwait(true);
+
+        // Changed meanwhile: the order found is another course's.
+        if (!anchors.SequenceEqual(_anchors))
+            return;
+
+        if (after >= before)
+        {
+            _page.Toasts.Show(new Toast(_page.Localizer["RouteShortAlready"], Tone.Neutral));
+
+            return;
+        }
+
+        ReplaceAnchors([.. order.Select(step => anchors[step])]);
+        _page.Toasts.Show(new Toast(_page.Localizer.Format("RouteShortened", before, after), Tone.Success));
+    }
+
     [RelayCommand]
     private void CloseChoice()
     {

@@ -26,6 +26,7 @@ using D3B.App.ViewModels.Statistics;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.Bot.Characters;
+using D3B.Bot.Harvesting;
 using D3B.Bot.Pages;
 using D3B.Bot.Reports;
 using D3B.Data;
@@ -351,7 +352,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Bots.Choose = RunBlock.Choose;
         Followed = new FollowedRuns(() => Bots.Items.Where(bot => bot.Route is not null).Select(bot => new FollowedRun(bot.Route!, bot.Name, bot.Initials, bot.PortraitColor)));
         Routes.Followed = Followed;
-        World = new WorldViewportViewModel(localizer, Routes, Zones, Selection, () => Bots.Items.Select(bot => new WorldCharacterSnapshot(bot.Bot.Key, bot.Name, bot.Initials, bot.PortraitColor, bot.Bot.State.MapId, bot.IsPlaying || bot.IsFighting)), () => RunBlock.IsPlaying ? RunBlock.Name : null, Followed);
+        World = new WorldViewportViewModel(localizer, Routes, Zones, Selection, () => Bots.Items.Select(bot => new WorldCharacterSnapshot(bot.Bot.Key, bot.Name, bot.Initials, bot.PortraitColor, bot.Bot.State.MapId, bot.IsPlaying || bot.IsFighting)), () => RunBlock.IsPlaying ? RunBlock.Name : null, Followed, () => TargetOfAProfile()?.Bot.State) { ProfileRequested = NewHarvestProfile };
         Outliner = new OutlinerViewModel(localizer, Selection, World, Characters, Routes, Zones, Followed) { Show = ShowWorld, Scope = ScopeOf(Layout.View), MakeRoute = () => Routes.CreateAsync(""), MakeZone = () => Zones.CreateAsync("") };
         Home = new HomeViewModel(localizer, Characters, () => _host.Services?.GetService<AssetLibrary>(), OpenAsset)
         {
@@ -1052,6 +1053,20 @@ internal sealed partial class MainViewModel : ObservableObject
 
         foreach (var line in Characters.Offline)
             yield return Command("CommandForgetCharacter", line.Key, (line.Name, line.Initials, line.Head, line.PortraitColor), () => _characterAccounts.AskForget(line.Key));
+    }
+
+    // The loop found on the world map becomes a harvest's profile, open and not yet saved.
+    private void NewHarvestProfile(string name, string zone, IReadOnlyList<int> resources)
+    {
+        if (Profiles.Activities.FirstOrDefault(choice => choice.Definition?.Id == HarvestingModule.ActivityId) is not { Definition: { } definition } activity)
+            return;
+
+        var free = name;
+
+        for (var number = 2; Profiles.IsTaken(free, null); number++)
+            free = $"{name} {number}";
+
+        Profiles.Create(free, activity, definition.Settings.Write(new HarvestSettings { Mode = HarvestMode.List, Resources = resources, Place = HarvestPlace.Zone, Zone = zone }));
     }
 
     private BotViewModel? TargetOfAProfile()

@@ -1415,3 +1415,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D703](decisions/d701-bought-crafted-and-shown.md#d703-a-workshop-is-found-by-its-hint-or-on-the-map-a-step-names) A workshop is found by its hint or on the map a step names (2026-12-30)
 - [D704](decisions/d701-bought-crafted-and-shown.md#d704-a-craft-plans-its-ingredients-the-cheapest-or-the-fastest-way) A craft plans its ingredients, the cheapest or the fastest way (2026-12-30)
 - [D705](decisions/d701-bought-crafted-and-shown.md#d705-a-quest-buys-crafts-gathers-and-does-again-what-it-was-shown) A quest buys, crafts, gathers, and does again what it was shown (2026-12-30)
+
+## The zones that were missing, and the loops that bring the most (D706 to D708)
+
+- [D706](decisions/d706-zones-and-loops.md#d706-a-sub-area-hidden-under-another-is-found-by-its-name-and-one-no-way-leads-to-says-why) A sub-area hidden under another is found by its name, and one no way leads to says why (2026-12-30)
+- [D707](decisions/d706-zones-and-loops.md#d707-the-best-loop-for-the-resources-asked-for-is-reckoned-compared-and-corrected-by-the-runs) The best loop for the resources asked for is reckoned, compared, and corrected by the runs (2026-12-30)
+- [D708](decisions/d706-zones-and-loops.md#d708-a-route-is-put-in-a-shorter-order-when-asked) A route is put in a shorter order when asked (2026-12-30)

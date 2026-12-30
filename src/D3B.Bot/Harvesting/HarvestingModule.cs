@@ -48,6 +48,7 @@ public sealed class HarvestingModule : IModule
         services.TryAddSingleton<Regrowths>();
         services.AddSingleton<IGameObserver>(services => new RegrowthLearner(services.GetRequiredService<Regrowths>(), services.GetRequiredService<GameTables>(), services.GetRequiredService<TimeProvider>()));
         services.AddSingleton<HarvestPreviews>();
+        services.AddSingleton<HarvestCircuits>();
         services.AddActivity<HarvestActivity, HarvestSettings>(ActivityId, HarvestTexts.Text("Name"), Describe);
     }
 

@@ -261,6 +261,12 @@ internal sealed partial class WorldView : UserControl
         _world?.EndGesture();
     }
 
+    // The answer shows on the map, which the menu would hide.
+    private void OnLoopSought(object? sender, RoutedEventArgs e)
+    {
+        ResourcesButton.Flyout?.Hide();
+    }
+
     private void OnSquareTraced(int x, int y, bool isDrag)
     {
         _world?.TraceSquare(x, y, isDrag);

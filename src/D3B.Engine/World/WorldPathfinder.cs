@@ -352,6 +352,62 @@ public sealed class WorldPathfinder
         return path is not null;
     }
 
+    /// <summary>Lists the zones of a map the graph holds.</summary>
+    /// <param name="mapId">The map.</param>
+    /// <returns>Their vertices, none for a map the graph lacks.</returns>
+    public IReadOnlyList<int> VerticesOf(long mapId)
+    {
+        var vertices = new List<int>(2);
+
+        for (var zone = 1; zone <= WorldVertex.MaxZone; zone++)
+        {
+            if (Graph.TryGetVertex(mapId, zone, out var vertex))
+                vertices.Add(vertex);
+        }
+
+        return vertices;
+    }
+
+    /// <summary>Lists the maps around one, reached on foot, with how many map changes away each is (D707).</summary>
+    /// <param name="mapId">The map, from any of its zones.</param>
+    /// <param name="most">The most map changes.</param>
+    /// <param name="rules">What the character may follow; no zaap and no NPC's way is taken.</param>
+    /// <returns>The map changes, by map, the map itself at none.</returns>
+    public IReadOnlyDictionary<long, int> Around(long mapId, int most, WorldPathRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        var vertices = Graph.Vertices.Span;
+        var found = new Dictionary<long, int>();
+        var next = new Queue<(int Vertex, int Changes)>();
+        var seen = new HashSet<int>();
+
+        foreach (var vertex in VerticesOf(mapId))
+        {
+            seen.Add(vertex);
+            next.Enqueue((vertex, 0));
+        }
+
+        while (next.TryDequeue(out var at))
+        {
+            found.TryAdd(vertices[at.Vertex].MapId, at.Changes);
+
+            if (at.Changes >= most)
+                continue;
+
+            foreach (var edge in Graph.EdgesFrom(at.Vertex))
+            {
+                if (!seen.Contains(edge.To) && MayEnter(edge.To, rules.Facts) && Followed(at.Vertex, edge, rules) >= 0)
+                {
+                    seen.Add(edge.To);
+                    next.Enqueue((edge.To, at.Changes + 1));
+                }
+            }
+        }
+
+        return found;
+    }
+
     /// <summary>Gets the cells of a map's actions: a character stepping on one is moved to another map, even on a walk that only crosses it.</summary>
     /// <param name="mapId">The map.</param>
     /// <returns>The cells, whatever their criteria, none for a map the graph lacks.</returns>

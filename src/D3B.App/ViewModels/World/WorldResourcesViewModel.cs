@@ -8,6 +8,7 @@ using D3B.Data;
 using D3B.Data.Jobs;
 using D3B.Data.Texts;
 using D3B.Data.World;
+using D3B.Data.WorldMaps;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.World;
@@ -62,6 +63,9 @@ internal sealed partial class WorldResourcesViewModel : ObservableObject
     /// <summary>Gets whether some resource is ticked.</summary>
     public bool HasTicked => Ticked > 0;
 
+    /// <summary>Gets or sets what seeks the best loop for the resources ticked (D707).</summary>
+    public Func<IReadOnlyList<int>, Task>? Seek { get; set; }
+
     /// <summary>Gets whether there are resources to show.</summary>
     public bool IsAvailable => Jobs.Count > 0;
 
@@ -72,7 +76,7 @@ internal sealed partial class WorldResourcesViewModel : ObservableObject
         _localizer = localizer;
     }
 
-    private static Dictionary<int, HashSet<(int World, int X, int Y)>> Locate(IReadOnlyList<IGrouping<int, Skill>> items, GameWorld world, GraphicPlaces places, GraphicSkills skills)
+    private static Dictionary<int, HashSet<(int World, int X, int Y)>> Locate(IReadOnlyList<IGrouping<int, Skill>> items, WorldMapIndex index, GraphicPlaces places, GraphicSkills skills)
     {
         var squares = new Dictionary<int, HashSet<(int World, int X, int Y)>>();
 
@@ -82,8 +86,9 @@ internal sealed partial class WorldResourcesViewModel : ObservableObject
 
             foreach (var map in places.MapsOffering(item.Select(skill => skill.Id).ToHashSet(), skills))
             {
-                if (world.Atlas.TryGetPosition(map, out var position))
-                    found.Add((position.WorldMap, position.X, position.Y));
+                // An inside is on no world map of its own: a mine's ore shows where the mine is entered (D706).
+                if (index.TryPlace(map, out var layer, out var x, out var y))
+                    found.Add((layer, x, y));
             }
 
             squares[item.Key] = found;
@@ -194,7 +199,7 @@ internal sealed partial class WorldResourcesViewModel : ObservableObject
 
         try
         {
-            _squares = await Task.Run(() => Locate(items, world, places, skills)).ConfigureAwait(true);
+            _squares = await Task.Run(() => Locate(items, new WorldMapIndex(world.Atlas), places, skills)).ConfigureAwait(true);
         }
         finally
         {
@@ -251,6 +256,12 @@ internal sealed partial class WorldResourcesViewModel : ObservableObject
     {
         if (Selected is { } job)
             Tick(job.Resources, !job.Resources.All(resource => resource.IsOn));
+    }
+
+    [RelayCommand]
+    private Task SeekLoop()
+    {
+        return Seek?.Invoke([.. Jobs.SelectMany(job => job.Resources).Where(resource => resource.IsOn).Select(resource => resource.ItemId)]) ?? Task.CompletedTask;
     }
 
     [RelayCommand]

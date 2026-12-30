@@ -91,6 +91,7 @@ public sealed class HarvestActivity : BotActivity
     private readonly Random _random;
     private readonly BankingPreferences _banking;
     private readonly IPlaceZones? _zones;
+    private IReadOnlyList<long> _loop = [];
     private readonly HarvestBalance _balance;
     private readonly HarvestUpkeep _upkeep;
     private readonly HarvestReporter _reporter;
@@ -669,6 +670,7 @@ public sealed class HarvestActivity : BotActivity
             throw Impossible("The zone holds no map to harvest.", "FailNoZone");
 
         _rotation = [new HarvestRotationZone(null, zone, NewTour())];
+        _loop = _settings.Place is HarvestPlace.Zone ? _zones!.LoopOf(_settings.Zone) : [];
 
         return _current = _rotation[0];
     }
@@ -970,6 +972,12 @@ public sealed class HarvestActivity : BotActivity
 
         var state = context.State;
         FrozenSet<int> zones = [.. tour.OtherZones];
+
+        var left = remaining.Count;
+
+        if (_loop.Count > 0)
+            remaining = tour.Follow(_loop, state.MapId, remaining);
+
         var target = TargetOf(context, state, remaining, zones, out var next);
         var inZone = state.MapId is { } mapId && zone.Maps.ContainsKey(mapId);
 
@@ -1039,7 +1047,8 @@ public sealed class HarvestActivity : BotActivity
                     tour.GiveUp(vertex);
 
                 // Only zones of maps already gone through were wanted: nothing of the tour is lost, the next step goes on without them.
-                if (remaining.Count is 0)
+                // Nor is it when the loop has other maps left, the one no way was found to being passed over (D707).
+                if (remaining.Count is 0 || remaining.Count < left)
                     break;
 
                 // Not dropped from the rotation, which would draw it again with a tour that knows nothing of those maps (D571).

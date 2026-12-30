@@ -113,10 +113,12 @@ internal sealed class ZonesViewModel
         return editor;
     }
 
-    /// <summary>Makes a new, empty zone in a folder of the project and opens it.</summary>
+    /// <summary>Makes a new zone in a folder of the project and opens it.</summary>
     /// <param name="folder">The folder, relative to the project's; empty for its root.</param>
+    /// <param name="name">Its name, numbered when another zone has it; the usual one when none is given.</param>
+    /// <param name="loop">The maps it holds, in the order of their loop; none for an empty zone.</param>
     /// <returns>The editor, or <see langword="null"/> when the host does not run or the file could not be written.</returns>
-    public async Task<ZoneEditorViewModel?> CreateAsync(string folder)
+    public async Task<ZoneEditorViewModel?> CreateAsync(string folder, string? name = null, IReadOnlyList<long>? loop = null)
     {
         ArgumentNullException.ThrowIfNull(folder);
 
@@ -125,7 +127,7 @@ internal sealed class ZonesViewModel
 
         try
         {
-            var zone = await services.Library.SaveAsync(new ZoneAsset { Id = AssetLibrary.NewId(), Name = FreeName(services.Library) }, CancellationToken.None, folder).ConfigureAwait(true);
+            var zone = await services.Library.SaveAsync(new ZoneAsset { Id = AssetLibrary.NewId(), Name = FreeName(services.Library, name ?? Localizer["ZoneNewName"]), Maps = [.. (loop ?? []).Order()], Loop = [.. loop ?? []] }, CancellationToken.None, folder).ConfigureAwait(true);
 
             _version = -1;
             Refresh();
@@ -190,12 +192,12 @@ internal sealed class ZonesViewModel
         Closed?.Invoke(editor);
     }
 
-    private string FreeName(AssetLibrary library)
+    private string FreeName(AssetLibrary library, string wanted)
     {
-        var name = Localizer["ZoneNewName"];
+        var name = wanted;
 
         for (var attempt = 2; library.IsTaken(AssetKind.Zone, name) && attempt <= NameAttempts; attempt++)
-            name = Localizer.Format("ZoneNewNameNumbered", Localizer["ZoneNewName"], attempt);
+            name = Localizer.Format("ZoneNewNameNumbered", wanted, attempt);
 
         return name;
     }

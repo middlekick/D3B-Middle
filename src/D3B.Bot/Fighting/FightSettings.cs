@@ -52,6 +52,9 @@ public sealed class FightSettings
     /// <summary>Gets or sets whether a tour goes through the isolated maps too, last, rather than leave them out (D149, D245).</summary>
     public bool IsolatedMaps { get; set; }
 
+    /// <summary>Gets or sets whether the hunt also goes inside, through the houses, caves and floors of sub-areas that also hold maps outside (D706).</summary>
+    public bool Insides { get; set; }
+
     /// <summary>Gets or sets how many map changes a zaap must save to be taken, when <see cref="UseZaaps"/> is on (D167).</summary>
     public int ZaapSaving { get; set; } = 5;
 

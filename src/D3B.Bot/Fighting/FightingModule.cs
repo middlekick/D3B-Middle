@@ -74,6 +74,7 @@ public sealed class FightingModule : IModule
         settings.Zone(s => s.Zone, FightTexts.Text("Zone"))
             .Help(FightTexts.Text("ZoneHelp"))
             .VisibleWhen(s => s.Place is FightPlace.Zone);
+        settings.Flag(s => s.Insides, FightTexts.Text("Insides")).Help(FightTexts.Text("InsidesHelp")).Advanced();
         settings.Flag(s => s.IsolatedMaps, FightTexts.Text("IsolatedMaps")).Help(FightTexts.Text("IsolatedMapsHelp")).Advanced();
         settings.Flag(s => s.UseZaaps, FightTexts.Text("UseZaaps")).Help(FightTexts.Text("UseZaapsHelp")).Advanced();
         settings.Number(s => s.ZaapSaving, FightTexts.Text("ZaapSaving"), 1, 30).Unit(FightTexts.Text("ZaapSavingUnit")).Advanced().VisibleWhen(s => s.UseZaaps);

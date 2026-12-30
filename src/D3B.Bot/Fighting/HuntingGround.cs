@@ -13,7 +13,7 @@ namespace D3B.Bot.Fighting;
 /// monster's worth and one above it worth nothing, as the harvest's place is chosen (D166), among those with at least
 /// <see cref="LeastMapsShown"/> maps the world graph reaches on a world map, else among the others (D245). Its maps are
 /// those the world graph reaches, but the isolated ones when the settings leave them out (D149, D245), and the interiors of a
-/// sub-area that also holds maps on a world map, which a tour has no group to fight in (D388).
+/// sub-area that also holds maps on a world map, which most often hold no group to fight (D388), unless the settings take them (D706).
 /// </remarks>
 public sealed class HuntingGround
 {
@@ -83,7 +83,7 @@ public sealed class HuntingGround
         var reached = atlas.Positions.ToArray()
             .Where(position => wanted.Contains(position.SubAreaId) && graph.Contains(position.MapId))
             .ToArray();
-        var interiors = SubAreaInteriors.Of(reached);
+        var interiors = settings.Insides ? [] : SubAreaInteriors.Of(reached);
 
         // Measured (D388) on 3.7.13.17: of the 444 sub-areas holding monsters, 214 hold maps on a world map and interiors, such as
         // the 22 of Incarnam's fields, where the tour climbed a militia's three floors for no group; the 68 whose maps are all

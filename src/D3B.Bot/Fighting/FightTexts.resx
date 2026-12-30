@@ -593,4 +593,10 @@
   <data name="FigureFightsLabel" xml:space="preserve">
     <value>to gather it all, prospecting {0}</value>
   </data>
+  <data name="Insides" xml:space="preserve">
+    <value>Go inside too</value>
+  </data>
+  <data name="InsidesHelp" xml:space="preserve">
+    <value>Also hunts in the caves, mines, houses and floors of sub-areas that have maps outside. Most hold no monster, so the tour is longer.</value>
+  </data>
 </root>

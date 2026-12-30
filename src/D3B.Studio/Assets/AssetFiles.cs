@@ -319,6 +319,7 @@ public static class AssetFiles
         details.Remove("subAreas");
         details.Remove("maps");
         details.Remove("excluded");
+        details.Remove("loop");
 
         return new ZoneAsset
         {
@@ -327,6 +328,7 @@ public static class AssetFiles
             SubAreas = Numbers<int>(root, "subAreas"),
             Maps = Numbers<long>(root, "maps"),
             Excluded = Numbers<long>(root, "excluded"),
+            Loop = Ordered<long>(root, "loop"),
             Details = details,
         };
     }
@@ -335,13 +337,19 @@ public static class AssetFiles
     private static ImmutableArray<T> Numbers<T>(JsonObject node, string key)
         where T : struct, System.Numerics.INumber<T>
     {
+        return [.. Ordered<T>(node, key).Order()];
+    }
+
+    private static ImmutableArray<T> Ordered<T>(JsonObject node, string key)
+        where T : struct, System.Numerics.INumber<T>
+    {
         if (node[key] is null)
             return [];
 
         if (node[key] is not JsonArray items)
             throw new AssetFormatException($"\"{key}\" is a JSON array.");
 
-        return [.. items.Select(item => item is JsonValue value && value.TryGetValue<T>(out var number) && number > T.Zero ? number : throw new AssetFormatException($"The items of \"{key}\" are ids.")).Distinct().Order()];
+        return [.. items.Select(item => item is JsonValue value && value.TryGetValue<T>(out var number) && number > T.Zero ? number : throw new AssetFormatException($"The items of \"{key}\" are ids.")).Distinct()];
     }
 
     private static void WriteZone(ZoneAsset zone, JsonObject root)
@@ -357,6 +365,9 @@ public static class AssetFiles
 
         if (!zone.Excluded.IsEmpty)
             root["excluded"] = new JsonArray([.. zone.Excluded.Distinct().Order().Select(id => (JsonNode)JsonValue.Create(id))]);
+
+        if (!zone.Loop.IsEmpty)
+            root["loop"] = new JsonArray([.. zone.Loop.Distinct().Select(id => (JsonNode)JsonValue.Create(id))]);
     }
 
     private static BehaviorAsset ReadBehavior(JsonObject root)

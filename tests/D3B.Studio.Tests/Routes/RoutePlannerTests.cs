@@ -43,6 +43,16 @@ public sealed class RoutePlannerTests
     }
 
     [Fact]
+    public void ACourseThatGoesBackAndForthIsPutInAShorterOrder()
+    {
+        // 1, 3, 2, 4 in a line: five changes, three once in order; its first and last maps stay where they are.
+        var (order, before, after) = Planner().Shorten([1, 3, 2, 4], closes: false);
+
+        Assert.Equal([0, 2, 1, 3], order);
+        Assert.Equal((5, 3), (before, after));
+    }
+
+    [Fact]
     public void NeighboursHaveNothingBetweenThem()
     {
         var leg = Planner().Find(2, 3);

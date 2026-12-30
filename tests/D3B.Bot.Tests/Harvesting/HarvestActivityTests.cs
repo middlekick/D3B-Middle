@@ -739,6 +739,24 @@ public sealed class HarvestActivityTests : IAsyncDisposable
     }
 
     [Theory]
+    [InlineData(TestPlay.EastMapId, TestPlay.NorthMapId)]
+    [InlineData(TestPlay.NorthMapId, TestPlay.EastMapId)]
+    public async Task AZoneKeepingALoopIsGoneThroughInItsOrder(long second, long third)
+    {
+        // The north and the east are both a map away from the middle, and nothing wanted grows there.
+        var (_, bot) = await _play.EnterAsync(300);
+        var activity = Activity(new HarvestSettings { Resources = [TestPlay.Chestnut], Place = HarvestPlace.Zone, Zone = "loop" }, zones: new TestPlaceZones().Loop("loop", TestPlay.MapId, second, third));
+        var run = bot.StartActivity(activity);
+        var report = await ReportedAsync(activity, report => report.Focus?.NextMapId is not null);
+
+        Assert.Equal(second, report.Focus!.NextMapId);
+
+        run.Stop();
+
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Theory]
     [InlineData("gone")]
     [InlineData("")]
     public async Task AZoneNoLongerInTheProjectFailsTheActivitySayingSo(string zone)

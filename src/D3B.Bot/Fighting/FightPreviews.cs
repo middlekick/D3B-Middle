@@ -56,7 +56,7 @@ public sealed class FightPreviews
     {
         var who = string.Join(';', players.Select(player => $"{player.Name}:{player.Level}:{player.Prospecting}"));
 
-        return $"{settings.Mode}|{string.Join(',', settings.Monsters)}|{string.Join(',', settings.Families)}|{string.Join(',', settings.Excluded)}|{settings.Place}|{settings.Area}|{string.Join(',', settings.SubAreas)}|{string.Join(',', settings.Goals)}|{settings.IsolatedMaps}|{PlaceZoneKey.Of(_zones, settings.Zone, settings.Place is FightPlace.Zone)}|{who}";
+        return $"{settings.Mode}|{string.Join(',', settings.Monsters)}|{string.Join(',', settings.Families)}|{string.Join(',', settings.Excluded)}|{settings.Place}|{settings.Area}|{string.Join(',', settings.SubAreas)}|{string.Join(',', settings.Goals)}|{settings.IsolatedMaps}|{settings.Insides}|{PlaceZoneKey.Of(_zones, settings.Zone, settings.Place is FightPlace.Zone)}|{who}";
     }
 
     /// <summary>Reckons what settings lead to.</summary>

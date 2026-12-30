@@ -368,6 +368,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   sub-areas are those the maps lie in, the maps those of the zone the world graph holds (the hunt keeps the interiors the zone names). The
   activity reads it when it starts and a preview at each call (`PlaceZoneKey` tells a preview a zone changed); a zone gone ends the run with
   `FailZoneGone`, one holding no map with `FailNoZone`.
+- **The loops** (D707): `HarvestCircuits` reckons the best loop for some resources and the former way beside it (`HarvestCircuitPlan`), from `MapStocks`,
+  `Regrowths` and `WorldPathfinder.Around`; `LoopOrder` shortens it. A zone's `Loop`, read through `IPlaceZones.LoopOf`, is followed by
+  `HarvestTour.Follow`. The world page shows it (`WorldCircuitViewModel`), corrected by the `RunBook`.
 - **Fights** (D179), in `D3B.Bot.Fights`: the character's state holds its fight (`CharacterState.Fight`, `FightState`) from
   the fight's context to the roleplay's: its phase, the character's team and both teams' placement cells, whether the
   character is ready, the fighters by id (`Fighter`: team, cell, life and most life, AP and MP, level, breed or monster and
@@ -1411,7 +1414,9 @@ The target:
     run (a field typed in, `SettingsEditor.TypingRun`; a gesture on the map) are one. `ReorderDrag` (`Controls`), attached to an
     `ItemsControl` with `ReorderRequest` commands, drags rows, moves a focused row with Alt and the up and down arrows and removes it
     with Delete; the route's steps and actions and a list's steps use it.
-  - `RoutePlanner` (`D3B.Studio.Routes`): the legs between anchors by the world's path (`WorldPathfinder`), as a subscribed
+  - `SubAreaAccess` (`D3B.Engine.World`, D706) tells the zone editor which sub-areas a way leads to; its search by name (`ZoneSubAreaFoundViewModel`) says it,
+    and `OpenChoice` lists the maps of a shared square, floors and insides.
+  - `RoutePlanner` (`D3B.Studio.Routes`; `Shorten`, D708): the legs between anchors by the world's path (`WorldPathfinder`), as a subscribed
     character with every zaap of the game known and one taken where it saves 5 changes (D378), each leg kept by its two
     maps; `RouteLeg` lists the maps crossed and the zaaps taken, or says none leads.
   - `WorldMapIndex` (`D3B.Data.WorldMaps`, a singleton of `DataModule` beside `WorldMapTiles`): the maps on each coordinates

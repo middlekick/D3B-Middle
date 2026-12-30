@@ -451,6 +451,10 @@ public sealed class FightActivityTests : IAsyncDisposable
         var ground = HuntingGround.Of(settings, atlas, graph, _play.Tables.Monsters, 50, subscribed: true);
 
         Assert.Equal([1L, 2L, 4L, 5L], ground.Maps.Keys.Order());
+
+        settings.Insides = true;
+
+        Assert.Equal([1L, 2L, 3L, 4L, 5L], HuntingGround.Of(settings, atlas, graph, _play.Tables.Monsters, 50, subscribed: true).Maps.Keys.Order());
     }
 
     [Fact]

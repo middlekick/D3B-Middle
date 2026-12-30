@@ -19,7 +19,11 @@ public sealed record ZoneAsset : Asset
     /// <summary>Gets the maps left out, those of a sub-area among them, by id, ascending.</summary>
     public ImmutableArray<long> Excluded { get; init; } = [];
 
-    /// <summary>Gets what the file holds but its sub-areas, maps and left-out maps, kept as it is for the sessions that make it.</summary>
+    /// <summary>Gets the maps in the order the harvest goes through them, a loop; none for the nearest map each time (D707).</summary>
+    /// <remarks>A map of it the zone no longer holds is passed over, and a map of the zone out of it is gone to once the loop's are done.</remarks>
+    public ImmutableArray<long> Loop { get; init; } = [];
+
+    /// <summary>Gets what the file holds but its sub-areas, maps, left-out maps and loop, kept as it is for the sessions that make it.</summary>
     public JsonObject Details { get; init; } = [];
 
     /// <inheritdoc/>

@@ -4888,4 +4888,121 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   <data name="HomeCraftDetail" xml:space="preserve">
     <value>Réunir les ingrédients puis fabriquer</value>
   </data>
+  <data name="ZoneHudOthers" xml:space="preserve">
+    <value>aussi ici : {0}</value>
+  </data>
+  <data name="ZoneSharedNoWay" xml:space="preserve">
+    <value>aucun chemin</value>
+  </data>
+  <data name="ZoneSubAreaFind" xml:space="preserve">
+    <value>Ajouter une sous-zone par son nom</value>
+  </data>
+  <data name="ZoneSubAreaFindHint" xml:space="preserve">
+    <value>Mine, tronc, souterrain…</value>
+  </data>
+  <data name="ZoneSubAreaNone" xml:space="preserve">
+    <value>Aucune sous-zone ne porte ce nom.</value>
+  </data>
+  <data name="ZoneInsidesOne" xml:space="preserve">
+    <value>{0} intérieur</value>
+  </data>
+  <data name="ZoneInsidesOther" xml:space="preserve">
+    <value>{0} intérieurs</value>
+  </data>
+  <data name="ZoneAccessNoWay" xml:space="preserve">
+    <value>on y entre par un PNJ ou une quête : entrez-y vous-même, puis lancez</value>
+  </data>
+  <data name="ZoneAccessOutOfGraph" xml:space="preserve">
+    <value>aucun chemin connu : donjon, expédition ou quête</value>
+  </data>
+  <data name="CircuitSeek" xml:space="preserve">
+    <value>Trouver le meilleur circuit</value>
+  </data>
+  <data name="CircuitTitle" xml:space="preserve">
+    <value>Meilleur circuit</value>
+  </data>
+  <data name="CircuitSearching" xml:space="preserve">
+    <value>Recherche du meilleur circuit…</value>
+  </data>
+  <data name="CircuitMake" xml:space="preserve">
+    <value>Créer la zone et le profil</value>
+  </data>
+  <data name="CircuitMakeTip" xml:space="preserve">
+    <value>Crée une zone qui garde cet ordre, et un profil de récolte qui la parcourt.</value>
+  </data>
+  <data name="CircuitSummary" xml:space="preserve">
+    <value>{0} cartes, {1} changements de carte, un tour de {2}. {3}</value>
+  </data>
+  <data name="CircuitKamas" xml:space="preserve">
+    <value>{0} kamas par heure</value>
+  </data>
+  <data name="CircuitNoPrice" xml:space="preserve">
+    <value>Aucun prix moyen connu : le circuit qui récolte le plus</value>
+  </data>
+  <data name="CircuitItems" xml:space="preserve">
+    <value>{0} ressources par heure</value>
+  </data>
+  <data name="CircuitFormer" xml:space="preserve">
+    <value>Avant, à la carte la plus proche ({0}) : {1} kamas et {2} ressources par heure. Écart : {3} %.</value>
+  </data>
+  <data name="CircuitNoFormer" xml:space="preserve">
+    <value>Pas d’ancien trajet à comparer.</value>
+  </data>
+  <data name="CircuitZaap" xml:space="preserve">
+    <value>Zaap le plus proche : à {0} cartes.</value>
+  </data>
+  <data name="CircuitBank" xml:space="preserve">
+    <value>Banque à {0} cartes, {1} trajets par heure, déjà déduits.</value>
+  </data>
+  <data name="CircuitBankFar" xml:space="preserve">
+    <value>Banque à {0} cartes ; ses trajets ne sont pas déduits, car vos pods ne sont pas connus.</value>
+  </data>
+  <data name="CircuitCorrected" xml:space="preserve">
+    <value>Corrigé avec {0} de vos sessions : {1} % du calcul.</value>
+  </data>
+  <data name="CircuitNotCorrected" xml:space="preserve">
+    <value>Calcul seul : aucune de vos sessions n’a encore récolté ces ressources. Les combats et les autres joueurs ne sont pas comptés.</value>
+  </data>
+  <data name="CircuitNoCharacter" xml:space="preserve">
+    <value>Aucun personnage connecté : métiers, niveau et zaaps ne sont pas pris en compte.</value>
+  </data>
+  <data name="CircuitTooHigh" xml:space="preserve">
+    <value>Niveau de métier trop bas : {0}.</value>
+  </data>
+  <data name="CircuitUnplaced" xml:space="preserve">
+    <value>Aucune carte connue, D3B ne les a jamais croisées : {0}.</value>
+  </data>
+  <data name="CircuitUnpriced" xml:space="preserve">
+    <value>Sans prix connu, comptées à zéro : {0}.</value>
+  </data>
+  <data name="CircuitNone" xml:space="preserve">
+    <value>Aucun circuit trouvé pour ces ressources.</value>
+  </data>
+  <data name="CircuitHours" xml:space="preserve">
+    <value>{0} h {1:00}</value>
+  </data>
+  <data name="CircuitMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="CircuitName" xml:space="preserve">
+    <value>Circuit {0}</value>
+  </data>
+  <data name="RouteShorten" xml:space="preserve">
+    <value>Raccourcir le trajet</value>
+  </data>
+  <data name="RouteShortenTip" xml:space="preserve">
+    <value>Remet les étapes dans un ordre plus court, avec leurs actions.</value>
+  </data>
+  <data name="RouteShortened" xml:space="preserve">
+    <value>Trajet raccourci : {0} changements de carte avant, {1} maintenant.</value>
+  </data>
+  <data name="RouteShortAlready" xml:space="preserve">
+    <value>Aucun ordre plus court trouvé.</value>
+  </data>
+  <data name="ZoneLoop" xml:space="preserve">
+    <value>Récoltée dans l’ordre de son circuit ({0} cartes)</value>
+  </data>
+  <data name="ZoneLoopForget" xml:space="preserve">
+    <value>Oublier l’ordre</value>
+  </data>
 </root>

@@ -386,6 +386,14 @@
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                         </ScrollViewer>
+                                        <Button
+                                            Classes="Primary"
+                                            Click="OnLoopSought"
+                                            Command="{Binding SeekLoopCommand}"
+                                            Content="{l:Tr CircuitSeek}"
+                                            HorizontalAlignment="Stretch"
+                                            IsEnabled="{Binding HasTicked}"
+                                            Name="SeekLoop" />
                                         <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr WorldResourcesHelp}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>
@@ -643,6 +651,68 @@
                     <TextBlock Classes="Muted" Text="{l:Tr ZoneLegendLeftOut}" />
                 </StackPanel>
             </StackPanel>
+        </Border>
+
+        <Border
+            Classes="MenuPopup"
+            DataContext="{Binding Circuit}"
+            HorizontalAlignment="Right"
+            IsVisible="{Binding IsOpen}"
+            Margin="12,64,12,12"
+            Name="CircuitPanel"
+            VerticalAlignment="Top"
+            Width="360">
+            <ScrollViewer>
+                <StackPanel Margin="12,8,12,12" Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="Bright" FontWeight="SemiBold" Text="{l:Tr CircuitTitle}" VerticalAlignment="Center" />
+                        <Button
+                            AutomationProperties.Name="{l:Tr Close}"
+                            Classes="Tool Small"
+                            Command="{Binding CloseCommand}"
+                            Grid.Column="1">
+                            <c:Icon
+                                Drawing="{StaticResource General.Close}"
+                                Height="10"
+                                Width="10" />
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="Dim" IsVisible="{Binding IsSearching}" Text="{l:Tr CircuitSearching}" />
+                    <StackPanel IsVisible="{Binding HasAnswer}" Spacing="8">
+                        <StackPanel IsVisible="{Binding HasLoop}" Spacing="2">
+                            <TextBlock
+                                Classes="Bright"
+                                FontSize="18"
+                                FontWeight="SemiBold"
+                                Text="{Binding Kamas}"
+                                TextWrapping="Wrap" />
+                            <TextBlock Classes="Bright" Text="{Binding Gathered}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                        <TextBlock IsVisible="{Binding HasLoop}" Text="{Binding Former}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Notes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock
+                                        Classes="Dim"
+                                        FontSize="12"
+                                        Margin="0,0,0,4"
+                                        Text="{Binding}"
+                                        TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button
+                            Classes="Primary"
+                            Command="{Binding MakeZoneCommand}"
+                            Content="{l:Tr CircuitMake}"
+                            HorizontalAlignment="Stretch"
+                            IsVisible="{Binding HasLoop}"
+                            Name="MakeCircuit"
+                            ToolTip.Tip="{l:Tr CircuitMakeTip}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <Border

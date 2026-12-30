@@ -148,6 +148,17 @@ public sealed class AssetFilesTests
         Assert.Equal("""{"id":"z2","kind":"zone","format":1}""", JsonNode.Parse(AssetFiles.Write(empty))!.ToJsonString());
     }
 
+    [Fact]
+    public void AZoneKeepsTheOrderOfItsLoop()
+    {
+        const string json = """{"id":"z1","kind":"zone","format":1,"maps":[10,20,30],"loop":[20,10,30]}""";
+        var read = Assert.IsType<ZoneAsset>(AssetFiles.Read(json, "Loop", "Loop.zone.json", AssetKind.Zone));
+
+        Assert.Equal([20L, 10L, 30L], read.Loop);
+        Assert.Empty(read.Details);
+        Assert.Equal(json, JsonNode.Parse(AssetFiles.Write(read))!.ToJsonString());
+    }
+
     [Theory]
     [InlineData("""{"id":"z","kind":"zone","format":1,"maps":"1"}""")]
     [InlineData("""{"id":"z","kind":"zone","format":1,"maps":[0]}""")]

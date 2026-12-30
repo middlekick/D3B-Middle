@@ -593,4 +593,10 @@
   <data name="FigureFightsLabel" xml:space="preserve">
     <value>para reunirlo todo, prospección {0}</value>
   </data>
+  <data name="Insides" xml:space="preserve">
+    <value>Ir también al interior</value>
+  </data>
+  <data name="InsidesHelp" xml:space="preserve">
+    <value>Caza también en las cuevas, minas, casas y pisos de las subzonas que tienen mapas fuera. La mayoría no tiene monstruos, así que el recorrido es más largo.</value>
+  </data>
 </root>
