@@ -272,7 +272,7 @@ Tables the first milestone needs, with the fields of their records:
 | `Npc.NpcsDataRoot` | 6,472 | `id`, `nameId`, `dialogMessages`, `dialogReplies`, `actions`, `gender`, `look`, `animFunList`, `fastAnimsFun`, `tooltipVisible`, `dialogData`, `defaultSkinId` |
 | `Npc.NpcActionsDataRoot` | 16 | `id`, `realId`, `nameId` |
 
-Recipes, in `Job.RecipesDataRoot`, wait for crafting (step 11).
+Recipes, in `Job.RecipesDataRoot`, are in the pack since D684; crafting waits (step 11).
 
 What the world tables hold, as the pack keeps them (D27, D29):
 

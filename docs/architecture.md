@@ -598,7 +598,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   and kamas of each item and warns of each left unsold, with its `UnsoldReason`. The dearest lots go first, by
   `CharacterState.AveragePrices`; with `FromBank`, rounds take them out of the bank by the pods left (D651).
 - **Prices** (`D3B.Bot/Prices`): `PriceBook` holds the average prices day by day, `PriceLearner` fills it from every session, and
-  `FarmEstimator` ranks the sub-areas by the kamas an hour of their fights (D654, D655).
+  `FarmEstimator` ranks the sub-areas and the dungeons by the kamas an hour of their fights (D654, D655, D685); `CraftCost` adds up
+  what an item's ingredients cost, and `QuestNeeds` what the ticked quests ask for (D686).
 - **The quests** (D645, D646), in `D3B.Bot.Quests`, registered by `QuestsModule` after the auctions': `QuestActivity`, "Quests", with
   `QuestSettings` and its three modes. `QuestPlanner` reads the pack's `QuestCatalog` (D643): how much of a quest the bot does, where
   its objectives are met, the sub-areas a monster lives in. `QuestAttempt` holds what was tried for the objective under way, its hunt
@@ -821,7 +822,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 22 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647, D659, D670):
+- A pack of format 23 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D606, D626, D643, D647, D659, D670, D684):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -834,6 +835,7 @@ Built at step 2 (D24 to D33):
   - the weapons, each with its fight fields and effects, and the zone of each type of weapon as the client writes it
     (`WeaponCatalog`, D219), read once by `GameTables`;
   - what each equipment may be rolled with and what each smithmagic rune gives (`ItemLineCatalog`, D670);
+  - what the professions craft, a line an ingredient (`RecipeCatalog`, D684);
   - the treasure hunts' clues by name (`ClueCatalog`) and the graphics each map is drawn with, its margins left out (`MapDrawings`, D659);
   - the quests, their objectives and where they start (`QuestCatalog`, D643), the achievements that ask for monsters and those that
     ask for quests (`AchievementCatalog`, D647);
@@ -924,9 +926,9 @@ bottom panel and the Details hidden until needed.
   glyphs from the pack, painted in the colour of the text around them by `GlyphIcon`, a neutral dot without the pack
   (D336, D343); a character's portrait is its class's head on its breed's colour, its initials without it (`Portrait`,
   `BreedColors`, D343).
-- **The menu and the side bar** (D513, D675): on the left of the window, a column of named buttons (`Button.Activity`): Home,
-  Characters, My profiles, Quests, Prices, Statistics and Smithmagic, then World with the advanced mode. Characters, My profiles and
-  World are views of the side bar (`SideView`), chosen again they hide it; the others open their tab. At its foot, the advanced
+- **The menu and the side bar** (D513, D675, D688): on the left of the window, a column of named buttons (`Button.Activity`): Home,
+  Characters, My profiles, Quests, Prices, Statistics, Smithmagic and Map, then the library and the routes with the advanced mode.
+  Characters, the library and the routes are views of the side bar (`SideView`), chosen again they hide it; the others open their tab. At its foot, the advanced
   mode and the settings. The
   side bar shows one view, its header naming it small and muted, as `next`'s (`TextBlock.PartTitle`), its tools and the button
   that hides it after: the Characters view is the Outliner's characters, the World view its routes and zones (`OutlinerViewModel.Scope`,
@@ -1507,6 +1509,8 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     a buff on the damage received that waits for any damage (trigger `D`), a share of 1163 or a reduction of 105, changes
     every blow after it, held by its spell so that a dispel takes it back (D496), a share with no rounds of its own as Saoul's too (D503), and one moving its caster towards or away from the fighter it reaches (1042, 1041) slides the
     caster as that fighter would pull or push it, a caster stopped short taking the push damage of its own level (D491).
+    What a monster answers to a blow (its damage sent back, the buffs of `Combatant.Buffs` waiting for a blow `Blows` reads)
+    follows the blow, and sets off no other; the search strikes it from either side of the line its answer depends on (D692).
   - `FightJudge`: an imagined fight's worth for the side playing, in life: allies' life concave and a quarter as steep above
     60% of its most (`TacticWeights.Comfort`, D407), and what the side's own casts took from its other fighters again
     (`ImaginedFight.StruckBySide`, `TacticWeights.AlliesStruck`, D485), enemies' weighed by how hard they hit; the enemies' threat and the next turn's approach with the spells that land, from a cell walked to, in

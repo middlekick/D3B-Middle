@@ -78,6 +78,10 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 - **The quests' tab** (D647): the monsters' achievements, the quests and the quests' achievements, by zone and by level, the finished
   ones marked, the ticked ones played at once or made a profile of. It shows the quest played, its step, those that follow and those
   stuck, and lists the notices by board (D666).
+- **What a monster answers** (D692): the AI foresees the damage sent back, the spells and the boosts a blow sets off, and strikes from
+  the side where the monster does not answer. The damage sent back is measured on 115 blows of the owner's captures.
+- **The pages redrawn** (D684 to D691): the prices of every item with their craft, filters and dungeons, what the ticked quests ask for,
+  the statistics' overview, the profiles' page, the smithmagic in three steps, the items worth crushing, the resources on the map.
 - **The smithmagic tab** (D670 to D672): it weighs the lines of the equipments carried and says which runes to put, for good lines or to
   learn the job, with their price. D3B puts none itself until a capture of the workshop shows how.
 - **The zaaps' discovery** (D499): an activity with no setting, "Discover the zaaps", that walks to every activated zaap
@@ -88,6 +92,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 ## Not measured in game
 
+- What a monster answers (D692): tested on the engine's fights and replayed on the owner's captures, no boss seen fought with it. A
+  crush's runes (D690): a players' formula, no capture of one. The pages of D684 to D691: drawn on the client's data, not seen in the running app.
 - The effects classes build their turns on (D632): halos and the line from the caster measured on two captures of a Bellaphone;
   mirrored teleports, thefts, dolls, shares of life and heals received tested on the engine's fights only, no capture holding a
   Xélor, a Sadida, a Sram or a Huppermage. The challenges in dungeons (D632) not seen in game.

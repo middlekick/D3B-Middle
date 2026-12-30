@@ -8,6 +8,7 @@ using D3B.Data.Breeds;
 using D3B.Data.Hints;
 using D3B.Data.Icons;
 using D3B.Data.Interactives;
+using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 using D3B.Data.Npcs;
@@ -98,6 +99,7 @@ internal sealed class TestGameData : IDisposable
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.French)]));
             writer.Add(TextTable.EntryName(TextLanguages.English), new TextTable(TextLanguages.English, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.English)]));
             writer.Add(TextTable.EntryName(TextLanguages.Spanish), new TextTable(TextLanguages.Spanish, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.Spanish)]));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(ReadOnlyMemory<Item>.Empty, ReadOnlyMemory<ItemType>.Empty));
             writer.Add(InteractiveCatalog.EntryName, new InteractiveCatalog(new[] { new Interactive(34, 501), new Interactive(316, 502) }));
             writer.Add(JobCatalog.EntryName, new JobCatalog(
                 new[] { new Job(Job.Base, 200, Job.NoIcon), new Job(TestReferences.Lumberjack, 202, 1) },

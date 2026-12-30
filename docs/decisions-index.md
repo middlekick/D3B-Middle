@@ -1381,3 +1381,15 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D681](decisions/d677-quests-played-through.md#d681-every-quest-not-finished-may-be-ticked) Every quest not finished may be ticked (2026-12-30)
 - [D682](decisions/d677-quests-played-through.md#d682-the-soul-capture-is-cast-when-what-the-turn-would-leave-is-less-than-a-third-of-a-good-turn) The soul capture is cast when what the turn would leave is less than a third of a good turn (2026-12-30)
 - [D683](decisions/d677-quests-played-through.md#d683-a-sessions-kamas-an-hour-count-its-items-at-the-average-price) A session's kamas an hour count its items at the average price (2026-12-30)
+
+## Prices, quests, statistics, profiles, smithmagic, the map, and the monsters' answers (D684 to D692)
+
+- [D684](decisions/d684-the-owners-long-list.md#d684-the-pack-holds-what-the-professions-craft) The pack holds what the professions craft (2026-12-30)
+- [D685](decisions/d684-the-owners-long-list.md#d685-the-prices-tab-holds-every-item-sold-and-is-searched-by-level-zone-and-dungeon) The prices' tab holds every item sold, and is searched by level, zone and dungeon (2026-12-30)
+- [D686](decisions/d684-the-owners-long-list.md#d686-the-ticked-quests-say-what-to-have-before-they-start) The ticked quests say what to have before they start (2026-12-30)
+- [D687](decisions/d684-the-owners-long-list.md#d687-the-statistics-open-on-what-the-period-brought) The statistics open on what the period brought (2026-12-30)
+- [D688](decisions/d684-the-owners-long-list.md#d688-the-profiles-have-a-page-of-their-own-and-the-map-its-tab) The profiles have a page of their own, and the map its tab (2026-12-30)
+- [D689](decisions/d684-the-owners-long-list.md#d689-the-smithmagic-is-a-path-of-three-steps) The smithmagic is a path of three steps (2026-12-30)
+- [D690](decisions/d684-the-owners-long-list.md#d690-what-is-worth-crushing-is-ranked-by-the-coefficient-from-which-it-pays) What is worth crushing is ranked by the coefficient from which it pays (2026-12-30)
+- [D691](decisions/d684-the-owners-long-list.md#d691-the-world-map-shows-the-gathered-resources-job-by-job) The world map shows the gathered resources, job by job (2026-12-30)
+- [D692](decisions/d684-the-owners-long-list.md#d692-the-ai-foresees-what-a-monster-answers-to-a-blow) The AI foresees what a monster answers to a blow (2026-12-30)

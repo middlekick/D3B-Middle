@@ -211,3 +211,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Smithmagic, reckoned before it is played (D670 to D672)](d670-smithmagic.md): 3 decisions, 3 KB.
 - [The light redesign, the check and the reasons (D673 to D676)](d673-light-redesign.md): 4 decisions, 4 KB.
 - [The quests played through, ticked freely, and the capture's turn (D677 to D683)](d677-quests-played-through.md): 7 decisions, 5 KB.
+- [Prices, quests, statistics, profiles, smithmagic, the map, and the monsters' answers (D684 to D692)](d684-the-owners-long-list.md): 9 decisions, 6 KB.
