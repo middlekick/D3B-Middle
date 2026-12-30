@@ -13,6 +13,9 @@ namespace D3B.Bot.Quests;
 /// <param name="ToBring">The items to bring, by the game's ids, with how many.</param>
 public sealed partial record GuidePage(Uri Link, ImmutableArray<GuideStop> Stops, ImmutableArray<(int ItemId, int Quantity)> ToBring)
 {
+    /// <summary>Gets its walkthrough, a sentence a step (D677).</summary>
+    public ImmutableArray<GuideStep> Steps { get; init; } = [];
+
     private const int ShortestName = 4;
     private const int MostToBring = 20;
     private const int LongestLine = 90;
@@ -40,14 +43,17 @@ public sealed partial record GuidePage(Uri Link, ImmutableArray<GuideStop> Stops
     /// <param name="html">What the site answered.</param>
     /// <param name="npcs">The NPCs' ids, by their folded names.</param>
     /// <param name="items">The items' ids, by their folded names.</param>
+    /// <param name="reader">Who reads its sentences.</param>
     /// <returns>What is kept of it.</returns>
-    public static GuidePage Read(Uri link, string html, IReadOnlyDictionary<string, int[]> npcs, IReadOnlyDictionary<string, int> items)
+    public static GuidePage Read(Uri link, string html, IReadOnlyDictionary<string, int[]> npcs, IReadOnlyDictionary<string, int> items, QuestReader reader)
     {
         ArgumentNullException.ThrowIfNull(html);
         ArgumentNullException.ThrowIfNull(npcs);
         ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(reader);
 
-        var text = Fold(WebUtility.HtmlDecode(Tag().Replace(Break().Replace(Hidden().Replace(html, " "), "\n"), "")));
+        var plain = WebUtility.HtmlDecode(Tag().Replace(Break().Replace(Hidden().Replace(html, " "), "\n"), ""));
+        var text = Fold(plain);
         var positions = Position().Matches(text);
 
         // What is said of a position comes after it, or before it in the same sentence: "parlez à Untel en [3,4]".
@@ -72,7 +78,18 @@ public sealed partial record GuidePage(Uri Link, ImmutableArray<GuideStop> Stops
         return new GuidePage(
             link,
             [.. positions.Select((position, index) => new GuideStop(Number(position.Groups[1]), Number(position.Groups[2]), named[index].ToFrozenSet()))],
-            Bring(text, items));
+            Bring(text, items))
+        {
+            Steps = reader.StepsOf(plain),
+        };
+    }
+
+    /// <summary>Gets the positions a text names, in order.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The positions.</returns>
+    internal static List<(int X, int Y)> PositionsIn(string text)
+    {
+        return [.. Position().Matches(text).Select(position => (Number(position.Groups[1]), Number(position.Groups[2])))];
     }
 
     private static int Number(Group group)
@@ -115,8 +132,9 @@ public sealed partial record GuidePage(Uri Link, ImmutableArray<GuideStop> Stops
     [GeneratedRegex("<[^>]*>", RegexOptions.None, 1_000)]
     private static partial Regex Tag();
 
-    [GeneratedRegex(@"\[\s*(-?\d{1,3})\s*[,;]\s*(-?\d{1,3})\s*\]", RegexOptions.None, 1_000)]
-    private static partial Regex Position();
+    // The site marks some positions, "[3,-14!]" for one.
+    [GeneratedRegex(@"\[\s*(-?\d{1,3})\s*[,;]\s*(-?\d{1,3})\s*!?\s*\]", RegexOptions.None, 1_000)]
+    internal static partial Regex Position();
 
     [GeneratedRegex(@"^\W*(?:(\d{1,4})\s*(?:x\s|×)?)?\s*(.+)$", RegexOptions.None, 1_000)]
     private static partial Regex Quantity();

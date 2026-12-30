@@ -110,15 +110,18 @@ public static class NpcTalk
                     return NpcTalkOutcome.NoAnswer;
                 case NpcDialogQuestionEvent:
                     continue;
-                case MapCurrentEvent:
-                    return Of(await MapChange.ArrivedAsync(context, current, placed, cancellationToken).ConfigureAwait(false));
             }
 
-            // The dialog is over: the new map, when the reply names one, comes in the same millisecond.
-            if (await current.WaitAsync(_moveWindow, cancellationToken).ConfigureAwait(false) is null)
-                return NpcTalkOutcome.Done;
+            // The dialog is over: the new map, when the reply names one, comes in the same millisecond, and so does another NPC's
+            // dialog the server opens in its turn (D678).
+            var outcome = await current.WaitAsync(_moveWindow, cancellationToken).ConfigureAwait(false) is null
+                ? NpcTalkOutcome.Done
+                : Of(await MapChange.ArrivedAsync(context, current, placed, cancellationToken).ConfigureAwait(false));
 
-            return Of(await MapChange.ArrivedAsync(context, current, placed, cancellationToken).ConfigureAwait(false));
+            if (outcome is not NpcTalkOutcome.Done || context.State.Dialog is null)
+                return outcome;
+
+            (current, placed) = MapChange.ExpectNewMap(context, context.State.MapId ?? mapId);
         }
     }
 

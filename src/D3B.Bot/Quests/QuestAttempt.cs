@@ -44,6 +44,24 @@ internal sealed class QuestAttempt
     /// <summary>Gets or sets the guide's page, once read.</summary>
     public GuidePage? Page { get; set; }
 
+    /// <summary>Gets or sets what the objective's words and the guide say of it; null until they are read (D677).</summary>
+    public QuestLead? Lead { get; set; }
+
+    /// <summary>Gets the maps whose elements are tried: the game's own for the objective and those its lead says, not the page's others.</summary>
+    public HashSet<long> Sure { get; } = [];
+
+    /// <summary>Gets or sets the map the character stood on as the objective began: its new NPCs are shown only to who comes in again (D678).</summary>
+    public long? Origin { get; set; }
+
+    /// <summary>Gets the maps the replies led to, the quest's own rooms.</summary>
+    public HashSet<long> Rooms { get; } = [];
+
+    /// <summary>Gets how many times each NPC of a map was talked to.</summary>
+    public Dictionary<(long MapId, int NpcId), int> TalksWith { get; } = [];
+
+    /// <summary>Gets or sets whether the hunt its words ask for is over, with nothing met.</summary>
+    public bool IsHunted { get; set; }
+
     /// <summary>Gets or sets how many journeys the guide led to.</summary>
     public int Journeys { get; set; }
 

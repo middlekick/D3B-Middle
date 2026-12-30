@@ -13,8 +13,13 @@ public sealed class QuestPlanner
 {
     private const int MostRooms = 25;
 
+    // Measured on 66 pages: the place of 24 objectives in 25 is among the first three positions of its lead.
+    private const int MostOthers = 4;
+
     private readonly QuestCatalog _quests;
     private readonly QuestBook _book;
+    private readonly DungeonCatalog? _dungeonCatalog;
+    private readonly FrozenDictionary<long, (int X, int Y, int SubAreaId)> _positions;
     private readonly FrozenDictionary<int, int> _dungeons;
     private readonly FrozenDictionary<int, int[]> _lairs;
     private readonly FrozenDictionary<(int X, int Y), long[]> _places;
@@ -42,7 +47,14 @@ public sealed class QuestPlanner
         var positions = atlas.Positions.ToArray();
 
         // A sub-area with no map on a world map is a dungeon, which no hunt enters: a boss lives nowhere a quest's hunt goes.
+        // Some dungeons' sub-areas show their door's map on the world's: the haunted house for one, whose Boostache was hunted around it (D679).
         var open = positions.Where(position => position.WorldMap >= 0).Select(position => position.SubAreaId).ToHashSet();
+
+        if (dungeons is not null)
+            open.ExceptWith(dungeons.SubAreas.ToArray());
+
+        _dungeonCatalog = dungeons;
+        _positions = positions.DistinctBy(position => position.MapId).ToFrozenDictionary(position => position.MapId, position => ((int)position.X, (int)position.Y, position.SubAreaId));
 
         _lairs = atlas.SubAreas.ToArray()
             .Where(subArea => open.Contains(subArea.Id))
@@ -138,6 +150,73 @@ public sealed class QuestPlanner
     public int? DungeonOf(int monsterId)
     {
         return _dungeons.TryGetValue(monsterId, out var dungeon) ? dungeon : null;
+    }
+
+    /// <summary>Gets the dungeon a map is of, so that it is gone through to come there (D679).</summary>
+    /// <param name="mapId">The map.</param>
+    /// <returns>The dungeon's id; null when the map is no dungeon's.</returns>
+    public int? DungeonAt(long mapId)
+    {
+        if (_dungeonCatalog is null)
+            return null;
+
+        if (_dungeonCatalog.TryGetDungeonOfRoom(mapId, out var dungeon))
+            return dungeon.Id;
+
+        if (!_positions.TryGetValue(mapId, out var position))
+            return null;
+
+        foreach (var other in _dungeonCatalog.Dungeons.Span)
+        {
+            if (_dungeonCatalog.SubAreasOf(other).Contains(position.SubAreaId))
+                return other.Id;
+        }
+
+        return null;
+    }
+
+    /// <summary>Gets where a map is on the world map.</summary>
+    /// <param name="mapId">The map.</param>
+    /// <returns>Its position; null when nowhere.</returns>
+    public (int X, int Y)? PositionOf(long mapId)
+    {
+        return _positions.TryGetValue(mapId, out var position) ? (position.X, position.Y) : null;
+    }
+
+    /// <summary>Gets the sub-areas around where a lead takes: those of its positions' maps under the sky, and of an objective's own map (D677).</summary>
+    /// <param name="lead">The lead.</param>
+    /// <param name="mapId">The objective's map; 0 for none.</param>
+    /// <returns>The sub-areas' ids.</returns>
+    public IReadOnlySet<int> AreasOf(QuestLead lead, long mapId)
+    {
+        ArgumentNullException.ThrowIfNull(lead);
+
+        return lead.Places.SelectMany(place => MapsAt(place.X, place.Y)).Where(_outdoors.Contains).Append(mapId)
+            .Where(_positions.ContainsKey).Select(map => _positions[map].SubAreaId).ToHashSet();
+    }
+
+    /// <summary>Orders the maps a lead takes to: for each of its positions those its NPCs are known on, those under the sky, then its rooms; after them the page's other positions (D677).</summary>
+    /// <param name="lead">The lead.</param>
+    /// <returns>The sets of maps to look in, one after the other.</returns>
+    public (IReadOnlyList<IReadOnlySet<long>> Own, IReadOnlyList<IReadOnlySet<long>> Others) PlacesOf(QuestLead lead)
+    {
+        ArgumentNullException.ThrowIfNull(lead);
+
+        var known = lead.Npcs.SelectMany(npc => _quests.MapsOfNpc(npc)).ToHashSet();
+
+        IEnumerable<IReadOnlySet<long>> At((int X, int Y) place)
+        {
+            var there = MapsAt(place.X, place.Y);
+
+            yield return there.Where(known.Contains).ToHashSet();
+            yield return there.Where(_outdoors.Contains).ToHashSet();
+
+            // A position many rooms share, as the origin does, leads nowhere in particular.
+            if (there.Where(map => !_outdoors.Contains(map)).ToHashSet() is { Count: <= MostRooms } inside)
+                yield return inside;
+        }
+
+        return ([.. lead.Places.SelectMany(At).Where(maps => maps.Count > 0)], [.. lead.Others.Take(MostOthers).SelectMany(At).Where(maps => maps.Count > 0)]);
     }
 
     /// <summary>Gets the maps at a position, those of every world map that has it.</summary>

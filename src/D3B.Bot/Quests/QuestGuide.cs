@@ -36,6 +36,9 @@ public sealed partial class QuestGuide : IDisposable
     private Dictionary<string, string>? _pages;
     private DateTimeOffset? _askedAt;
 
+    /// <summary>Gets who reads the quests' texts, the game's as the guide's (D677).</summary>
+    public QuestReader Reader { get; }
+
     /// <summary>Gets where the pages read are kept.</summary>
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "D3B", "guide");
 
@@ -61,6 +64,7 @@ public sealed partial class QuestGuide : IDisposable
         _texts = texts;
         _time = time;
         _directory = directory;
+        Reader = new QuestReader(tables, texts);
         _npcs = new Lazy<Dictionary<string, int[]>>(() => _tables.Npcs.Npcs.ToArray()
             .Select(npc => (npc.Id, Name: NameOf(npc.NameId)))
             .Where(npc => npc.Name.Length > 0)
@@ -116,7 +120,7 @@ public sealed partial class QuestGuide : IDisposable
 
             // A site that does not answer is asked again for the next quest that needs it; its silence says nothing of the page.
             return await AskAsync(address, cancellationToken).ConfigureAwait(false) is { } html
-                ? _read[quest.Id] = GuidePage.Read(new Uri(_site, address), html, _npcs.Value, _items.Value)
+                ? _read[quest.Id] = GuidePage.Read(new Uri(_site, address), html, _npcs.Value, _items.Value, Reader)
                 : null;
         }
         finally

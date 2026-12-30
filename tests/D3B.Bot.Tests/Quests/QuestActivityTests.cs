@@ -23,7 +23,7 @@ public sealed class QuestActivityTests : IAsyncDisposable
     private static readonly CultureInfo _english = CultureInfo.GetCultureInfo("en");
     private static readonly NpcActionRequest _talk = new() { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId };
 
-    private readonly TestPlay _play = new();
+    private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
 
     public ValueTask DisposeAsync()
     {
@@ -145,9 +145,10 @@ public sealed class QuestActivityTests : IAsyncDisposable
     [Fact]
     public async Task WhatDropsOnlyInADungeonIsNotFoughtFor()
     {
-        var (connection, bot, activity) = await LackingAshesAsync(_play, -3);
+        await using var play = new TestPlay();
+        var (connection, bot, activity) = await LackingAshesAsync(play, -3);
 
-        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, bot.StartActivity(activity).Completion));
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, bot.StartActivity(activity).Completion));
         Assert.Empty(connection.Sent);
         Assert.Contains("missing", Warning(activity), StringComparison.Ordinal);
     }
@@ -529,6 +530,73 @@ public sealed class QuestActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task WordsThatNameAMonsterAreFoughtForWhereItLives()
+    {
+        const int cell = 412;
+
+        using var directory = new TemporaryDirectory();
+        using var guide = StubGuide.GuideOf(_play, new StubGuide("<p>Rien.</p>"), directory.Combine("guide"));
+
+        var (connection, bot) = await _play.EnterAsync(cell);
+
+        connection.Server(Larva(-3, cell));
+        connection.Server(new QuestListEvent { Active = { new ActiveQuest { QuestId = TestPlay.WordsQuestId } } });
+        connection.Server(Details(TestPlay.WordsQuestId, 102, TestPlay.WordsObjectiveId));
+        await bot.ProcessedAsync();
+
+        var activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.WordsQuestId], Heal = false }, _play.World, _play.Tables, guide: guide);
+        var run = bot.StartActivity(activity);
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = -3 }, await TestWalks.SentAsync(_play, connection, 1));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public async Task TheReplyTheGuideQuotesComesFirstAndTheOneThatStartsAFightLast()
+    {
+        using var directory = new TemporaryDirectory();
+        using var guide = StubGuide.GuideOf(_play, new StubGuide("<p>Allez en [4,-18] et choisissez « Demander son chemin ».</p>"), directory.Combine("guide"));
+
+        var (connection, bot) = await InsideAsync(null, TestPlay.GuidedQuestId);
+
+        connection.Server(Details(TestPlay.GuidedQuestId, 99, TestPlay.GuidedObjectiveId));
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.GuidedQuestId] }, _play.World, _play.Tables, guide: guide));
+
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
+        Asked(connection, TestPlay.WayActorId, Reply(4, (NpcReplyMark.StartsFight, 1)), Reply(5), Reply(6, (195, 100)), Reply(TestPlay.NamedReplyId));
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.NamedReplyId }, await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 1, Replies = { Reply(4, (NpcReplyMark.StartsFight, 1)), Reply(5), Reply(6, (195, 100)) } });
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 5 }, await TestWalks.SentAsync(_play, connection, 3));
+        connection.Server(new NpcDialogQuestionEvent { MessageId = 1, Replies = { Reply(4, (NpcReplyMark.StartsFight, 1)), Reply(5), Reply(6, (195, 100)) } });
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = 4 }, await TestWalks.SentAsync(_play, connection, 4));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public async Task WhomAnObjectiveAsksForWhereItBeganIsLookedForAgainAfterLeavingTheMap()
+    {
+        // The server shows this map with no NPC: it shows a new one only to who comes in again.
+        var (connection, bot) = await _play.EnterAsync(301, TestPlay.OtherInsideMapId);
+
+        connection.Server(new QuestListEvent { Active = { new ActiveQuest { QuestId = TestPlay.WordsQuestId } } });
+        connection.Server(Details(TestPlay.WordsQuestId, 103, TestPlay.MeetObjectiveId));
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.WordsQuestId] }, _play.World, _play.Tables));
+
+        // It walks to the way out rather than give the map up.
+        Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(_play, connection, 1));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
     public async Task WhatThePlayerShowedIsDoneAgainThoughTheReplyIsMarkedForSomethingElse()
     {
         var book = new QuestBook([]);
@@ -610,8 +678,9 @@ public sealed class QuestActivityTests : IAsyncDisposable
     }
 
     [Fact]
-    public void AQuestIsAsAutomaticAsItsLeastObjective()
+    public async Task AQuestIsAsAutomaticAsItsLeastObjective()
     {
+        await using var dungeon = new TestPlay();
         var book = new QuestBook([new WantedNotice(TestPlay.InsideMapId, TestPlay.ChestElementId, TestPlay.NoticeQuestId)]);
         var planner = new QuestPlanner(_play.Tables.Quests, _play.World.Atlas, book);
 
@@ -643,6 +712,7 @@ public sealed class QuestActivityTests : IAsyncDisposable
         book.Learn(new QuestLesson(TestPlay.GuidedObjectiveId, TestPlay.InsideMapId, 0, 0, []));
         Assert.Equal(QuestAutomation.Automatic, Of(TestPlay.GuidedQuestId));
         Assert.Equal([TestPlay.SubAreaId], planner.LairsOf(TestPlay.LarvaId));
+        Assert.Empty(new QuestPlanner(dungeon.Tables.Quests, dungeon.World.Atlas, null, dungeon.Tables.Dungeons).LairsOf(TestPlay.LarvaId));
     }
 
     [Fact]

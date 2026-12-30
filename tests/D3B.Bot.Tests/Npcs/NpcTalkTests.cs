@@ -83,6 +83,28 @@ public sealed class NpcTalkTests
     }
 
     [Fact]
+    public async Task ADialogTheServerOpensAsOneEndsIsAnsweredToo()
+    {
+        await using var play = TestPlay.ThroughAnNpc();
+        var (connection, bot) = await play.EnterAsync(300, TestPlay.InsideMapId);
+        var talk = Talk(bot, TestPlay.WayNpcId, TestPlay.WayReplyId, TestPlay.StayReplyId);
+
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+        connection.Server(Question(30_637, TestPlay.WayReplyId));
+
+        Assert.IsType<NpcDialogReplyRequest>(await TestWalks.SentAsync(play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+        connection.Server(Question(30_638, TestPlay.StayReplyId));
+
+        Assert.Equal(new NpcDialogReplyRequest { ReplyId = TestPlay.StayReplyId }, await TestWalks.SentAsync(play, connection, 3));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(NpcTalkOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, talk));
+    }
+
+    [Fact]
     public async Task ADialogThatEndsWithoutMovingTheCharacterIsDoneOnceTheMoveWindowPassed()
     {
         await using var play = TestPlay.ThroughAnNpc();

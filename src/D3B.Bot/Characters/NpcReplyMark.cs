@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 
 namespace D3B.Bot.Characters;
@@ -16,4 +17,13 @@ public sealed record NpcReplyMark(int ReplyId, int Type, ImmutableArray<int> Ids
 
     /// <summary>The reply starts a quest.</summary>
     public const int StartsQuest = 34;
+
+    /// <summary>The reply starts a fight at once (D678).</summary>
+    public const int StartsFight = 905;
+
+    /// <summary>Gets the types that take or give nothing the player would miss: an object given to the bags, an actor shown or taken away, another NPC who goes on talking (D678).</summary>
+    public static FrozenSet<int> Harmless { get; } = [193, 239, 350, 351, 630, 1150, 2192, 2892, 3003, 3007, 3010];
+
+    /// <summary>Gets the types that move the character to another map, a quest's own room for one (D678).</summary>
+    public static FrozenSet<int> Moves { get; } = [2, 777, 1052];
 }

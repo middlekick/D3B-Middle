@@ -167,7 +167,15 @@ internal sealed class TestPlay : IAsyncDisposable
     /// <summary>A quest that asks for the boss of <see cref="DungeonId"/>.</summary>
     public const int BossQuestId = 909;
     public const int BeastQuestId = 910;
+
+    /// <summary>A quest whose first objective is words alone, "Tuer une dizaine de larves", its second an NPC to see in <see cref="OtherInsideMapId"/>.</summary>
+    public const int WordsQuestId = 911;
     public const int GuidedObjectiveId = 9_080;
+    public const int WordsObjectiveId = 9_110;
+    public const int MeetObjectiveId = 9_111;
+
+    /// <summary>A reply the pack has the text of, "Demander son chemin".</summary>
+    public const int NamedReplyId = 70;
     public const int BossObjectiveId = 9_090;
     public const int BeastObjectiveId = 9_100;
     public const int NextObjectiveId = 9_041;
@@ -500,6 +508,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = GuidedQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 10, ObjectiveCount = 1, FirstStart = 6, StartCount = 1 },
                 new() { Id = BossQuestId, NameId = 54_031, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 11, ObjectiveCount = 1, FirstStart = 7, StartCount = 1 },
                 new() { Id = BeastQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 12, ObjectiveCount = 1, FirstStart = 8, StartCount = 1 },
+                new() { Id = WordsQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 13, ObjectiveCount = 2, FirstStart = 9, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -516,9 +525,11 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = GuidedObjectiveId, StepId = 99, Kind = QuestObjectiveKind.Free, Target = 54_032, X = nowhere, Y = nowhere },
                 new() { Id = BossObjectiveId, StepId = 100, Kind = QuestObjectiveKind.Beat, Target = MuldoId, Detail = 1, X = nowhere, Y = nowhere },
                 new() { Id = BeastObjectiveId, StepId = 101, Kind = QuestObjectiveKind.BeatAtOnce, Target = ArchmonsterId, Detail = 1, X = nowhere, Y = nowhere },
+                new() { Id = WordsObjectiveId, StepId = 102, Kind = QuestObjectiveKind.Free, Target = 54_040, X = nowhere, Y = nowhere },
+                new() { Id = MeetObjectiveId, StepId = 103, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = OtherInsideMapId, X = nowhere, Y = nowhere },
             },
-            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 9).ToArray(),
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + CraftQuestId, "PL>5", "PL>5", "PL>5", "PL>5" },
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 10).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + CraftQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5" },
             new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(GuidedZoneId, 54_033), new(QuestCategory.Almanax, 54_022) });
     }
 
@@ -579,8 +590,8 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(AchievementCatalog.EntryName, Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
             writer.Add(QuestCatalog.EntryName, Quests());
-            writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, Array.Empty<NpcText>(), Array.Empty<NpcText>()));
-            writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034], ["Cendre", "L'Épée oubliée", "Pépé Ronchon"]));
+            writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
+            writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));
             writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10) }));
             writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));
@@ -600,7 +611,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new(PenaltyEffect, 0, 87, '-', 0, -1, -1, 0, -1, 0, default),
             }));
             writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
-                new[] { new Monster { Id = LarvaId, FirstGrade = 0, GradeCount = 2 }, new Monster { Id = MuldoId, Race = MuldoRace, FirstGrade = 2, GradeCount = 1 }, new Monster { Id = ArchmonsterId, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 3, GradeCount = 1 } },
+                new[] { new Monster { Id = LarvaId, NameId = 54_041, FirstGrade = 0, GradeCount = 2 }, new Monster { Id = MuldoId, Race = MuldoRace, FirstGrade = 2, GradeCount = 1 }, new Monster { Id = ArchmonsterId, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 3, GradeCount = 1 } },
                 new[] { new MonsterGrade { Grade = 1, Level = 10 }, new MonsterGrade { Grade = 2, Level = 14 }, new MonsterGrade { Grade = 1, Level = 62 }, new MonsterGrade { Grade = 1, Level = 12 } },
                 Array.Empty<MonsterSpell>(),
                 Array.Empty<byte>(),
