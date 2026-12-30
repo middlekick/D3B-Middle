@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using D3B.Bot.Fights;
 using D3B.Data.Monsters;
+using D3B.Data.Spells;
 using D3B.Engine.Fights;
 using D3B.Protocol.Game;
 
@@ -8,6 +9,8 @@ namespace D3B.Bot.Tests.Fights;
 
 public sealed class FightCombatantsTests
 {
+    private static readonly int[] _levelIds = [50];
+    private static readonly string[] _strings = ["A", "D", "DR"];
     private static readonly MonsterCatalog _monsters = new(
         ReadOnlyMemory<Monster>.Empty,
         ReadOnlyMemory<MonsterGrade>.Empty,
@@ -71,5 +74,37 @@ public sealed class FightCombatantsTests
         // The AI throws what its character carries (D474): it must know who carries whom.
         Assert.Equal(2, FightCombatants.Of(new Fighter { Id = 1, CarrierId = 2 }, _monsters).CarrierId);
         Assert.Null(FightCombatants.Of(new Fighter { Id = 1, Cell = 300 }, _monsters).CarrierId);
+    }
+
+    [Fact]
+    public void AShareTakenOfTheBlowsFromADistanceIsKeptApartFromThoseTakenOfAll()
+    {
+        var point = new SpellZone { Shape = SpellZoneShape.Point };
+        var spells = new SpellCatalog(
+            new Spell[] { new() { Id = 5, LevelCount = 1 } },
+            new SpellLevel[] { new() { Id = 50, SpellId = 5, Grade = 1, StatesCriterion = SpellLevel.NoCriterion, EffectCount = 2 } },
+            _levelIds,
+            new SpellEffect[] { new() { Uid = 8, EffectId = 1163, TargetMask = 0, Triggers = 1, Zone = point }, new() { Uid = 9, EffectId = 1163, TargetMask = 0, Triggers = 2, Zone = point } },
+            ReadOnlyMemory<SpellPreviewZone>.Empty,
+            ReadOnlyMemory<int>.Empty,
+            _strings,
+            ReadOnlyMemory<SpellVariant>.Empty,
+            ReadOnlyMemory<SpellBomb>.Empty,
+            ReadOnlyMemory<SpellBombWall>.Empty);
+        var fighter = new Fighter
+        {
+            Id = -1,
+            MonsterId = 3,
+            Buffs =
+            [
+                new Bot.Fights.FightBuff { Uid = 1, ActionId = 1163, Kind = FightBuffKind.Triggered, Value = 85, EffectUid = 8 },
+                new Bot.Fights.FightBuff { Uid = 2, ActionId = 1163, Kind = FightBuffKind.Triggered, Value = 50, EffectUid = 9 },
+            ],
+        };
+
+        var combatant = FightCombatants.Of(fighter, _monsters, spells);
+
+        Assert.Equal([85], combatant.ReceivedDamageShares);
+        Assert.Equal([new BlowShare(50, BlowTriggers.Distance)], combatant.BlowShares);
     }
 }

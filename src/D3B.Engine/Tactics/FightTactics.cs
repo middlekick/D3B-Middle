@@ -1090,12 +1090,18 @@ public sealed class FightTactics
                 if (refused?.Contains((level.SpellId, cell)) is true)
                     continue;
 
+                var beside = MapGeometry.Distance(actor.Cell, cell) is 1;
+                var otherSide = false;
+
                 if (Rules.Check(fight.Map, fight.Fighters, fight.Marks, actor, level, cell, fight.History, fight.Round) is CastRefusal.None)
                 {
                     yield return (null, level, cell);
 
+                    // A monster that answers the blows from beside it, or from further, is struck from the other side of that line too (D692).
+                    otherSide = reachable.Count > 1 && fight.On(cell) is { } struck && struck.Team != actor.Team && Imagination.Answers(struck, beside);
+
                     // The blow that ends the fight ends the turn too (D639): the movement points a challenge asks for are spent before it.
-                    if (challenge?.AsksToWalk is not true)
+                    if (challenge?.AsksToWalk is not true && !otherSide)
                         continue;
                 }
 
@@ -1108,6 +1114,10 @@ public sealed class FightTactics
 
                     // A walk that ends on an open portal casts from the portal it comes out of (D492).
                     var (landed, marks) = Portals.Moved(fight.Marks, fight.Fighters, actor, from);
+
+                    if (otherSide && MapGeometry.Distance(landed, cell) is 1 == beside)
+                        continue;
+
                     var moved = actor with { Cell = landed, MovementPoints = left.MovementPoints, ActionPoints = left.ActionPoints };
                     var modified = Rules.Cast(level, fight.Fighters, moved);
 

@@ -67,6 +67,13 @@ public sealed class Imagination
     // A push "without damage", as a Roublard's Botte's: measured (9f4), its target hurt by nothing as it was stopped.
     private const int HarmlessPush = 1103;
 
+    // A buff of 107 sends damage back, on top of what the characteristic does (D692).
+    private const int ReflectsDamage = 107;
+    private const double ReflectingBuffFactor = 2.3;
+
+    // Of the effects by which one casts on the fighter struck, the one by which it is who strikes; by the others, who gave the buff.
+    private const int StrikerCastsOnStruck = 1018;
+
     // A level sets one mark an effect: a Féca's glyph sets two, a monster's four (9f4).
     private const int MostMarksACast = 8;
 
@@ -245,6 +252,34 @@ public sealed class Imagination
         ArgumentNullException.ThrowIfNull(fight);
 
         return Struck(fight, fighterId, CellMarkKind.TurnEnd, walls: false);
+    }
+
+    /// <summary>Tells whether a monster answers the blows struck from beside it alone, or those from further alone, or takes a smaller share of them (D692).</summary>
+    /// <param name="target">The fighter to strike.</param>
+    /// <param name="melee">Whether from beside it, or from further.</param>
+    /// <returns>Whether striking it from the other side of that line changes what comes of it.</returns>
+    public bool Answers(Combatant target, bool melee)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        var on = melee ? BlowTriggers.Melee : BlowTriggers.Distance;
+
+        foreach (var share in target.BlowShares)
+        {
+            if (share.Share < 100 && (share.On & on) is not 0)
+                return true;
+        }
+
+        if (target.MonsterId is null)
+            return false;
+
+        foreach (var held in target.Buffs)
+        {
+            if (held.EffectUid is not 0 && _spells.TryGetEffect(held.EffectUid, out var effect) && (Blows.Read(_spells.TriggersOf(effect)) & on) is not 0)
+                return true;
+        }
+
+        return false;
     }
 
     private static void ThroughPortals(List<Combatant> fighters, ImmutableArray<Combatant> before, Ground ground)
@@ -542,10 +577,128 @@ public sealed class Imagination
             else if (effect.Action.Kind is EffectKind.Replace)
                 Replaced(map, fighters, casterIndex, effect, buffs, ref kept, marks, depth);
             else
-                Apply(map, fighters, casterIndex, effect, cell, critical ? chance : InLife(effect.Action.Kind) ? 1 - chance : 1, level, buffs, ref kept, marks, through?.Exit);
+                Strike(map, fighters, casterIndex, effect, cell, critical ? chance : InLife(effect.Action.Kind) ? 1 - chance : 1, critical, level, buffs, ref kept, marks, depth, through?.Exit);
         }
 
         foreseen.Clear();
+    }
+
+    private void Strike(FightMap map, List<Combatant> fighters, int casterIndex, in ForeseenEffect effect, int cell, double share, bool critical, in SpellLevel level, List<ImaginedBuff> buffs, ref ImmutableArray<ImaginedBuff> kept, Ground marks, int depth, int? exit)
+    {
+        // A monster answers the blows of the other side alone, and nothing answers an answer (D692).
+        var struck = effect.Action.Kind is EffectKind.Damage or EffectKind.Steal or EffectKind.Push && effect.IsImmediate && !marks.IsAnswering ? IndexOf(fighters, effect.TargetId) : -1;
+        var before = struck >= 0 && fighters[struck] is { IsAlive: true, MonsterId: not null } target && target.Team != fighters[casterIndex].Team && Answers(target) ? target : null;
+
+        Apply(map, fighters, casterIndex, effect, cell, share, level, buffs, ref kept, marks, exit);
+
+        if (before is null)
+            return;
+
+        var after = fighters[struck];
+
+        // A push's own damage, when what stopped it hurt; a blow that took nothing, neither life nor shield, answers nothing.
+        if (after.IsAlive && after.Life == before.Life && after.Characteristic(FightCharacteristic.Shield) == before.Characteristic(FightCharacteristic.Shield))
+            return;
+
+        marks.IsAnswering = true;
+        Answer(map, fighters, casterIndex, before, struck, effect, share, critical, WeaponBlows.IsBlow(level), buffs, ref kept, marks, depth);
+        marks.IsAnswering = false;
+    }
+
+    private bool Answers(Combatant target)
+    {
+        if (target.Characteristic(FightCharacteristic.ReflectedDamage) > 0)
+            return true;
+
+        foreach (var held in target.Buffs)
+        {
+            if (held.EffectId is ReflectsDamage || (held.EffectUid is not 0 && _spells.TryGetEffect(held.EffectUid, out var effect) && Blows.Read(_spells.TriggersOf(effect)) is not BlowTriggers.None))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void Answer(FightMap map, List<Combatant> fighters, int casterIndex, Combatant before, int struck, in ForeseenEffect blow, double share, bool critical, bool weapon, List<ImaginedBuff> buffs, ref ImmutableArray<ImaginedBuff> kept, Ground marks, int depth)
+    {
+        var caster = fighters[casterIndex];
+        var pushed = blow.Action.Kind is EffectKind.Push;
+        var melee = caster.Cell is not Combatant.NoCell && before.Cell is not Combatant.NoCell && MapGeometry.Distance(caster.Cell, before.Cell) is 1;
+        var on = pushed ? BlowTriggers.Pushed : Blows.Of(caster, before, blow.Element, melee, weapon);
+
+        if (!pushed)
+            Reflected(fighters, casterIndex, before, blow.Element, share, critical);
+
+        // A critical hit's effects are the normal cast's foreseen twice: what answers does so once.
+        if (critical || !fighters[struck].IsAlive)
+            return;
+
+        foreach (var held in before.Buffs)
+        {
+            if (held.EffectUid is 0 || !_spells.TryGetEffect(held.EffectUid, out var effect) || effect.Random > 0 || (Blows.Read(_spells.TriggersOf(effect)) & on) is 0 || !fighters[struck].IsAlive || !fighters[casterIndex].IsAlive)
+                continue;
+
+            var action = _actions.Of(effect.EffectId);
+
+            if (action.Kind is EffectKind.CastSpell)
+            {
+                AnswerBySpell(map, fighters, casterIndex, struck, held, effect, buffs, ref kept, marks, depth);
+            }
+            else if (action.Kind is EffectKind.StateSet or EffectKind.StateRemoved or EffectKind.StateDisabled or EffectKind.Boost or EffectKind.Deboost or EffectKind.Kill or EffectKind.DispelSpell && _spells.TryGetLevel(held.SpellId, 1, out var level))
+            {
+                // A state put out of use for a round is as good as gone for this turn.
+                var done = action.Kind is EffectKind.StateDisabled ? action with { Kind = EffectKind.StateRemoved } : action;
+
+                Apply(map, fighters, struck, new ForeseenEffect(before.Id, effect.EffectId, done, EffectElement.None, EffectFormulas.Roll(effect), true, false, true, effect.Duration), fighters[struck].Cell, 1, level, buffs, ref kept, marks);
+            }
+        }
+    }
+
+    private static void Reflected(List<Combatant> fighters, int casterIndex, Combatant struck, EffectElement element, double share, bool critical)
+    {
+        // Measured (D692) on the 113 blows a character's captures had sent back: each of them, at any distance, in the blow's own
+        // element, whatever its size: the monster's points, less the striker's critical reduction when its hit was critical, then
+        // the striker's resistances.
+        double points = struck.Characteristic(FightCharacteristic.ReflectedDamage);
+
+        // ponytail: two blows measured, 46 sent back by a buff of 20; a level may count in it.
+        foreach (var held in struck.Buffs)
+        {
+            if (held.EffectId is ReflectsDamage)
+                points += Math.Max(held.Value, held.Parameter) * ReflectingBuffFactor;
+        }
+
+        if (points <= 0)
+            return;
+
+        var caster = fighters[casterIndex];
+        var raw = (int)Math.Max(0, critical ? points - caster.Characteristic(FightCharacteristic.CriticalDamageReduction) : points);
+        var sent = EffectFormulas.Received(new LifeRange(raw, raw), struck, caster, element, melee: false);
+
+        fighters[casterIndex] = Hurt(caster, (int)Math.Round(sent.Min * share, MidpointRounding.AwayFromZero));
+    }
+
+    private void AnswerBySpell(FightMap map, List<Combatant> fighters, int casterIndex, int struck, HeldBuff held, in SpellEffect effect, List<ImaginedBuff> buffs, ref ImmutableArray<ImaginedBuff> kept, Ground marks, int depth)
+    {
+        if (depth >= MostCastDepth || !_spells.TryGetLevel(effect.DiceNum, Math.Max(1, effect.DiceSide), out var level))
+            return;
+
+        // Who strikes stands for the cast's caster in the effect's name, and who gave the buff for the one casting on its holder.
+        var giver = IndexOf(fighters, held.CasterId);
+        var (by, at) = EffectActions.CasterOf(effect.EffectId) switch
+        {
+            SpellCaster.TargetOnCaster => (struck, casterIndex),
+            SpellCaster.CasterOnItself => (casterIndex, casterIndex),
+            SpellCaster.CasterOnTarget when effect.EffectId is StrikerCastsOnStruck => (casterIndex, struck),
+            SpellCaster.CasterOnTarget => (giver < 0 ? struck : giver, struck),
+            SpellCaster.TargetOnItself => (struck, struck),
+            _ => (-1, -1),
+        };
+
+        if (by < 0 || !fighters[by].IsAlive || fighters[at].Cell is Combatant.NoCell)
+            return;
+
+        Effects(map, fighters, by, level, fighters[at].Cell, 0, buffs, ref kept, marks, depth + 1);
     }
 
     private static Combatant? Raised(Combatant before, Combatant now)
@@ -1279,6 +1432,8 @@ public sealed class Imagination
         public List<CellMark> Marks { get; }
 
         public int Round { get; }
+
+        public bool IsAnswering { get; set; }
 
         public ImmutableArray<CellMark> Result => _changed ? [.. Marks] : _before;
 

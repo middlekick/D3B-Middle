@@ -27,6 +27,9 @@ public static class FightCharacteristic
     /// <summary>The client's "Maîtrise d'arme": a weapon's blow raised by it, in percent, once its bonuses are added.</summary>
     public const int WeaponMastery = 31;
 
+    /// <summary>The damage sent back to who strikes the fighter, at each blow (D692).</summary>
+    public const int ReflectedDamage = 50;
+
     /// <summary>Heals added to every heal.</summary>
     public const int HealBonus = 49;
 
@@ -47,6 +50,9 @@ public static class FightCharacteristic
 
     /// <summary>Damage added to a critical hit.</summary>
     public const int CriticalDamageBonus = 86;
+
+    /// <summary>Points taken off a critical hit received; added to it when below zero (D692).</summary>
+    public const int CriticalDamageReduction = 87;
 
     /// <summary>Earth's damage bonus; fire, water, air and neutral follow, 89 to 92.</summary>
     public const int EarthDamageBonus = 88;

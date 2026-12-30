@@ -114,7 +114,7 @@ public static class GroupJudge
         if (cells.Count <= group.Monsters.Length)
             return null;
 
-        var character = FightCombatants.Of(self with { Cell = cells[0] }, tables.Monsters);
+        var character = FightCombatants.Of(self with { Cell = cells[0] }, tables.Monsters, tables.Spells);
         var fighters = ImmutableArray.CreateBuilder<Combatant>();
         var spells = ImmutableDictionary.CreateBuilder<long, ImmutableArray<SpellLevel>>();
         var points = ImmutableDictionary.CreateBuilder<long, (int ActionPoints, int MovementPoints)>();

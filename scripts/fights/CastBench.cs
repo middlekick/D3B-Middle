@@ -158,7 +158,7 @@ internal sealed class CastBench
             {
                 SettleStart();
 
-                var fighters = FightCombatants.Of(fight, _tables.Monsters);
+                var fighters = FightCombatants.Of(fight, _tables.Monsters, _tables.Spells);
                 var imagined = new ImaginedFight
                 {
                     Map = MapOf(mapId),
@@ -406,7 +406,7 @@ internal sealed class CastBench
                 levels[(action.SourceId, level.SpellId)] = level;
                 _turnsEnded[(action.SourceId, level.SpellId)] = 0;
                 var map = MapOf(mapId);
-                var fighters = FightCombatants.Of(fight, _tables.Monsters);
+                var fighters = FightCombatants.Of(fight, _tables.Monsters, _tables.Spells);
                 var combatant = fighters.First(fighter => fighter.Id == action.SourceId);
                 // A cast through portals names the cell it lands on and the portals, the one cast on first (D468): it is
                 // checked and imagined as the AI casts it, on that portal.
@@ -550,7 +550,7 @@ internal sealed class CastBench
 
         var portal = fight.Marks.Values.FirstOrDefault(mark => mark.Type is FightMarkType.Portal && mark.Centre == cells[^1]);
         var over = cells.Skip(1).SkipLast(1).Any(cell => fight.Marks.Values.Any(mark => mark.Type is FightMarkType.Portal && mark.Centre == cell));
-        var fighters = FightCombatants.Of(fight, _tables.Monsters);
+        var fighters = FightCombatants.Of(fight, _tables.Monsters, _tables.Spells);
 
         if ((portal is null && !over) || fighters.FirstOrDefault(fighter => fighter.Id == moverId) is not { } moving)
             return;

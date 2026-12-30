@@ -45,7 +45,7 @@ public static class ImaginedFights
 
         foreach (var fighter in fight.Fighters.Values)
         {
-            var combatant = FightCombatants.Of(fighter, tables.Monsters);
+            var combatant = FightCombatants.Of(fighter, tables.Monsters, tables.Spells);
 
             if (fighter.Id == self.Id)
             {

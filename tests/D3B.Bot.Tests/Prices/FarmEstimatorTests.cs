@@ -8,13 +8,9 @@ namespace D3B.Bot.Tests.Prices;
 
 public sealed class FarmEstimatorTests
 {
-    [Fact]
-    public async Task ASubAreaIsWorthWhatItsMonstersDropAtTheAveragePricesOverTheTimeItsFightsTake()
+    private static CharacterState Fighter()
     {
-        await using var play = TestPlay.WithAnOpenSubArea();
-        var estimator = new FarmEstimator(play.World, play.Tables, play.Maps) { LeastMaps = 1 };
-        var prices = new Dictionary<int, long> { [TestPlay.Ash] = 100 }.ToFrozenDictionary();
-        var state = CharacterState.Chosen(TestPlay.Key, TestPlay.Chosen().Success.Character) with
+        return CharacterState.Chosen(TestPlay.Key, TestPlay.Chosen().Success.Character) with
         {
             Life = 100,
             MaxLife = 500,
@@ -22,6 +18,15 @@ public sealed class FarmEstimatorTests
             SubscriptionEnd = DateTimeOffset.MaxValue,
             Characteristics = ImmutableSortedDictionary.CreateRange(new Dictionary<int, int> { [1] = 6, [23] = 3 }),
         };
+    }
+
+    [Fact]
+    public async Task ASubAreaIsWorthWhatItsMonstersDropAtTheAveragePricesOverTheTimeItsFightsTake()
+    {
+        await using var play = TestPlay.WithAnOpenSubArea();
+        var estimator = new FarmEstimator(play.World, play.Tables, play.Maps) { LeastMaps = 1 };
+        var prices = new Dictionary<int, long> { [TestPlay.Ash] = 100 }.ToFrozenDictionary();
+        var state = Fighter();
 
         var estimate = Assert.Single(estimator.Rank(state, prices, DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));
 
@@ -40,5 +45,25 @@ public sealed class FarmEstimatorTests
         Assert.Equal(400, Assert.Single(estimator.Rank(lucky, prices, DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken)).PerFight);
         Assert.Empty(estimator.Rank(state, FrozenDictionary<int, long>.Empty, DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));
         Assert.Empty(estimator.Rank(state with { Characteristics = ImmutableSortedDictionary<int, int>.Empty }, prices, DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ADungeonIsWorthItsFightsLessTheKeyThatOpensIt()
+    {
+        await using var play = new TestPlay();
+        var estimator = new FarmEstimator(play.World, play.Tables, play.Maps);
+        var prices = new Dictionary<int, long> { [TestPlay.Ash] = 100, [TestPlay.DungeonKeyId] = 30 };
+        var state = Fighter() with { Level = 40 };
+
+        var estimate = Assert.Single(estimator.Rank(state, prices.ToFrozenDictionary(), DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));
+
+        // One room, held by the boss and three larvae, each dropping an ash one time in two, and a key of 30.
+        Assert.Equal((TestPlay.OtherDungeonId, 170.0), (estimate.DungeonId, estimate.PerFight));
+
+        // A key dearer than the loot leaves nothing to win, and a dungeon above the character is left out.
+        prices[TestPlay.DungeonKeyId] = 1_000;
+
+        Assert.Empty(estimator.Rank(state, prices.ToFrozenDictionary(), DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));
+        Assert.Empty(estimator.Rank(state with { Level = 12 }, prices.ToFrozenDictionary(), DateTimeOffset.UnixEpoch, TestContext.Current.CancellationToken));
     }
 }

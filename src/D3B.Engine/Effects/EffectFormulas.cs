@@ -208,6 +208,8 @@ public static class EffectFormulas
         var receivedSpells = Multiplier(target, weapon ? FightCharacteristic.ReceivedDamageMultiplierWeapons : FightCharacteristic.ReceivedDamageMultiplierSpells);
         var receivedReach = Multiplier(target, melee ? FightCharacteristic.ReceivedDamageMultiplierMelee : FightCharacteristic.ReceivedDamageMultiplierDistance);
 
+        var blow = target.BlowShares.IsEmpty ? BlowTriggers.None : Blows.Of(caster, target, element, melee, weapon);
+
         return new LifeRange(Receive(dealt.Min), Receive(dealt.Max));
 
         int Receive(int value)
@@ -223,6 +225,12 @@ public static class EffectFormulas
             // Measured (D195): a buff multiplying the damage its fighter receives, 85% in the captures, applies last.
             foreach (var share in target.ReceivedDamageShares)
                 received = received * share / Percent;
+
+            foreach (var share in target.BlowShares)
+            {
+                if ((share.On & blow) is not 0)
+                    received = received * share.Share / Percent;
+            }
 
             return Math.Max(0, received);
         }

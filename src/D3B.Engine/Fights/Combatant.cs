@@ -98,6 +98,9 @@ public sealed record Combatant
     /// <summary>Gets the shares of the damage it receives the fighter takes, in percent, one for each buff multiplying it: effect 1163.</summary>
     public ImmutableArray<int> ReceivedDamageShares { get; init; } = [];
 
+    /// <summary>Gets the shares taken of some blows only, such as those from a distance (D692).</summary>
+    public ImmutableArray<BlowShare> BlowShares { get; init; } = [];
+
     /// <summary>Gets the life taken off each blow the fighter receives by its buffs, before its resistance in percent: effect 105.</summary>
     public int ReceivedDamageReduction { get; init; }
 

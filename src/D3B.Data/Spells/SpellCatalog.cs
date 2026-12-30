@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using MemoryPack;
 
 namespace D3B.Data.Spells;
@@ -17,6 +18,9 @@ public sealed partial class SpellCatalog
 {
     /// <summary>The name of the pack entry holding the catalog.</summary>
     public const string EntryName = "spells/catalog";
+
+    [MemoryPackIgnore]
+    private readonly Lazy<FrozenDictionary<int, int>> _effectsByUid;
 
     /// <summary>Gets the spells, in ascending order of identifier.</summary>
     public ReadOnlyMemory<Spell> Spells { get; }
@@ -113,6 +117,7 @@ public sealed partial class SpellCatalog
         Variants = variants;
         Bombs = bombs;
         BombWalls = bombWalls;
+        _effectsByUid = new Lazy<FrozenDictionary<int, int>>(IndexEffects, LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
     private static void CheckZone(SpellZone zone, int cells)
@@ -211,6 +216,19 @@ public sealed partial class SpellCatalog
         return Effects.Span.Slice(level.FirstEffect + level.EffectCount, level.CriticalEffectCount);
     }
 
+    /// <summary>Finds an effect by the identifier the server names it by on a buff.</summary>
+    /// <param name="uid">The effect's own identifier.</param>
+    /// <param name="effect">The effect.</param>
+    /// <returns>Whether the pack holds it.</returns>
+    public bool TryGetEffect(int uid, out SpellEffect effect)
+    {
+        var found = _effectsByUid.Value.TryGetValue(uid, out var index);
+
+        effect = found ? Effects.Span[index] : default;
+
+        return found;
+    }
+
     /// <summary>Gets the zones the client previews for a level.</summary>
     /// <param name="level">A level of the catalog.</param>
     /// <returns>Its preview zones.</returns>
@@ -288,5 +306,18 @@ public sealed partial class SpellCatalog
     public bool TryGetBombWall(int id, out SpellBombWall wall)
     {
         return Tables.TryFind(BombWalls.Span, id, static wall => wall.Id, out wall);
+    }
+
+    private FrozenDictionary<int, int> IndexEffects()
+    {
+        var index = new Dictionary<int, int>(Effects.Length);
+
+        for (var at = 0; at < Effects.Length; at++)
+        {
+            if (Effects.Span[at].Uid is not 0)
+                index.TryAdd(Effects.Span[at].Uid, at);
+        }
+
+        return index.ToFrozenDictionary();
     }
 }

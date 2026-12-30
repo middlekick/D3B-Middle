@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using D3B.Data.Monsters;
+using D3B.Data.Spells;
 using D3B.Engine.Effects;
 using D3B.Engine.Fights;
 using D3B.Protocol.Game;
@@ -24,30 +25,34 @@ public static class FightCombatants
     private const int GivesHalo = 403;
     private const int DisablesHalo = 404;
     private const int StartsCounter = 4070;
+    private const int ReflectsDamage = 107;
 
     /// <summary>Gets every fighter of a fight as the engine sees it.</summary>
     /// <param name="fight">The fight's state.</param>
     /// <param name="monsters">The pack's monsters, which say whether a monster moves and tackles.</param>
+    /// <param name="spells">The pack's spells, which say the blows a buff waits for (D692); every blow when null.</param>
     /// <returns>The fighters, in the order of their ids.</returns>
-    public static ImmutableArray<Combatant> Of(FightState fight, MonsterCatalog monsters)
+    public static ImmutableArray<Combatant> Of(FightState fight, MonsterCatalog monsters, SpellCatalog? spells = null)
     {
         ArgumentNullException.ThrowIfNull(fight);
         ArgumentNullException.ThrowIfNull(monsters);
 
-        return [.. fight.Fighters.Values.Select(fighter => Of(fighter, monsters))];
+        return [.. fight.Fighters.Values.Select(fighter => Of(fighter, monsters, spells))];
     }
 
     /// <summary>Gets a fighter as the engine sees it.</summary>
     /// <param name="fighter">The fighter, as the fight's state holds it.</param>
     /// <param name="monsters">The pack's monsters, which say whether a monster moves and tackles.</param>
+    /// <param name="spells">The pack's spells, which say the blows a buff waits for (D692); every blow when null.</param>
     /// <returns>The fighter as a combatant.</returns>
-    public static Combatant Of(Fighter fighter, MonsterCatalog monsters)
+    public static Combatant Of(Fighter fighter, MonsterCatalog monsters, SpellCatalog? spells = null)
     {
         ArgumentNullException.ThrowIfNull(fighter);
         ArgumentNullException.ThrowIfNull(monsters);
 
         var properties = fighter.MonsterId is { } id && monsters.TryGetMonster(id, out var monster) ? monster.Properties : default;
         var characteristics = fighter.Characteristics;
+        var shares = fighter.Buffs.Where(buff => buff.ActionId is MultiplyReceivedDamage).Select(buff => new BlowShare(buff.Value, On(buff, spells))).ToList();
 
         return new Combatant
         {
@@ -72,8 +77,9 @@ public static class FightCombatants
             CarrierId = fighter.CarrierId,
             States = fighter.States,
             Modifiers = fighter.Modifiers,
-            Buffs = [.. fighter.Buffs.Where(buff => buff.Kind is FightBuffKind.Boost or FightBuffKind.State or FightBuffKind.SpellModifier || buff.ActionId is MultiplyReceivedDamage or ReduceReceivedDamage or MultiplyReceivedHeals or GivesHalo or DisablesHalo or StartsCounter).Select(Held)],
-            ReceivedDamageShares = [.. fighter.Buffs.Where(buff => buff.ActionId is MultiplyReceivedDamage).Select(buff => buff.Value)],
+            Buffs = [.. fighter.Buffs.Where(buff => buff.Kind is FightBuffKind.Boost or FightBuffKind.State or FightBuffKind.SpellModifier || buff.ActionId is MultiplyReceivedDamage or ReduceReceivedDamage or MultiplyReceivedHeals or GivesHalo or DisablesHalo or StartsCounter or ReflectsDamage || (buff.Kind is FightBuffKind.Triggered && fighter.MonsterId is not null)).Select(Held)],
+            ReceivedDamageShares = [.. shares.Where(share => share.On is BlowTriggers.None || (share.On & BlowTriggers.Any) is not 0).Select(share => share.Share)],
+            BlowShares = [.. shares.Where(share => share.On is not BlowTriggers.None && (share.On & BlowTriggers.Any) is 0)],
 
             // Measured on the captures of 3.7.14.18: a monster's buff of 105 names its points by its parameter, the effect's value.
             ReceivedDamageReduction = fighter.Buffs.Where(buff => buff.ActionId is ReduceReceivedDamage).Sum(buff => EffectFormulas.Reduction(buff.Parameter, fighter.Level ?? 0)),
@@ -82,9 +88,14 @@ public static class FightCombatants
         };
     }
 
+    private static BlowTriggers On(FightBuff buff, SpellCatalog? spells)
+    {
+        return spells is not null && spells.TryGetEffect(buff.EffectUid, out var effect) ? Blows.Read(spells.TriggersOf(effect)) : BlowTriggers.None;
+    }
+
     private static HeldBuff Held(FightBuff buff)
     {
         // A state's buff names its state by its parameter (D193).
-        return buff.Kind is FightBuffKind.State ? new HeldBuff(buff.SpellId, buff.ActionId, buff.Parameter, CasterId: buff.SourceId) : new HeldBuff(buff.SpellId, buff.ActionId, buff.Value, buff.Parameter, buff.SourceId);
+        return buff.Kind is FightBuffKind.State ? new HeldBuff(buff.SpellId, buff.ActionId, buff.Parameter, CasterId: buff.SourceId, EffectUid: buff.EffectUid) : new HeldBuff(buff.SpellId, buff.ActionId, buff.Value, buff.Parameter, buff.SourceId, buff.EffectUid);
     }
 }
