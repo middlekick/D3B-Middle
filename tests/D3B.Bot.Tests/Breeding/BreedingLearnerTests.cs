@@ -19,7 +19,7 @@ public sealed class BreedingLearnerTests : IAsyncDisposable
 
     public BreedingLearnerTests()
     {
-        _play = new TestPlay([new BreedingLearner(_book, _time)]);
+        _play = new TestPlay([new BreedingLearner(_book, _time, () => _play!.Tables.Mounts)]);
     }
 
     public ValueTask DisposeAsync()
@@ -31,7 +31,8 @@ public sealed class BreedingLearnerTests : IAsyncDisposable
     {
         return new GameMount
         {
-            ItemId = TestPlay.WildMount,
+            // The server names it by its ride, not by its item: 36 of 36 on two captures (D730).
+            RideId = 1,
             Level = 12,
             IsMale = true,
             IsSterile = isSterile,

@@ -28,7 +28,7 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
 - **Quests**: does the quests you choose one at a time, each to its end, its dungeon included; reads the guide "Dofus pour les Noobs" where
   the game does not say where a step is; crafts, gathers or, if you allow it,
   buys what a step asks for; learns the steps you show it. Takes the wanted notices you tick, and gives the Almanax's
-  offering of the day. New, not yet seen in game.
+  offering of the day. Still being tried in game: some steps stay by hand, and D3B says which.
 - **The Quests and achievements tab**: monsters' achievements by level, quests by zone, quests' achievements, those your character
   finished marked; tick some and start. New.
 - **Treasure hunts**: takes a hunt, finds its clues on the maps, flags, digs and beats the chest; it asks you for the clues it does not

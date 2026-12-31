@@ -10,7 +10,8 @@ namespace D3B.Bot.Movement;
 /// Measured on two runs' captures in a mine: the harvest's walk to an ore crossed the cell of the map's action, and the server
 /// moved the character to the next map there, before the walk's end, every one of 61 times; the ore was never reached, and the
 /// tour went round the mine for 18 minutes. A cell asked for, or the one the walk starts on, is no cell to go round; a walk that
-/// cannot go round one crosses it, as it did before, its map change then answered as any other.
+/// cannot go round one crosses it, as it did before, its map change then answered as any other. A cell that dropped the character
+/// onto another map (D728) is never crossed: with no way round it, there is no path.
 /// </remarks>
 internal static class RoleplayPaths
 {
@@ -41,9 +42,11 @@ internal static class RoleplayPaths
         var cells = map.Cells.Span;
         var avoided = context.World.ActionCells(map.Id);
 
-        if (!avoided.IsDefaultOrEmpty && CellPathfinder.TryFindNearest(cells, from, destinations, avoided.AsSpan(), out path))
+        int[] pitfalls = [.. context.Pitfalls.Where(fallen => fallen.MapId == map.Id).Select(fallen => fallen.Cell)];
+
+        if (!avoided.IsDefaultOrEmpty && CellPathfinder.TryFindNearest(cells, from, destinations, [.. avoided, .. pitfalls], out path))
             return true;
 
-        return CellPathfinder.TryFindNearest(cells, from, destinations, out path);
+        return CellPathfinder.TryFindNearest(cells, from, destinations, pitfalls, out path);
     }
 }

@@ -195,7 +195,17 @@ public static class MapWalk
                 return WalkOutcome.NoPath;
         }
 
-        return await WalkAlongAsync(context, mapId, path, cancellationToken).ConfigureAwait(false);
+        var outcome = await WalkAlongAsync(context, mapId, path, cancellationToken).ConfigureAwait(false);
+
+        // Measured in the Wabbits' caves (D728): the server shows a walk cut short, where the character then stands; it goes on from there.
+        while (outcome is WalkOutcome.Refused && context.State is { IsBusy: false, Cell: { } stopped, LastWalkEnd: var end } && context.State.MapId == mapId && stopped == end
+            && stopped != path.Start && stopped != cell && RoleplayPaths.TryFind(context, map, stopped, cell, out var rest) && rest.Steps < path.Steps)
+        {
+            path = rest;
+            outcome = await WalkAlongAsync(context, mapId, path, cancellationToken).ConfigureAwait(false);
+        }
+
+        return outcome;
     }
 
     // A first walk that ends elsewhere, so that the client follows the walk to the cell its previous one ended on: to the
@@ -253,6 +263,14 @@ public static class MapWalk
         await context.SendAsync(Request(mapId, path), cancellationToken).ConfigureAwait(false);
 
         var outcome = await AnswerAsync(context, answer, arrival, refusal, path, cancellationToken).ConfigureAwait(false);
+
+        // It fell: the server stopped it on a cell of its way, then named another map. The cells of the map's actions are known as such.
+        if (outcome is WalkOutcome.Refused && context.State is { IsFighting: false, MapId: { } now } && now != mapId
+            && await refusal.WaitAsync(TimeSpan.Zero, cancellationToken).ConfigureAwait(false) is MapMovementRefusedEvent held
+            && MapGeometry.TryGetCell(new MapPoint(held.X, held.Y), out var fallen) && fallen != path.End && !context.World.ActionCells(mapId).Contains(fallen))
+        {
+            context.FellFrom(mapId, fallen);
+        }
 
         BotLog.Walked(context.Log, self, path.End, outcome);
 

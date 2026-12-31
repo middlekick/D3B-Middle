@@ -77,6 +77,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **The quests' blockages** (D725 to D729), from the owner's captures: a text opened is left, a finished quest does not come back, journeys take the ways quests open, cells that drop the character are remembered,
+  and an objective is tried first where it is said to be.
 - **The breeding** (D721 to D724): a tab with the mount wanted, its crossings down to the wild ones, the time and the cost, the mounts owned as they were read, what to do next and when; profiles to
   catch, craft and buy. Nothing is sent to a paddock.
 - **Crushing remembered and prices shared** (D718 to D720): each crush noted with its coefficient, runes and real gain, the items to farm for their runes; prices kept by game server,
@@ -110,7 +112,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 ## Not measured in game
 
-- The breeding (D721 to D724): no paddock was ever captured. To do by hand with D3B open: open the stable and a paddock, put mounts in, add fuel, activate two gauges, take one off, mate, clone,
+- The quests' corrections (D725 to D729): a mural or a book read by the bot, a journey through a way a quest opened, the Wabbits' caves crossed after the falls, an objective found at its coordinates.
+- The breeding (D721 to D724, D730): the stable was captured, what is done in a paddock never. To do by hand with D3B open: open the stable and a paddock, put mounts in, add fuel, activate two gauges, take one off, mate, clone,
   take a mount back as an item. The page's figures are to be compared with the game's: the sex, the state, which gauge is which, the length of a beat, the chance shown. A catch with a net, its end without one.
 - A crush (D718): its message was never captured. To do: one item crushed by hand with D3B open, the coefficient the game shows compared with the page's, and the
   runes; if the page keeps nothing, the log has the numbers. A price file exported and imported between two players (D720).
@@ -746,4 +749,5 @@ Q16 (casts and walks the server refuses that the rules allow), Q17 (numbers rewr
   `GroupGateTests.AFollowerOnTheMapButOutOfThePartyIsWaitedForAndInvitedAgainEveryTenSeconds` (seven runs of twenty-one, its
   clock read some tenths late as the bot lags), two of `GroupFightTests` and
   `FrameRecorderTests.ABotsFramesAreRecordedFromItsConnectionsFirstFrameBothSidesAndD3BsOwn` once each; the group and
-  fight tests move the clock once after a settle in about 25 places, not looked at.
+  fight tests move the clock once after a settle in about 25 places, not looked at. On 2026-12-31,
+  `GroupFightTests` under the whole suite's load failed in four runs of twelve, before test 28's changes as after; none failed alone.

@@ -220,3 +220,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The Dofus, what gives them and the way to each (D715 to D717)](d715-the-dofus.md): 3 decisions, 3 KB.
 - [What a crush gave is remembered, and prices are shared by file (D718 to D720)](d718-crushes-and-shared-prices.md): 3 decisions, 4 KB.
 - [The breeding: the crossings, the mounts owned and what to do next (D721 to D724)](d721-breeding.md): 4 decisions, 4 KB.
+- [The quests' blockages seen in game, each at its cause (D725 to D730)](d725-quests-unblocked.md): 6 decisions, 4 KB.

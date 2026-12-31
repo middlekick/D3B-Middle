@@ -1012,7 +1012,7 @@ metadata 39, as 3.8.4.8. Nothing was captured on this build.
   format 37 what an item was rolled at, one message more (D670),
   format 38 the types and the offers of an auction house, four messages more (D694),
   format 39 the places an inventory lists, two messages more (D698),
-  and format 40 the purchase and the craft, ten messages more (D701). Pack format 24 adds the skill of a recipe (D703), format 25 the monster of each soul item, mapping format 41 a stone's souls (D709), mapping format 42 a crush's result (D718), and mapping format 43 the stable's and the paddocks' mounts (D723). Pack format 26 adds the Dofus and the achievements that lead to them (D715), and pack format 27 the mounts, their crossings and the paddocks' fuels (D721).
+  and format 40 the purchase and the craft, ten messages more (D701). Pack format 24 adds the skill of a recipe (D703), format 25 the monster of each soul item, mapping format 41 a stone's souls (D709), mapping format 42 a crush's result (D718), mapping format 43 the stable's and the paddocks' mounts (D723), and mapping format 44 a text to read (D725). Pack format 26 adds the Dofus and the achievements that lead to them (D715), and pack format 27 the mounts, their crossings and the paddocks' fuels (D721).
 - **Two messages read in the code** (D630). A member following is `ioe` (3.8.4.9's `cqwo`), its handlers comparing field 1
   with the character's own id; `ilw` (`cquh`), which D3B read for it, is a cooldown in seconds. The request for the
   challenges' proposals is `kza` (`cthg`), which the client sends empty; `kyv` (`cthb`) is an event it receives.

@@ -85,6 +85,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     private volatile IReadOnlyList<MissingMember> _waitingFor = [];
     private ImmutableHashSet<long> _noTeleportFrom = [];
     private ImmutableHashSet<int> _noNpcWays = [];
+    private ImmutableHashSet<(long MapId, int Cell)> _pitfalls = [];
     private int _fightsBegun;
     private int _lastEndedFight;
     private int _inactiveFight = -1;
@@ -130,6 +131,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
     /// <summary>Gets the NPCs' ways the character was refused since the bot was made, by index in <see cref="WorldPathfinder.NpcWays"/> (D253).</summary>
     public IReadOnlySet<int> NoNpcWays => Volatile.Read(ref _noNpcWays);
+
+    /// <summary>Gets the cells the character fell from onto another map since the bot was made, which nothing in the game's data tells (D728).</summary>
+    public IReadOnlySet<(long MapId, int Cell)> Pitfalls => Volatile.Read(ref _pitfalls);
 
     /// <summary>Gets how many fights began since the bot was made: the last one's number.</summary>
     public int FightsBegun => Volatile.Read(ref _fightsBegun);
@@ -288,6 +292,14 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     internal void RefuseNpcWay(int way)
     {
         ImmutableInterlocked.Update(ref _noNpcWays, (ways, refused) => ways.Add(refused), way);
+    }
+
+    /// <summary>Remembers that a cell dropped the character onto another map, so that no walk crosses it again (D728).</summary>
+    /// <param name="mapId">The map.</param>
+    /// <param name="cell">The cell.</param>
+    internal void FellFrom(long mapId, int cell)
+    {
+        ImmutableInterlocked.Update(ref _pitfalls, (pitfalls, fallen) => pitfalls.Add(fallen), (mapId, cell));
     }
 
     /// <summary>Says whom of its group the bot waits for before it acts, none once it goes on (D437).</summary>

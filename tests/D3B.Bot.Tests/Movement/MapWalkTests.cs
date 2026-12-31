@@ -269,6 +269,66 @@ public sealed class MapWalkTests
     }
 
     [Fact]
+    public async Task AWalkTheServerCutsShortGoesOnFromWhereItStopped()
+    {
+        // Measured in the Wabbits' caves (D728): the server showed the first cells of the walk alone, then refused it as it was confirmed.
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(433);
+        var path = PathOn(play, 433, 300);
+        var walk = bot.WalkAsync(300, TestContext.Current.CancellationToken);
+        var stopped = await CutAsync(play, connection, path);
+
+        var rest = Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(play, connection, 2));
+
+        Assert.Equal(stopped, rest.KeyMovements[0] & 0xFFF);
+        Assert.Equal(300, await TestWalks.WalkedAsync(play, connection, 2));
+        Assert.Equal(WalkOutcome.Arrived, await walk);
+        Assert.Empty(bot.Pitfalls);
+    }
+
+    [Fact]
+    public async Task ACellThatDroppedTheCharacterElsewhereIsGoneRoundEverAfter()
+    {
+        // Measured there too: the owner's bot fell ten times in a row from one cell, its walk crossing it each time it came back.
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(433);
+        var walk = bot.WalkAsync(300, TestContext.Current.CancellationToken);
+        var fallen = await CutAsync(play, connection, PathOn(play, 433, 300), new MapCurrentEvent { MapId = TestPlay.EastMapId });
+
+        Assert.Equal(WalkOutcome.Refused, await TestWalks.AdvanceUntilDoneAsync(play.Time, walk));
+        Assert.Equal([(TestPlay.MapId, fallen)], bot.Pitfalls);
+
+        connection.Server(new MapCurrentEvent { MapId = TestPlay.MapId });
+        connection.Server(TestPlay.Information(433));
+        await bot.ProcessedAsync();
+
+        var again = bot.WalkAsync(300, TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain(fallen, Walked(Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(play, connection, 2))));
+        await TestWalks.WalkedAsync(play, connection, 2);
+        Assert.Equal(WalkOutcome.Arrived, await again);
+    }
+
+    // Answers the first walk as the server does one it cuts short after its second step, the map it leads to named first.
+    private static async Task<int> CutAsync(TestPlay play, TestConnection connection, CellPath path, MapCurrentEvent? fall = null)
+    {
+        var stopped = path.Cells.Span[2];
+        var held = MapGeometry.PointOf(stopped);
+
+        await TestWalks.SentAsync(play, connection, 1);
+        connection.Server(new MapMovementEvent { ActorId = TestPlay.CharacterId, Cells = { path.Cells[..3].ToArray() } });
+        connection.Client(new MapMovementConfirmRequest());
+        connection.Server(new MapMovementRefusedEvent { X = held.X, Y = held.Y });
+
+        if (fall is not null)
+            connection.Server(fall);
+
+        connection.Response(new MapMovementConfirmResponse());
+
+        return stopped;
+    }
+
+    [Fact]
     public async Task ACellTheCharacterCannotReachSendsNothing()
     {
         await using var play = new TestPlay(388);

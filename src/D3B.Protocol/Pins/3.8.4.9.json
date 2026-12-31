@@ -282,6 +282,10 @@
       "obfuscated": "csvr"
     },
     {
+      "readable": "d3b.game.DocumentReadingBeginEvent",
+      "obfuscated": "csvk"
+    },
+    {
       "readable": "d3b.game.EntitiesDispositionEvent",
       "obfuscated": "csxw"
     },

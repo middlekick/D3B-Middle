@@ -71,6 +71,12 @@ message NpcDialogReplyRequest {
   int32 reply_id = 1;
 }
 
+// An element used opened a text to read: a mural, a book, a notice. The server refuses every walk until a DialogLeaveRequest closes it,
+// measured on a mural of the owner's quest (D725). The name is the public protocol's (AerafalDev/Dofus-Protocol, MIT).
+message DocumentReadingBeginEvent {
+  int32 document_id = 1;
+}
+
 // A dialog is over: the NPC's, as when the banker opens the bank.
 message DialogLeaveEvent {
   option (d3b.readable.partial) = true;

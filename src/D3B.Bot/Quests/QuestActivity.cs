@@ -22,6 +22,7 @@ using D3B.Data.Dungeons;
 using D3B.Data.Quests;
 using D3B.Data.World;
 using D3B.Engine.Criteria;
+using D3B.Engine.World;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
 
@@ -37,6 +38,9 @@ namespace D3B.Bot.Quests;
 public sealed class QuestActivity : BotActivity
 {
     private const int MostFailedJourneys = 3;
+
+    // A reply marked for the objective that met nothing is given once more, for what may have come late (D729).
+    private const int MostVain = 2;
     private const int MostTalks = 4;
     private const int MostReplies = 12;
     private const int MostAsked = 3;
@@ -196,6 +200,15 @@ public sealed class QuestActivity : BotActivity
     private static GameTextValue NameOf(in Quest quest)
     {
         return GameTextValue.Named(quest.NameId);
+    }
+
+    /// <inheritdoc/>
+    public override WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        // How far a quest went opens and closes ways, which only the quests' own tables tell (D727).
+        return rules with { Facts = rules.Facts with { ObjectiveProgress = objective => _planner.ProgressOf(state, objective) } };
     }
 
     /// <inheritdoc/>
@@ -708,9 +721,10 @@ public sealed class QuestActivity : BotActivity
     }
 
     // Those the lesson or the guide names first; then as the server numbers a map's NPCs, downwards: the jailers measured are their map's first.
-    private static MapNpc? NextNpc(CharacterState state, QuestAttempt attempt, long mapId)
+    private static MapNpc? NextNpc(CharacterState state, QuestAttempt attempt, long mapId, bool isNamed = false)
     {
         return state.Npcs.Values
+            .Where(npc => !isNamed || npc.NpcId == attempt.Lesson?.NpcId || attempt.Named.Contains(npc.NpcId))
             .OrderByDescending(npc => npc.NpcId == attempt.Lesson?.NpcId)
             .ThenByDescending(npc => attempt.Named.Contains(npc.NpcId))
             .ThenByDescending(npc => npc.ActorId)
@@ -1005,8 +1019,7 @@ public sealed class QuestActivity : BotActivity
             await context.UseObjectAsync(used.Uid, cancellationToken).ConfigureAwait(false);
         }
 
-        if (!await context.WaitUntilAsync(now => !IsActive(now, quest.Id, attempt.ObjectiveId), _metDelay, cancellationToken).ConfigureAwait(false) && context.State.IsInDialog)
-            await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
+        await CloseUseAsync(context, quest, attempt.ObjectiveId, cancellationToken).ConfigureAwait(false);
 
         return true;
     }
@@ -1455,8 +1468,9 @@ public sealed class QuestActivity : BotActivity
     // neither a door nor a craft's, each once. Bringing a notice's monster back is one of them, and so is praying at an altar.
     private async Task TryPlaceAsync(BotContext context, Quest quest, QuestObjective objective, QuestAttempt attempt, IReadOnlyList<IReadOnlySet<long>> places, CancellationToken cancellationToken)
     {
-        // Words that name what to beat or to bring, and no map: that is fought for first, not looked for among the NPCs (D677).
-        if (objective.MapId is 0 && await HuntWordsAsync(context, quest, objective, attempt, attempt.Lead?.Prey ?? [], cancellationToken).ConfigureAwait(false))
+        // Words that name what to beat or to bring, and no place: that is fought for first, not looked for among the NPCs (D677). One said
+        // to be somewhere is looked for there first, unless it asks for a fight (D729).
+        if (objective.MapId is 0 && (objective.X is QuestObjective.NoCoordinate || attempt.Lead is { IsFight: true }) && await HuntWordsAsync(context, quest, objective, attempt, attempt.Lead?.Prey ?? [], cancellationToken).ConfigureAwait(false))
             return;
 
         Publish(GameText.Of(QuestTexts.Text("DoingTry"), NameOf(quest), objective.Kind is QuestObjectiveKind.Free ? GameTextValue.Named(objective.Target) : GameTextValue.Of("")));
@@ -1467,9 +1481,27 @@ public sealed class QuestActivity : BotActivity
 
         var state = context.State;
 
+        bool IsToSee(long map)
+        {
+            return attempt.Sure.Contains(map) && !attempt.Visited.Contains(map);
+        }
+
+        // Where the objective is said to be met comes before whoever stands on the way there (D729).
+        if (state.MapId is { } there && !IsToSee(there) && places.Any(maps => maps.Any(IsToSee))
+            && await GoAsync(context, attempt, [.. places.Select(maps => maps.Where(IsToSee).ToHashSet())], cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
         if (state.MapId is { } mapId && places.Any(maps => maps.Contains(mapId)) && !attempt.Visited.Contains(mapId))
         {
-            if (NextNpc(state, attempt, mapId) is { } npc)
+            // Only where the objective is said to be met: elsewhere the character would touch whatever a town has. There, what can be used
+            // comes before the NPCs no one named (D729).
+            var untouched = attempt.Sure.Contains(mapId)
+                ? state.Elements.Values.FirstOrDefault(element => !_doors.Value.Contains(element.ElementId) && element.EnabledSkills.Any(IsPlain) && !attempt.Used.Contains(element.ElementId))
+                : null;
+
+            if (NextNpc(state, attempt, mapId, isNamed: untouched is not null) is { } npc)
             {
                 // One that has more to say is talked to again: its next branch may be the one.
                 if (await TalkAsync(context, attempt, npc.NpcId, Meets(context, quest, objective), now => !IsActive(now, quest.Id, objective.Id), cancellationToken).ConfigureAwait(false)
@@ -1486,20 +1518,17 @@ public sealed class QuestActivity : BotActivity
             {
                 await context.UseAsync(shown, skill.SkillId, cancellationToken).ConfigureAwait(false);
 
-                if (!await IsMetAsync(context, quest, objective, cancellationToken).ConfigureAwait(false) && context.State.IsInDialog)
-                    await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
+                await CloseUseAsync(context, quest, objective.Id, cancellationToken).ConfigureAwait(false);
 
                 return;
             }
 
-            // Only where the objective is said to be met: elsewhere the character would touch whatever a town has.
-            if (attempt.Sure.Contains(mapId) && state.Elements.Values.FirstOrDefault(element => !_doors.Value.Contains(element.ElementId) && element.EnabledSkills.Any(IsPlain) && attempt.Used.Add(element.ElementId)) is { } found)
+            if (untouched is { } found)
             {
+                attempt.Used.Add(found.ElementId);
                 await context.UseAsync(found.ElementId, found.EnabledSkills.First(IsPlain).SkillId, cancellationToken).ConfigureAwait(false);
 
-                // What opened, a storage or a zaap's list, is left; a use that met nothing leaves the next element its turn.
-                if (!await IsMetAsync(context, quest, objective, cancellationToken).ConfigureAwait(false) && context.State.IsInDialog)
-                    await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
+                await CloseUseAsync(context, quest, objective.Id, cancellationToken).ConfigureAwait(false);
 
                 return;
             }
@@ -1570,6 +1599,16 @@ public sealed class QuestActivity : BotActivity
     private bool IsPlain(ElementSkill skill)
     {
         return !_tables.Jobs.TryGetSkill(skill.SkillId, out var known) || known is { JobId: <= 1, GatheredItemId: <= 0 };
+    }
+
+    // What a use opened, a storage or a zaap's list, is left when it met nothing; a text to read always is, for the server refuses every
+    // walk while it is open (D725).
+    private static async Task CloseUseAsync(BotContext context, Quest quest, int objectiveId, CancellationToken cancellationToken)
+    {
+        var isMet = await context.WaitUntilAsync(state => !IsActive(state, quest.Id, objectiveId), _metDelay, cancellationToken).ConfigureAwait(false);
+
+        if (context.State.Document is not null || (!isMet && context.State.IsInDialog))
+            await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
     }
 
     private static Task<bool> IsMetAsync(BotContext context, Quest quest, QuestObjective objective, CancellationToken cancellationToken)
@@ -1681,6 +1720,7 @@ public sealed class QuestActivity : BotActivity
     {
         var given = new HashSet<int>();
         var isMarked = false;
+        var isGiven = false;
         var tried = attempt.Replies.Values.Count(times => times > 0);
         var mapId = context.State.MapId;
 
@@ -1704,7 +1744,10 @@ public sealed class QuestActivity : BotActivity
             var reply = Reply(attempt, dialog, wanted, given, mark => mark.Type is NpcReplyMark.StartsQuest && mark.Ids.Any(id => IsTaken(context.State, id)), _reader, mapId is { } here && attempt.Sure.Contains(here));
 
             if (reply is { } next)
+            {
                 given.Add(next);
+                isGiven |= dialog.Marks.Any(wanted);
+            }
 
             return reply;
         }
@@ -1714,7 +1757,7 @@ public sealed class QuestActivity : BotActivity
         // Measured: an NPC refused twice in the second the character came in, and answered the third time.
         if (await context.TalkAsync(npcId, Next, cancellationToken).ConfigureAwait(false) is NpcTalkOutcome.Refused or NpcTalkOutcome.NoAnswer)
             await Task.Delay(_metDelay, context.Time, cancellationToken).ConfigureAwait(false);
-        else if (!await context.WaitUntilAsync(reached, _metDelay, cancellationToken).ConfigureAwait(false) && !isMarked && attempt.Replies.Values.All(times => times > 0))
+        else if (!await context.WaitUntilAsync(reached, _metDelay, cancellationToken).ConfigureAwait(false) && (isMarked ? isGiven && ++attempt.Vain >= MostVain : attempt.Replies.Values.All(times => times > 0)))
             attempt.Talks = MostTalks;
         else if (attempt.Replies.Values.Count(times => times > 0) > tried)
             attempt.Talks--;

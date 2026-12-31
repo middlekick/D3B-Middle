@@ -302,8 +302,9 @@ public sealed class QuestPlanner
         if (quest.CategoryId is QuestCategory.Almanax && places.Count is 0)
             places.Add(AlmanaxTemple.HallsOf(day));
 
+        // The surface before the caves and the houses that share its coordinates (D729).
         if (objective.X is not QuestObjective.NoCoordinate && _places.TryGetValue((objective.X, objective.Y), out var there))
-            places.Add(there.ToHashSet());
+            places.AddRange(there.GroupBy(_outdoors.Contains).OrderByDescending(maps => maps.Key).Select(maps => maps.ToHashSet()));
 
         return places;
     }

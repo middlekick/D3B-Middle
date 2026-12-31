@@ -82,8 +82,8 @@ public sealed class QuestsViewModelTests : IAsyncDisposable
 
             // The quest of souls, the one that asks for it and the notice of a board unknown are the player's, the offering the keeper's;
             // those that wait for another come after those that wait for none (D648).
-            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.WordsQuestId, TestPlay.CraftQuestId, TestPlay.NearQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
-            Assert.Equal("10 ticked", page.PickedText);
+            Assert.Equal([TestPlay.FreeQuestId, TestPlay.GuidedQuestId, TestPlay.BossQuestId, TestPlay.BeastQuestId, TestPlay.WordsQuestId, TestPlay.CraftQuestId, TestPlay.NearQuestId, TestPlay.SeekQuestId, TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.DuringQuestId], page.Rows.Where(row => row.IsPicked).Select(row => row.Id));
+            Assert.Equal("11 ticked", page.PickedText);
             Assert.True(page.PlayCommand.CanExecute(null));
 
             page.PlayCommand.Execute(null);

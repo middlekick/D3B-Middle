@@ -172,6 +172,7 @@ public sealed class CharacterEventsTests
               "Exchange": null,
               "Auction": null,
               "Workshop": null,
+              "Document": null,
               "AveragePrices": {},
               "IsInDialog": false,
               "Quests": {},
@@ -673,6 +674,18 @@ public sealed class CharacterEventsTests
     }
 
     [Fact]
+    public void ATextToReadKeepsTheCharacterUntilItIsLeft()
+    {
+        // Measured on a mural of the owner's quest (D725): the server refused every walk until the client left it.
+        var reading = Apply(_chosen, EnteringTheGame().Append(Server(new DocumentReadingBeginEvent { DocumentId = 760 })).ToArray());
+
+        Assert.Equal(760, reading.Document);
+        Assert.True(reading.IsInDialog);
+        Assert.False(Apply(reading, Server(new DialogLeaveEvent())).IsInDialog);
+        Assert.False(Apply(reading, Server(new MapCurrentEvent { MapId = TestPlay.InsideMapId })).IsInDialog);
+    }
+
+    [Fact]
     public void AMessageFromTheOtherSideChangesNothing()
     {
         var standing = Apply(_chosen, EnteringTheGame());
@@ -1041,6 +1054,10 @@ public sealed class CharacterEventsTests
 
         Assert.Equal([10, 32], finished.FinishedQuests);
         Assert.Equal([11], finished.Quests.Keys);
+
+        // The client asks for a quest's details as it ends, and the answer comes after the end (D726); one with something to do began again.
+        Assert.Equal([11], Apply(finished, Server(Details(115, (300, false), (301, false)))).Quests.Keys);
+        Assert.Equal([11, 32], Apply(finished, Server(Details(115, (300, true)))).Quests.Keys);
     }
 
     [Fact]

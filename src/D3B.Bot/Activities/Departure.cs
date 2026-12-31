@@ -176,7 +176,7 @@ public static class Departure
 
         var rules = new WorldPathRules
         {
-            Facts = WorldTravel.FactsOf(state, bot.Time.GetUtcNow()),
+            Facts = WorldTravel.JourneyFactsOf(state, bot.Time.GetUtcNow()),
             KnownZaaps = zaaps ? state.KnownZaaps : FrozenSet<long>.Empty,
             Kamas = state.Kamas,
             NoNpcWays = bot.NoNpcWays,

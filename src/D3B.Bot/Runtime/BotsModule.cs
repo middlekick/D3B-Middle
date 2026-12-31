@@ -98,7 +98,7 @@ public sealed class BotsModule : IModule
 
         // Whoever opens a stable or a paddock, its mounts are noted (D723).
         bot.Services.TryAddSingleton<BreedingBook>();
-        bot.Services.AddSingleton<IGameObserver>(services => new BreedingLearner(services.GetRequiredService<BreedingBook>(), services.GetRequiredService<TimeProvider>()));
+        bot.Services.AddSingleton<IGameObserver>(services => new BreedingLearner(services.GetRequiredService<BreedingBook>(), services.GetRequiredService<TimeProvider>(), () => services.GetRequiredService<GameTables>().Mounts));
 
         // Whoever puts a hunt's flags, a stage dug right teaches where its clues are (D660).
         bot.Services.TryAddSingleton<ClueBook>();

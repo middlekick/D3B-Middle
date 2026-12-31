@@ -14,6 +14,7 @@ using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Quests;
 using D3B.Data.Tests;
+using D3B.Engine.World;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Quests;
@@ -531,6 +532,90 @@ public sealed class QuestActivityTests : IAsyncDisposable
         connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task WhatStandsWhereAnObjectiveIsSaidToBeIsUsedBeforeItsNpcsAndTheTextItOpensIsLeft()
+    {
+        // Measured on the owner's quest: a mural left open, under which the server refused every walk (D725).
+        using var directory = new TemporaryDirectory();
+        using var guide = StubGuide.GuideOf(_play, new StubGuide("<p>Rien.</p>"), directory.Combine("guide"));
+
+        var information = TestPlay.Information(301, TestPlay.InsideMapId);
+
+        information.InteractiveElements.Add(new InteractiveElement
+        {
+            ElementId = TestPlay.ChestElementId,
+            OnCurrentMap = true,
+            EnabledSkills = { new InteractiveSkill { SkillId = WorldPathfinder.DoorSkillId, InstanceId = NoticeInstanceId } },
+        });
+
+        var (connection, bot) = await InsideAsync(information, TestPlay.SeekQuestId);
+
+        connection.Server(Details(TestPlay.SeekQuestId, 108, TestPlay.SeekObjectiveId));
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.SeekQuestId], Heal = false }, _play.World, _play.Tables, guide: guide));
+
+        // The mural first, then its text left, and only then those who stand there.
+        Assert.Equal(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = NoticeInstanceId }, await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new InteractiveUsedEvent { ActorId = TestPlay.CharacterId, ElementId = TestPlay.ChestElementId, SkillId = WorldPathfinder.DoorSkillId });
+        connection.Server(new DocumentReadingBeginEvent { DocumentId = 760 });
+        Assert.IsType<DialogLeaveRequest>(await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new DialogLeaveEvent());
+        Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 3));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public async Task WhatIsToBeFoundSomewhereIsLookedForThereBeforeAnyHunt()
+    {
+        // Measured on the owner's quest: eight minutes of fights for a wood that lay at the coordinates given (D729).
+        const int cell = 412;
+
+        using var directory = new TemporaryDirectory();
+        using var guide = StubGuide.GuideOf(_play, new StubGuide("<p>Rien.</p>"), directory.Combine("guide"));
+
+        var (connection, bot) = await _play.EnterAsync(cell);
+
+        connection.Server(Larva(-3, cell));
+        connection.Server(new QuestListEvent { Active = { new ActiveQuest { QuestId = TestPlay.SeekQuestId } } });
+        connection.Server(Details(TestPlay.SeekQuestId, 108, TestPlay.SeekObjectiveId));
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new QuestActivity(new QuestSettings { Quests = [TestPlay.SeekQuestId], Heal = false }, _play.World, _play.Tables, guide: guide));
+
+        // What drops it stands under the character's nose, and it leaves for the place.
+        Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(_play, connection, 1));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
+    public async Task AReplyMarkedForTheObjectiveThatMeetsNothingIsGivenTwiceAtMost()
+    {
+        // Measured on the owner's quest: a reply that waits for four other objectives, given five times in a row (D729).
+        var (connection, bot) = await InsideAsync(null, TestPlay.FreeQuestId);
+
+        connection.Server(Details(TestPlay.FreeQuestId, 98, TestPlay.FreeObjectiveId));
+        await bot.ProcessedAsync();
+
+        var activity = Activity(new QuestSettings { Quests = [TestPlay.FreeQuestId] });
+        var run = bot.StartActivity(activity);
+
+        for (var sent = 0; sent < 4;)
+        {
+            Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, ++sent));
+            Asked(connection, TestPlay.WayActorId, Reply(6, (NpcReplyMark.MeetsObjectives, TestPlay.FreeObjectiveId)));
+            Assert.Equal(new NpcDialogReplyRequest { ReplyId = 6 }, await TestWalks.SentAsync(_play, connection, ++sent));
+            connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        }
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(4, connection.Sent.Count);
     }
 
     [Fact]

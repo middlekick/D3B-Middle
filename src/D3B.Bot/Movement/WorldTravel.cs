@@ -134,7 +134,7 @@ public static class WorldTravel
     /// <summary>Gets what a character may follow through the world, from its state now.</summary>
     /// <param name="context">The behavior's context.</param>
     /// <returns>
-    /// The rules, with what the character's criteria are answered on (<see cref="FactsOf"/>), the zaaps it knows, none when the
+    /// The rules, with what the character's criteria are answered on (<see cref="JourneyFactsOf"/>), the zaaps it knows, none when the
     /// running activity takes none (D436), the kamas it carries, what a teleport counts as for the running activity (D167),
     /// the teleports and NPCs' ways it was refused (D248, D253), and what the running activity adds, such as the maps it goes
     /// round (D599).
@@ -145,7 +145,7 @@ public static class WorldTravel
 
         var state = context.State;
 
-        return context.JourneyRules(new WorldPathRules { Facts = FactsOf(state, context.Time.GetUtcNow()), KnownZaaps = context.UsesTeleports ? state.KnownZaaps : FrozenSet<long>.Empty, Kamas = state.Kamas, TeleportChanges = context.TeleportChanges, NoTeleportFrom = context.NoTeleportFrom, NoNpcWays = context.NoNpcWays });
+        return context.JourneyRules(new WorldPathRules { Facts = JourneyFactsOf(state, context.Time.GetUtcNow()), KnownZaaps = context.UsesTeleports ? state.KnownZaaps : FrozenSet<long>.Empty, Kamas = state.Kamas, TeleportChanges = context.TeleportChanges, NoTeleportFrom = context.NoTeleportFrom, NoNpcWays = context.NoNpcWays });
     }
 
     /// <summary>Gets what a character's criteria are answered on, from its state.</summary>
@@ -166,6 +166,15 @@ public static class WorldTravel
             SubAreaId = state.SubAreaId,
             Cell = state.Cell,
         };
+    }
+
+    /// <summary>Gets what the criteria of the world's ways are answered on, from a character's state: its quests and achievements too, which some 400 ways ask for (D727).</summary>
+    /// <param name="state">The character's state.</param>
+    /// <param name="now">The moment, by the bot's clock.</param>
+    /// <returns>The facts.</returns>
+    public static CriterionFacts JourneyFactsOf(CharacterState state, DateTimeOffset now)
+    {
+        return FactsOf(state, now) with { FinishedQuests = state.FinishedQuests, ActiveQuests = state.Quests.Keys.ToHashSet(), FinishedAchievements = state.FinishedAchievements };
     }
 
     private static async Task<(TravelOutcome Outcome, int Changes)> JourneyAsync(BotContext context, IReadOnlySet<long> maps, IReadOnlySet<int> zones, Func<CharacterState, bool>? stopAt, Func<CharacterState, CharacterState, bool>? stayOn, bool useTeleports, CancellationToken cancellationToken)

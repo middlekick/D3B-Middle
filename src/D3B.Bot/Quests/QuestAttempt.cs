@@ -31,6 +31,9 @@ internal sealed class QuestAttempt
     /// <summary>Gets or sets how many times its NPC was talked to.</summary>
     public int Talks { get; set; }
 
+    /// <summary>Gets or sets how many times a reply the server marks for the objective was given and met nothing (D729).</summary>
+    public int Vain { get; set; }
+
     /// <summary>Gets or sets the fights lost.</summary>
     public int Lost { get; set; }
 

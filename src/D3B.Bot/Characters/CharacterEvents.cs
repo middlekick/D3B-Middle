@@ -151,6 +151,7 @@ public static class CharacterEvents
                 Exchange = null,
                 Auction = null,
                 Workshop = null,
+                Document = null,
                 HavenBagOwnerId = null,
                 IsWalkHeld = false,
             },
@@ -208,13 +209,18 @@ public static class CharacterEvents
                     Marks = [.. question.Replies.SelectMany(reply => reply.Actions.Select(action => new NpcReplyMark(reply.ReplyId, action.Type, [.. action.Ids])))],
                 },
             },
-            DialogLeaveEvent => state with { Dialog = null, ZaapDialog = null },
+            DocumentReadingBeginEvent reading => state with { Document = reading.DocumentId },
+            DialogLeaveEvent => state with { Dialog = null, ZaapDialog = null, Document = null },
             QuestListEvent quests => state with
             {
                 FinishedQuests = [.. quests.Finished.Select(quest => quest.QuestId)],
                 Quests = quests.Active.GroupBy(quest => quest.QuestId).ToImmutableSortedDictionary(group => group.Key, group => QuestProgress.Of(group.Last())),
             },
             QuestStartedEvent started when !state.Quests.ContainsKey(started.QuestId) => state with { Quests = state.Quests.SetItem(started.QuestId, QuestProgress.Unknown) },
+
+            // Measured on four quests of the owner (D726): the client asks for a quest's details as it ends, and the server answers after
+            // saying it finished, with nothing left to do: it is no quest under way again.
+            QuestDetailsEvent { Quest: { } quest } when !state.Quests.ContainsKey(quest.QuestId) && state.FinishedQuests.Contains(quest.QuestId) && QuestProgress.Of(quest).Objectives.IsEmpty => state,
             QuestDetailsEvent { Quest: { } quest } => state with { Quests = state.Quests.SetItem(quest.QuestId, QuestProgress.Of(quest)) },
             QuestObjectiveMetEvent met when state.Quests.TryGetValue(met.QuestId, out var progress) => state with
             {

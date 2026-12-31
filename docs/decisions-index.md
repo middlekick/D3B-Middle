@@ -1449,3 +1449,12 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D722](decisions/d721-breeding.md#d722-the-plan-counts-from-the-mount-wanted-down-to-the-wild-ones) The plan counts from the mount wanted down to the wild ones (2026-12-31)
 - [D723](decisions/d721-breeding.md#d723-the-mounts-are-read-as-the-stable-the-paddocks-the-bags-and-the-bank-are-opened) The mounts are read as the stable, the paddocks, the bags and the bank are opened (2026-12-31)
 - [D724](decisions/d721-breeding.md#d724-the-page-says-what-to-do-next-and-when-and-acts-on-no-paddock) The page says what to do next and when, and acts on no paddock (2026-12-31)
+
+## The quests' blockages seen in game, each at its cause (D725 to D730)
+
+- [D725](decisions/d725-quests-unblocked.md#d725-a-text-opened-by-an-element-is-a-dialog-to-leave) A text opened by an element is a dialog to leave (2026-12-31)
+- [D726](decisions/d725-quests-unblocked.md#d726-a-finished-quest-whose-details-come-late-is-not-under-way-again) A finished quest whose details come late is not under way again (2026-12-31)
+- [D727](decisions/d725-quests-unblocked.md#d727-journeys-know-the-characters-quests-and-achievements) Journeys know the character's quests and achievements (2026-12-31)
+- [D728](decisions/d725-quests-unblocked.md#d728-a-cell-that-drops-the-character-is-remembered-and-a-walk-cut-short-goes-on) A cell that drops the character is remembered, and a walk cut short goes on (2026-12-31)
+- [D729](decisions/d725-quests-unblocked.md#d729-a-quests-objective-is-tried-where-it-is-said-to-be-first) A quest's objective is tried where it is said to be first (2026-12-31)
+- [D730](decisions/d725-quests-unblocked.md#d730-the-stable-names-a-mount-by-its-ride-not-by-its-item) The stable names a mount by its ride, not by its item (2026-12-31)

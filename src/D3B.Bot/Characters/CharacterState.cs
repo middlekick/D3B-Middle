@@ -101,11 +101,14 @@ public sealed record CharacterState
     /// <summary>Gets the skill of the workshop the character is in, from the server's opening it to its end (D703).</summary>
     public int? Workshop { get; init; }
 
+    /// <summary>Gets the text the character reads, a mural or a book an element opened, by its document's id, until it leaves it (D725).</summary>
+    public int? Document { get; init; }
+
     /// <summary>Gets the game's average price of one object of each item it has one of, by item, as the server lists them on entering the game (D651).</summary>
     public FrozenDictionary<int, long> AveragePrices { get; init; } = FrozenDictionary<int, long>.Empty;
 
-    /// <summary>Gets whether the character is in a dialog with an NPC or a zaap, an auction house, a workshop, or an exchange with a storage or an open one with another character, which a request to leave ends.</summary>
-    public bool IsInDialog => Dialog is not null || Storage is not null || ZaapDialog is not null || Auction is not null || Workshop is not null || Exchange is { IsOpen: true };
+    /// <summary>Gets whether the character is in a dialog with an NPC or a zaap, an auction house, a workshop, a text to read, or an exchange with a storage or an open one with another character, which a request to leave ends.</summary>
+    public bool IsInDialog => Dialog is not null || Storage is not null || ZaapDialog is not null || Auction is not null || Workshop is not null || Document is not null || Exchange is { IsOpen: true };
 
     /// <summary>Gets the character's active quests, by id in the client's tables (D643).</summary>
     public ImmutableSortedDictionary<int, QuestProgress> Quests { get; init; } = ImmutableSortedDictionary<int, QuestProgress>.Empty;

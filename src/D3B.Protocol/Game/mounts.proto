@@ -1,4 +1,4 @@
-// The paddocks and the mounts they raise. No capture holds one of these (D723): the shapes, the numbers and the names are those of
+// The paddocks and the mounts they raise. The stable was measured on two captures (D730), breeding never (D723): the shapes, the numbers and the names are those of
 // AerafalDev/Dofus-Protocol, MIT, of the same build, checked against its schema. A mount is named by a string of the server's.
 syntax = "proto3";
 
@@ -42,8 +42,8 @@ message Mount {
   // Owned before the breeding changed: it never breeds.
   bool is_senile = 9;
 
-  // The item it is once in the bags.
-  int32 item_id = 11;
+  // The ride it is in the client's table, not the item it is once in the bags: measured on 36 mounts of two captures (D730).
+  int32 ride_id = 11;
 
   message MountGauge {
     option (d3b.readable.partial) = true;

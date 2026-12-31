@@ -43,7 +43,10 @@ internal static class CriterionCodes
             "PC" => facts.Cell is { } cell ? Compare(cell, comparison, arguments) : AnyCell(comparison, arguments),
             "HS" => Among(facts.States, comparison, arguments),
 
-            // Not among the codes known: a journey or a drop is judged without the quests (D645, D648).
+            // The energy, which every character has some of: measured, the owner's took five times a way that asks for it (D727).
+            "CE" => comparison is '>' && arguments is ["0"] ? CriterionAnswer.True : CriterionAnswer.Unknown,
+
+            // Not among the codes known: a drop is judged without the quests (D645, D648), a journey with them (D727).
             "Qf" => Among(facts.FinishedQuests, comparison, arguments),
             "Qa" => Among(facts.ActiveQuests, comparison, arguments),
             "QF" => comparison is '>' && arguments is [var quest, "0"] ? Among(facts.FinishedQuests, '=', [quest]) : CriterionAnswer.Unknown,

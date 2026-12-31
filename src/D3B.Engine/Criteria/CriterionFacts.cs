@@ -35,13 +35,13 @@ public sealed record CriterionFacts
     /// </remarks>
     public int? Cell { get; init; }
 
-    /// <summary>Gets the quests the character finished (<c>Qf</c>), given only where a quest's start is judged (D645).</summary>
+    /// <summary>Gets the quests the character finished (<c>Qf</c>), given where a quest's start or a journey is judged (D645, D727).</summary>
     public IReadOnlySet<int>? FinishedQuests { get; init; }
 
-    /// <summary>Gets the quests the character has under way (<c>Qa</c>), given only where a quest's start is judged (D645).</summary>
+    /// <summary>Gets the quests the character has under way (<c>Qa</c>), given where a quest's start or a journey is judged (D645, D727).</summary>
     public IReadOnlySet<int>? ActiveQuests { get; init; }
 
-    /// <summary>Gets the achievements the character finished (<c>OA</c>), given only where a quest's start is judged (D648).</summary>
+    /// <summary>Gets the achievements the character finished (<c>OA</c>), given where a quest's start or a journey is judged (D648, D727).</summary>
     public IReadOnlySet<int>? FinishedAchievements { get; init; }
 
     /// <summary>Gets where the character is with a quest's objective (<c>Qo</c>): below 0 before it, 0 at it, above 0 past it, or not known (D648).</summary>

@@ -205,6 +205,10 @@ internal sealed class TestPlay : IAsyncDisposable
     /// <summary>A quest open to a character of level 13 with a profession at level 20, a side and <see cref="LostDofusItemId"/> on it.</summary>
     public const int AskingQuestId = 914;
 
+    /// <summary>A quest to find ashes at the inside maps' coordinates, "Trouver de la cendre", which the larva drops (D729).</summary>
+    public const int SeekQuestId = 915;
+    public const int SeekObjectiveId = 9_150;
+
     /// <summary>The soul two guardians beaten together share.</summary>
     public const int SharedSoulItemId = 34_002;
     public const int GuardianStepId = 106;
@@ -614,6 +618,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = CraftQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 15, ObjectiveCount = 1, FirstStart = 10, StartCount = 1 },
                 new() { Id = NearQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 16, ObjectiveCount = 2, FirstStart = 11, StartCount = 1 },
                 new() { Id = AskingQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 18, ObjectiveCount = 1, FirstStart = 12, StartCount = 1 },
+                new() { Id = SeekQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 19, ObjectiveCount = 1, FirstStart = 13, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -636,9 +641,10 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = 9_130, StepId = 105, Kind = QuestObjectiveKind.BeatAtOnce, Target = ArchmonsterId, Detail = 1, X = nowhere, Y = nowhere },
                 new() { Id = 9_131, StepId = 105, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = 9_140, StepId = 106, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = SeekObjectiveId, StepId = 108, Kind = QuestObjectiveKind.Free, Target = 54_043, X = 4, Y = -18 },
             },
-            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 13).ToArray(),
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", $"PL>12&PJ>a,19&Ps=1&PO={LostDofusItemId}" },
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 14).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", $"PL>12&PJ>a,19&Ps=1&PO={LostDofusItemId}", "PL>5" },
             new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(GuidedZoneId, 54_033), new(QuestCategory.Almanax, 54_022) });
     }
 
@@ -702,7 +708,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(MountCatalog.EntryName, Mounts());
             writer.Add(QuestCatalog.EntryName, Quests(archmonster));
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
-            writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));
+            writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042, 54_043], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin", "Trouver de la cendre"]));
             writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(Ash, Lumberjack, Chestnut, 2, CraftSkill), new(Amulet, Lumberjack, Ash, 3, CraftSkill) }));
             writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10), new(DofusItemId, VitalityEffect, 100, 0), new(SoulItemId, ItemLineCatalog.SoulEffect, ArchmonsterId, ArchmonsterId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, MuldoId, MuldoId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, LarvaId, LarvaId) }));
             writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));

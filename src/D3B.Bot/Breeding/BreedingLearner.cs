@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Runtime.CompilerServices;
 using D3B.Bot.Network;
 using D3B.Data.Mounts;
@@ -30,22 +31,25 @@ internal sealed class BreedingLearner : IGameObserver
 
     private readonly BreedingBook _book;
     private readonly TimeProvider _time;
+    private readonly Lazy<FrozenDictionary<int, int>> _items;
     private readonly ConditionalWeakTable<GameSession, Window> _windows = [];
 
     /// <summary>Initializes a new instance of the <see cref="BreedingLearner"/> class.</summary>
     /// <param name="book">Where they are noted.</param>
     /// <param name="time">The bots' clock.</param>
-    public BreedingLearner(BreedingBook book, TimeProvider time)
+    /// <param name="mounts">The client's mounts, once the pack is read, whose ride's id the stable names them by (D730).</param>
+    public BreedingLearner(BreedingBook book, TimeProvider time, Func<MountCatalog> mounts)
     {
         _book = book;
         _time = time;
+        _items = new Lazy<FrozenDictionary<int, int>>(() => mounts().Mounts.ToArray().ToFrozenDictionary(mount => mount.RideId, mount => mount.ItemId));
     }
 
-    private static IEnumerable<OwnedMount> Read(IEnumerable<KeyValuePair<string, GameMount>> mounts)
+    private IEnumerable<OwnedMount> Read(IEnumerable<KeyValuePair<string, GameMount>> mounts)
     {
         return mounts.Select(pair => new OwnedMount(
             pair.Key,
-            pair.Value.ItemId,
+            _items.Value.GetValueOrDefault(pair.Value.RideId),
             pair.Value.Level,
             pair.Value.IsMale,
             pair.Value.IsSterile,

@@ -82,6 +82,17 @@ public sealed class BotContext
         _bot.RefuseNpcWay(way);
     }
 
+    /// <summary>Gets the cells the character fell from onto another map, which no walk crosses again (D728).</summary>
+    public IReadOnlySet<(long MapId, int Cell)> Pitfalls => _bot.Pitfalls;
+
+    /// <summary>Remembers that a cell dropped the character onto another map (D728).</summary>
+    /// <param name="mapId">The map.</param>
+    /// <param name="cell">The cell.</param>
+    public void FellFrom(long mapId, int cell)
+    {
+        _bot.FellFrom(mapId, cell);
+    }
+
     /// <summary>Gets how many map changes a teleport counts as on a journey: as the running activity says, 1 without one (D167).</summary>
     public int TeleportChanges => _bot.Activity?.Activity.TeleportChanges ?? 1;
 

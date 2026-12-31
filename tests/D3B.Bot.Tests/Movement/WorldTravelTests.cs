@@ -4,6 +4,7 @@ using D3B.Bot.Journal;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
+using D3B.Engine.Criteria;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Movement;
@@ -206,6 +207,17 @@ public sealed class WorldTravelTests
 
         Assert.Equal(TravelOutcome.Busy, await bot.TravelAsync(TestPlay.NorthMapId, TestContext.Current.CancellationToken));
         Assert.Empty(connection.Sent);
+    }
+
+    [Fact]
+    public void AJourneyKnowsTheQuestsItsWaysAskFor()
+    {
+        // Some 400 ways of the world open with a quest: judged without them, each was shut to every character (D727).
+        var state = CharacterState.Chosen(TestPlay.Key, TestPlay.Chosen().Success.Character) with { FinishedQuests = [827], Quests = ImmutableSortedDictionary<int, QuestProgress>.Empty.Add(842, QuestProgress.Unknown), FinishedAchievements = [5] };
+        var facts = WorldTravel.JourneyFactsOf(state, DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(CriterionAnswer.True, Criterion.Parse("Qf=827&(Qa=842|Qf=842)&OA=5&CE>0").Evaluate(facts));
+        Assert.Equal(CriterionAnswer.False, Criterion.Parse("Qf=842").Evaluate(facts));
     }
 
     [Fact]

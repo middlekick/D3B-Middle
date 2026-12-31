@@ -40,6 +40,7 @@ public sealed class CriterionTests
     [InlineData("Po=0", CriterionAnswer.True)]
     [InlineData("PC=302", CriterionAnswer.True)]
     [InlineData("PC=303", CriterionAnswer.False)]
+    [InlineData("CE>0", CriterionAnswer.True)]
     public void AConditionTheBotKnowsIsAnswered(string text, CriterionAnswer expected)
     {
         Assert.Equal(expected, Answer(text));
