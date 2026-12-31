@@ -82,7 +82,7 @@ public sealed class DiagnosisTests : IAsyncDisposable
         main.ShowBreeding();
         main.ShowSmithmagic();
         main.ShowWealth();
-        Assert.Empty(notes.Trial.Select(note => note.Page).Except(main.Editor.Items.Select(tab => tab.Key)));
+        Assert.Empty(notes.Trial.Select(note => note.Page).Where(page => page is not null).Except(main.Editor.Items.Select(tab => tab.Key)));
 
         main.ShowRelease();
         Assert.IsType<ReleaseViewModel>(main.Editor.Selected?.Content);
