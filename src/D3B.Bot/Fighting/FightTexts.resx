@@ -620,4 +620,13 @@
   <data name="NoteDungeonLeft" xml:space="preserve">
     <value>{0} could not be gone through.</value>
   </data>
+  <data name="StopWithoutNet" xml:space="preserve">
+    <value>Stop without a net</value>
+  </data>
+  <data name="StopWithoutNetHelp" xml:space="preserve">
+    <value>The activity ends once the character carries no capture net that fits the mounts ticked, rather than go on fighting them for nothing.</value>
+  </data>
+  <data name="DoingNoNetLeft" xml:space="preserve">
+    <value>No capture net is left</value>
+  </data>
 </root>

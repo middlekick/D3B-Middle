@@ -114,6 +114,7 @@ public sealed class FightingModule : IModule
         settings.Flag(s => s.CaptureDragodindes, FightTexts.Text("CaptureDragodindes")).VisibleWhen(s => s.CaptureMounts).Advanced();
         settings.Flag(s => s.CaptureMuldos, FightTexts.Text("CaptureMuldos")).VisibleWhen(s => s.CaptureMounts).Advanced();
         settings.Flag(s => s.CaptureVolkornes, FightTexts.Text("CaptureVolkornes")).VisibleWhen(s => s.CaptureMounts).Advanced();
+        settings.Flag(s => s.StopWithoutNet, FightTexts.Text("StopWithoutNet")).Help(FightTexts.Text("StopWithoutNetHelp")).VisibleWhen(s => s.CaptureMounts).Advanced();
         settings.Flag(s => s.CaptureSouls, FightTexts.Text("CaptureSouls")).Help(FightTexts.Text("CaptureSoulsHelp")).Advanced();
 
         // Going on full (D578) leaves the rest of the banking out.

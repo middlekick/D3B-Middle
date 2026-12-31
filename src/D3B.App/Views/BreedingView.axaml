@@ -1,0 +1,318 @@
+<UserControl
+    x:Class="D3B.App.Views.BreedingView"
+    x:ClassModifier="internal"
+    x:DataType="vm:BreedingViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Breeding"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel IsEnabled="{Binding IsAvailable}" ItemSpacing="8" LineSpacing="6">
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="q:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <ComboBox
+                    AutomationProperties.Name="{l:Tr BreedingSpecies}"
+                    ItemsSource="{Binding Species}"
+                    SelectedIndex="{Binding SpeciesIndex}"
+                    Width="190" />
+                <TextBox
+                    AutomationProperties.Name="{l:Tr BreedingSearch}"
+                    Classes="Find"
+                    PlaceholderText="{l:Tr BreedingSearch}"
+                    Text="{Binding Query}"
+                    Width="230" />
+            </WrapPanel>
+        </Border>
+        <Border
+            BorderBrush="{DynamicResource BorderColor}"
+            BorderThickness="0,1,0,0"
+            DockPanel.Dock="Bottom"
+            Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock Text="{Binding OwnedText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding BuyCommand}"
+                        Content="{l:Tr BreedingBuy}"
+                        ToolTip.ShowOnDisabled="True"
+                        ToolTip.Tip="{l:Tr BreedingBuyTip}" />
+                    <Button
+                        Classes="Outline"
+                        Command="{Binding CraftCommand}"
+                        Content="{l:Tr BreedingCraft}"
+                        ToolTip.ShowOnDisabled="True"
+                        ToolTip.Tip="{l:Tr BreedingCraftTip}" />
+                    <Button
+                        Classes="Primary"
+                        Command="{Binding CaptureCommand}"
+                        Content="{l:Tr BreedingCapture}"
+                        ToolTip.ShowOnDisabled="True"
+                        ToolTip.Tip="{l:Tr BreedingCaptureTip}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border Classes="Banner Info Strip" DockPanel.Dock="Top">
+            <TextBlock Text="{l:Tr BreedingByHand}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Border>
+        <Grid ColumnDefinitions="290,*">
+            <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BreedingRowViewModel">
+                                <Button
+                                    AutomationProperties.Name="{Binding Name}"
+                                    Classes="Zone"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Height="46"
+                                    Margin="0,1">
+                                    <Grid ColumnDefinitions="32,*,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+                                        <Image
+                                            Height="32"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Icon}"
+                                            Width="32" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="Aside" Text="{Binding GenerationText}" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Classes="Aside Done"
+                                            Grid.Column="2"
+                                            Text="{Binding Owned}"
+                                            VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+            <DockPanel Grid.Column="1" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="0,0,0,1"
+                    DockPanel.Dock="Top"
+                    Padding="16,12">
+                    <StackPanel Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Image
+                                Height="48"
+                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                Source="{Binding Selected.Icon}"
+                                Width="48" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Classes="Bright" FontSize="16" Text="{Binding Selected.Name}" />
+                                <WrapPanel ItemSpacing="10">
+                                    <TextBlock Classes="Aside" Text="{Binding Selected.GenerationText}" />
+                                    <TextBlock Classes="Aside" Text="{Binding Headline}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        <WrapPanel ItemSpacing="14" LineSpacing="8">
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr BreedingCount}" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr BreedingCount}"
+                                ClipValueToMinMax="True"
+                                FormatString="0"
+                                HorizontalAlignment="Left"
+                                Increment="1"
+                                Maximum="1000"
+                                Minimum="1"
+                                ToolTip.Tip="{l:Tr BreedingCountTip}"
+                                Value="{Binding Count}"
+                                Width="120" />
+                        </StackPanel>
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr BreedingChance}" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr BreedingChance}"
+                                ClipValueToMinMax="True"
+                                FormatString="0"
+                                HorizontalAlignment="Left"
+                                Increment="5"
+                                Maximum="100"
+                                Minimum="10"
+                                ToolTip.Tip="{l:Tr BreedingChanceTip}"
+                                Value="{Binding Chance}"
+                                Width="120" />
+                        </StackPanel>
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr BreedingPaddocks}" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr BreedingPaddocks}"
+                                ClipValueToMinMax="True"
+                                FormatString="0"
+                                HorizontalAlignment="Left"
+                                Increment="1"
+                                Maximum="6"
+                                Minimum="1"
+                                ToolTip.Tip="{l:Tr BreedingPaddocksTip}"
+                                Value="{Binding Paddocks}"
+                                Width="120" />
+                        </StackPanel>
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr BreedingTiers}" />
+                            <ComboBox
+                                AutomationProperties.Name="{l:Tr BreedingTiers}"
+                                ItemsSource="{Binding Tiers}"
+                                SelectedIndex="{Binding TierIndex}"
+                                ToolTip.Tip="{l:Tr BreedingTiersTip}"
+                                Width="270" />
+                        </StackPanel>
+                        <StackPanel Spacing="4" VerticalAlignment="Bottom">
+                            <CheckBox
+                                Classes="Filter"
+                                Content="{l:Tr BreedingClones}"
+                                IsChecked="{Binding Clones}"
+                                ToolTip.Tip="{l:Tr BreedingClonesTip}" />
+                            <CheckBox
+                                Classes="Filter"
+                                Content="{l:Tr BreedingBuys}"
+                                IsChecked="{Binding Buys}"
+                                ToolTip.Tip="{l:Tr BreedingBuysTip}" />
+                        </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="*,360">
+                    <DockPanel>
+                        <TextBlock
+                            Classes="Bright"
+                            DockPanel.Dock="Top"
+                            Margin="16,12,16,6"
+                            Text="{l:Tr BreedingTree}" />
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Steps}" Margin="16,0,16,12">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BreedingStepViewModel">
+                                        <Grid ColumnDefinitions="30,*,Auto" ColumnSpacing="10" Margin="{Binding Indent}">
+                                            <Image
+                                                Height="28"
+                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                Source="{Binding Icon}"
+                                                VerticalAlignment="Center"
+                                                Width="28" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <WrapPanel ItemSpacing="8">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                    <TextBlock Classes="Aside" Text="{Binding Generation}" VerticalAlignment="Center" />
+                                                </WrapPanel>
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    IsVisible="{Binding HasHow}"
+                                                    Text="{Binding How}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    Classes.Done="{Binding IsDone}"
+                                                    HorizontalAlignment="Right"
+                                                    Text="{Binding Lacking}" />
+                                                <TextBlock Classes="Aside" HorizontalAlignment="Right" Text="{Binding Owned}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                    <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1,0,0,0" Grid.Column="1">
+                        <ScrollViewer>
+                            <StackPanel Margin="14,12" Spacing="16">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="Bright" Text="{l:Tr BreedingNext}" />
+                                    <ItemsControl ItemsSource="{Binding Tasks}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:BreedingTaskViewModel">
+                                                <Grid
+                                                    ColumnDefinitions="*,Auto"
+                                                    ColumnSpacing="8"
+                                                    Margin="0,5"
+                                                    RowDefinitions="Auto,Auto">
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        Classes.Done="{Binding IsNow}"
+                                                        Grid.Column="1"
+                                                        Text="{Binding When}" />
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        Grid.ColumnSpan="2"
+                                                        Grid.Row="1"
+                                                        Text="{Binding Detail}"
+                                                        TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock Classes="Bright" Text="{l:Tr BreedingSummary}" />
+                                    <ItemsControl ItemsSource="{Binding Summary}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="sys:String">
+                                                <TextBlock Margin="0,3" Text="{Binding}" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

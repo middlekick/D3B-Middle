@@ -50,6 +50,9 @@ internal sealed class AppPreferences
     /// <summary>Gets the most monsters a group attacked for the achievements holds, if it was changed (D650).</summary>
     public int? AchievementMonsters { get; private set; }
 
+    /// <summary>Gets the mount wanted, if one was chosen (D724).</summary>
+    public BreedingChoice? Breeding { get; private set; }
+
     /// <summary>Gets the host's settings the app changed, by their configuration's keys, which it gives the host as it starts.</summary>
     public IReadOnlyDictionary<string, string?> Host => _host.ToDictionary(setting => setting.Key, string? (setting) => setting.Value, StringComparer.OrdinalIgnoreCase);
 
@@ -81,7 +84,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -144,6 +147,17 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Remembers the mount wanted (D724).</summary>
+    /// <param name="breeding">It, and what its plan counts on.</param>
+    public void RememberBreeding(BreedingChoice breeding)
+    {
+        if (Breeding == breeding)
+            return;
+
+        Breeding = breeding;
+        Save();
+    }
+
     /// <summary>Remembers that the player has read the notice of the recorded sessions.</summary>
     public void RememberCapturesNoticeSeen()
     {
@@ -173,7 +187,7 @@ internal sealed class AppPreferences
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters), _json));
+            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding), _json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -181,5 +195,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null);
 }

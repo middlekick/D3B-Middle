@@ -794,6 +794,14 @@
       "obfuscated": "ctth.cttf.ctsn.ctsi"
     },
     {
+      "readable": "d3b.game.Mount",
+      "obfuscated": "cpyg"
+    },
+    {
+      "readable": "d3b.game.MountBreedingResponse",
+      "obfuscated": "cpwq"
+    },
+    {
       "readable": "d3b.game.NamedActor",
       "obfuscated": "ctth.cttf.ctsn.ctse"
     },
@@ -884,6 +892,26 @@
     {
       "readable": "d3b.game.ObjectsDeletedEvent",
       "obfuscated": "crew"
+    },
+    {
+      "readable": "d3b.game.Paddock",
+      "obfuscated": "cpxh"
+    },
+    {
+      "readable": "d3b.game.PaddockOpenRequest",
+      "obfuscated": "cqcw"
+    },
+    {
+      "readable": "d3b.game.PaddockOpenResponse",
+      "obfuscated": "cqci"
+    },
+    {
+      "readable": "d3b.game.PaddockOpenedBySkillEvent",
+      "obfuscated": "cqcs"
+    },
+    {
+      "readable": "d3b.game.PaddockUpdateEvent",
+      "obfuscated": "cpyi"
     },
     {
       "readable": "d3b.game.PartyAutoOptionOneOffRequest",
@@ -1052,6 +1080,18 @@
     {
       "readable": "d3b.game.SpellsEvent",
       "obfuscated": "cpjn"
+    },
+    {
+      "readable": "d3b.game.StableInformation",
+      "obfuscated": "cqcq"
+    },
+    {
+      "readable": "d3b.game.StableInformationResponse",
+      "obfuscated": "cqbu"
+    },
+    {
+      "readable": "d3b.game.StableRefreshEvent",
+      "obfuscated": "cqcx"
     },
     {
       "readable": "d3b.game.StatedElement",

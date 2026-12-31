@@ -18,6 +18,7 @@ using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
+using D3B.Data.Mounts;
 using D3B.Data.Packs;
 using D3B.Data.Quests;
 using D3B.Data.Spells;
@@ -113,6 +114,7 @@ internal static class ExtractCommand
             .Concat(DungeonsExtractor.Inputs(client))
             .Concat(QuestsExtractor.Inputs(client))
             .Concat(DofusExtractor.Inputs(client))
+            .Concat(MountsExtractor.Inputs(client))
             .Concat(CluesExtractor.Inputs(client))
             .Concat(IconsExtractor.Inputs(client))
             .Concat(EffectsExtractor.Inputs(client))
@@ -160,6 +162,7 @@ internal static class ExtractCommand
         var achievements = QuestsExtractor.ReadMonsterAchievements(client, TextsExtractor.Held(client));
         var questAchievements = QuestsExtractor.ReadQuestAchievements(client, TextsExtractor.Held(client));
         var dofus = DofusExtractor.Read(client, TextsExtractor.Held(client), quests);
+        var mounts = MountsExtractor.Read(client);
         var clues = CluesExtractor.Read(client, TextsExtractor.Held(client));
         var icons = IconsExtractor.Read(client, items, jobs, spells, breeds, monsters, atlas);
         var fights = new FightTables(spells, states, effects, monsters, breeds, characteristics);
@@ -207,6 +210,7 @@ internal static class ExtractCommand
             writer.Add(AchievementCatalog.EntryName, achievements);
             writer.Add(AchievementCatalog.QuestsEntryName, questAchievements);
             writer.Add(DofusCatalog.EntryName, dofus);
+            writer.Add(MountCatalog.EntryName, mounts);
             writer.Add(ClueCatalog.EntryName, clues);
             writer.Add(ItemLineCatalog.EntryName, itemLines);
             writer.Add(RecipeCatalog.EntryName, recipes);

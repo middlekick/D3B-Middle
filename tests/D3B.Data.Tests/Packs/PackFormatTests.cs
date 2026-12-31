@@ -14,6 +14,7 @@ using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
+using D3B.Data.Mounts;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
 using D3B.Data.Quests;
@@ -93,6 +94,7 @@ public sealed class PackFormatTests
 
         // The Dofus, and what an achievement's objective asks for besides a monster or a quest (D715).
         (26, "7591981cca78c3085985a1c54487bc9f6624e1dbfb0eb13089a923926ac412f9"),
+        (27, "080a636d37878db41261a4209d144b3c772876955a44960bb85fcc341d3db92f"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -319,6 +321,11 @@ public sealed class PackFormatTests
                 new Achievement[] { new() { Id = 329, NameId = 330, CategoryId = 331, Level = 332, FirstObjective = 0, ObjectiveCount = 1 } },
                 new AchievementObjective[] { new() { Id = 333, MonsterId = 334, QuestId = 335, AchievementId = 336, ItemId = 337, NameId = 338 } },
                 Array.Empty<AchievementCategory>())));
+        Append(hash, new MountCatalog(
+            new Mount[] { new(339, 340, MountSpecies.Muldo, 341, 0, 1) },
+            new MountPair[] { new(342, 343) },
+            new PaddockFuel[] { new(344, PaddockGauge.Trough, 345, 346) },
+            new PaddockTier[] { new(347, 348) }));
         Append(hash, new ClueCatalog(new Clue[] { new(314, 315) }));
         Append(hash, new ItemLineCatalog(new ItemLine[] { new(316, 317, 318, 319) }));
         Append(hash, new RecipeCatalog(new RecipeLine[] { new(320, 321, 322, 323, 324) }));

@@ -122,6 +122,20 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Banks", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Breeding.KeptStable", b =>
+                {
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mounts")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("Stables", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Fights.LearnedPlacement", b =>
                 {
                     b.Property<long>("FromMapId")

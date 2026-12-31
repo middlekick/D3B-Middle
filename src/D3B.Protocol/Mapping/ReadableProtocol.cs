@@ -35,6 +35,7 @@ public static class ReadableProtocol
         ContextReflection.Descriptor,
         ActorsReflection.Descriptor,
         MapsReflection.Descriptor,
+        MountsReflection.Descriptor,
         MovementReflection.Descriptor,
         InteractivesReflection.Descriptor,
         InventoryReflection.Descriptor,

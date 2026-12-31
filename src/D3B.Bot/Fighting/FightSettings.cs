@@ -120,6 +120,9 @@ public sealed class FightSettings
     /// <summary>Gets or sets whether the wild Volkornes are captured, when <see cref="CaptureMounts"/> is on.</summary>
     public bool CaptureVolkornes { get; set; } = true;
 
+    /// <summary>Gets or sets whether the activity ends once the character carries no net for the mounts it captures, when <see cref="CaptureMounts"/> is on (D724).</summary>
+    public bool StopWithoutNet { get; set; }
+
     /// <summary>Gets or sets whether the character captures the souls of the archmonsters of the groups it attacks, wearing the smallest soul stone that suffices and casting the capture in the fight (D565).</summary>
     public bool CaptureSouls { get; set; }
 

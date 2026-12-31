@@ -225,6 +225,11 @@ public sealed class FightActivity : BotActivity
         return new ActivityException(message, GameText.Of(FightTexts.Text(key))) { IsFinal = true };
     }
 
+    private static int BreederOf(CharacterState state)
+    {
+        return state.Jobs.TryGetValue(MountCapture.Breeder, out var job) ? job.Level : 0;
+    }
+
     private static bool Subscribed(BotContext context)
     {
         return context.State.SubscriptionEnd is { } end && end > context.Time.GetUtcNow();
@@ -255,6 +260,13 @@ public sealed class FightActivity : BotActivity
 
         if (await HealAsync(context, cancellationToken).ConfigureAwait(false))
             return true;
+
+        if (_settings.StopWithoutNet && MountRaces is { Count: > 0 } races && MountCapture.NetFor(context.State.Inventory.Values, BreederOf(context.State), races) is null)
+        {
+            Publish(GameText.Of(FightTexts.Text("DoingNoNetLeft")));
+
+            return false;
+        }
 
         if (_settings.Mode is FightMode.Items)
         {
@@ -825,7 +837,7 @@ public sealed class FightActivity : BotActivity
 
         if (MountRaces is { Count: > 0 } captured && MountCapture.RacesIn(group, _tables.Monsters, captured) is { Count: > 0 } races)
         {
-            var breeder = state.Jobs.TryGetValue(MountCapture.Breeder, out var job) ? job.Level : 0;
+            var breeder = BreederOf(state);
 
             gear = MountCapture.NetFor(state.Inventory.Values, breeder, races);
 

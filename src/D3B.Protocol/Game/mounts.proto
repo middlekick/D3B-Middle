@@ -1,0 +1,137 @@
+// The paddocks and the mounts they raise. No capture holds one of these (D723): the shapes, the numbers and the names are those of
+// AerafalDev/Dofus-Protocol, MIT, of the same build, checked against its schema. A mount is named by a string of the server's.
+syntax = "proto3";
+
+package d3b.game;
+
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// What a paddock's gauge moves, one below the client table's own id.
+enum PaddockGaugeKind {
+  PADDOCK_GAUGE_KIND_SLAPPER = 0;
+  PADDOCK_GAUGE_KIND_PATTER = 1;
+  PADDOCK_GAUGE_KIND_BLASTER = 2;
+  PADDOCK_GAUGE_KIND_TROUGH = 3;
+  PADDOCK_GAUGE_KIND_DRAGO_BUTT = 4;
+  PADDOCK_GAUGE_KIND_FEEDER = 5;
+}
+
+// A mount's own gauge, one below the client table's id.
+enum MountGaugeKind {
+  MOUNT_GAUGE_KIND_LOVE = 0;
+  MOUNT_GAUGE_KIND_MATURITY = 1;
+  MOUNT_GAUGE_KIND_STAMINA = 2;
+}
+
+message Mount {
+  option (d3b.readable.partial) = true;
+
+  int32 level = 1;
+
+  // It bred already: only a clone of two gives one that breeds again.
+  bool is_sterile = 2;
+
+  int32 serenity = 4;
+
+  bool is_male = 7;
+
+  repeated MountGauge gauges = 8;
+
+  // Owned before the breeding changed: it never breeds.
+  bool is_senile = 9;
+
+  // The item it is once in the bags.
+  int32 item_id = 11;
+
+  message MountGauge {
+    option (d3b.readable.partial) = true;
+
+    MountGaugeKind kind = 2;
+
+    int32 value = 3;
+  }
+}
+
+// The mounts out of the paddocks, and how many each paddock holds.
+message StableInformation {
+  map<string, Mount> mounts = 1;
+
+  map<int32, int32> paddocks = 2;
+}
+
+message StableInformationResponse {
+  option (d3b.readable.partial) = true;
+
+  oneof content {
+    StableInformation information = 2;
+  }
+}
+
+message Paddock {
+  option (d3b.readable.partial) = true;
+
+  map<string, Mount> mounts = 2;
+
+  repeated PaddockGaugeKind active = 4;
+}
+
+// The client asks for a paddock from another one's window; an element used opens it too, which PaddockOpenedBySkillEvent says.
+message PaddockOpenRequest {
+  option (d3b.readable.partial) = true;
+
+  oneof content {
+    int32 paddock_index = 2;
+  }
+}
+
+message PaddockOpenedBySkillEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 paddock_id = 2;
+}
+
+message PaddockOpenResponse {
+  option (d3b.readable.partial) = true;
+
+  oneof result {
+    Success success = 1;
+  }
+
+  message Success {
+    option (d3b.readable.partial) = true;
+
+    Paddock paddock = 2;
+  }
+}
+
+message PaddockUpdateEvent {
+  option (d3b.readable.partial) = true;
+
+  Paddock paddock = 1;
+}
+
+message StableRefreshEvent {
+  option (d3b.readable.partial) = true;
+
+  StableInformation information = 1;
+
+  Paddock paddock = 2;
+}
+
+message MountBreedingResponse {
+  option (d3b.readable.partial) = true;
+
+  oneof result {
+    Success success = 1;
+  }
+
+  message Success {
+    option (d3b.readable.partial) = true;
+
+    map<string, Mount> young = 4;
+
+    map<string, Mount> updated = 5;
+  }
+}

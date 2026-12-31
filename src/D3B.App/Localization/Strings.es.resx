@@ -5427,4 +5427,256 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="CrushItemSold" xml:space="preserve">
     <value>{0} · niv. {1} · se vende a {2} kamas</value>
   </data>
+  <data name="Breeding" xml:space="preserve">
+    <value>Cría</value>
+  </data>
+  <data name="CommandShowBreeding" xml:space="preserve">
+    <value>Mostrar la cría</value>
+  </data>
+  <data name="BreedingSpecies" xml:space="preserve">
+    <value>Especie</value>
+  </data>
+  <data name="BreedingEverySpecies" xml:space="preserve">
+    <value>Todas las especies</value>
+  </data>
+  <data name="BreedingSearch" xml:space="preserve">
+    <value>Buscar una montura</value>
+  </data>
+  <data name="BreedingGeneration" xml:space="preserve">
+    <value>Generación {0}</value>
+  </data>
+  <data name="BreedingCount" xml:space="preserve">
+    <value>Cuántas tener</value>
+  </data>
+  <data name="BreedingCountTip" xml:space="preserve">
+    <value>Las que ya tienes cuentan.</value>
+  </data>
+  <data name="BreedingChance" xml:space="preserve">
+    <value>Probabilidad por cruce (%)</value>
+  </data>
+  <data name="BreedingChanceTip" xml:space="preserve">
+    <value>El juego la muestra antes de confirmar un cruce. Sube con el nivel de los padres: cerca del 30 % a nivel 1 y hasta el 90 % con dos padres de nivel 200, según guías de jugadores anteriores a esta versión.</value>
+  </data>
+  <data name="BreedingPaddocks" xml:space="preserve">
+    <value>Cercados usados</value>
+  </data>
+  <data name="BreedingPaddocksTip" xml:space="preserve">
+    <value>Diez monturas cada uno; el oficio de criador abre uno más cada cuarenta niveles, hasta seis.</value>
+  </data>
+  <data name="BreedingTiers" xml:space="preserve">
+    <value>Llenado de los indicadores</value>
+  </data>
+  <data name="BreedingTiersTip" xml:space="preserve">
+    <value>Un indicador más lleno actúa más rápido, pero antes hay que llenarlo hasta ahí, lo que cuesta mucho.</value>
+  </data>
+  <data name="BreedingTier" xml:space="preserve">
+    <value>{1}: {2} puntos por ciclo</value>
+  </data>
+  <data name="BreedingClones" xml:space="preserve">
+    <value>Clonar las monturas estériles</value>
+  </data>
+  <data name="BreedingClonesTip" xml:space="preserve">
+    <value>Dos monturas estériles de la misma especie y generación dan una que puede criar: hace falta cerca de la mitad.</value>
+  </data>
+  <data name="BreedingBuys" xml:space="preserve">
+    <value>Contar con comprar las monturas más baratas</value>
+  </data>
+  <data name="BreedingBuysTip" xml:space="preserve">
+    <value>Solo cambia la estimación: D3B no compra monturas, porque no sabe distinguir una fértil de una estéril en el mercadillo.</value>
+  </data>
+  <data name="BreedingTree" xml:space="preserve">
+    <value>Cruces, de la montura deseada hasta las salvajes</value>
+  </data>
+  <data name="BreedingBorn" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="BreedingMatingsOne" xml:space="preserve">
+    <value>{0} cruce</value>
+  </data>
+  <data name="BreedingMatingsOther" xml:space="preserve">
+    <value>{0} cruces</value>
+  </data>
+  <data name="BreedingByCapture" xml:space="preserve">
+    <value>Para capturar con red</value>
+  </data>
+  <data name="BreedingByPurchase" xml:space="preserve">
+    <value>Para comprar, más barato que criarla</value>
+  </data>
+  <data name="BreedingEnough" xml:space="preserve">
+    <value>hecho</value>
+  </data>
+  <data name="BreedingLacking" xml:space="preserve">
+    <value>{0} por obtener</value>
+  </data>
+  <data name="BreedingOwnedOf" xml:space="preserve">
+    <value>{0} en posesión</value>
+  </data>
+  <data name="BreedingNext" xml:space="preserve">
+    <value>Qué hacer</value>
+  </data>
+  <data name="BreedingNow" xml:space="preserve">
+    <value>ahora</value>
+  </data>
+  <data name="BreedingAnd" xml:space="preserve">
+    <value> y </value>
+  </data>
+  <data name="BreedingInStable" xml:space="preserve">
+    <value>establo</value>
+  </data>
+  <data name="BreedingInPaddock" xml:space="preserve">
+    <value>cercado {0}</value>
+  </data>
+  <data name="BreedingTaskRead" xml:space="preserve">
+    <value>Abre una vez el establo y cada cercado</value>
+  </data>
+  <data name="BreedingTaskReadPaddock" xml:space="preserve">
+    <value>Abre el cercado {0}</value>
+  </data>
+  <data name="BreedingTaskReadDetail" xml:space="preserve">
+    <value>Con D3B conectado: lee las monturas, sus indicadores y su serenidad.</value>
+  </data>
+  <data name="BreedingTaskMate" xml:space="preserve">
+    <value>Cruza dos monturas, para {0}</value>
+  </data>
+  <data name="BreedingTaskClone" xml:space="preserve">
+    <value>Clona dos {0} estériles</value>
+  </data>
+  <data name="BreedingTaskCloneDetail" xml:space="preserve">
+    <value>Vuelve una sola, fértil de nuevo, con los indicadores a cero.</value>
+  </data>
+  <data name="BreedingTaskUnpackOne" xml:space="preserve">
+    <value>Pon {0} montura en el establo, desde tus bolsas o tu banco</value>
+  </data>
+  <data name="BreedingTaskUnpackOther" xml:space="preserve">
+    <value>Pon {0} monturas en el establo, desde tus bolsas o tu banco</value>
+  </data>
+  <data name="BreedingTaskPlaceOne" xml:space="preserve">
+    <value>Pon {0} montura en un cercado</value>
+  </data>
+  <data name="BreedingTaskPlaceOther" xml:space="preserve">
+    <value>Pon {0} monturas en un cercado</value>
+  </data>
+  <data name="BreedingTaskSet" xml:space="preserve">
+    <value>Cercado {0}: activa {1}, nada más</value>
+  </data>
+  <data name="BreedingTaskSetDetailOne" xml:space="preserve">
+    <value>{0} montura lo necesita.</value>
+  </data>
+  <data name="BreedingTaskSetDetailOther" xml:space="preserve">
+    <value>{0} monturas lo necesitan.</value>
+  </data>
+  <data name="BreedingTaskWait" xml:space="preserve">
+    <value>Cercado {0}: {1} en marcha, vuelve a esa hora</value>
+  </data>
+  <data name="BreedingTaskCapture" xml:space="preserve">
+    <value>Captura {1} {0}</value>
+  </data>
+  <data name="BreedingTaskCaptureDetail" xml:space="preserve">
+    <value>Una red y un combate cada una: «Capturar», abajo, crea el perfil.</value>
+  </data>
+  <data name="BreedingTaskPurchase" xml:space="preserve">
+    <value>Compra {1} {0}</value>
+  </data>
+  <data name="BreedingTaskPurchaseDetail" xml:space="preserve">
+    <value>A mano, comprobando que diga «Fértil».</value>
+  </data>
+  <data name="BreedingGaugeSlapper" xml:space="preserve">
+    <value>el indicador de pérdida de serenidad</value>
+  </data>
+  <data name="BreedingGaugePatter" xml:space="preserve">
+    <value>el indicador de aumento de serenidad</value>
+  </data>
+  <data name="BreedingGaugeBlaster" xml:space="preserve">
+    <value>resistencia</value>
+  </data>
+  <data name="BreedingGaugeTrough" xml:space="preserve">
+    <value>madurez</value>
+  </data>
+  <data name="BreedingGaugeDragoButt" xml:space="preserve">
+    <value>amor</value>
+  </data>
+  <data name="BreedingGaugeFeeder" xml:space="preserve">
+    <value>experiencia de montura</value>
+  </data>
+  <data name="BreedingSummary" xml:space="preserve">
+    <value>Estimación</value>
+  </data>
+  <data name="BreedingDays" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="BreedingSummaryTime" xml:space="preserve">
+    <value>Trabajo de los cercados: {0}</value>
+  </data>
+  <data name="BreedingSummaryWork" xml:space="preserve">
+    <value>Cruces: {0} · cercados llenados: {1}</value>
+  </data>
+  <data name="BreedingSummaryCaptures" xml:space="preserve">
+    <value>Monturas salvajes por capturar: {0}</value>
+  </data>
+  <data name="BreedingSummaryCost" xml:space="preserve">
+    <value>Coste: {0} (carburantes {1}, redes {2}, monturas {3})</value>
+  </data>
+  <data name="BreedingSummaryPrice" xml:space="preserve">
+    <value>Precio medio de la montura ya criada: {0}</value>
+  </data>
+  <data name="BreedingSummaryEstimate" xml:space="preserve">
+    <value>Calculado con {0} % por cruce, un ciclo de 10 segundos y las demás crías perdidas: la cifra real debería ser menor. No se cuenta el tiempo para cambiar la serenidad ni para tener machos y hembras.</value>
+  </data>
+  <data name="BreedingOwnedAlready" xml:space="preserve">
+    <value>Ya la tienes: pide una más arriba para criar otra.</value>
+  </data>
+  <data name="BreedingNobody" xml:space="preserve">
+    <value>Ningún personaje está en juego: el plan no cuenta ninguna montura en posesión.</value>
+  </data>
+  <data name="BreedingNothingRead" xml:space="preserve">
+    <value>Ninguna montura leída: abre tu banco, tu establo y tus cercados.</value>
+  </data>
+  <data name="BreedingOwned" xml:space="preserve">
+    <value>Monturas conocidas: {0} (fértiles: {1}, estériles: {2}, seniles: {3})</value>
+  </data>
+  <data name="BreedingStableRead" xml:space="preserve">
+    <value>establo leído el {0}</value>
+  </data>
+  <data name="BreedingStableUnread" xml:space="preserve">
+    <value>establo nunca leído</value>
+  </data>
+  <data name="BreedingByHand" xml:space="preserve">
+    <value>D3B calcula los cruces, lee tus monturas y dice qué hacer y cuándo. Todavía no actúa en los cercados: captura las monturas salvajes y prepara redes y carburantes, el resto se hace a mano en el juego.</value>
+  </data>
+  <data name="BreedingCapture" xml:space="preserve">
+    <value>Capturar</value>
+  </data>
+  <data name="BreedingCaptureTip" xml:space="preserve">
+    <value>Crea un perfil que combate las monturas salvajes de la especie donde viven, una red cada una, y se detiene sin red.</value>
+  </data>
+  <data name="BreedingCraft" xml:space="preserve">
+    <value>Fabricar redes y carburantes</value>
+  </data>
+  <data name="BreedingCraftTip" xml:space="preserve">
+    <value>Crea un perfil de fabricación con lo que pide el plan y no tienes. La compra de ingredientes queda desactivada.</value>
+  </data>
+  <data name="BreedingBuy" xml:space="preserve">
+    <value>Comprar redes y carburantes</value>
+  </data>
+  <data name="BreedingBuyTip" xml:space="preserve">
+    <value>Crea un perfil de compra con ellos. No compra nada hasta que permitas las compras en él, con su presupuesto y su precio máximo.</value>
+  </data>
+  <data name="BreedingProfileCapture" xml:space="preserve">
+    <value>Captura: {0}</value>
+  </data>
+  <data name="BreedingProfileCraft" xml:space="preserve">
+    <value>Cría: fabricar</value>
+  </data>
+  <data name="BreedingProfileBuy" xml:space="preserve">
+    <value>Cría: comprar</value>
+  </data>
+  <data name="BreedingMale" xml:space="preserve">
+    <value>macho</value>
+  </data>
+  <data name="BreedingFemale" xml:space="preserve">
+    <value>hembra</value>
+  </data>
+  <data name="BreedingSummaryTotal" xml:space="preserve">
+    <value>coste estimado: {0}</value>
+  </data>
 </root>

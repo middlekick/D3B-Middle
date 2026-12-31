@@ -632,6 +632,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps
   straight ahead of a flag, `ClueDrawings` over the pack's `MapDrawings` which of them show a clue, `ClueBook` where one was found
   before, taught by `ClueLearner` from every session. `HuntOffice` holds where a hunt is taken.
+- **The breeding** (D721 to D724), in `D3B.Bot/Breeding`: `GameTables.Mounts` is the game's; `BreedingPlanner` gives the way to a mount, its time and cost; `BreedingLearner` notes in `BreedingBook` the mounts
+  each session shows, `BreedingRecorder` keeps them in the table `Stables`; `BreedingAdvisor` says what to do next. `BreedingViewModel` is the tab.
 - **Crushes** (D718), in `D3B.Bot/Smithmagic`: `CrushLearner` follows each session's bags and notes every `CrushResultEvent` in `CrushBook`, once `CrushReader` told its numbers
   apart; `CrushRecorder` keeps them in the table `Crushes`.
 - **Shared prices** (D719, D720), in `D3B.Bot/Prices`: `PriceBook` has a shelf for each game server; `ShareFile` writes and checks a file, `SharedBook` holds each source's and says what

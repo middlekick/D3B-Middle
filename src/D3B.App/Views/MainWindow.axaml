@@ -24,6 +24,7 @@
     xmlns:smithmagic="clr-namespace:D3B.App.ViewModels.Smithmagic"
     xmlns:archmonsters="clr-namespace:D3B.App.ViewModels.Archmonsters"
     xmlns:dofus="clr-namespace:D3B.App.ViewModels.Dofus"
+    xmlns:breeding="clr-namespace:D3B.App.ViewModels.Breeding"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
@@ -153,6 +154,10 @@
                         Command="{Binding ShowDofusCommand}"
                         Header="{l:Tr Dofus}"
                         IsChecked="{Binding IsDofusShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowBreedingCommand}"
+                        Header="{l:Tr Breeding}"
+                        IsChecked="{Binding IsBreedingShown, Mode=OneWay}" />
                     <MenuItem
                         Command="{Binding ShowPricesCommand}"
                         Header="{l:Tr Prices}"
@@ -391,6 +396,16 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <c:Icon Drawing="{StaticResource Game.Dofus}" />
                                 <TextBlock Text="{l:Tr Dofus}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr Breeding}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsBreedingShown}"
+                            Command="{Binding ShowBreedingCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <c:Icon Drawing="{StaticResource Game.Breeding}" />
+                                <TextBlock Text="{l:Tr Breeding}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button
@@ -858,6 +873,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="dofus:DofusViewModel">
                                                         <views:DofusView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="breeding:BreedingViewModel">
+                                                        <views:BreedingView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="myprofiles:MyProfilesViewModel">
                                                         <views:MyProfilesView />

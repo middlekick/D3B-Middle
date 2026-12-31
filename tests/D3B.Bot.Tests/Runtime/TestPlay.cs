@@ -19,6 +19,7 @@ using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
+using D3B.Data.Mounts;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
 using D3B.Data.Spells;
@@ -35,6 +36,7 @@ using D3B.Protocol.Translation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Time.Testing;
+using Mount = D3B.Data.Mounts.Mount;
 
 namespace D3B.Bot.Tests.Runtime;
 
@@ -175,6 +177,21 @@ internal sealed class TestPlay : IAsyncDisposable
 
     /// <summary>The soul of <see cref="ArchmonsterId"/>, in a play whose sub-area shows it (D709).</summary>
     public const int SoulItemId = 34_001;
+
+    /// <summary>A wild mount, a parent of <see cref="BredMount"/>.</summary>
+    public const int WildMount = 40_001;
+
+    /// <summary>The other wild mount, a parent of <see cref="BredMount"/> and of <see cref="LastMount"/>.</summary>
+    public const int OtherWildMount = 40_002;
+
+    /// <summary>A mount of generation 2, born of the wild ones.</summary>
+    public const int BredMount = 40_003;
+
+    /// <summary>A mount of generation 3, born of <see cref="BredMount"/> and <see cref="OtherWildMount"/>.</summary>
+    public const int LastMount = 40_004;
+
+    /// <summary>The fuels of the Foudroyeur, the Abreuvoir and the Dragofesse are this item and the two after it, each of 2,000 points up to 80,000; the next three go up to 140,000.</summary>
+    public const int FirstFuel = 40_101;
 
     /// <summary>A Dofus given by an achievement that asks for <see cref="NextQuestId"/>, for another achievement and for words nothing meets.</summary>
     public const int DofusItemId = 20_001;
@@ -526,6 +543,17 @@ internal sealed class TestPlay : IAsyncDisposable
             new AchievementCategory[] { new(45, 53_005) });
     }
 
+    private static MountCatalog Mounts()
+    {
+        PaddockGauge[] gauges = [PaddockGauge.Blaster, PaddockGauge.Trough, PaddockGauge.DragoButt];
+
+        return new MountCatalog(
+            new Mount[] { new(WildMount, 1, MountSpecies.Dragodinde, 1, 0, 0), new(OtherWildMount, 2, MountSpecies.Dragodinde, 1, 0, 0), new(BredMount, 3, MountSpecies.Dragodinde, 2, 0, 1), new(LastMount, 4, MountSpecies.Dragodinde, 3, 1, 1) },
+            new MountPair[] { new(WildMount, OtherWildMount), new(BredMount, OtherWildMount) },
+            gauges.Select((gauge, i) => new PaddockFuel(FirstFuel + i, gauge, 2_000, 80_000)).Concat(gauges.Select((gauge, i) => new PaddockFuel(FirstFuel + 3 + i, gauge, 2_000, 140_000))).ToArray(),
+            new PaddockTier[] { new(80_000, 10), new(140_000, 20) });
+    }
+
     private static DofusCatalog Dofus()
     {
         return new DofusCatalog(
@@ -671,6 +699,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(AchievementCatalog.EntryName, Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
             writer.Add(DofusCatalog.EntryName, Dofus());
+            writer.Add(MountCatalog.EntryName, Mounts());
             writer.Add(QuestCatalog.EntryName, Quests(archmonster));
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));

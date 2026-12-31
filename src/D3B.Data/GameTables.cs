@@ -11,6 +11,7 @@ using D3B.Data.Interactives;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
+using D3B.Data.Mounts;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
 using D3B.Data.Quests;
@@ -37,6 +38,7 @@ public sealed class GameTables
     private readonly Lazy<AchievementCatalog> _achievements;
     private readonly Lazy<AchievementCatalog> _questAchievements;
     private readonly Lazy<DofusCatalog> _dofus;
+    private readonly Lazy<MountCatalog> _mounts;
     private readonly Lazy<ClueCatalog> _clues;
     private readonly Lazy<ItemLineCatalog> _itemLines;
     private readonly Lazy<RecipeCatalog> _recipes;
@@ -119,6 +121,11 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public DofusCatalog Dofus => _dofus.Value;
 
+    /// <summary>Gets the mounts bred in the paddocks (D721).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public MountCatalog Mounts => _mounts.Value;
+
     /// <summary>Gets the clues of the treasure hunts.</summary>
     public ClueCatalog Clues => _clues.Value;
 
@@ -192,6 +199,7 @@ public sealed class GameTables
         _achievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _questAchievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.QuestsEntryName), LazyThreadSafetyMode.PublicationOnly);
         _dofus = new Lazy<DofusCatalog>(() => pack.Read<DofusCatalog>(DofusCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _mounts = new Lazy<MountCatalog>(() => pack.Read<MountCatalog>(MountCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _itemLines = new Lazy<ItemLineCatalog>(() => pack.Read<ItemLineCatalog>(ItemLineCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _recipes = new Lazy<RecipeCatalog>(() => pack.Read<RecipeCatalog>(RecipeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _clues = new Lazy<ClueCatalog>(() => pack.Read<ClueCatalog>(ClueCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

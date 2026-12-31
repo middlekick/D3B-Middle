@@ -620,4 +620,13 @@
   <data name="NoteDungeonLeft" xml:space="preserve">
     <value>{0} n’a pas pu être fait.</value>
   </data>
+  <data name="StopWithoutNet" xml:space="preserve">
+    <value>S’arrêter sans filet</value>
+  </data>
+  <data name="StopWithoutNetHelp" xml:space="preserve">
+    <value>L’activité se termine dès que le personnage n’a plus de filet de capture pour les montures cochées, au lieu de continuer à les combattre pour rien.</value>
+  </data>
+  <data name="DoingNoNetLeft" xml:space="preserve">
+    <value>Plus aucun filet de capture</value>
+  </data>
 </root>

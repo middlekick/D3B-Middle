@@ -35,6 +35,7 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   know, and remembers where you found them. New, not yet seen in game.
 - **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight, then runs the dungeons that hold
   the others, with their key. New, not yet seen in game.
+- **Breeding**: choose a mount, see its crossings down to the wild ones, the time, the cost, the mounts you own and what to do next. D3B catches the wild mounts and prepares nets and fuels; the paddocks stay in your hands. New, not yet seen in game.
 - **Crushing**: each item you crush with D3B open is remembered, with its percentage, its runes and what it really brought. New, not yet seen in game.
 - **Prices shared by file**: export the prices you read in the auction house, import a friend’s. No account, no service, nothing sent by itself.
 - **The Dofus**: a tab says what each gives, how it is obtained and how far your character is, with its quests in order and the resources they take; one

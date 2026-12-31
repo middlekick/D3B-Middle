@@ -11,6 +11,7 @@ using D3B.App.ViewModels.Dofus;
 using D3B.App.ViewModels.AppSettings;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Bottom;
+using D3B.App.ViewModels.Breeding;
 using D3B.App.ViewModels.Characters;
 using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
@@ -58,6 +59,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string QuestsTab = "quests";
     private const string ArchmonstersTab = "archmonsters";
     private const string DofusTab = "dofus";
+    private const string BreedingTab = "breeding";
     private const string PricesTab = "prices";
     private const string MyProfilesTab = "my-profiles";
     private const string SmithmagicTab = "smithmagic";
@@ -149,6 +151,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the Dofus, a tab of the editor (D716).</summary>
     public DofusViewModel Dofus { get; }
+
+    /// <summary>Gets the breeding, a tab of the editor (D724).</summary>
+    public BreedingViewModel Breeding { get; }
 
     /// <summary>Gets the page of the profiles (D688).</summary>
     public MyProfilesViewModel MyProfiles { get; }
@@ -251,6 +256,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsDofusShown { get; private set; }
 
+    /// <summary>Gets whether the breeding's tab shows.</summary>
+    [ObservableProperty]
+    public partial bool IsBreedingShown { get; private set; }
+
     /// <summary>Gets whether the home page is the tab shown.</summary>
     [ObservableProperty]
     public partial bool IsHomeShown { get; private set; }
@@ -339,6 +348,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts);
         Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts);
+        Breeding = new BreedingViewModel(localizer, Bots, Profiles, preferences);
         Prices = new PricesViewModel(localizer, Bots, Profiles);
         MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key));
         Smithmagic = new SmithmagicViewModel(localizer, Bots);
@@ -503,6 +513,9 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(DofusTab))
             Dofus.Refresh(services);
 
+        if (Editor.IsShown(BreedingTab))
+            Breeding.Refresh(services);
+
         if (Editor.IsShown(MyProfilesTab))
             MyProfiles.Refresh(services);
 
@@ -578,6 +591,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(DofusTab, () => new EditorTab(DofusTab, () => _localizer["Dofus"], "Game.Dofus", Dofus, needsHost: true));
         Dofus.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the breeding's tab: the activity bar's Breeding (D724).</summary>
+    [RelayCommand]
+    public void ShowBreeding()
+    {
+        Editor.Open(BreedingTab, () => new EditorTab(BreedingTab, () => _localizer["Breeding"], "Game.Breeding", Breeding, needsHost: true));
+        Breeding.Refresh(_host.Services);
     }
 
     /// <summary>Shows the profiles' page: the navigation's Profiles (D688).</summary>
@@ -875,6 +896,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case DofusTab:
                 ShowDofus();
                 break;
+            case BreedingTab:
+                ShowBreeding();
+                break;
             case MyProfilesTab:
                 ShowProfiles();
                 break;
@@ -993,6 +1017,7 @@ internal sealed partial class MainViewModel : ObservableObject
             IsQuestsShown = Editor.IsShown(QuestsTab);
             IsArchmonstersShown = Editor.IsShown(ArchmonstersTab);
             IsDofusShown = Editor.IsShown(DofusTab);
+            IsBreedingShown = Editor.IsShown(BreedingTab);
             IsPricesShown = Editor.IsShown(PricesTab);
             IsMyProfilesShown = Editor.IsShown(MyProfilesTab);
             IsMapShown = Editor.IsShown(WorldTab);
@@ -1055,6 +1080,7 @@ internal sealed partial class MainViewModel : ObservableObject
         yield return Command("CommandShowQuests", "", ShowQuests);
         yield return Command("CommandShowArchmonsters", "", ShowArchmonsters);
         yield return Command("CommandShowDofus", "", ShowDofus);
+        yield return Command("CommandShowBreeding", "", ShowBreeding);
         yield return Command("CommandShowPrices", "", ShowPrices);
         yield return Command("CommandShowProfiles", "", ShowProfiles);
         yield return Command("CommandShowSmithmagic", "", ShowSmithmagic);

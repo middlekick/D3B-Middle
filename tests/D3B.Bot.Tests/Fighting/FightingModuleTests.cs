@@ -30,7 +30,7 @@ public sealed class FightingModuleTests
         var settings = Fight().Settings.All;
 
         Assert.Equal(
-            ["AfterLostFight", "CaptureDragodindes", "CaptureMounts", "CaptureMuldos", "CaptureSouls", "CaptureVolkornes", "ChallengeReward", "Deposit", "Excluded", "FarmAnomalyFragments", "Food", "FullAt", "GoOnFull", "Heal", "HealBelow", "IgnoreSummons", "Insides", "IsolatedMaps", "KeepEquipment", "LeastMonsters", "Mule", "OwnBanking", "RestartAfterFailure", "Rotation", "UseZaaps", "ZaapSaving"],
+            ["AfterLostFight", "CaptureDragodindes", "CaptureMounts", "CaptureMuldos", "CaptureSouls", "CaptureVolkornes", "ChallengeReward", "Deposit", "Excluded", "FarmAnomalyFragments", "Food", "FullAt", "GoOnFull", "Heal", "HealBelow", "IgnoreSummons", "Insides", "IsolatedMaps", "KeepEquipment", "LeastMonsters", "Mule", "OwnBanking", "RestartAfterFailure", "Rotation", "StopWithoutNet", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
             ["AchievementDungeons", "Achievements", "Area", "Challenges", "ChosenChallenges", "Families", "Goals", "Mode", "Monsters", "MostAchievementLevel", "MostMonsters", "Place", "Placement", "SubAreas", "Zone"],

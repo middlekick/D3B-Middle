@@ -1442,3 +1442,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D718](decisions/d718-crushes-and-shared-prices.md#d718-every-item-crushed-is-remembered-and-an-unknown-coefficient-is-said-unknown) Every item crushed is remembered, and an unknown coefficient is said unknown (2026-12-31)
 - [D719](decisions/d718-crushes-and-shared-prices.md#d719-prices-are-kept-by-game-server) Prices are kept by game server (2026-12-31)
 - [D720](decisions/d718-crushes-and-shared-prices.md#d720-prices-and-coefficients-are-shared-by-a-file-and-believed-as-far-as-they-agree) Prices and coefficients are shared by a file, and believed as far as they agree (2026-12-31)
+
+## The breeding: the crossings, the mounts owned and what to do next (D721 to D724)
+
+- [D721](decisions/d721-breeding.md#d721-the-mounts-their-crossings-and-the-paddocks-figures-come-from-the-client) The mounts, their crossings and the paddocks' figures come from the client (2026-12-31)
+- [D722](decisions/d721-breeding.md#d722-the-plan-counts-from-the-mount-wanted-down-to-the-wild-ones) The plan counts from the mount wanted down to the wild ones (2026-12-31)
+- [D723](decisions/d721-breeding.md#d723-the-mounts-are-read-as-the-stable-the-paddocks-the-bags-and-the-bank-are-opened) The mounts are read as the stable, the paddocks, the bags and the bank are opened (2026-12-31)
+- [D724](decisions/d721-breeding.md#d724-the-page-says-what-to-do-next-and-when-and-acts-on-no-paddock) The page says what to do next and when, and acts on no paddock (2026-12-31)

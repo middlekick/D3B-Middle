@@ -620,4 +620,13 @@
   <data name="NoteDungeonLeft" xml:space="preserve">
     <value>{0} no se pudo completar.</value>
   </data>
+  <data name="StopWithoutNet" xml:space="preserve">
+    <value>Parar sin red</value>
+  </data>
+  <data name="StopWithoutNetHelp" xml:space="preserve">
+    <value>La actividad termina cuando el personaje ya no lleva una red de captura para las monturas marcadas, en vez de seguir combatiéndolas para nada.</value>
+  </data>
+  <data name="DoingNoNetLeft" xml:space="preserve">
+    <value>No queda ninguna red de captura</value>
+  </data>
 </root>

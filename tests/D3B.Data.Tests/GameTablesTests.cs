@@ -11,6 +11,7 @@ using D3B.Data.Interactives;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
+using D3B.Data.Mounts;
 using D3B.Data.Npcs;
 using D3B.Data.Quests;
 using D3B.Data.Spells;
@@ -50,6 +51,7 @@ public sealed class GameTablesTests : IDisposable
             writer.Add(AchievementCatalog.EntryName, TestTables.Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, TestTables.QuestAchievements());
             writer.Add(DofusCatalog.EntryName, TestTables.Dofus());
+            writer.Add(MountCatalog.EntryName, TestTables.Mounts());
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(868, 9) }));
             writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(1, 118, 1, 1), new(2_411, 118, 16, 20), new(2_411, 126, 16, 20) }));
             writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(2_411, 27, 303, 3, 63), new(2_411, 27, 304, 5, 63) }));
@@ -97,6 +99,11 @@ public sealed class GameTablesTests : IDisposable
         Assert.Same(tables.Dofus, tables.Dofus);
         Assert.Equal(TestTables.Dofus().Sources.ToArray(), tables.Dofus.Sources.ToArray());
         Assert.Equal(TestTables.Dofus().Achievements.Objectives.ToArray(), tables.Dofus.Achievements.Objectives.ToArray());
+        Assert.Same(tables.Mounts, tables.Mounts);
+        Assert.True(tables.Mounts.TryGetMount(33_003, out var bred) && !bred.IsWild);
+        Assert.Equal([new MountPair(33_001, 33_002)], tables.Mounts.PairsOf(bred).ToArray());
+        Assert.Equal(TestTables.Mounts().Fuels.ToArray(), tables.Mounts.Fuels.ToArray());
+        Assert.Equal(TestTables.Mounts().Tiers.ToArray(), tables.Mounts.Tiers.ToArray());
         Assert.Same(tables.Clues, tables.Clues);
         Assert.Equal([118, 126], tables.ItemLines.LinesOf(2_411).ToArray().Select(line => line.EffectId));
         Assert.Equal(1, tables.ItemLines.LinesOf(1).Length);

@@ -42,6 +42,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "The items' average prices could not be recorded")]
     public static partial void PricesFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "An account's mounts could not be recorded")]
+    public static partial void MountsFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "An item crushed could not be recorded")]
     public static partial void CrushesFailed(ILogger logger, Exception exception);
 

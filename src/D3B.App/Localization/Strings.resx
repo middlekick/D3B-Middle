@@ -5427,4 +5427,256 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   <data name="CrushItemSold" xml:space="preserve">
     <value>{0} · lvl {1} · sells for {2} kamas</value>
   </data>
+  <data name="Breeding" xml:space="preserve">
+    <value>Breeding</value>
+  </data>
+  <data name="CommandShowBreeding" xml:space="preserve">
+    <value>Show the breeding</value>
+  </data>
+  <data name="BreedingSpecies" xml:space="preserve">
+    <value>Species</value>
+  </data>
+  <data name="BreedingEverySpecies" xml:space="preserve">
+    <value>Every species</value>
+  </data>
+  <data name="BreedingSearch" xml:space="preserve">
+    <value>Search for a mount</value>
+  </data>
+  <data name="BreedingGeneration" xml:space="preserve">
+    <value>Generation {0}</value>
+  </data>
+  <data name="BreedingCount" xml:space="preserve">
+    <value>How many to own</value>
+  </data>
+  <data name="BreedingCountTip" xml:space="preserve">
+    <value>Those you own already count.</value>
+  </data>
+  <data name="BreedingChance" xml:space="preserve">
+    <value>Chance per mating (%)</value>
+  </data>
+  <data name="BreedingChanceTip" xml:space="preserve">
+    <value>The game shows it before you confirm a mating. It grows with the parents’ levels: about 30 % at level 1 and up to 90 % with two parents of level 200, by players’ guides older than this version.</value>
+  </data>
+  <data name="BreedingPaddocks" xml:space="preserve">
+    <value>Paddocks used</value>
+  </data>
+  <data name="BreedingPaddocksTip" xml:space="preserve">
+    <value>Ten mounts each; Éleveur opens one more every forty levels, up to six.</value>
+  </data>
+  <data name="BreedingTiers" xml:space="preserve">
+    <value>How full the gauges are kept</value>
+  </data>
+  <data name="BreedingTiersTip" xml:space="preserve">
+    <value>A fuller gauge acts faster, but it must be filled up to there first, which costs a lot.</value>
+  </data>
+  <data name="BreedingTier" xml:space="preserve">
+    <value>{1}: {2} points per beat</value>
+  </data>
+  <data name="BreedingClones" xml:space="preserve">
+    <value>Clone the sterile mounts</value>
+  </data>
+  <data name="BreedingClonesTip" xml:space="preserve">
+    <value>Two sterile mounts of the same species and generation give one that breeds again: about half as many are needed.</value>
+  </data>
+  <data name="BreedingBuys" xml:space="preserve">
+    <value>Count on buying the cheaper mounts</value>
+  </data>
+  <data name="BreedingBuysTip" xml:space="preserve">
+    <value>Only changes the estimate: D3B buys no mount, since it cannot tell a fertile one from a sterile one in the auction house.</value>
+  </data>
+  <data name="BreedingTree" xml:space="preserve">
+    <value>Crossings, from the mount wanted down to the wild ones</value>
+  </data>
+  <data name="BreedingBorn" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="BreedingMatingsOne" xml:space="preserve">
+    <value>{0} mating</value>
+  </data>
+  <data name="BreedingMatingsOther" xml:space="preserve">
+    <value>{0} matings</value>
+  </data>
+  <data name="BreedingByCapture" xml:space="preserve">
+    <value>To catch with a net</value>
+  </data>
+  <data name="BreedingByPurchase" xml:space="preserve">
+    <value>To buy, cheaper than breeding it</value>
+  </data>
+  <data name="BreedingEnough" xml:space="preserve">
+    <value>done</value>
+  </data>
+  <data name="BreedingLacking" xml:space="preserve">
+    <value>{0} to obtain</value>
+  </data>
+  <data name="BreedingOwnedOf" xml:space="preserve">
+    <value>{0} owned</value>
+  </data>
+  <data name="BreedingNext" xml:space="preserve">
+    <value>What to do</value>
+  </data>
+  <data name="BreedingNow" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="BreedingAnd" xml:space="preserve">
+    <value> and </value>
+  </data>
+  <data name="BreedingInStable" xml:space="preserve">
+    <value>stable</value>
+  </data>
+  <data name="BreedingInPaddock" xml:space="preserve">
+    <value>paddock {0}</value>
+  </data>
+  <data name="BreedingTaskRead" xml:space="preserve">
+    <value>Open the stable and each paddock once</value>
+  </data>
+  <data name="BreedingTaskReadPaddock" xml:space="preserve">
+    <value>Open paddock {0}</value>
+  </data>
+  <data name="BreedingTaskReadDetail" xml:space="preserve">
+    <value>With D3B connected: it reads the mounts, their gauges and their serenity.</value>
+  </data>
+  <data name="BreedingTaskMate" xml:space="preserve">
+    <value>Mate two mounts, for {0}</value>
+  </data>
+  <data name="BreedingTaskClone" xml:space="preserve">
+    <value>Clone two sterile {0}</value>
+  </data>
+  <data name="BreedingTaskCloneDetail" xml:space="preserve">
+    <value>One comes back able to breed, its gauges at zero.</value>
+  </data>
+  <data name="BreedingTaskUnpackOne" xml:space="preserve">
+    <value>Put {0} mount in the stable, from your bags or your bank</value>
+  </data>
+  <data name="BreedingTaskUnpackOther" xml:space="preserve">
+    <value>Put {0} mounts in the stable, from your bags or your bank</value>
+  </data>
+  <data name="BreedingTaskPlaceOne" xml:space="preserve">
+    <value>Put {0} mount in a paddock</value>
+  </data>
+  <data name="BreedingTaskPlaceOther" xml:space="preserve">
+    <value>Put {0} mounts in a paddock</value>
+  </data>
+  <data name="BreedingTaskSet" xml:space="preserve">
+    <value>Paddock {0}: activate {1}, nothing else</value>
+  </data>
+  <data name="BreedingTaskSetDetailOne" xml:space="preserve">
+    <value>{0} mount needs it.</value>
+  </data>
+  <data name="BreedingTaskSetDetailOther" xml:space="preserve">
+    <value>{0} mounts need it.</value>
+  </data>
+  <data name="BreedingTaskWait" xml:space="preserve">
+    <value>Paddock {0}: {1} at work, come back then</value>
+  </data>
+  <data name="BreedingTaskCapture" xml:space="preserve">
+    <value>Catch {1} {0}</value>
+  </data>
+  <data name="BreedingTaskCaptureDetail" xml:space="preserve">
+    <value>One net and one fight each: “Catch” below makes the profile.</value>
+  </data>
+  <data name="BreedingTaskPurchase" xml:space="preserve">
+    <value>Buy {1} {0}</value>
+  </data>
+  <data name="BreedingTaskPurchaseDetail" xml:space="preserve">
+    <value>By hand, checking that it says “Fertile”.</value>
+  </data>
+  <data name="BreedingGaugeSlapper" xml:space="preserve">
+    <value>the Serenity Loss gauge</value>
+  </data>
+  <data name="BreedingGaugePatter" xml:space="preserve">
+    <value>the Serenity Gain gauge</value>
+  </data>
+  <data name="BreedingGaugeBlaster" xml:space="preserve">
+    <value>Endurance</value>
+  </data>
+  <data name="BreedingGaugeTrough" xml:space="preserve">
+    <value>Maturity</value>
+  </data>
+  <data name="BreedingGaugeDragoButt" xml:space="preserve">
+    <value>Love</value>
+  </data>
+  <data name="BreedingGaugeFeeder" xml:space="preserve">
+    <value>Mount Experience</value>
+  </data>
+  <data name="BreedingSummary" xml:space="preserve">
+    <value>Estimate</value>
+  </data>
+  <data name="BreedingDays" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="BreedingSummaryTime" xml:space="preserve">
+    <value>Paddocks at work: {0}</value>
+  </data>
+  <data name="BreedingSummaryWork" xml:space="preserve">
+    <value>Matings: {0} · paddocks filled: {1}</value>
+  </data>
+  <data name="BreedingSummaryCaptures" xml:space="preserve">
+    <value>Wild mounts to catch: {0}</value>
+  </data>
+  <data name="BreedingSummaryCost" xml:space="preserve">
+    <value>Cost: {0} (fuels {1}, nets {2}, mounts {3})</value>
+  </data>
+  <data name="BreedingSummaryPrice" xml:space="preserve">
+    <value>Average price of the mount itself: {0}</value>
+  </data>
+  <data name="BreedingSummaryEstimate" xml:space="preserve">
+    <value>Counted with {0} % a mating, a beat of 10 seconds and every other young lost: the real figure should be lower. The time to change the serenity and to make males and females meet is not counted.</value>
+  </data>
+  <data name="BreedingOwnedAlready" xml:space="preserve">
+    <value>You own it already: ask for one more above to breed another.</value>
+  </data>
+  <data name="BreedingNobody" xml:space="preserve">
+    <value>No character is in game: the plan counts no mount owned.</value>
+  </data>
+  <data name="BreedingNothingRead" xml:space="preserve">
+    <value>No mount read yet: open your bank, your stable and your paddocks.</value>
+  </data>
+  <data name="BreedingOwned" xml:space="preserve">
+    <value>Mounts known: {0} (fertile: {1}, sterile: {2}, senile: {3})</value>
+  </data>
+  <data name="BreedingStableRead" xml:space="preserve">
+    <value>stable read on {0}</value>
+  </data>
+  <data name="BreedingStableUnread" xml:space="preserve">
+    <value>stable never read</value>
+  </data>
+  <data name="BreedingByHand" xml:space="preserve">
+    <value>D3B works out the crossings, reads your mounts and says what to do and when. It does not act on the paddocks yet: it catches the wild mounts and prepares nets and fuels, the rest is done by hand in the game.</value>
+  </data>
+  <data name="BreedingCapture" xml:space="preserve">
+    <value>Catch</value>
+  </data>
+  <data name="BreedingCaptureTip" xml:space="preserve">
+    <value>Makes a profile that fights the wild mounts of the species where they live, one net each, and stops without a net.</value>
+  </data>
+  <data name="BreedingCraft" xml:space="preserve">
+    <value>Craft nets and fuels</value>
+  </data>
+  <data name="BreedingCraftTip" xml:space="preserve">
+    <value>Makes a crafting profile with what the plan takes and you do not hold. Buying ingredients stays off.</value>
+  </data>
+  <data name="BreedingBuy" xml:space="preserve">
+    <value>Buy nets and fuels</value>
+  </data>
+  <data name="BreedingBuyTip" xml:space="preserve">
+    <value>Makes a buying profile with them. It buys nothing until you allow purchases in it, with its budget and its most price.</value>
+  </data>
+  <data name="BreedingProfileCapture" xml:space="preserve">
+    <value>Catch: {0}</value>
+  </data>
+  <data name="BreedingProfileCraft" xml:space="preserve">
+    <value>Breeding: craft</value>
+  </data>
+  <data name="BreedingProfileBuy" xml:space="preserve">
+    <value>Breeding: buy</value>
+  </data>
+  <data name="BreedingMale" xml:space="preserve">
+    <value>male</value>
+  </data>
+  <data name="BreedingFemale" xml:space="preserve">
+    <value>female</value>
+  </data>
+  <data name="BreedingSummaryTotal" xml:space="preserve">
+    <value>estimated cost: {0}</value>
+  </data>
 </root>

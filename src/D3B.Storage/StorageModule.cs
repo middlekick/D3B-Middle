@@ -1,5 +1,6 @@
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
+using D3B.Bot.Breeding;
 using D3B.Bot.Fights;
 using D3B.Bot.Harvesting;
 using D3B.Bot.Hosting;
@@ -15,6 +16,7 @@ using D3B.Core.Modules;
 using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
+using D3B.Storage.Breeding;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -78,6 +80,9 @@ public sealed class StorageModule : IModule
         services.AddSingleton<PriceRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<PriceRecorder>());
         services.AddSingleton(provider => new ShareFolder(provider.GetRequiredService<StorageSettings>(), provider.GetRequiredService<PriceBook>(), provider.GetService<TimeProvider>() ?? TimeProvider.System));
+        services.TryAddSingleton<BreedingBook>();
+        services.AddSingleton<BreedingRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<BreedingRecorder>());
         services.TryAddSingleton<CrushBook>();
         services.AddSingleton<CrushRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<CrushRecorder>());

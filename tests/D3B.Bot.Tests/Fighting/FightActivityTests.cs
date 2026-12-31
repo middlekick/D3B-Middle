@@ -872,6 +872,19 @@ public sealed class FightActivityTests : IAsyncDisposable
         Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
     }
 
+    [Fact]
+    public async Task ACaptureToldToStopWithoutANetEndsRatherThanFightForNothing()
+    {
+        var (connection, bot) = await _play.EnterAsync(433);
+        connection.Server(new InventoryContentEvent { Objects = { Carried(60, 32_523, 3) } });
+        await bot.ProcessedAsync();
+
+        // The one it carries is for the Volkornes, and asks a level of Éleveur the character has not.
+        var run = bot.StartActivity(Activity(new FightSettings { CaptureMounts = true, StopWithoutNet = true, Place = FightPlace.Chosen, SubAreas = [TestPlay.SubAreaId], Heal = false }));
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+    }
+
     [Theory]
     [InlineData(true, -4L, 118)]
     [InlineData(false, GroupId, GroupCell)]

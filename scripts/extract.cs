@@ -24,6 +24,7 @@
 #:include extract/MapReader.cs
 #:include extract/MapsExtractor.cs
 #:include extract/MonstersExtractor.cs
+#:include extract/MountsExtractor.cs
 #:include extract/NpcsExtractor.cs
 #:include extract/QuestsExtractor.cs
 #:include extract/SpellsExtractor.cs

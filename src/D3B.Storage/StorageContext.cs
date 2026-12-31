@@ -1,6 +1,7 @@
 using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
+using D3B.Storage.Breeding;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -60,6 +61,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets what each item was last read at in the auction house (D694).</summary>
     public DbSet<KeptMarketPrice> Market => Set<KeptMarketPrice>();
+
+    /// <summary>Gets each account's mounts (D723).</summary>
+    public DbSet<KeptStable> Stables => Set<KeptStable>();
 
     /// <summary>Gets every item crushed (D718).</summary>
     public DbSet<KeptCrush> Crushes => Set<KeptCrush>();
@@ -176,6 +180,13 @@ public sealed class StorageContext : DbContext
         {
             market.ToTable("Market");
             market.HasKey(kept => new { kept.ServerId, kept.ItemId });
+        });
+
+        modelBuilder.Entity<KeptStable>(stable =>
+        {
+            stable.ToTable("Stables");
+            stable.HasKey(kept => kept.AccountId);
+            stable.Property(kept => kept.AccountId).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KeptCrush>(crush =>

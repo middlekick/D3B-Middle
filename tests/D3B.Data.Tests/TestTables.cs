@@ -12,6 +12,7 @@ using D3B.Data.Interactives;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
+using D3B.Data.Mounts;
 using D3B.Data.Quests;
 using D3B.Data.Spells;
 
@@ -258,6 +259,16 @@ internal static class TestTables
                 new Achievement[] { new() { Id = 9, NameId = 15_003, Level = 20, ObjectiveCount = 3 } },
                 new AchievementObjective[] { new() { Id = 90, QuestId = 10, NameId = 15_006 }, new() { Id = 91, AchievementId = 8 }, new() { Id = 92, ItemId = 2 } },
                 Array.Empty<AchievementCategory>()));
+    }
+
+    /// <summary>Two wild mounts, 33001 and 33002, and the one they give, 33003.</summary>
+    public static MountCatalog Mounts()
+    {
+        return new MountCatalog(
+            new Mount[] { new(33_001, 1, MountSpecies.Dragodinde, 1, 0, 0), new(33_002, 2, MountSpecies.Dragodinde, 1, 0, 0), new(33_003, 3, MountSpecies.Dragodinde, 2, 0, 1) },
+            new MountPair[] { new(33_001, 33_002) },
+            new PaddockFuel[] { new(33_311, PaddockGauge.DragoButt, 2_000, 80_000) },
+            new PaddockTier[] { new(80_000, 10), new(140_000, 20) });
     }
 
     /// <summary>Achievement 8 asks for quest 10 finished, then for quest 10 or quest 20.</summary>
