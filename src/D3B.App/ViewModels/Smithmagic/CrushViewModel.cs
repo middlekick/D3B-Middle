@@ -1,4 +1,3 @@
-using System.Collections.Frozen;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -133,6 +132,8 @@ internal sealed partial class CrushViewModel : ObservableObject
     /// <summary>Gets whether nothing is to crush.</summary>
     public bool IsEmpty => Items.Count is 0;
 
+    private int ServerHere => _bot?.State.ServerId ?? _prices?.Server ?? 0;
+
     /// <summary>Initializes a new instance of the <see cref="CrushViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
     public CrushViewModel(Localizer localizer)
@@ -161,7 +162,7 @@ internal sealed partial class CrushViewModel : ObservableObject
         _bot = bot;
 
         object? bank = IsHeld && bot is not null && _banks is not null && _banks.TryGet(bot.Key.AccountId, out var known) ? known : null;
-        var shown = ((object?)_prices?.Prices, Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, bank, (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
+        var shown = ((object?)_prices?.For(ServerHere), Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, bank, (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
 
         if (_tables is null || (_shown is { } before && before.Equals(shown)))
             return;
@@ -175,7 +176,7 @@ internal sealed partial class CrushViewModel : ObservableObject
         if (_tables is not { } tables || _runes is null || _names is null)
             return;
 
-        var prices = _prices?.Prices ?? FrozenDictionary<int, long>.Empty;
+        var prices = (_prices?.For(ServerHere) ?? PriceSheet.Empty).Prices;
         var held = IsHeld ? HeldItems() : null;
         var crushed = Crushed();
         var last = crushed.Where(crush => crush.Percent is not null).GroupBy(crush => crush.ItemId).ToDictionary(group => group.Key, group => group.Last());
@@ -235,10 +236,10 @@ internal sealed partial class CrushViewModel : ObservableObject
         Show(Items.FirstOrDefault(row => row.ItemId == chosen) ?? (Items.Count > 0 ? Items[0] : null));
     }
 
-    // Those of the server whose prices show: a coefficient is a server's.
+    // Those of the character's server, else of the one whose prices show: a coefficient is a server's.
     private List<Crush> Crushed()
     {
-        return [.. (_crushes?.All ?? []).Where(crush => crush.ServerId == _prices?.Server)];
+        return [.. (_crushes?.All ?? []).Where(crush => crush.ServerId == ServerHere)];
     }
 
     // The last one, whoever saw it: it moves with each item crushed on the server.
@@ -246,7 +247,7 @@ internal sealed partial class CrushViewModel : ObservableObject
     {
         var now = _time.GetUtcNow();
 
-        if (_prices?.Shared.CrushOf(_prices.Server, itemId) is { } shared && (own is null || shared.At > own.At))
+        if (_prices?.Shared.CrushOf(ServerHere, itemId) is { } shared && (own is null || shared.At > own.At))
             return new CrushKnown(shared.Percent, PercentText(shared.Percent), Localizer.Plural("CrushByOthers", shared.Sources) + " · " + Ago.Of(Localizer, "Ago", shared.At, now));
 
         return own?.Percent is { } percent

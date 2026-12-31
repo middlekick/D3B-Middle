@@ -638,7 +638,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   each session shows, `BreedingRecorder` keeps them in the table `Stables`; `BreedingAdvisor` says what to do next. `BreedingViewModel` is the tab.
 - **Crushes** (D718), in `D3B.Bot/Smithmagic`: `CrushLearner` follows each session's bags and notes every `CrushResultEvent` in `CrushBook`, once `CrushReader` told its numbers
   apart; `CrushRecorder` keeps them in the table `Crushes`.
-- **Shared prices** (D719, D720), in `D3B.Bot/Prices`: `PriceBook` has a shelf for each game server; `ShareFile` writes and checks a file, `SharedBook` holds each source's and says what
+- **Shared prices** (D719, D720), in `D3B.Bot/Prices`: `PriceBook` has a shelf for each game server, and `For(server)` gives its `PriceSheet` (D736); `ShareFile` writes and checks a file, `SharedBook` holds each source's and says what
   they agree on, `ShareFolder` (`D3B.Storage`) keeps the files in `shared`, beside the database. `ShareViewModel` is the menu of the prices' page.
 - **The Dofus** (D715 to D717): `GameTables.Dofus`, a `DofusCatalog`, holds what gives each and the achievements on the way. `DofusPath` (`D3B.Bot.Quests`) makes a
   character's way of it: the steps in order, the quests left, what they ask, the dungeons, the time. The tab is `DofusViewModel`, whose run is the
@@ -1305,6 +1305,8 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
+- **What a run tells** (D736 to D740): its server, the prices of its items at its end and what it had brought as each hour began are in its row. `RunSlice` cuts a run by a period and tells real time from added time; `RunWorth`, in the app, is the only place a run's
+  loot is priced; `RunBook.LoadAsync(ids)` reads only the runs written.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
   brought, the experience its character gained in its professions, its banks and the fights that cut it, and the fights its
   character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`), and why it ended (D673, `RunReason`, migration `RunReasons`); a run left without an end is ended as the database opens (`RunBook.CloseAsync`); the recorder looks at the bots every 5 s and

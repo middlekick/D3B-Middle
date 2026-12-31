@@ -56,4 +56,30 @@ public sealed class PriceBookTests
         Assert.Equal(100, book.Prices[Read]);
         Assert.Null(book.MarketOf(Read));
     }
+
+    [Fact]
+    public void TwoServersOpenAtOnceKeepTheirOwnPrices()
+    {
+        var book = new PriceBook();
+
+        book.Learn(_day, new Dictionary<int, long> { [Averaged] = 40 }.ToFrozenDictionary(), 291);
+
+        var here = book.For(291);
+
+        book.Learn(_day, new Dictionary<int, long> { [Averaged] = 9 }.ToFrozenDictionary(), 293);
+        book.RememberMarket(new Dictionary<int, MarketPrice> { [Read] = new(_noon, [80, 0, 0, 0]) }, 293);
+
+        Assert.Equal((293, 9), (book.Server, book.Prices[Averaged]));
+        Assert.Equal(400, book.For(291).WorthOf([KeyValuePair.Create(Averaged, 10L), KeyValuePair.Create(Read, 10L)]));
+        Assert.Equal(890, book.For(293).WorthOf([KeyValuePair.Create(Averaged, 10L), KeyValuePair.Create(Read, 10L)]));
+
+        // The same sheet while nothing is learned of its server: whoever reckons with it need not again.
+        Assert.Same(here, book.For(291));
+        Assert.Equal((null, _noon), (book.ReadAt(Read, 291), book.ReadAt(Read, 293)));
+        Assert.Empty(book.For(7).Prices);
+
+        // Two servers known: what was kept before they were told apart is of either.
+        book.Remember(_day.AddDays(-1), new Dictionary<int, long> { [Averaged] = 5 }.ToFrozenDictionary());
+        Assert.Null(book.AveragesOf(_day.AddDays(-1), 291));
+    }
 }

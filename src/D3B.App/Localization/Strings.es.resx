@@ -3612,7 +3612,7 @@
     <value>Valor de los objetos</value>
   </data>
   <data name="SessionTotal" xml:space="preserve">
-    <value>Total</value>
+    <value>Ganancia estimada</value>
   </data>
   <data name="StatisticsFights" xml:space="preserve">
     <value>Combates</value>
@@ -4616,20 +4616,14 @@
   <data name="QuestsNotOpen" xml:space="preserve">
     <value>Todavía no abiertas</value>
   </data>
-  <data name="StatisticsKamas" xml:space="preserve">
-    <value>Kamas ganados</value>
-  </data>
-  <data name="StatisticsKamasDetail" xml:space="preserve">
-    <value>objetos {0} · combates {1}</value>
-  </data>
   <data name="StatisticsPerHour" xml:space="preserve">
-    <value>Kamas por hora</value>
+    <value>Ganancia estimada por hora</value>
   </data>
   <data name="StatisticsPerHourDetail" xml:space="preserve">
-    <value>objetos al precio medio, {0} recogidos</value>
+    <value>kamas recibidos y botín</value>
   </data>
   <data name="StatisticsTime" xml:space="preserve">
-    <value>Tiempo jugado</value>
+    <value>Tiempo real</value>
   </data>
   <data name="StatisticsSessionCountOne" xml:space="preserve">
     <value>{0} sesión</value>
@@ -5774,5 +5768,83 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   </data>
   <data name="CapturesNotKept" xml:space="preserve">
     <value>No se pudieron conservar las capturas: {0}</value>
+  </data>
+  <data name="StatisticsReceived" xml:space="preserve">
+    <value>Kamas recibidos</value>
+  </data>
+  <data name="StatisticsReceivedDetail" xml:space="preserve">
+    <value>dados por los combates</value>
+  </data>
+  <data name="StatisticsLoot" xml:space="preserve">
+    <value>Botín estimado</value>
+  </data>
+  <data name="StatisticsLootDetail" xml:space="preserve">
+    <value>aún sin vender</value>
+  </data>
+  <data name="StatisticsPerCharacter" xml:space="preserve">
+    <value>{0} por personaje</value>
+  </data>
+  <data name="StatisticsAddedTime" xml:space="preserve">
+    <value>{0} acumuladas · {1}</value>
+  </data>
+  <data name="StatisticsEstimated" xml:space="preserve">
+    <value>estimado</value>
+  </data>
+  <data name="StatisticsNoPrice" xml:space="preserve">
+    <value>sin precio</value>
+  </data>
+  <data name="StatisticsNow" xml:space="preserve">
+    <value>{0} a precios de hoy</value>
+  </data>
+  <data name="StatisticsRunsListed" xml:space="preserve">
+    <value>últimas {0} de {1}</value>
+  </data>
+  <data name="StatisticsRunLootUnknown" xml:space="preserve">
+    <value>botín desconocido, fuera de los rendimientos</value>
+  </data>
+  <data name="StatisticsWorthRebuilt" xml:space="preserve">
+    <value>valor reconstruido con los precios medios de ese día</value>
+  </data>
+  <data name="StatisticsWorthToday" xml:space="preserve">
+    <value>valor de hoy</value>
+  </data>
+  <data name="StatisticsWorthUnknownServer" xml:space="preserve">
+    <value>valor de hoy, servidor desconocido</value>
+  </data>
+  <data name="StatisticsUnpricedOne" xml:space="preserve">
+    <value>{0} objeto sin precio</value>
+  </data>
+  <data name="StatisticsUnpricedOther" xml:space="preserve">
+    <value>{0} objetos sin precio</value>
+  </data>
+  <data name="StatisticsLootUnknownOne" xml:space="preserve">
+    <value>{0} sesión de botín desconocido, fuera de los rendimientos</value>
+  </data>
+  <data name="StatisticsLootUnknownOther" xml:space="preserve">
+    <value>{0} sesiones de botín desconocido, fuera de los rendimientos</value>
+  </data>
+  <data name="StatisticsSharedOne" xml:space="preserve">
+    <value>{0} sesión cortada por el periodo, repartida según el tiempo: estimado</value>
+  </data>
+  <data name="StatisticsSharedOther" xml:space="preserve">
+    <value>{0} sesiones cortadas por el periodo, repartidas según el tiempo: estimado</value>
+  </data>
+  <data name="StatisticsRebuiltOne" xml:space="preserve">
+    <value>{0} sesión antigua con el valor reconstruido de su día</value>
+  </data>
+  <data name="StatisticsRebuiltOther" xml:space="preserve">
+    <value>{0} sesiones antiguas con el valor reconstruido de su día</value>
+  </data>
+  <data name="StatisticsAtTodayOne" xml:space="preserve">
+    <value>{0} sesión antigua con el valor de hoy</value>
+  </data>
+  <data name="StatisticsAtTodayOther" xml:space="preserve">
+    <value>{0} sesiones antiguas con el valor de hoy</value>
+  </data>
+  <data name="StatisticsNoServerOne" xml:space="preserve">
+    <value>{0} sesión antigua de servidor desconocido, valor de hoy</value>
+  </data>
+  <data name="StatisticsNoServerOther" xml:space="preserve">
+    <value>{0} sesiones antiguas de servidor desconocido, valor de hoy</value>
   </data>
 </root>

@@ -1,5 +1,7 @@
 using D3B.Bot.Activities;
+using D3B.Bot.Characters;
 using D3B.Bot.Localization;
+using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +21,10 @@ namespace D3B.Storage.Runs;
 /// A profession's experience is told from the character as the run found it; one the bot had not seen then, such as before
 /// the server described the professions, counts from the first time this recorder saw it.
 /// </para>
+/// <para>
+/// A run's items are priced at each write, at its server's prices: the last write is its end's, and stays (D737). What it had
+/// brought is noted as each hour begins, which tells a run over midnight apart (D738).
+/// </para>
 /// </remarks>
 internal sealed class RunRecorder : BackgroundService
 {
@@ -34,6 +40,7 @@ internal sealed class RunRecorder : BackgroundService
     private readonly TimeProvider _time;
     private readonly ILogger<RunRecorder> _log;
     private readonly Dictionary<ActivityRun, Tracked> _runs = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<(CharacterKey Character, int Server)> _placed = [];
 
     public RunRecorder(IDbContextFactory<StorageContext> contexts, RunBook book, IServiceProvider services, TimeProvider time, ILogger<RunRecorder> log)
     {
@@ -49,7 +56,18 @@ internal sealed class RunRecorder : BackgroundService
         return $"{string.Join(',', record.Items.OrderBy(item => item.Key).Select(item => $"{item.Key}:{item.Value}"))}|{string.Join(',', record.Jobs.Select(job => $"{job.JobId}:{job.Experience}"))}|{record.Banks}|{record.Protectors}|{record.Aggressions}|{record.FightsWon}|{record.FightsLost}|{record.Deaths}|{record.Experience}|{record.Kamas}|{record.Outcome}";
     }
 
-    private static void Fill(RunRecord record, BotActor bot, ActivityRun run, Tracked tracked, DateTimeOffset now)
+    // Only the prices of what the run brought: what it was worth can be told again, item by item.
+    private static Dictionary<int, long> PricesOf(RunRecord record, IReadOnlyDictionary<int, long> prices)
+    {
+        return record.Items.Keys.Where(prices.ContainsKey).ToDictionary(item => item, item => prices[item]);
+    }
+
+    private static DateTimeOffset HourOf(DateTimeOffset at)
+    {
+        return new DateTimeOffset(at.UtcTicks - (at.UtcTicks % TimeSpan.TicksPerHour), TimeSpan.Zero);
+    }
+
+    private static void Fill(RunRecord record, BotActor bot, ActivityRun run, Tracked tracked, DateTimeOffset now, PriceBook prices)
     {
         var statistics = run.Activity.Statistics;
 
@@ -76,6 +94,14 @@ internal sealed class RunRecorder : BackgroundService
         record.Experience = fights.Experience;
         record.Kamas = fights.Kamas;
 
+        if (bot.State.ServerId is not 0 and var server)
+            record.ServerId = server;
+
+        record.Prices = PricesOf(record, prices.For(bot.State.ServerId).Prices);
+
+        if (!run.IsOver && HourOf(now) > HourOf(record.Marks.Count > 0 ? record.Marks[^1].At : record.StartedAt))
+            record.Marks = [.. record.Marks, new RunMark(now, record.Kamas, record.Experience, record.FightsWon, record.FightsLost, record.Deaths, record.Items)];
+
         var jobs = new List<RunJob>();
 
         foreach (var job in bot.State.Jobs.Values)
@@ -99,10 +125,17 @@ internal sealed class RunRecorder : BackgroundService
             return;
 
         var now = _time.GetUtcNow();
-        var written = false;
+        var prices = _services.GetRequiredService<PriceBook>();
+        var written = new List<int>();
 
         foreach (var bot in bots.All)
         {
+            if (bot.State.ServerId is not 0 and var server && !_placed.Contains((bot.Key, server)))
+            {
+                written.AddRange(await PlaceAsync(bot.Key, server, prices, cancellationToken).ConfigureAwait(false));
+                _placed.Add((bot.Key, server));
+            }
+
             if (bot.Activity is not { } run)
                 continue;
 
@@ -129,7 +162,9 @@ internal sealed class RunRecorder : BackgroundService
             var record = tracked.Record;
             var banks = record.Banks;
 
-            Fill(record, bot, run, tracked, now);
+            var marks = record.Marks.Count;
+
+            Fill(record, bot, run, tracked, now, prices);
 
             // Looked at every few seconds: where it is seen the most is where it farms, the bank and the ways aside.
             if (bot.State.SubAreaId is { } subArea && !run.IsOver)
@@ -141,18 +176,47 @@ internal sealed class RunRecorder : BackgroundService
             var signature = Signature(record);
             var over = run.IsOver;
 
-            if (record.Id is 0 || over || record.Banks != banks || (signature != tracked.Signature && now - tracked.WrittenAt >= _writeEvery))
+            if (record.Id is 0 || over || record.Banks != banks || record.Marks.Count != marks || (signature != tracked.Signature && now - tracked.WrittenAt >= _writeEvery))
             {
                 await WriteAsync(record, cancellationToken).ConfigureAwait(false);
                 tracked.Signature = signature;
                 tracked.WrittenAt = now;
                 tracked.IsDone = over;
-                written = true;
+                written.Add(record.Id);
             }
         }
 
-        if (written)
-            await _book.LoadAsync(cancellationToken).ConfigureAwait(false);
+        if (written.Count > 0)
+            await _book.LoadAsync(written, cancellationToken).ConfigureAwait(false);
+    }
+
+    // The runs kept before D736 say no server: the character's, once it is seen again. The averages of their day, while they are
+    // kept, then tell what they were worth.
+    private async Task<IReadOnlyList<int>> PlaceAsync(CharacterKey character, int server, PriceBook prices, CancellationToken cancellationToken)
+    {
+        var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+        await using (context.ConfigureAwait(false))
+        {
+            var runs = await context.Runs.Where(run => run.AccountId == character.AccountId && run.CharacterId == character.CharacterId && run.ServerId == null && run.Outcome != null).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+            foreach (var run in runs)
+            {
+                run.ServerId = server;
+
+                if (run.Prices is null && (DayPrices(run.StoppedAt) ?? DayPrices(run.StartedAt)) is { } averages)
+                    (run.Prices, run.ArePricesRebuilt) = (PricesOf(run, averages), true);
+            }
+
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            return [.. runs.Select(run => run.Id)];
+        }
+
+        IReadOnlyDictionary<int, long>? DayPrices(DateTimeOffset at)
+        {
+            return prices.AveragesOf(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, _time.LocalTimeZone).Date), server);
+        }
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

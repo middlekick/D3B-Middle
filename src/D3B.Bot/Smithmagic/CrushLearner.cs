@@ -123,7 +123,7 @@ internal sealed partial class CrushLearner : IGameObserver
         var (tables, runeBook) = _data.Value;
         var given = waiting.Result.Items.SelectMany(item => item.Runes).Select(Numbers).ToList();
         var order = CrushReader.Order(given, id => tables.Items.TryGetItem(id, out var rune) && rune.TypeId is ItemType.SmithmagicRune, bags.Gained);
-        var prices = _prices.Prices;
+        var prices = _prices.For(session.Account?.ServerId ?? 0).Prices;
 
         foreach (var item in waiting.Result.Items)
         {

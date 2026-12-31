@@ -22,7 +22,7 @@ public sealed class CrushLearnerTests : IAsyncDisposable
     public CrushLearnerTests()
     {
         _play = new TestPlay([new CrushLearner(_book, _prices, () => _play!.Tables, new FakeTimeProvider(), NullLogger<CrushLearner>.Instance)]);
-        _prices.Learn(new DateOnly(2026, 12, 31), new Dictionary<int, long> { [TestPlay.VitalityRune] = 10, [TestPlay.ActionPointRune] = 9_000, [TestPlay.Amulet] = 50 }.ToFrozenDictionary());
+        _prices.Learn(new DateOnly(2026, 12, 31), new Dictionary<int, long> { [TestPlay.VitalityRune] = 10, [TestPlay.ActionPointRune] = 9_000, [TestPlay.Amulet] = 50 }.ToFrozenDictionary(), Server);
     }
 
     public ValueTask DisposeAsync()

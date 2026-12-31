@@ -668,7 +668,7 @@ public sealed class OcreActivity : BotActivity
                 return true;
         }
 
-        return await BuyAsync(context, stones.OrderBy(stone => _means?.Prices.Averages.GetValueOrDefault(stone, long.MaxValue) ?? 0).First(), _settings.Stones, cancellationToken).ConfigureAwait(false);
+        return await BuyAsync(context, stones.OrderBy(stone => _means?.Prices.For(context.State.ServerId).Averages.GetValueOrDefault(stone, long.MaxValue) ?? 0).First(), _settings.Stones, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<bool> HaveAsync(BotContext context, int itemId, int count, CancellationToken cancellationToken)

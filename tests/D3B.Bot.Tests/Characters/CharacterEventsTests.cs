@@ -246,6 +246,7 @@ public sealed class CharacterEventsTests
               },
               "TransformedSpells": {},
               "SubscriptionEnd": null,
+              "ServerId": 0,
               "Party": null,
               "Invitation": null,
               "PartyFight": null

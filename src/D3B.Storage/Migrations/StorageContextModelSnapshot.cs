@@ -414,6 +414,9 @@ namespace D3B.Storage.Migrations
                     b.Property<int>("Aggressions")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("ArePricesRebuilt")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Banks")
                         .HasColumnType("INTEGER");
 
@@ -453,8 +456,17 @@ namespace D3B.Storage.Migrations
                     b.Property<DateTimeOffset>("LastAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Marks")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("'[]'");
+
                     b.Property<int?>("Outcome")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Prices")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Protectors")
                         .HasColumnType("INTEGER");
@@ -464,6 +476,9 @@ namespace D3B.Storage.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
                         .HasDefaultValueSql("'[]'");
+
+                    b.Property<int?>("ServerId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("TEXT");

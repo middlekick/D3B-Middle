@@ -158,7 +158,7 @@ internal sealed partial class SmithmagicViewModel : ObservableObject
         }
 
         var state = bot.State;
-        var shown = (bot.Key, state.Inventory, state.Jobs, _prices?.Prices ?? FrozenDictionary<int, long>.Empty, Localizer.Culture, IsTraining);
+        var shown = (bot.Key, state.Inventory, state.Jobs, (_prices?.For(state.ServerId) ?? PriceSheet.Empty).Prices, Localizer.Culture, IsTraining);
 
         if (_shown is { } before && before.Equals(shown))
             return;

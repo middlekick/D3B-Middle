@@ -1,12 +1,12 @@
 namespace D3B.App.ViewModels.Statistics;
 
-/// <summary>Which runs the statistics page counts, by when they began (D146).</summary>
+/// <summary>Which runs the statistics page counts, a run over its edge for the part within (D146, D738).</summary>
 internal enum StatisticsPeriod
 {
-    /// <summary>Those begun today, by the machine's clock.</summary>
+    /// <summary>Today, from midnight by the machine's clock.</summary>
     Today,
 
-    /// <summary>Those begun in the last 7 days.</summary>
+    /// <summary>The last 7 days of the calendar, today among them.</summary>
     Week,
 
     /// <summary>Every run kept.</summary>

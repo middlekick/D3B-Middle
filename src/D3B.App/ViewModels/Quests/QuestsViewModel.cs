@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -716,9 +717,15 @@ internal sealed partial class QuestsViewModel : ObservableObject
         ReadNeeds(ticked);
     }
 
+    // Those of the character's own server (D736).
+    private FrozenDictionary<int, long> PricesHere()
+    {
+        return (_prices?.For(Character?.Bot.State.ServerId) ?? PriceSheet.Empty).Prices;
+    }
+
     private (object? Inventory, object? Prices, object? Bank) Counted()
     {
-        return (Character?.Bot.State.Inventory, _prices?.Prices, Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var bank) ? bank : null);
+        return (Character?.Bot.State.Inventory, PricesHere(), Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var bank) ? bank : null);
     }
 
     // What the ticked quests, and those they bring along, ask to have beforehand (D686).
@@ -757,7 +764,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         foreach (var need in QuestNeeds.Of(_tables, _planner, first.Concat(asked), state))
         {
             var missing = Math.Max(0, need.Count - held.GetValueOrDefault(need.ItemId));
-            var cost = missing * (_prices?.Prices.GetValueOrDefault(need.ItemId) ?? 0);
+            var cost = missing * PricesHere().GetValueOrDefault(need.ItemId);
 
             total += cost;
             needs.Add(new QuestNeedViewModel

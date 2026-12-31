@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 29 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 30 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **Fair statistics** (D736 to D740): each session valued at its own server's prices and at its end's, shared at midnight, real time beside the time added up, kamas received apart from the loot estimated, and what is not known said.
 - **The backups** (D732): the database, the project, the settings and the shared prices in one archive a day, before each migration and on demand, put back from the settings; a damaged database or a later version's is left untouched.
 - **The quests' blockages** (D725 to D729), from the owner's captures: a text opened is left, a finished quest does not come back, journeys take the ways quests open, cells that drop the character are remembered,
   and an objective is tried first where it is said to be.
@@ -114,6 +115,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- The statistics (D736 to D740): a short session of two characters, and one over midnight.
 - The backups (D732), on the owner's database: the first of the day, and one restoration tried for good.
 - A purchase budget over a repeated step (D731).
 - The quests' corrections (D725 to D729): a mural or a book read by the bot, a journey through a way a quest opened, the Wabbits' caves crossed after the falls, an objective found at its coordinates.

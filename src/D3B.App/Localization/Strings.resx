@@ -3612,7 +3612,7 @@
     <value>Items' value</value>
   </data>
   <data name="SessionTotal" xml:space="preserve">
-    <value>Total</value>
+    <value>Estimated gain</value>
   </data>
   <data name="StatisticsFights" xml:space="preserve">
     <value>Fights</value>
@@ -4616,20 +4616,14 @@
   <data name="QuestsNotOpen" xml:space="preserve">
     <value>Not open yet</value>
   </data>
-  <data name="StatisticsKamas" xml:space="preserve">
-    <value>Kamas gained</value>
-  </data>
-  <data name="StatisticsKamasDetail" xml:space="preserve">
-    <value>items {0} · fights {1}</value>
-  </data>
   <data name="StatisticsPerHour" xml:space="preserve">
-    <value>Kamas an hour</value>
+    <value>Estimated gain an hour</value>
   </data>
   <data name="StatisticsPerHourDetail" xml:space="preserve">
-    <value>items at the average price, {0} picked up</value>
+    <value>kamas received and loot</value>
   </data>
   <data name="StatisticsTime" xml:space="preserve">
-    <value>Time played</value>
+    <value>Real time</value>
   </data>
   <data name="StatisticsSessionCountOne" xml:space="preserve">
     <value>{0} session</value>
@@ -5774,5 +5768,83 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   </data>
   <data name="CapturesNotKept" xml:space="preserve">
     <value>The captures could not be kept: {0}</value>
+  </data>
+  <data name="StatisticsReceived" xml:space="preserve">
+    <value>Kamas received</value>
+  </data>
+  <data name="StatisticsReceivedDetail" xml:space="preserve">
+    <value>given by the fights</value>
+  </data>
+  <data name="StatisticsLoot" xml:space="preserve">
+    <value>Loot, estimated</value>
+  </data>
+  <data name="StatisticsLootDetail" xml:space="preserve">
+    <value>not sold yet</value>
+  </data>
+  <data name="StatisticsPerCharacter" xml:space="preserve">
+    <value>{0} for each character</value>
+  </data>
+  <data name="StatisticsAddedTime" xml:space="preserve">
+    <value>{0} added up · {1}</value>
+  </data>
+  <data name="StatisticsEstimated" xml:space="preserve">
+    <value>estimated</value>
+  </data>
+  <data name="StatisticsNoPrice" xml:space="preserve">
+    <value>no price</value>
+  </data>
+  <data name="StatisticsNow" xml:space="preserve">
+    <value>{0} at today's prices</value>
+  </data>
+  <data name="StatisticsRunsListed" xml:space="preserve">
+    <value>last {0} of {1}</value>
+  </data>
+  <data name="StatisticsRunLootUnknown" xml:space="preserve">
+    <value>loot unknown, left out of the rates</value>
+  </data>
+  <data name="StatisticsWorthRebuilt" xml:space="preserve">
+    <value>value found again from its day's averages</value>
+  </data>
+  <data name="StatisticsWorthToday" xml:space="preserve">
+    <value>at today's prices</value>
+  </data>
+  <data name="StatisticsWorthUnknownServer" xml:space="preserve">
+    <value>at today's prices, server unknown</value>
+  </data>
+  <data name="StatisticsUnpricedOne" xml:space="preserve">
+    <value>{0} item without a price</value>
+  </data>
+  <data name="StatisticsUnpricedOther" xml:space="preserve">
+    <value>{0} items without a price</value>
+  </data>
+  <data name="StatisticsLootUnknownOne" xml:space="preserve">
+    <value>{0} session of unknown loot, left out of the rates</value>
+  </data>
+  <data name="StatisticsLootUnknownOther" xml:space="preserve">
+    <value>{0} sessions of unknown loot, left out of the rates</value>
+  </data>
+  <data name="StatisticsSharedOne" xml:space="preserve">
+    <value>{0} session cut by the period, shared by the time: estimated</value>
+  </data>
+  <data name="StatisticsSharedOther" xml:space="preserve">
+    <value>{0} sessions cut by the period, shared by the time: estimated</value>
+  </data>
+  <data name="StatisticsRebuiltOne" xml:space="preserve">
+    <value>{0} old session valued at its day's averages</value>
+  </data>
+  <data name="StatisticsRebuiltOther" xml:space="preserve">
+    <value>{0} old sessions valued at their day's averages</value>
+  </data>
+  <data name="StatisticsAtTodayOne" xml:space="preserve">
+    <value>{0} old session at today's prices</value>
+  </data>
+  <data name="StatisticsAtTodayOther" xml:space="preserve">
+    <value>{0} old sessions at today's prices</value>
+  </data>
+  <data name="StatisticsNoServerOne" xml:space="preserve">
+    <value>{0} old session of an unknown server</value>
+  </data>
+  <data name="StatisticsNoServerOther" xml:space="preserve">
+    <value>{0} old sessions of an unknown server</value>
   </data>
 </root>

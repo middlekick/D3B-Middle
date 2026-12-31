@@ -1466,3 +1466,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D733](decisions/d731-backups.md#d733-the-apps-settings-are-written-whole-and-the-ones-before-are-kept) The app's settings are written whole, and the ones before are kept (2026-12-31)
 - [D734](decisions/d731-backups.md#d734-the-player-keeps-captures-from-the-retention) The player keeps captures from the retention (2026-12-31)
 - [D735](decisions/d731-backups.md#d735-a-new-page-is-checked-at-three-sizes-in-three-languages) A new page is checked at three sizes in three languages (2026-12-31)
+
+## Each figure of the statistics is exact, or says what it lacks (D736 to D740)
+
+- [D736](decisions/d736-fair-statistics.md#d736-what-is-reckoned-for-a-character-takes-its-own-servers-prices) What is reckoned for a character takes its own server's prices (2026-12-31)
+- [D737](decisions/d736-fair-statistics.md#d737-a-runs-loot-keeps-the-prices-of-its-end) A run's loot keeps the prices of its end (2026-12-31)
+- [D738](decisions/d736-fair-statistics.md#d738-a-run-over-midnight-is-shared-between-its-days) A run over midnight is shared between its days (2026-12-31)
+- [D739](decisions/d736-fair-statistics.md#d739-a-write-reads-the-run-it-wrote-not-the-book) A write reads the run it wrote, not the book (2026-12-31)
+- [D740](decisions/d736-fair-statistics.md#d740-received-estimated-and-time-are-told-apart) Received, estimated and time are told apart (2026-12-31)

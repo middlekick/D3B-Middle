@@ -191,8 +191,10 @@ public sealed class PricesViewTests : IAsyncDisposable
         Assert.Contains("mesuré", measured);
         Assert.Contains(measured, text => Plain(text) == "14 000 kamas/h");
         Assert.Contains(measured, text => Plain(text) == "Par heure : 8 000 kamas des combats, 6 000 en objets");
-        Assert.Contains(balance, text => Plain(text) == "54 900");
-        Assert.Contains(balance, text => Plain(text) == "4 223");
+        Assert.Contains(balance, text => Plain(text) == "30 900");
+        Assert.Contains(balance, text => Plain(text) == "24 000");
+        // The nine hours whose loot was lost count for no rate: 54,000 in the four others.
+        Assert.Contains(balance, text => Plain(text) == "13 500");
         Assert.Contains(balance, text => Plain(text) == "36 000 kamas · 18 000 kamas/h");
         Assert.Contains("+100% par heure depuis la dernière fois", balance);
         Assert.All(items.Concat(estimated).Concat(measured).Concat(balance), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));

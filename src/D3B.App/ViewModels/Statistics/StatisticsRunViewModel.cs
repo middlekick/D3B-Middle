@@ -42,4 +42,10 @@ internal sealed record StatisticsRunViewModel(string Title, string Character, st
 
     /// <summary>Gets whether the session is worth something known.</summary>
     public bool HasWorth => Worth.Length > 0;
+
+    /// <summary>Gets what it would be worth at today's prices, when that is not what it was (D737); else empty.</summary>
+    public string Now { get; init; } = "";
+
+    /// <summary>Gets what its figures leave out or estimate; empty when nothing (D740).</summary>
+    public string Note { get; init; } = "";
 }

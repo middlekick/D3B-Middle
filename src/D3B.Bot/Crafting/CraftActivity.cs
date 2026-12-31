@@ -268,7 +268,7 @@ public sealed class CraftActivity : BotActivity
             return null;
 
         var limit = _settings.LimitOf(itemId, state.AveragePrices.GetValueOrDefault(itemId));
-        var price = _means.Prices.Prices.GetValueOrDefault(itemId, limit ?? 0) * amount;
+        var price = _means.Prices.For(state.ServerId).Prices.GetValueOrDefault(itemId, limit ?? 0) * amount;
 
         return limit is { } most && price <= most * amount && price <= Math.Min(_settings.Budget - _buyer.Spent, state.Kamas) ? price : null;
     }

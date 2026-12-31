@@ -458,7 +458,8 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
         // What a profile is judged by: the fights' experience and kamas, and what its items are worth at the average prices, by hour (D683).
         var fights = run.Fights;
-        var worth = _prices?.WorthOf(brought) ?? 0;
+        var prices = _prices?.For(state.ServerId) ?? PriceSheet.Empty;
+        var worth = prices.WorthOf(brought);
         var figures = new List<SessionFigureViewModel>();
 
         if (fights.Fought > 0)
@@ -486,6 +487,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         }
 
         facts.Add(_localizer.Format("SessionDeposits", statistics?.Banks ?? 0));
+
+        if (brought.Keys.Count(item => !prices.Prices.ContainsKey(item)) is > 0 and var unpriced)
+            facts.Add(_localizer.Plural("StatisticsUnpriced", unpriced));
 
         if (!facts.SequenceEqual(Facts))
             Facts = facts;

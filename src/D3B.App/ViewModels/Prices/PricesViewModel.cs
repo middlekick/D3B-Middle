@@ -49,7 +49,7 @@ internal sealed partial class PricesViewModel : ObservableObject
     private CharacterKey? _chosen;
     private (CharacterKey Character, FrozenDictionary<int, long> Prices, int? Level, int Prospecting)? _reckoned;
     private IReadOnlyList<FarmEstimate> _estimates = [];
-    private (IReadOnlyList<FarmEstimate>, int, CharacterKey?, CultureInfo, FrozenDictionary<int, long>)? _shown;
+    private (IReadOnlyList<FarmEstimate>, int, CharacterKey?, CultureInfo, int)? _shown;
     private List<FarmZoneViewModel> _places = [];
     private bool _filling;
 
@@ -383,7 +383,7 @@ internal sealed partial class PricesViewModel : ObservableObject
     // Again only for another character, another level or new prices: a fight's spells move the characteristics all the time.
     private void Reckon()
     {
-        if (_estimator is not { } estimator || Character?.Bot is not { } bot || IsReckoning || bot.State is not { Characteristics.IsEmpty: false, IsFighting: false } state || _read is not { Count: > 0 } prices)
+        if (_estimator is not { } estimator || Character?.Bot is not { } bot || IsReckoning || bot.State is not { Characteristics.IsEmpty: false, IsFighting: false } state || (_prices?.For(state.ServerId) ?? PriceSheet.Empty).Prices is not { Count: > 0 } prices)
             return;
 
         if (_reckoned is { } last && last.Character == bot.Key && ReferenceEquals(last.Prices, prices) && last.Level == state.Level && last.Prospecting == DropOdds.ProspectingOf(state))
@@ -414,7 +414,7 @@ internal sealed partial class PricesViewModel : ObservableObject
         if (_prices is null || _world is null || _culture is null)
             return;
 
-        var shown = (_estimates, _book?.Version ?? 0, Character?.Bot.Key, _culture, _prices.Prices);
+        var shown = (_estimates, _book?.Version ?? 0, Character?.Bot.Key, _culture, _prices.Version);
 
         if (_shown is { } before && before.Equals(shown))
             return;
@@ -469,15 +469,15 @@ internal sealed partial class PricesViewModel : ObservableObject
         {
             var held = place.SelectMany(group => group).ToList();
             var subArea = held[0].SubAreaId!.Value;
-            var played = TimeSpan.FromTicks(held.Sum(run => Math.Max(0, ((run.EndedAt ?? run.LastAt) - run.StartedAt).Ticks)));
+            var played = TimeSpan.FromTicks(held.Sum(run => Math.Max(0, (run.StoppedAt - run.StartedAt).Ticks)));
             var fought = held.Sum(run => run.Kamas);
-            var worth = held.Sum(run => prices.WorthOf(run.Items));
+            var worth = held.Sum(run => prices.For(run.ServerId).WorthOf(run.Items));
             var kamas = fought + worth;
 
             if (played < _leastPlayed || kamas <= 0)
                 continue;
 
-            var best = held.SelectMany(run => run.Items).GroupBy(pair => pair.Key).OrderByDescending(item => item.Sum(pair => pair.Value) * prices.Prices.GetValueOrDefault(item.Key)).Take(3).Select(item => item.Key);
+            var best = held.SelectMany(run => run.Items.Select(pair => (pair.Key, Worth: pair.Value * prices.For(run.ServerId).Prices.GetValueOrDefault(pair.Key)))).GroupBy(pair => pair.Key).OrderByDescending(item => item.Sum(pair => pair.Worth)).Take(3).Select(item => item.Key);
             var detail = Localizer.Format("PricesPlayed", played.TotalHours.ToString("0.#", _culture), held.Sum(run => run.FightsWon).ToString("N0", _culture));
 
             yield return Row(subArea, place.Key.Dungeon, kamas / played.TotalHours, true, detail, best, seasonal.Contains(subArea), Localizer.Format("PricesSplit", Rounded(fought / played.TotalHours), Rounded(worth / played.TotalHours)));

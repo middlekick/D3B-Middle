@@ -9,8 +9,8 @@ namespace D3B.Bot.Prices;
 /// auction house truly sold at, as it was last read there (D694), then what others read there (D720). One per host.
 /// </summary>
 /// <remarks>
-/// Each game server has its own prices (D719). Those shown are the last server's entered: a player of two servers at once
-/// sees one's. Server 0 stands for one D3B did not see chosen, and for what was kept before servers were told apart.
+/// Each game server has its own prices (D719). Those shown are the last server's entered; what is reckoned for a character
+/// takes its own server's (<see cref="For"/>, D736). Server 0 stands for one D3B did not see chosen, and for what was kept before servers were told apart.
 /// </remarks>
 public sealed class PriceBook
 {
@@ -19,6 +19,7 @@ public sealed class PriceBook
 
     private readonly Lock _lock = new();
     private readonly Dictionary<int, Shelf> _shelves = [];
+    private readonly Dictionary<int, PriceSheet> _sheets = [];
 
     /// <summary>Raised when a day's prices are learned, with the server and the day. Raised on the connection's thread: a handler must not wait.</summary>
     public event Action<int, DateOnly>? Learned;
@@ -29,29 +30,34 @@ public sealed class PriceBook
     /// <summary>Gets the prices others read, which stand where the player read none.</summary>
     public SharedBook Shared { get; } = new();
 
+    /// <summary>Gets a number that changes each time a server's prices do.</summary>
+    public int Version { get; private set; }
+
     /// <summary>Gets the server whose prices show.</summary>
     public int Server { get; private set; }
 
-    /// <summary>Gets what each item is worth: the price read in the auction house, else the one others read there, else the game's average; empty while none is known.</summary>
-    public FrozenDictionary<int, long> Prices { get; private set; } = FrozenDictionary<int, long>.Empty;
+    /// <summary>Gets what each item is worth on <see cref="Server"/>; empty while none is known.</summary>
+    public FrozenDictionary<int, long> Prices => Shown.Prices;
 
-    /// <summary>Gets the game's last average prices, by item; empty while none is.</summary>
-    public FrozenDictionary<int, long> Averages { get; private set; } = FrozenDictionary<int, long>.Empty;
+    /// <summary>Gets the game's last average prices on <see cref="Server"/>, by item; empty while none is.</summary>
+    public FrozenDictionary<int, long> Averages => Shown.Averages;
 
-    /// <summary>Gets what each item was last read at in the auction house, by item.</summary>
-    public FrozenDictionary<int, MarketPrice> Market { get; private set; } = FrozenDictionary<int, MarketPrice>.Empty;
+    /// <summary>Gets what each item was last read at in the auction house of <see cref="Server"/>, by item.</summary>
+    public FrozenDictionary<int, MarketPrice> Market => Shown.Market;
 
-    /// <summary>Gets what others read in the auction house and agree on, by item.</summary>
-    public FrozenDictionary<int, SharedPrice> Others { get; private set; } = FrozenDictionary<int, SharedPrice>.Empty;
+    /// <summary>Gets what others read in the auction house of <see cref="Server"/> and agree on, by item.</summary>
+    public FrozenDictionary<int, SharedPrice> Others => Shown.Others;
 
     /// <summary>Gets the day of <see cref="Averages"/>.</summary>
-    public DateOnly? Day { get; private set; }
+    public DateOnly? Day => Shown.Day;
 
     /// <summary>Gets the prices of the last day known before it, by item; empty while none is.</summary>
-    public FrozenDictionary<int, long> Before { get; private set; } = FrozenDictionary<int, long>.Empty;
+    public FrozenDictionary<int, long> Before => Shown.Before;
 
     /// <summary>Gets the day of <see cref="Before"/>.</summary>
-    public DateOnly? DayBefore { get; private set; }
+    public DateOnly? DayBefore => Shown.DayBefore;
+
+    private PriceSheet Shown => For(null);
 
     /// <summary>Initializes a new instance of the <see cref="PriceBook"/> class.</summary>
     public PriceBook()
@@ -59,7 +65,7 @@ public sealed class PriceBook
         Shared.Changed += () =>
         {
             lock (_lock)
-                Show();
+                Forget(0);
         };
     }
 
@@ -96,11 +102,11 @@ public sealed class PriceBook
 
         lock (_lock)
         {
-            if (Day is null || day > Day)
+            if (ShelfOf(Server).Days is not { Count: > 0 } shown || day > shown.Keys[^1])
                 Server = server;
 
             ShelfOf(server).Days[day] = prices;
-            Show();
+            Forget(server);
         }
     }
 
@@ -150,17 +156,44 @@ public sealed class PriceBook
                 market[itemId] = price;
 
             shelf.Market = market.ToFrozenDictionary();
-            Show();
+            Forget(server);
+        }
+    }
+
+    /// <summary>Gives a server's prices: what a character has or sells is worth what its own server says (D736).</summary>
+    /// <param name="server">The server, 0 for one D3B did not see chosen; <see langword="null"/> for the one that shows.</param>
+    /// <returns>The prices, the same sheet until something is learned of the server.</returns>
+    public PriceSheet For(int? server)
+    {
+        lock (_lock)
+        {
+            var asked = server ?? Server;
+
+            return _sheets.TryGetValue(asked, out var sheet) ? sheet : _sheets[asked] = SheetOf(asked);
+        }
+    }
+
+    /// <summary>Finds the averages of a day a session was played on, those kept before servers were told apart standing for the only server known.</summary>
+    /// <param name="day">The day.</param>
+    /// <param name="server">The server.</param>
+    /// <returns>The prices, by item, or <see langword="null"/> when none of them can be told to be that server's.</returns>
+    public FrozenDictionary<int, long>? AveragesOf(DateOnly day, int server)
+    {
+        lock (_lock)
+        {
+            return ShelfOf(server).Days.GetValueOrDefault(day)
+                ?? (_shelves.Any(shelf => shelf.Key is not 0 && shelf.Key != server && shelf.Value.IsKnown) ? null : ShelfOf(0).Days.GetValueOrDefault(day));
         }
     }
 
     /// <summary>Tells when an item was last read in the auction house, settled or not.</summary>
     /// <param name="itemId">The item.</param>
+    /// <param name="server">The server, or <see langword="null"/> for the one that shows.</param>
     /// <returns>When, or <see langword="null"/> if it never was.</returns>
-    public DateTimeOffset? ReadAt(int itemId)
+    public DateTimeOffset? ReadAt(int itemId, int? server = null)
     {
         lock (_lock)
-            return (ShelfOf(Server).Reading.GetValueOrDefault(itemId) ?? Market.GetValueOrDefault(itemId))?.ReadAt;
+            return (ShelfOf(server ?? Server).Reading.GetValueOrDefault(itemId) ?? For(server).Market.GetValueOrDefault(itemId))?.ReadAt;
     }
 
     /// <summary>Tells what an item was read at in the auction house, while that stands for its price.</summary>
@@ -194,11 +227,7 @@ public sealed class PriceBook
     /// <returns>The kamas; an item of no known price counts for none.</returns>
     public long WorthOf(IEnumerable<KeyValuePair<int, long>> items)
     {
-        ArgumentNullException.ThrowIfNull(items);
-
-        var prices = Prices;
-
-        return items.Sum(pair => pair.Value * prices.GetValueOrDefault(pair.Key));
+        return Shown.WorthOf(items);
     }
 
     private Shelf ShelfOf(int server)
@@ -209,32 +238,41 @@ public sealed class PriceBook
         return shelf;
     }
 
+    // What was kept before servers were told apart serves them all.
+    private void Forget(int server)
+    {
+        Version++;
+
+        if (server is 0)
+            _sheets.Clear();
+        else
+            _sheets.Remove(server);
+    }
+
     // As old as the last thing learned makes them: the averages come at each entry in the game, so that no clock is asked. A price
     // over ten times the average is one nobody buys at, as the sale judges it.
-    private void Show()
+    private PriceSheet SheetOf(int server)
     {
-        var shelf = ShelfOf(Server);
+        var shelf = ShelfOf(server);
         var days = shelf.Days;
-
-        (Day, Averages) = days.Count > 0 ? (days.Keys[^1], days.Values[^1]) : ((DateOnly?)null, FrozenDictionary<int, long>.Empty);
-        (DayBefore, Before) = days.Count > 1 ? (days.Keys[^2], days.Values[^2]) : ((DateOnly?)null, FrozenDictionary<int, long>.Empty);
+        var averages = days.Count > 0 ? days.Values[^1] : FrozenDictionary<int, long>.Empty;
 
         // What was read before servers were told apart still says something, for the days it stands.
-        Market = Server is 0 || ShelfOf(0).Market.Count is 0
+        var market = server is 0 || ShelfOf(0).Market.Count is 0
             ? shelf.Market
             : ShelfOf(0).Market.Where(read => !shelf.Market.ContainsKey(read.Key)).Concat(shelf.Market).ToFrozenDictionary();
 
-        var latest = Market.Values.Select(price => price.ReadAt).Append(Shared.Latest).Max();
+        var latest = market.Values.Select(price => price.ReadAt).Append(Shared.Latest).Max();
 
-        if (Day is { } day && new DateTimeOffset(day, TimeOnly.MinValue, latest.Offset) is var learned && learned > latest)
+        if (days.Count > 0 && new DateTimeOffset(days.Keys[^1], TimeOnly.MinValue, latest.Offset) is var learned && learned > latest)
             latest = learned;
 
-        var prices = Averages.ToDictionary();
-        var others = Shared.PricesOf(Server, latest, Averages);
+        var prices = averages.ToDictionary();
+        var others = Shared.PricesOf(server, latest, averages);
 
-        foreach (var (itemId, price) in Market)
+        foreach (var (itemId, price) in market)
         {
-            if (price.Unit is { } unit && latest - price.ReadAt < TimeSpan.FromDays(MarketDays) && (!Averages.TryGetValue(itemId, out var average) || unit <= average * SellActivity.MostTimesAverage))
+            if (price.Unit is { } unit && latest - price.ReadAt < TimeSpan.FromDays(MarketDays) && (!averages.TryGetValue(itemId, out var average) || unit <= average * SellActivity.MostTimesAverage))
             {
                 prices[itemId] = unit;
                 others.Remove(itemId);
@@ -244,13 +282,23 @@ public sealed class PriceBook
         foreach (var (itemId, price) in others)
             prices[itemId] = price.Unit;
 
-        Others = others.ToFrozenDictionary();
-        Prices = prices.ToFrozenDictionary();
+        return new PriceSheet
+        {
+            Prices = prices.ToFrozenDictionary(),
+            Averages = averages,
+            Market = market,
+            Others = others.ToFrozenDictionary(),
+            Day = days.Count > 0 ? days.Keys[^1] : null,
+            Before = days.Count > 1 ? days.Values[^2] : FrozenDictionary<int, long>.Empty,
+            DayBefore = days.Count > 1 ? days.Keys[^2] : null,
+        };
     }
 
     // What is known of a server.
     private sealed class Shelf
     {
+        public bool IsKnown => Days.Count > 0 || Market.Count > 0;
+
         public Dictionary<int, MarketPrice> Reading { get; } = [];
 
         public SortedList<DateOnly, FrozenDictionary<int, long>> Days { get; } = [];

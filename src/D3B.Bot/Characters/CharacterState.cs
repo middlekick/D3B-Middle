@@ -195,6 +195,9 @@ public sealed record CharacterState
     /// <summary>Gets when the account's subscription ends, as the connection phase's identification said, or <see langword="null"/> when it gave no date (D72).</summary>
     public DateTimeOffset? SubscriptionEnd { get; init; }
 
+    /// <summary>Gets the game server the character plays on, whose prices are the character's; 0 while D3B did not see it chosen (D736).</summary>
+    public int ServerId { get; init; }
+
     /// <summary>Gets the party the character is in, from the server's giving it to the character's leaving it, being excluded or the party's end (D435).</summary>
     public CharacterParty? Party { get; init; }
 

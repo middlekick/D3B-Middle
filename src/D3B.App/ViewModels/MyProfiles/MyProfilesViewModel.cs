@@ -5,6 +5,7 @@ using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Quests;
+using D3B.App.ViewModels.Prices;
 using D3B.Bot.Prices;
 using D3B.Storage.Runs;
 using D3B.Studio.Assets;
@@ -110,7 +111,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
             return;
 
         var running = _bots.Items.Where(bot => bot.IsActivityRunning).ToList();
-        var shown = string.Join('|', assets.Version, _runs?.Version, Localizer.Culture.Name, Filter, IsByFolder, Character?.Name, Character?.IsActivityRunning, _prices?.Prices.Count, string.Join(',', running.Select(bot => bot.Name + bot.ActivityName)));
+        var shown = string.Join('|', assets.Version, _runs?.Version, Localizer.Culture.Name, Filter, IsByFolder, Character?.Name, Character?.IsActivityRunning, _prices?.Version, string.Join(',', running.Select(bot => bot.Name + bot.ActivityName)));
 
         if (shown == _shown)
             return;
@@ -188,8 +189,9 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
     {
         var culture = Localizer.Culture;
         var players = running.Where(bot => bot.ActivityName == profile.Name).ToList();
-        var time = TimeSpan.FromTicks(runs.Sum(run => Math.Max(0, ((run.EndedAt ?? run.LastAt) - run.StartedAt).Ticks)));
-        var kamas = runs.Sum(run => run.Kamas + run.Items.Sum(item => item.Value * (_prices?.Prices.GetValueOrDefault(item.Key) ?? 0)));
+        var told = runs.Where(run => !run.IsLootUnknown).ToList();
+        var time = TimeSpan.FromTicks(told.Sum(run => (run.StoppedAt - run.StartedAt).Ticks));
+        var kamas = told.Sum(run => run.Kamas + RunWorth.Of(run, _prices).Of(run.Items));
         var last = runs.Count > 0 ? runs.Max(run => run.StartedAt).ToOffset(_time.GetLocalNow().Offset) : default;
 
         List<MyProfileFolderViewModel> targets = [.. folders.Where(other => other != folder).Order(StringComparer.CurrentCultureIgnoreCase).Select(other => new MyProfileFolderViewModel(other, new AsyncRelayCommand(() => _library.MoveAsync([profile.Id], other))))];

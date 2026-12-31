@@ -1,7 +1,9 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Localization;
+using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
@@ -165,6 +167,96 @@ public sealed class RunRecorderTests : IDisposable
         // The items come from the run's fights, though its activity says nothing of them (D697).
         Assert.Equal(7, kept.Items[303]);
         Assert.Equal((1, 1, 0, 1_250L, 40L), (kept.FightsWon, kept.FightsLost, kept.Deaths, kept.Experience, kept.Kamas));
+    }
+
+    [Fact]
+    public async Task ARunKeepsItsServerWhatItsItemsWereWorthAtItsEndAndWhatItHadBroughtAsEachHourBegan()
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+
+        await using var storage = await new TestStorage(_directory.Combine("d3b.db")).StartedAsync();
+        var (_, bot) = await storage.Play.EnterAsync(300, account: TestPlay.Account with { ServerId = 291 });
+        var recorder = storage.Services.GetRequiredService<RunRecorder>();
+        var book = storage.Services.GetRequiredService<RunBook>();
+        var prices = storage.Services.GetRequiredService<PriceBook>();
+        var day = DateOnly.FromDateTime(storage.Time.GetLocalNow().Date);
+        var activity = new CountingActivity { Figures = Brought(12) };
+
+        // The other server's prices, learned last, are the ones that show.
+        prices.Learn(day, new Dictionary<int, long> { [303] = 100 }.ToFrozenDictionary(), 291);
+        prices.Learn(day, new Dictionary<int, long> { [303] = 7 }.ToFrozenDictionary(), 293);
+
+        var run = bot.StartActivity(activity, "Ortie");
+
+        await recorder.PollAsync(cancellation);
+        Assert.Empty(Assert.Single(book.Runs).Marks);
+
+        storage.Time.Advance(TimeSpan.FromHours(1));
+        await recorder.PollAsync(cancellation);
+        activity.Figures = Brought(20);
+        prices.Learn(day, new Dictionary<int, long> { [303] = 90 }.ToFrozenDictionary(), 291);
+        run.Stop();
+        await run.Completion;
+        await recorder.PollAsync(cancellation);
+        prices.Learn(day, new Dictionary<int, long> { [303] = 1 }.ToFrozenDictionary(), 291);
+        await recorder.PollAsync(cancellation);
+
+        var kept = Assert.Single(book.Runs);
+
+        Assert.Equal(291, kept.ServerId);
+        Assert.Equal(new() { [303] = 90 }, kept.Prices);
+        Assert.False(kept.ArePricesRebuilt);
+        Assert.Equal(12, Assert.Single(kept.Marks).Items[303]);
+        Assert.Equal(20, kept.Items[303]);
+    }
+
+    [Fact]
+    public async Task OldRunsLearnTheirServerOnceTheirCharacterIsBackAndAWriteReadsNoOtherRunAgain()
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+
+        await using var storage = await new TestStorage(_directory.Combine("d3b.db")).StartedAsync();
+        var recorder = storage.Services.GetRequiredService<RunRecorder>();
+        var book = storage.Services.GetRequiredService<RunBook>();
+        var prices = storage.Services.GetRequiredService<PriceBook>();
+        var now = storage.Time.GetUtcNow();
+        var yesterday = now.AddDays(-1);
+
+        await using (var context = await storage.Services.GetRequiredService<IDbContextFactory<StorageContext>>().CreateDbContextAsync(cancellation))
+        {
+            context.Runs.AddRange(Old(TestPlay.CharacterId, yesterday), Old(TestPlay.CharacterId, now.AddDays(-90)), Old(TestPlay.CharacterId + 1, yesterday));
+            await context.SaveChangesAsync(cancellation);
+        }
+
+        await book.LoadAsync(cancellation);
+
+        // Kept before servers were told apart: those of the only server known.
+        prices.Remember(DateOnly.FromDateTime(yesterday.Date), new Dictionary<int, long> { [303] = 55 }.ToFrozenDictionary());
+
+        var other = book.Runs.Single(run => run.CharacterId != TestPlay.CharacterId);
+
+        await storage.Play.EnterAsync(300, account: TestPlay.Account with { ServerId = 291 });
+        await recorder.PollAsync(cancellation);
+
+        var own = book.Runs.Where(run => run.CharacterId == TestPlay.CharacterId).ToList();
+
+        Assert.All(own, run => Assert.Equal(291, run.ServerId));
+        Assert.Equal((55L, true), (own[0].Prices![303], own[0].ArePricesRebuilt));
+        Assert.Null(own[1].Prices);
+        Assert.Null(other.ServerId);
+
+        // The very same object: it was not read again for the two others.
+        Assert.Same(other, book.Runs.Single(run => run.CharacterId != TestPlay.CharacterId));
+
+        static RunRecord Old(long character, DateTimeOffset at)
+        {
+            return new RunRecord { AccountId = TestPlay.AccountId, CharacterId = character, StartedAt = at, LastAt = at, EndedAt = at, Outcome = ActivityOutcome.Stopped, Items = new() { [303] = 2 } };
+        }
+    }
+
+    private static ActivityStatistics Brought(long ashes)
+    {
+        return new ActivityStatistics { Items = ImmutableDictionary<int, long>.Empty.Add(303, ashes) };
     }
 
     private sealed class CountingActivity : BotActivity

@@ -24,6 +24,11 @@ internal static class RunJson
         reasons => Write(reasons).GetHashCode(StringComparison.Ordinal),
         reasons => ReadReasons(Write(reasons)));
 
+    public static ValueComparer<List<RunMark>> MarksComparer { get; } = new(
+        (left, right) => Write(left) == Write(right),
+        marks => Write(marks).GetHashCode(StringComparison.Ordinal),
+        marks => ReadMarks(Write(marks)));
+
     public static string Write(Dictionary<int, long>? items)
     {
         return JsonSerializer.Serialize(items ?? []);
@@ -37,6 +42,16 @@ internal static class RunJson
     public static string Write(List<RunReason>? reasons)
     {
         return JsonSerializer.Serialize(reasons ?? []);
+    }
+
+    public static string Write(List<RunMark>? marks)
+    {
+        return JsonSerializer.Serialize(marks ?? []);
+    }
+
+    public static List<RunMark> ReadMarks(string json)
+    {
+        return JsonSerializer.Deserialize<List<RunMark>>(json) ?? [];
     }
 
     public static Dictionary<int, long> ReadItems(string json)

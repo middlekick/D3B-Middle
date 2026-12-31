@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia;
@@ -202,13 +203,19 @@ internal sealed partial class BreedingViewModel : ObservableObject
         ReadCharacters();
 
         // An hour that comes changes what to do now.
-        var said = ((object?)Character, (object?)OwnedStable(), (object?)_prices?.Prices, (object?)Character?.Bot.State.Inventory, (object?)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60));
+        var said = ((object?)Character, (object?)OwnedStable(), (object?)PricesHere(), (object?)Character?.Bot.State.Inventory, (object?)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60));
 
         if (!relabelled && Equals(said, _said))
             return;
 
         _said = said;
         Work();
+    }
+
+    // Those of the character's own server (D736).
+    private FrozenDictionary<int, long> PricesHere()
+    {
+        return (_prices?.For(Character?.Bot.State.ServerId) ?? PriceSheet.Empty).Prices;
     }
 
     private Stable? OwnedStable()
@@ -316,7 +323,7 @@ internal sealed partial class BreedingViewModel : ObservableObject
         var options = Options();
         var stable = OwnedStable();
         var owned = stable?.Mounts.Values.ToArray() ?? [];
-        var plan = _plan = _planner!.Plan(row.Mount, Whole(Count, 1), owned, _prices?.Prices ?? (IReadOnlyDictionary<int, long>)new Dictionary<int, long>(), options);
+        var plan = _plan = _planner!.Plan(row.Mount, Whole(Count, 1), owned, PricesHere(), options);
         var counts = owned.CountBy(mount => mount.ItemId).ToDictionary();
 
         foreach (var one in _all)
@@ -399,7 +406,7 @@ internal sealed partial class BreedingViewModel : ObservableObject
 
         yield return Localizer.Format("BreedingSummaryCost", Kamas(plan.Cost), Kamas(plan.FuelCost), Kamas(plan.NetCost), Kamas(plan.MountCost)) + (plan.Unpriced > 0 ? " · " + Localizer.Plural("DofusSummaryUnpriced", plan.Unpriced) : "");
 
-        if (_prices?.Prices.GetValueOrDefault(mount.ItemId) is > 0 and var price)
+        if (PricesHere().GetValueOrDefault(mount.ItemId) is > 0 and var price)
             yield return Localizer.Format("BreedingSummaryPrice", Kamas(price));
 
         foreach (var (fuel, count) in plan.Fuels)

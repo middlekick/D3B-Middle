@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -310,9 +311,15 @@ internal sealed partial class DofusViewModel : ObservableObject
         Refresh(null);
     }
 
+    // Those of the character's own server (D736).
+    private FrozenDictionary<int, long> PricesHere()
+    {
+        return (_prices?.For(Character?.Bot.State.ServerId) ?? PriceSheet.Empty).Prices;
+    }
+
     private (object?, object?, object?) Counted()
     {
-        return (Character?.Bot.State.Inventory, _prices?.Prices, Bank());
+        return (Character?.Bot.State.Inventory, PricesHere(), Bank());
     }
 
     private KnownBank? Bank()
@@ -528,7 +535,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         foreach (var need in QuestNeeds.Of(_tables!, _planner!, path.QuestsLeft, state))
         {
             var missing = Math.Max(0, need.Count - held.GetValueOrDefault(need.ItemId));
-            var cost = missing * (_prices?.Prices.GetValueOrDefault(need.ItemId) ?? 0);
+            var cost = missing * PricesHere().GetValueOrDefault(need.ItemId);
 
             total += cost;
             unpriced += missing > 0 && cost is 0 ? 1 : 0;

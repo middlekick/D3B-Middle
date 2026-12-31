@@ -193,7 +193,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         }
 
         var key = new CharacterKey(account.Id, character.Id);
-        var state = CharacterState.Chosen(key, character) with { SubscriptionEnd = account.SubscriptionEnd };
+        var state = CharacterState.Chosen(key, character) with { SubscriptionEnd = account.SubscriptionEnd, ServerId = account.ServerId };
         BotActor? bot;
         var made = false;
 

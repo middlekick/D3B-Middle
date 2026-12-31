@@ -174,7 +174,8 @@ public sealed class PriceScanActivity : BotActivity
             await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
         }
 
-        var averages = _prices.Averages;
+        var server = context.State.ServerId;
+        var averages = _prices.For(server).Averages;
         var fresh = context.Time.GetUtcNow() - TimeSpan.FromHours(_settings.FreshHours);
 
         return [.. onSale.Where(IsWanted).OrderByDescending(id => averages.GetValueOrDefault(id)).ThenBy(id => id)];
@@ -184,7 +185,7 @@ public sealed class PriceScanActivity : BotActivity
             return _items.TryGetItem(itemId, out var item)
                 && Math.Max(1, (int)item.Level) >= _settings.LeastLevel && item.Level <= _settings.MostLevel
                 && averages.GetValueOrDefault(itemId, int.MaxValue) >= _settings.LeastAverage
-                && !(_prices.ReadAt(itemId) >= fresh);
+                && !(_prices.ReadAt(itemId, server) >= fresh);
         }
     }
 

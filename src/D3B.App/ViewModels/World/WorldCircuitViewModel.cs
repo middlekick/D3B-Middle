@@ -131,7 +131,7 @@ internal sealed partial class WorldCircuitViewModel : ObservableObject
         IsSearching = true;
 
         var state = _character();
-        var prices = _services.GetService<PriceBook>()?.Prices;
+        var prices = _services.GetService<PriceBook>()?.For(state?.ServerId).Prices;
 
         try
         {

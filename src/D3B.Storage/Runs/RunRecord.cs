@@ -17,6 +17,9 @@ public sealed class RunRecord
     /// <summary>Gets or sets the character's name, as its bot last saw it.</summary>
     public string CharacterName { get; set; } = "";
 
+    /// <summary>Gets or sets the game server the character plays on, whose prices are its loot's; <see langword="null"/> while it is not known (D736).</summary>
+    public int? ServerId { get; set; }
+
     /// <summary>Gets the name the activity was started under, such as its profile's, if its starter gave one.</summary>
     public string? Title { get; init; }
 
@@ -35,6 +38,9 @@ public sealed class RunRecord
     /// <summary>Gets or sets when the run ended, once it is over.</summary>
     public DateTimeOffset? EndedAt { get; set; }
 
+    /// <summary>Gets when the run ended, or was last seen going on.</summary>
+    public DateTimeOffset StoppedAt => (EndedAt ?? LastAt) is var stopped && stopped > StartedAt ? stopped : StartedAt;
+
     /// <summary>Gets or sets how the run ended, once it is over.</summary>
     public ActivityOutcome? Outcome { get; set; }
 
@@ -43,6 +49,15 @@ public sealed class RunRecord
 
     /// <summary>Gets or sets the items the run brought, by item.</summary>
     public Dictionary<int, long> Items { get; set; } = [];
+
+    /// <summary>Gets or sets what each of its items was worth as it ended, an item of no known price left out; <see langword="null"/> for a run kept before D737.</summary>
+    public Dictionary<int, long>? Prices { get; set; }
+
+    /// <summary>Gets or sets whether <see cref="Prices"/> were found again after, from the averages kept of its day (D737).</summary>
+    public bool ArePricesRebuilt { get; set; }
+
+    /// <summary>Gets or sets what it had brought as each hour began, the earliest first (D738).</summary>
+    public List<RunMark> Marks { get; set; } = [];
 
     /// <summary>Gets whether its fights' items went unrecorded, as those of most runs before D697: it says nothing of what its place brings.</summary>
     /// <remarks>Five fights won without one item do not happen where one farms; a shorter run counts for little either way.</remarks>

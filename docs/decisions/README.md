@@ -222,3 +222,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The breeding: the crossings, the mounts owned and what to do next (D721 to D724)](d721-breeding.md): 4 decisions, 4 KB.
 - [The quests' blockages seen in game, each at its cause (D725 to D730)](d725-quests-unblocked.md): 6 decisions, 4 KB.
 - [What D3B keeps is backed up, and a budget holds for the whole run (D731 to D735)](d731-backups.md): 5 decisions, 3 KB.
+- [Each figure of the statistics is exact, or says what it lacks (D736 to D740)](d736-fair-statistics.md): 5 decisions, 3 KB.
