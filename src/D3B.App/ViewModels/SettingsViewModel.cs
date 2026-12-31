@@ -7,6 +7,7 @@ using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.AppSettings;
 using D3B.App.ViewModels.Settings;
+using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Data;
 using D3B.Bot.Fights;
@@ -54,6 +55,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private readonly string? _storedCaptures;
     private readonly string? _storedClientFolder;
     private BotDelays _delays;
+    private bool _giveUpChanged;
     private BankingPreferences? _bankingLive;
     private bool _bankingChanged;
     private bool _conductChanged;
@@ -98,6 +100,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the relay's timeouts, which apply from the host's next start.</summary>
     public IReadOnlyList<DelayViewModel> RelayWaits { get; }
 
+    /// <summary>Gets the row of the failures of the same cause a run gives up at (D768).</summary>
+    public SettingsRowViewModel GiveUpAfterRow { get; }
+
     /// <summary>Gets the row of the share of pods at which the bots bank (D405).</summary>
     public SettingsRowViewModel BankFullAtRow { get; }
 
@@ -109,6 +114,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets or sets what opens this page at the bots' limits.</summary>
     public Action? ShowSpending { get; set; }
+
+    /// <summary>Gets the fewest failures of the same cause a run may give up at.</summary>
+    public decimal GiveUpAfterMinimum { get; } = ActivityRestarts.LeastSameCause;
+
+    /// <summary>Gets the most failures of the same cause a run may give up at.</summary>
+    public decimal GiveUpAfterMaximum { get; } = ActivityRestarts.MostSameCause;
 
     /// <summary>Gets the least share of pods the bots may bank at, for the box.</summary>
     public decimal BankFullAtMinimum { get; } = BankingPreferences.LeastFullAt;
@@ -230,6 +241,11 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets how long and how much of the captures are kept, in words.</summary>
     public string RetentionText => RetentionOf(_keptDays, _keptMegabytes);
 
+    /// <summary>Gets or sets at how many failures of the same cause a run gives up what it does.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetGiveUpAfterCommand))]
+    public partial decimal? GiveUpAfter { get; set; }
+
     /// <summary>Gets or sets the share of its pods, in percent, at which a bot banks, unless its profile asks for its own; emptied, it keeps the share it had (D405).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetBankFullAtCommand))]
@@ -289,6 +305,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets whether the search keeps a row of the fights' group.</summary>
     public bool IsFightsShown => FightSpectatorsRow.IsShown || FightReadyAtOnceRow.IsShown || FightPlacementRow.IsShown || FightSpellsRow.IsShown;
+
+    /// <summary>Gets whether a run gives up at other than the default number of failures.</summary>
+    public bool IsGiveUpAfterChanged => GiveUpAfter is { } times && times != ActivityRestarts.DefaultSameCause;
 
     /// <summary>Gets whether the share of pods differs from its default.</summary>
     public bool IsBankFullAtChanged => BankFullAt is { } share && share != BankingPreferences.DefaultFullAt;
@@ -403,6 +422,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         var banking = Stored(() => BankingPreferences.Read(stored), new BankingPreferences());
 
         BankFullAt = banking.FullAt;
+        GiveUpAfter = Stored(() => ActivityRestarts.Read(stored), ActivityRestarts.Default).SameCause;
         BankUseZaaps = banking.UseZaaps;
         Spending = new SpendingViewModel(localizer, preferences, Stored(() => SpendingGate.Read(stored, TimeProvider.System), new SpendingGate(TimeProvider.System))) { Changed = MarkChanges, ShowLimits = () => ShowSpending?.Invoke() };
 
@@ -428,6 +448,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         Sections = [.. Enum.GetValues<SettingsSection>().Select(section => new SettingsSectionViewModel(localizer, section))];
         Selected = Sections[0];
         Selected.IsSelected = true;
+        GiveUpAfterRow = new SettingsRowViewModel(localizer, "SettingGiveUpAfterRow");
         BankFullAtRow = new SettingsRowViewModel(localizer, "SettingBankFullAtRow");
         BankZaapsRow = new SettingsRowViewModel(localizer, "SettingBankZaapsRow");
         FightSpectatorsRow = new SettingsRowViewModel(localizer, "SettingFightSpectatorsRow");
@@ -603,7 +624,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [.. Spending.Rows, BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
+        return [.. Spending.Rows, GiveUpAfterRow, BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -632,7 +653,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsBankingShown));
         OnPropertyChanged(nameof(IsFightsShown));
         OnPropertyChanged(nameof(IsCapturesShown));
-        Bots.IsShown = Delays().Any(delay => delay.IsShown) || Spending.IsShown || IsBankingShown || IsFightsShown;
+        Bots.IsShown = Delays().Any(delay => delay.IsShown) || Spending.IsShown || GiveUpAfterRow.IsShown || IsBankingShown || IsFightsShown;
         Advanced.IsShown = IsCapturesShown || AdvancedToolsRow.IsShown;
         General.IsShown = Language.IsShown || Layout.IsShown;
         Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown || Backups.Row.IsShown || Backups.SecondFolderRow.IsShown;
@@ -646,7 +667,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Spending.IsChanged || Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce || IsFightPlacementChanged || HasExcludedSpells;
+        Bots.HasChanges = Spending.IsChanged || Display.IsRaised || HasRaisedDelays || IsGiveUpAfterChanged || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce || IsFightPlacementChanged || HasExcludedSpells;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }
@@ -668,6 +689,11 @@ internal sealed partial class SettingsViewModel : ObservableObject
             _delays = bots.Delays;
 
         _bots = bots;
+
+        if (_giveUpChanged)
+            UseGiveUpAfter();
+        else
+            ShowGiveUpAfter(bots.Restarts.SameCause);
 
         // The same for the AI's conduct in fights (D596).
         if (_conductChanged)
@@ -708,6 +734,30 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         _preferences?.RememberHost(delays.ToConfiguration());
         HasRaisedDelays = AnyRaised();
+        MarkChanges();
+    }
+
+    private void ShowGiveUpAfter(int times)
+    {
+        var remembered = _remembers;
+
+        _remembers = false;
+        GiveUpAfter = times;
+        _remembers = remembered;
+    }
+
+    // As the banks' share: an emptied box, or one past its bounds, keeps what the bots had.
+    private void UseGiveUpAfter()
+    {
+        if (!_remembers || GiveUpAfter is not { } times || times < GiveUpAfterMinimum || times > GiveUpAfterMaximum)
+            return;
+
+        _giveUpChanged = true;
+
+        if (_bots is { } bots)
+            bots.Restarts = bots.Restarts with { SameCause = (int)times };
+
+        _preferences?.RememberHost((ActivityRestarts.Default with { SameCause = (int)times }).ToConfiguration());
         MarkChanges();
     }
 
@@ -832,6 +882,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
         MarkChanges();
     }
 
+    partial void OnGiveUpAfterChanged(decimal? value)
+    {
+        OnPropertyChanged(nameof(IsGiveUpAfterChanged));
+        UseGiveUpAfter();
+    }
+
     partial void OnBankFullAtChanged(decimal? value)
     {
         OnPropertyChanged(nameof(IsBankFullAtChanged));
@@ -952,6 +1008,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
         HasRaisedDelays = AnyRaised();
         MarkChanges();
         _toasts.Show(new Toast(_localizer["DelaysRestored"], Tone.Success));
+    }
+
+    [RelayCommand(CanExecute = nameof(IsGiveUpAfterChanged))]
+    private void ResetGiveUpAfter()
+    {
+        GiveUpAfter = ActivityRestarts.DefaultSameCause;
     }
 
     [RelayCommand(CanExecute = nameof(IsBankFullAtChanged))]

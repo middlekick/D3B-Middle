@@ -85,6 +85,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override bool UsesTeleports => _visit?.Current?.UsesTeleports ?? true;
 
     /// <inheritdoc/>
+    public override bool StaysInDungeon => _visit?.Current?.StaysInDungeon ?? false;
+
+    /// <inheritdoc/>
     public override bool BanksByTeleport => _visit?.Current?.BanksByTeleport ?? true;
 
     /// <inheritdoc/>
@@ -336,6 +339,12 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override void Restart()
     {
         _visit?.Current?.Restart();
+    }
+
+    /// <inheritdoc/>
+    public override string? GiveUpStep()
+    {
+        return _visit?.GiveUpStep();
     }
 
     /// <inheritdoc/>

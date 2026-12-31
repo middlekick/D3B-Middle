@@ -21,8 +21,8 @@ internal sealed record EventRowViewModel
     /// <summary>Gets why, empty when nothing says it.</summary>
     public string Reason { get; init; } = "";
 
-    /// <summary>Gets what to do about it.</summary>
-    public string Advice { get; init; } = "";
+    /// <summary>Gets the event's sheet, a line for each thing it can say.</summary>
+    public IReadOnlyList<EventFact> Facts { get; init; } = [];
 
     /// <summary>Gets how often it happened, and when it was settled.</summary>
     public string Often { get; init; } = "";
@@ -53,6 +53,15 @@ internal sealed record EventRowViewModel
 
     /// <summary>Gets what <see cref="Open"/> is called.</summary>
     public string OpenText { get; init; } = "";
+
+    /// <summary>Gets what starts the activity again, when its character can play it now.</summary>
+    public ICommand? Replay { get; init; }
+
+    /// <summary>Gets what the button that starts it again says.</summary>
+    public string ReplayText { get; init; } = "";
+
+    /// <summary>Gets whether the activity can be started again from here.</summary>
+    public bool CanReplay => Replay is not null;
 
     /// <summary>Gets whether there is something to open.</summary>
     public bool CanOpen => Open is not null;

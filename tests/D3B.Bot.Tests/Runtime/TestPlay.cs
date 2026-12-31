@@ -360,11 +360,11 @@ internal sealed class TestPlay : IAsyncDisposable
     {
     }
 
-    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool dungeonArea = true, bool archmonster = false)
+    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool dungeonArea = true, bool archmonster = false, string? shutBy = null)
     {
         var path = _directory.Combine("data-3.pack");
 
-        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, dungeonArea, archmonster));
+        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, dungeonArea, archmonster, shutBy));
         _pack = GamePack.Open(path);
         Maps = new GameMaps(_pack);
         World = new GameWorld(_pack);
@@ -420,9 +420,10 @@ internal sealed class TestPlay : IAsyncDisposable
     }
 
     /// <summary>A play whose sub-area holds one more map, <see cref="ShutMapId"/>, an ash tree on it, that no way leads to: the graph holds its vertex, and nothing enters it, as the maps behind a door's criterion the owner's farmer sought (D571).</summary>
-    public static TestPlay WithAMapNoWayLeadsTo()
+    /// <param name="criterion">What a door of <see cref="MapId"/> asks for to lead there; none by default.</param>
+    public static TestPlay WithAMapNoWayLeadsTo(string? criterion = null)
     {
-        return new TestPlay([], [], [], null, true, null, true);
+        return new TestPlay([], [], [], null, true, null, true, shutBy: criterion);
     }
 
     /// <summary>The character as the server's confirmation of the choice describes it.</summary>
@@ -681,7 +682,7 @@ internal sealed class TestPlay : IAsyncDisposable
             new[] { DungeonExitReplyId });
     }
 
-    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool dungeonArea, bool archmonster)
+    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool dungeonArea, bool archmonster, string? shutBy)
     {
         var cells = Enumerable.Range(0, MapData.CellCount).Select(cell => blocked.Contains(cell) ? Wall() : Walkable(cell, otherZone.Contains(cell) ? 2 : 1, ledge.Contains(cell) ? LedgeFloor : 0, ledge.Length > 0 && cell == StairCell ? 1 : 0)).ToArray();
         var open = Enumerable.Range(0, MapData.CellCount).Select(cell => Walkable(cell)).ToArray();
@@ -700,7 +701,7 @@ internal sealed class TestPlay : IAsyncDisposable
             if (shutMap)
                 writer.Add(MapData.EntryName(ShutMapId), new MapData(ShutMapId, 0, 0, 0, 0, open, new[] { new MapInteractive(NeighboursElementId + 1, TreeCell, TreeGfxId) }));
 
-            writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
+            writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap, shutBy));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap, archmonster));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
             writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(VitalityRune, 7_001, ItemType.SmithmagicRune, 1, 1, 0), new Item(GreatVitalityRune, 7_002, ItemType.SmithmagicRune, 10, 1, 0), new Item(ActionPointRune, 7_003, ItemType.SmithmagicRune, 100, 1, 0), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(DofusItemId, 53_010, 23, 100, 1, 0), new Item(LostDofusItemId, 53_011, 23, 60, 1, 0), new Item(HuntChest, 32_382, 172, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment, Jewelmagus), new ItemType(12, 1_012, 6, 1), new ItemType(23, 1_023, 13, (int)ItemCategory.Equipment), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(ItemType.SmithmagicRune, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(172, 1_172, 6, 1) }));
@@ -794,7 +795,7 @@ internal sealed class TestPlay : IAsyncDisposable
         return new MapCell(MapCellProperties.None, 0, 0, 0, 0, 0, 0);
     }
 
-    private static WorldGraph Graph(int[] otherZone, bool otherZoneIsEntered, bool shutMap)
+    private static WorldGraph Graph(int[] otherZone, bool otherZoneIsEntered, bool shutMap, string? shutBy)
     {
         // Vertices in ascending order of map and zone: north, the first and its second zone if it has one, east, inside, the other inside.
         List<(long Map, int Zone)> vertices = [(NorthMapId, 1), (MapId, 1), (EastMapId, 1), (InsideMapId, 1), (OtherInsideMapId, 1)];
@@ -825,6 +826,9 @@ internal sealed class TestPlay : IAsyncDisposable
         {
             vertices.Add((ShutMapId, 1));
             moves.Add(((ShutMapId, 1), (MapId, 1), Transition(WorldTransitionType.Scroll, 2, 539, MapId)));
+
+            if (shutBy is not null)
+                moves.Add(((MapId, 1), (ShutMapId, 1), new(WorldTransitionType.MapAction, WorldTransition.NoDirection, ActionCell, WorldTransition.None, ShutMapId, WorldTransition.None, 0)));
         }
 
         vertices.Sort();
@@ -838,7 +842,7 @@ internal sealed class TestPlay : IAsyncDisposable
             transitions.AddRange(group.Select(move => move.Transition));
         }
 
-        return new WorldGraph(vertices.Select(vertex => new WorldVertex(vertex.Map, vertex.Zone)).ToArray(), edges.ToArray(), transitions.ToArray(), Array.Empty<string>());
+        return new WorldGraph(vertices.Select(vertex => new WorldVertex(vertex.Map, vertex.Zone)).ToArray(), edges.ToArray(), transitions.ToArray(), shutBy is null ? [] : new[] { shutBy });
     }
 
     private static WorldTransition Transition(WorldTransitionType type, int direction, int cell, long mapId)

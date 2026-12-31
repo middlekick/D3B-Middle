@@ -50,6 +50,7 @@ public sealed class ActivityRun
     private Exception? _failure;
     private RunFights _fights = new();
     private ActivityRestart? _lastRestart;
+    private ActivityGivenUp? _lastGivenUp;
     private int _restarts;
     private long _spent;
     private long _received;
@@ -70,6 +71,8 @@ public sealed class ActivityRun
     private IReadOnlyList<GameText> _reasons = [];
     private int _fightsSeen;
     private readonly List<DateTimeOffset> _restartTimes = [];
+    private readonly List<GameText> _givenUp = [];
+    private (string Cause, int Fights, int Weight, int Times)? _sameCause;
 
     /// <summary>Gets the activity.</summary>
     public BotActivity Activity { get; }
@@ -106,6 +109,9 @@ public sealed class ActivityRun
 
     /// <summary>Gets the last restart of the activity, once its run restarted it after a failure (D519).</summary>
     public ActivityRestart? LastRestart => Volatile.Read(ref _lastRestart);
+
+    /// <summary>Gets the last step the run gave up, if any (D768).</summary>
+    public ActivityGivenUp? LastGivenUp => Volatile.Read(ref _lastGivenUp);
 
     /// <summary>Gets how many times the run restarted the activity (D519).</summary>
     public int Restarts => Volatile.Read(ref _restarts);
@@ -166,6 +172,9 @@ public sealed class ActivityRun
         if (_reason is { } reason)
             yield return reason;
 
+        foreach (var said in _givenUp)
+            yield return said;
+
         if (restart is null)
             yield break;
 
@@ -220,6 +229,14 @@ public sealed class ActivityRun
     internal void Move(long kamas)
     {
         Interlocked.Add(ref kamas > 0 ? ref _received : ref _costs, Math.Abs(kamas));
+    }
+
+    /// <summary>Counts a turn of the character the inactive client ended by itself, on the bot's loop (D769).</summary>
+    /// <param name="isHeld">Whether the relay withheld that end, so that the turn went on.</param>
+    internal void CountInactiveTurn(bool isHeld)
+    {
+        if (!IsOver)
+            Volatile.Write(ref _fights, isHeld ? Fights with { TurnsHeld = Fights.TurnsHeld + 1 } : Fights with { TurnsLost = Fights.TurnsLost + 1 });
     }
 
     /// <summary>Counts a fight that ended while the activity ran, on the bot's loop, the one that writes them.</summary>
@@ -465,7 +482,18 @@ public sealed class ActivityRun
         if (!Activity.RestartsAfterFailure || failure is ActivityException { IsFinal: true })
             return Fail(failure, notUnloaded);
 
-        if (_restartTimes.Count >= restarts.MostPerHour)
+        // The same failure again and again, with no fight begun and nothing gathered or banked between: what it does is given up,
+        // for the next step of its sequence when there is one (D768). A step given up leaves the hour's restarts to the next.
+        var (fights, weight) = (_bot.FightsBegun, _bot.State.Weight);
+        var times = _sameCause is { } last && last.Cause == failure.Message && last.Fights == fights && last.Weight == weight ? last.Times + 1 : 1;
+        var isGivenUp = times >= restarts.SameCause;
+
+        _sameCause = (failure.Message, fights, weight, times);
+
+        if (isGivenUp && Activity.GiveUpStep() is { } step)
+            return await GoOnWithoutAsync(step, failure, times).ConfigureAwait(false);
+
+        if (isGivenUp || _restartTimes.Count >= restarts.MostPerHour)
         {
             _gaveUp = true;
 
@@ -482,29 +510,8 @@ public sealed class ActivityRun
         _bot.Journal.Add(new ActivityRestartedEntry(now, Activity.Name, restart.Restart, restart.Delay, failure.Message));
         SetStatus(ActivityStatus.Restarting);
 
-        var attempt = Attempt();
-
-        try
-        {
-            await _bot.RunWhenReadyAsync(PutInOrderAsync, attempt).ConfigureAwait(false);
-        }
-        catch (BotInterruptedException exception) when (exception.Reason is Interruption.Stopped)
-        {
-            return ActivityOutcome.Stopped;
-        }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
-        {
-            return ActivityOutcome.Stopped;
-        }
-        catch (ObjectDisposedException exception) when (exception.ObjectName == typeof(BotActor).FullName)
-        {
-            return ActivityOutcome.Stopped;
-        }
-        catch (Exception exception) when (exception is BotInterruptedException or OperationCanceledException)
-        {
-            // A fight, the player's hand or a new connection, which the next step waits for as after any; or no progress while the
-            // character was put in order, which the restart is for anyway.
-        }
+        if (await SettleAsync().ConfigureAwait(false) is { } stopped)
+            return stopped;
 
         Volatile.Write(ref _restingUntil, (_bot.Time.GetUtcNow() + restart.Delay).UtcTicks);
 
@@ -528,6 +535,57 @@ public sealed class ActivityRun
         catch (Exception exception)
         {
             return Fail(exception, false);
+        }
+
+        return null;
+    }
+
+    // The step is said to be given up, in the journal and at the head of the run's reasons, and the next one is played at once.
+    private async Task<ActivityOutcome?> GoOnWithoutAsync(string step, Exception failure, int times)
+    {
+        var said = GameText.Of(ActivityTexts.Text("StepGivenUp"), GameTextValue.Of(step), GameTextValue.Number(times));
+
+        _sameCause = null;
+        _restartTimes.Clear();
+        _givenUp.Add(said);
+        Volatile.Write(ref _lastGivenUp, new ActivityGivenUp(said, times, failure));
+        BotLog.ActivityStepGivenUp(_bot.Log, _bot.Key.CharacterId, Activity.Name, step, times, failure);
+        _bot.Journal.Add(new ActivityNoteEntry(_bot.Time.GetUtcNow(), step, said));
+
+        if (SayOf(failure) is { } cause)
+        {
+            _givenUp.Add(cause);
+            _bot.Journal.Add(new ActivityNoteEntry(_bot.Time.GetUtcNow(), step, cause));
+        }
+
+        return await SettleAsync().ConfigureAwait(false);
+    }
+
+    // The character put back in order after a failure. Null once it is, else how the run ends.
+    private async Task<ActivityOutcome?> SettleAsync()
+    {
+        var attempt = Attempt();
+
+        try
+        {
+            await _bot.RunWhenReadyAsync(PutInOrderAsync, attempt).ConfigureAwait(false);
+        }
+        catch (BotInterruptedException exception) when (exception.Reason is Interruption.Stopped)
+        {
+            return ActivityOutcome.Stopped;
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
+        {
+            return ActivityOutcome.Stopped;
+        }
+        catch (ObjectDisposedException exception) when (exception.ObjectName == typeof(BotActor).FullName)
+        {
+            return ActivityOutcome.Stopped;
+        }
+        catch (Exception exception) when (exception is BotInterruptedException or OperationCanceledException)
+        {
+            // A fight, the player's hand or a new connection, which the next step waits for as after any; or no progress while the
+            // character was put in order, which the restart is for anyway.
         }
 
         return null;

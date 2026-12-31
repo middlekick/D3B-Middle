@@ -103,8 +103,22 @@
                                         </StackPanel>
                                     </Grid>
                                     <StackPanel IsVisible="{Binding IsUnfolded}" Spacing="8">
-                                        <TextBlock Text="{Binding Advice}" TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding Facts}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:EventFact">
+                                                    <Grid ColumnDefinitions="150,*" ColumnSpacing="12" Margin="0,2">
+                                                        <TextBlock Classes="Dim" Text="{Binding Label}" TextWrapping="Wrap" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                         <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                            <Button
+                                                Classes="Primary"
+                                                Command="{Binding Replay}"
+                                                Content="{Binding ReplayText}"
+                                                IsVisible="{Binding CanReplay}" />
                                             <Button
                                                 Classes="Outline"
                                                 Command="{Binding Open}"

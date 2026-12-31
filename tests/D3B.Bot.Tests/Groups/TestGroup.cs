@@ -137,10 +137,19 @@ internal static class TestGroup
         foreach (var bot in bots)
             await bot.ProcessedAsync();
 
-        await Task.Delay(50, TestContext.Current.CancellationToken);
+        // Fifty quiet milliseconds, not the first fifty: under load, what the clock woke may still be queued by then. Tests that
+        // run beside this one keep the pool busy too, hence the bound.
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(3);
 
-        foreach (var bot in bots)
-            await bot.ProcessedAsync();
+        for (var quiet = 0; quiet < 5 && DateTime.UtcNow < deadline;)
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+
+            foreach (var bot in bots)
+                await bot.ProcessedAsync();
+
+            quiet = ThreadPool.PendingWorkItemCount is 0 ? quiet + 1 : 0;
+        }
     }
 
     /// <summary>What a text says in English, its values written as they are.</summary>

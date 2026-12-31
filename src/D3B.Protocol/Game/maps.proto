@@ -106,3 +106,8 @@ message StatedElement {
   // In the captures: 0 in the map's information, 2 while a resource is being harvested, 1 once it is harvested.
   int32 state = 1;
 }
+
+// Leaves the dungeon the character stands in a room of, out of a fight: the server moves it to the map of the dungeon's entrance.
+// Measured six times in four dungeons (D764): a MapCurrentEvent of the entrance's map answers it within the second.
+message DungeonLeaveRequest {
+}

@@ -9,6 +9,7 @@ using D3B.Bot.Journal;
 using D3B.Bot.Ledgers;
 using D3B.Bot.Network;
 using D3B.Bot.Stocks;
+using D3B.Data;
 using D3B.Data.Maps;
 using D3B.Engine.World;
 using D3B.Network.Relay;
@@ -184,6 +185,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     internal GameMaps Maps { get; }
 
     internal WorldPathfinder World => _world.Value;
+
+    /// <summary>Gets the game tables of the installed build's pack: the dungeons a journey leaves, the names of what shuts a way (D764, D766).</summary>
+    internal GameTables Tables { get; init; } = null!;
 
     internal BankDirectory Banks => _banks.Value;
 
@@ -637,6 +641,10 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
             Interrupt(behavior, Interruption.Player);
             BotLog.PausedByPlayer(_log, Key.CharacterId, message.Descriptor.Name);
         }
+
+        // Measured (D769): of 12,178 turns of four days, the client asked to end 8,500 and ended none, each one withheld.
+        if (side is RelayDirection.FromClient && message is FightTurnFinishRequest { Automatic: true } && !_paused && Fights)
+            _activity?.CountInactiveTurn(PlaysAFight);
 
         // Measured (D366): in its inactive state the client ends the character's turns one after another, until, its text
         // says, the player clicks its OK; the journal says it once a fight, a fight already begun as the bot came included.

@@ -56,6 +56,7 @@ public sealed class BotsModule : IModule
         // Read as the module is built, so that a delay below its measured value stops the host before it starts (D151).
         var delays = BotDelays.Read(bot.Configuration);
         var conduct = FightConduct.Read(bot.Configuration);
+        var restarts = ActivityRestarts.Read(bot.Configuration);
 
         // Read as the module is built too: a share out of its bounds stops the host before it starts (D405).
         bot.Services.AddSingleton(BankingPreferences.Read(bot.Configuration));
@@ -74,6 +75,7 @@ public sealed class BotsModule : IModule
             services.GetRequiredService<ILoggerFactory>())
         {
             Delays = delays,
+            Restarts = restarts,
 
             // Read as the module is built too: a value that is not true or false stops the host before it starts (D590).
             Conduct = conduct,

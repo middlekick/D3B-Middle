@@ -1,7 +1,9 @@
+using D3B.Bot.Activities;
 using D3B.Bot.Localization;
 using D3B.Data.Tests;
 using D3B.Storage.Events;
 using D3B.Storage.Runs;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Storage.Tests.Events;
@@ -105,5 +107,52 @@ public sealed class EventBookTests : IDisposable
             Assert.Empty(book.Events);
             await book.WrittenAsync();
         }
+    }
+
+    [Fact]
+    public async Task AnActivityD3BWasClosedUnderIsSaidOnceItOpensAgain()
+    {
+        var path = _directory.Combine("d3b.db");
+        var cancellation = TestContext.Current.CancellationToken;
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            await using var context = await storage.Services.GetRequiredService<IDbContextFactory<StorageContext>>().CreateDbContextAsync(cancellation);
+            var now = storage.Time.GetUtcNow();
+
+            // Two of one character, the older left open by an earlier fault, and one that ended.
+            context.Runs.Add(new RunRecord { AccountId = 1, CharacterId = 7, CharacterName = "Someone", Title = "Bois", Activity = "Harvest", StartedAt = now.AddHours(-9), LastAt = now.AddHours(-8) });
+            context.Runs.Add(new RunRecord { AccountId = 1, CharacterId = 7, CharacterName = "Someone", Title = "Larves", Activity = "Fights", StartedAt = now.AddHours(-2), LastAt = now.AddHours(-1) });
+            context.Runs.Add(new RunRecord { AccountId = 1, CharacterId = 8, CharacterName = "Other", Title = "Larves", Activity = "Fights", StartedAt = now.AddHours(-2), LastAt = now.AddHours(-1), EndedAt = now.AddHours(-1), Outcome = ActivityOutcome.Done });
+            await context.SaveChangesAsync(cancellation);
+        }
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            var book = storage.Services.GetRequiredService<EventBook>();
+            var cut = Assert.Single(book.Events);
+
+            Assert.Equal((EventKind.Cut, 7L, "Someone", "Larves", true), (cut.Kind, cut.CharacterId, cut.Name, cut.Activity, cut.IsOpen));
+            await book.WrittenAsync();
+        }
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+            Assert.Single(storage.Services.GetRequiredService<EventBook>().Events);
+    }
+
+    [Fact]
+    public async Task AStepGivenUpStaysToLookAtThoughItsSequenceEndedWell()
+    {
+        await using var storage = await new TestStorage(_directory.Combine("d3b.db")).StartedAsync();
+        var book = storage.Services.GetRequiredService<EventBook>();
+
+        book.Note(Happened(EventKind.GivenUp) with { Tries = 2, IsFinal = true, Doing = RunReason.Of(new GameText(LocalizedText.Invariant("Goes to {0}"), [GameTextValue.Map(5)])) });
+        book.Note(Happened(EventKind.Done));
+        await book.WrittenAsync();
+        await book.LoadAsync(TestContext.Current.CancellationToken);
+
+        var kept = Assert.Single(book.Events, one => one.IsOpen);
+
+        Assert.Equal((EventKind.GivenUp, 2, true, "Goes to {0}"), (kept.Kind, kept.Tries, kept.IsFinal, kept.Doing!.Formats["en"]));
     }
 }

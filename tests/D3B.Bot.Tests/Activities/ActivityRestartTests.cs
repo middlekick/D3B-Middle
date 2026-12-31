@@ -4,6 +4,7 @@ using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
+using Microsoft.Extensions.Configuration;
 
 namespace D3B.Bot.Tests.Activities;
 
@@ -130,9 +131,59 @@ public sealed class ActivityRestartTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheThirdFailureOfTheSameCauseEndsTheRunSayingItGaveUp()
+    {
+        var (_, bot) = await _play.EnterAsync(300);
+        var activity = new FailingActivity();
+        var run = bot.StartActivity(activity);
+
+        await _play.AdvanceUntilAsync(() => run.IsOver, TimeSpan.FromSeconds(5));
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion);
+        Assert.Equal((3, 2, true), (activity.Started, run.Restarts, run.GaveUp));
+        Assert.Contains(bot.Journal.All(), entry => entry is ActivityOverEntry { GaveUp: true });
+    }
+
+    [Fact]
+    public async Task FailuresOfOtherCausesAreNotCountedTogether()
+    {
+        var (_, bot) = await _play.EnterAsync(300);
+        var activity = new FailingActivity { Failure = step => step < 6 ? new InvalidOperationException($"The step {step % 2} failed.") : null };
+        var run = bot.StartActivity(activity);
+
+        await _play.AdvanceUntilAsync(() => run.IsOver || activity.Started is 6, TimeSpan.FromSeconds(5));
+
+        Assert.False(run.IsOver);
+        Assert.Equal(5, run.Restarts);
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Theory]
+    [InlineData(null, 3)]
+    [InlineData("5", 5)]
+    public void TheFailuresARunGivesUpAtAreTheConfigurations(string? value, int expected)
+    {
+        var restarts = ActivityRestarts.Read(new ConfigurationBuilder().AddInMemoryCollection([new(ActivityRestarts.SameCauseKey, value)]).Build());
+
+        Assert.Equal(expected, restarts.SameCause);
+        Assert.Equal(value, restarts.ToConfiguration()[ActivityRestarts.SameCauseKey]);
+    }
+
+    [Theory]
+    [InlineData("1")]
+    [InlineData("8")]
+    [InlineData("three")]
+    public void ANumberOfFailuresOutOfItsBoundsStopsTheHostBeforeItStarts(string value)
+    {
+        Assert.Throws<InvalidOperationException>(() => ActivityRestarts.Read(new ConfigurationBuilder().AddInMemoryCollection([new(ActivityRestarts.SameCauseKey, value)]).Build()));
+    }
+
+    [Fact]
     public async Task PastTheRestartsAnHourAllowsTheRunFailsSayingItGaveUp()
     {
-        _play.Bots.Restarts = new ActivityRestarts { FirstDelay = TimeSpan.FromSeconds(1), MostPerHour = 3 };
+        _play.Bots.Restarts = new ActivityRestarts { FirstDelay = TimeSpan.FromSeconds(1), MostPerHour = 3, SameCause = ActivityRestarts.MostSameCause };
 
         var (_, bot) = await _play.EnterAsync(300);
         var activity = new FailingActivity();

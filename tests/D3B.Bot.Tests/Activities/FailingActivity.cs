@@ -27,6 +27,11 @@ internal sealed class FailingActivity : BotActivity
     /// <summary>Gets the number of times the run began the activity anew.</summary>
     public int Restarted => Volatile.Read(ref _restarts);
 
+    /// <summary>Gets whether the AI plays its fights.</summary>
+    public bool Fights { get; init; }
+
+    public override bool FightsItsFights => Fights;
+
     public override bool RestartsAfterFailure => Restarts;
 
     public override DateTimeOffset? WaitingUntil => Waiting;

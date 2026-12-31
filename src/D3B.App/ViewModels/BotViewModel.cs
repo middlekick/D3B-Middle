@@ -80,6 +80,10 @@ internal sealed partial class BotViewModel : ObservableObject
     private bool _wasFighting;
     private ActivityRun? _runningSeen;
     private ActivityRestart? _restartSeen;
+    private ActivityGivenUp? _givenUpSeen;
+
+    // What the activity last said it did, which it no longer says once over.
+    private GameText? _doingSeen;
     private int? _levelSeen;
     private int? _headBreed;
     private bool? _headFemale;
@@ -665,7 +669,7 @@ internal sealed partial class BotViewModel : ObservableObject
     }
 
     // Notes what happens, and tells whether it is worth an alert: the same thing again within a quarter of an hour is not.
-    private bool IsNews(EventKind kind, GameText? reason = null, int? level = null)
+    private bool IsNews(EventKind kind, GameText? reason = null, int? level = null, int tries = 0, bool isFinal = false)
     {
         return _events?.Note(new KeptEvent
         {
@@ -675,6 +679,9 @@ internal sealed partial class BotViewModel : ObservableObject
             Name = Name,
             Activity = ActivityName,
             Reason = reason is null ? null : RunReason.Of(reason),
+            Doing = kind is EventKind.Done or EventKind.LevelUp || _doingSeen is not { } doing ? null : RunReason.Of(doing),
+            Tries = tries,
+            IsFinal = isFinal,
             Level = level,
         }) ?? true;
     }
@@ -949,12 +956,15 @@ internal sealed partial class BotViewModel : ObservableObject
                     : outcome is ActivityOutcome.Done ? ("ToastDone", Tone.Success, EventKind.Done)
                     : (null, Tone.Neutral, EventKind.Done);
 
-                if (key is not null && IsNews(kind, kind is EventKind.Done ? null : ReasonOf(run)))
+                if (key is not null && IsNews(kind, kind is EventKind.Done ? null : ReasonOf(run), tries: run.Restarts, isFinal: run.Failure is ActivityException { IsFinal: true }))
                     toasts.Show(kind, new Toast(_localizer.Format(key, Name), tone, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
             }
 
             if (running && run!.LastRestart is { } restart && restart != _restartSeen && IsNews(EventKind.Restarted, CauseSaid(restart.Cause)))
                 toasts.Show(EventKind.Restarted, new Toast(_localizer.Format("ToastRestarted", Name), Tone.Warning, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
+
+            if (run?.LastGivenUp is { } givenUp && givenUp != _givenUpSeen && IsNews(EventKind.GivenUp, CauseSaid(givenUp.Cause), tries: givenUp.Times - 1))
+                toasts.Show(EventKind.GivenUp, new Toast(_localizer.Format("ToastGivenUp", Name, _says.Say(givenUp.Said)), Tone.Warning, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
 
             if (state.Level is { } level && _levelSeen is { } before && level > before && IsNews(EventKind.LevelUp, level: level))
                 toasts.Show(EventKind.LevelUp, new Toast(_localizer.Format("ToastLevel", Name, level), Tone.Success));
@@ -974,6 +984,7 @@ internal sealed partial class BotViewModel : ObservableObject
 
         _seen = true;
         _restartSeen = run?.LastRestart;
+        _givenUpSeen = run?.LastGivenUp;
         _levelSeen = state.Level ?? _levelSeen;
         _wasPaused = IsPaused;
         _wasConnected = IsConnected;
@@ -991,6 +1002,7 @@ internal sealed partial class BotViewModel : ObservableObject
             return;
 
         _shownReport = report;
+        _doingSeen = report?.Doing ?? (run is { IsOver: true } ? _doingSeen : null);
         _shownWaiting = waiting;
         _shownCulture = _localizer.Culture;
 

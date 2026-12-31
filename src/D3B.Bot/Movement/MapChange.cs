@@ -309,6 +309,45 @@ public static class MapChange
         return first is null ? null : (first, BotContext.NoClaim);
     }
 
+    /// <summary>Leaves the dungeon the character stands in a room of, as the client's own button does: the server moves it to the dungeon's entrance (D764).</summary>
+    /// <param name="context">The behavior's context, on a dungeon's room and out of a fight.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>How the change ended.</returns>
+    public static async Task<MapChangeOutcome> LeaveDungeonAsync(this BotContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        using var action = context.BeginAction();
+        var depth = action.Depth;
+        var from = context.State.MapId ?? 0;
+        var outcome = await LeaveRoomAsync(context, cancellationToken).ConfigureAwait(false);
+
+        context.Record(action, (at, took) => new MapChangeEntry(at, depth, from, null, context.State.MapId, MapChangeKind.Dungeon, outcome, took));
+
+        return outcome;
+    }
+
+    private static async Task<MapChangeOutcome> LeaveRoomAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        if (!await ReleasedAsync(context, cancellationToken).ConfigureAwait(false))
+            return MapChangeOutcome.NotWalked;
+
+        var state = context.State;
+
+        if (state.MapId is not { } mapId || state.Cell is null || state.IsBusy)
+            return MapChangeOutcome.Busy;
+
+        var (current, placed) = ExpectNewMap(context, mapId);
+
+        await context.SendAsync(new DungeonLeaveRequest(), cancellationToken).ConfigureAwait(false);
+
+        var outcome = await NewMapAsync(context, current, placed, cancellationToken).ConfigureAwait(false);
+
+        BotLog.ChangedMap(context.Log, state.Key.CharacterId, context.State.MapId ?? mapId, outcome);
+
+        return outcome;
+    }
+
     private static async Task<MapChangeOutcome> LeaveAsync(BotContext context, CancellationToken cancellationToken)
     {
         if (!await ReleasedAsync(context, cancellationToken).ConfigureAwait(false))

@@ -36,6 +36,12 @@ public sealed record RunFights
     /// <summary>Gets how many fights the bot saw begin, <see cref="Lasted"/>'s.</summary>
     public int Timed { get; init; }
 
+    /// <summary>Gets how many of the character's turns the inactive client would have ended, which D3B withheld: the AI played them whole (D367, D769).</summary>
+    public int TurnsHeld { get; init; }
+
+    /// <summary>Gets how many of the character's turns the inactive client did end.</summary>
+    public int TurnsLost { get; init; }
+
     /// <summary>Gets how long a fight lasts on average, or null before one did (D635).</summary>
     public TimeSpan? Average => Timed > 0 ? Lasted / Timed : null;
 

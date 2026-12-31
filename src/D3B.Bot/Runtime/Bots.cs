@@ -213,7 +213,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Guard = Guard, Spending = Spending, Unusual = Unusual };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { Tables = _tables, FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Guard = Guard, Spending = Spending, Unusual = Unusual };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

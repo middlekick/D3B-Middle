@@ -325,9 +325,10 @@ public sealed class BankingTests
         var (connection, bot) = await play.EnterAsync(300, TestPlay.OtherInsideMapId);
         var journey = bot.RunAsync((context, token) => context.GoToBankerAsync(token), TestContext.Current.CancellationToken);
 
-        // The server never shows the walk onto the map action, the inside's only way out.
+        // The server never shows the walk onto the map action, the inside's only way out: the walk is tried once more (D765), and,
+        // the inside being a dungeon's room here, the client's way out of it is asked for once between both (D764).
         Assert.Equal(BankOutcome.NotTravelled, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
-        Assert.Single(connection.Sent);
+        Assert.Collection(connection.Sent, sent => Assert.IsType<MapMovementRequest>(sent), sent => Assert.IsType<DungeonLeaveRequest>(sent), sent => Assert.IsType<MapMovementRequest>(sent));
     }
 
     [Fact]

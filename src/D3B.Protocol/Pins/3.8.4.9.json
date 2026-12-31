@@ -318,6 +318,10 @@
       "obfuscated": "csvk"
     },
     {
+      "readable": "d3b.game.DungeonLeaveRequest",
+      "obfuscated": "cstc"
+    },
+    {
       "readable": "d3b.game.EntitiesDispositionEvent",
       "obfuscated": "csxw"
     },

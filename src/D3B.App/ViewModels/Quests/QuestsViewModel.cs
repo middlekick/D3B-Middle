@@ -72,6 +72,9 @@ internal sealed partial class QuestsViewModel : ObservableObject
     /// <summary>Gets the bands of levels, every level first.</summary>
     public IReadOnlyList<QuestBandViewModel> Bands { get; }
 
+    /// <summary>Gets the steps the player showed (D773).</summary>
+    public QuestLessonsViewModel Lessons { get; }
+
     /// <summary>Gets where the character's quests are.</summary>
     public QuestRunViewModel Run { get; }
 
@@ -240,6 +243,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         _profiles = profiles;
         _toasts = toasts;
         Run = new QuestRunViewModel(localizer);
+        Lessons = new QuestLessonsViewModel(localizer);
         MostMonsters = preferences?.AchievementMonsters ?? new FightSettings().MostMonsters;
         _preferences = preferences;
         Bands = [new QuestBandViewModel(0, int.MaxValue, Keep) { IsSelected = true }, .. Enumerable.Range(0, LastLevel / BandWidth).Select(band => new QuestBandViewModel((band * BandWidth) + 1, (band + 1) * BandWidth, Keep))];
@@ -287,6 +291,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
             Read(_tables, _planner);
         }
 
+        Lessons.Refresh(_book!, _tables.Quests, _says!, QuestName, objective => StepName(objective), NpcName, _services!.GetService<TimeProvider>() ?? TimeProvider.System);
         ReadCharacters();
 
         var state = Character?.Bot.State;

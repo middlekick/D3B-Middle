@@ -1,9 +1,11 @@
 using System.Collections.Immutable;
 using D3B.Bot.Characters;
+using D3B.Bot.Movement;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Dungeons;
+using D3B.Data.World;
 
 namespace D3B.Bot.Dungeons;
 
@@ -34,8 +36,9 @@ internal static class DungeonDoors
     /// <param name="state">The character, whose map and sub-area are read.</param>
     /// <param name="dungeons">The dungeons.</param>
     /// <param name="dungeon">The dungeon.</param>
+    /// <param name="graph">The world graph, which holds the exits that are maps of the world outside.</param>
     /// <returns>Whether the character is inside the dungeon.</returns>
-    public static bool IsInside(CharacterState state, DungeonCatalog dungeons, Dungeon dungeon)
+    public static bool IsInside(CharacterState state, DungeonCatalog dungeons, Dungeon dungeon, WorldGraph graph)
     {
         if (state.MapId is not { } map)
             return false;
@@ -43,20 +46,22 @@ internal static class DungeonDoors
         if (dungeons.RoomsOf(dungeon).Contains(map))
             return true;
 
-        return IsFinal(state, dungeons, dungeon);
+        return IsFinal(state, dungeons, dungeon, graph);
     }
 
-    /// <summary>Tells whether the character is on a map of a dungeon's sub-areas that is no room, entrance or exit: the map its boss's win leads to.</summary>
+    /// <summary>Tells whether the character is on a map of a dungeon's sub-areas that is no room, entrance or exit outside: the map its boss's win leads to.</summary>
+    /// <remarks>Fourteen dungeons name as their exit the very map the win leads to, which only an NPC lets out of: the world graph holds none of them (D765).</remarks>
     /// <param name="state">The character, whose map and sub-area are read.</param>
     /// <param name="dungeons">The dungeons.</param>
     /// <param name="dungeon">The dungeon.</param>
+    /// <param name="graph">The world graph, which holds the exits that are maps of the world outside.</param>
     /// <returns>Whether it is.</returns>
-    public static bool IsFinal(CharacterState state, DungeonCatalog dungeons, Dungeon dungeon)
+    public static bool IsFinal(CharacterState state, DungeonCatalog dungeons, Dungeon dungeon, WorldGraph graph)
     {
         return state.MapId is { } map
             && state.SubAreaId is { } subArea
             && map != dungeon.EntranceMapId
-            && map != dungeon.ExitMapId
+            && (map != dungeon.ExitMapId || !graph.Contains(map))
             && dungeons.SubAreasOf(dungeon).Contains(subArea)
             && !dungeons.RoomsOf(dungeon).Contains(map);
     }
@@ -158,6 +163,46 @@ internal static class DungeonDoors
         }
 
         return unanswered ? DoorOutcome.Unanswered : DoorOutcome.Refused;
+    }
+
+    /// <summary>Leaves the dungeon the character was left in, when no way of the world leads where it is sent (D764).</summary>
+    /// <param name="context">The character's behavior context.</param>
+    /// <param name="sought">The maps it is sent to: a room of the same dungeon is not left.</param>
+    /// <param name="cancellationToken">The step's token.</param>
+    /// <returns>Whether it is on another map.</returns>
+    /// <remarks>
+    /// From a room, by the client's own request, which leads to the entrance; from the map the boss's win leads to, by the exit's
+    /// NPC. Never while the running activity plays the dungeon (<see cref="Activities.BotActivity.StaysInDungeon"/>).
+    /// </remarks>
+    public static async Task<bool> LeaveAsync(BotContext context, IReadOnlySet<long> sought, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+
+        if (state.MapId is not { } mapId || state.IsBusy || context.Actor.Activity is { IsOver: false, Activity.StaysInDungeon: true })
+            return false;
+
+        var dungeons = context.Actor.Tables.Dungeons;
+
+        if (dungeons.TryGetDungeonOfRoom(mapId, out var dungeon))
+        {
+            foreach (var room in dungeons.RoomsOf(dungeon))
+            {
+                if (sought.Contains(room))
+                    return false;
+            }
+
+            return await context.LeaveDungeonAsync(cancellationToken).ConfigureAwait(false) is MapChangeOutcome.Changed;
+        }
+
+        var graph = context.World.Graph;
+
+        foreach (var left in dungeons.Dungeons.ToArray())
+        {
+            if (!graph.Contains(mapId) && IsFinal(state, dungeons, left, graph))
+                return await ExitAsync(context, context.Actor.Tables, cancellationToken).ConfigureAwait(false) is DoorOutcome.Through;
+        }
+
+        return false;
     }
 
     // An NPC who tells a story first, as the Château Ensablé's Captain Igloute at its door and its exit (D603), offers one reply

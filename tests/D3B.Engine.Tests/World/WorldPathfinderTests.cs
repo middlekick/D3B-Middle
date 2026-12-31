@@ -192,6 +192,19 @@ public sealed class WorldPathfinderTests
         Assert.False(pathfinder.TryFind(Vertex(pathfinder, 1), new HashSet<long> { 2 }, _subscribed, out _));
     }
 
+    [Fact]
+    public void TheClosedPassageOfTheWayThatAsksForTheFewestIsFound()
+    {
+        // Two passages shut on the short way, one on the long: the long one's is what the character lacks (D766).
+        var pathfinder = new TestWorld().Interactive(1, 2, 288, criterion: "Qf=1").Interactive(2, 5, 288, criterion: "Qf=2")
+            .MapAction(1, 3, 300).MapAction(3, 4, 300).MapAction(4, 5, 300, "PL>99").Pathfinder();
+        var closed = pathfinder.FindClosed(Vertex(pathfinder, 1), new HashSet<long> { 5 }, _subscribed);
+
+        Assert.Equal((4, "PL>99", CriterionAnswer.False), (closed!.MapId, closed.Criterion!.Text, closed.Answer));
+        Assert.Null(pathfinder.FindClosed(Vertex(pathfinder, 1), new HashSet<long> { 4 }, _subscribed));
+        Assert.Null(pathfinder.FindClosed(Vertex(pathfinder, 5), new HashSet<long> { 1 }, _subscribed));
+    }
+
     [Theory]
     [InlineData("PL>49", true)]
     [InlineData("PL>50", false)]

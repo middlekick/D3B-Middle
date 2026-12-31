@@ -35,6 +35,12 @@ public sealed record WorldPathRules
     /// <summary>Gets the maps the path goes round, as <see cref="AvoidedSubAreas"/>'s (D599).</summary>
     public IReadOnlySet<long> AvoidedMaps { get; init; } = FrozenSet<long>.Empty;
 
+    /// <summary>Gets whether the path may go through passages shut to the character, as few as can be: never to follow it, only to name what shuts it (D766).</summary>
+    internal bool ThroughClosed { get; init; }
+
+    // Within such a search, whether a transition is followed whatever its criterion says.
+    internal bool AnyCriterion { get; init; }
+
     /// <summary>Gets the kamas the character carries, which must cover a teleport's cost (<see cref="WorldPathfinder.TeleportCost"/>).</summary>
     public long Kamas { get; init; }
 

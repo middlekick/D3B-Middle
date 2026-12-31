@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using D3B.Bot.Localization;
 
 namespace D3B.Storage.Runs;
@@ -11,6 +12,10 @@ public sealed record RunReason(IReadOnlyDictionary<string, string> Formats, IRea
 {
     private static readonly CultureInfo[] _cultures = [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("fr"), CultureInfo.GetCultureInfo("es")];
 
+    /// <summary>Gets the reason's name among its module's texts, by which the app knows what to advise (D770); <see langword="null"/> for one written before, or one with no name.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Cause { get; init; }
+
     /// <summary>Keeps a text.</summary>
     /// <param name="text">The text.</param>
     /// <returns>What to keep of it.</returns>
@@ -21,7 +26,8 @@ public sealed record RunReason(IReadOnlyDictionary<string, string> Formats, IRea
         // French counts 0 as singular, as the app's texts do.
         return new RunReason(
             _cultures.ToDictionary(culture => culture.Name, culture => (text.Many is { } many && text.Count is not 1 && !(text.Count is 0 && culture.Name is "fr") ? many : text.Format).In(culture)),
-            [.. text.Values]);
+            [.. text.Values])
+        { Cause = text.Format.Key };
     }
 
     /// <summary>Gets the text again.</summary>

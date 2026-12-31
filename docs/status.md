@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 35 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 36 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **Fewer dead ends** (D764 to D773): out of a dungeon by the client's own way, a missing passage named, the same failure not tried a fourth time, an error's facts with a button to resume, the steps learnt to read again or to forget, and a sandbox beside the owner's data.
 - **The home page and the notifications** (D759 to D763): whether all is well in a line, what to look at with its reason and an action, the day's figures, the favourite profiles; the events of 90 days, each said once; a page on what the version brings and what was not seen in game.
 - **The sales** (D754 to D758): what was sold and what came back, filled in by the game's own history; the prices over a day, a week and a month; an advice on each lot on sale; the prices out of the ordinary left to the owner; a server chosen.
 - **The guards** (D750 to D753): items protected, reserved or kept, asked by every way out; the kamas the bots may spend a day and a session, none by default, and the switch that cuts them.
@@ -120,6 +121,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- Fewer dead ends (D764 to D773): the ways are computed on the owner's journals and played on the fake server; the client's way out of a dungeon was never sent in game by D3B.
 - The home page and the notifications (D759 to D763): drawn and tested on made-up events, not seen beside a live character.
 - The sales (D754 to D758): the history's message is known from captures, its unsold entries only from the public protocol. The advice and the questions are tested on made-up data, not seen live.
 - The guards (D750 to D753): tested on made-up data, not seen live. A purchase then a craft of a cheap item is still to be watched (M-04).
@@ -767,3 +769,8 @@ Q16 (casts and walks the server refuses that the rules allow), Q17 (numbers rewr
   `FrameRecorderTests.ABotsFramesAreRecordedFromItsConnectionsFirstFrameBothSidesAndD3BsOwn` once each; the group and
   fight tests move the clock once after a settle in about 25 places, not looked at. On 2026-12-31,
   `GroupFightTests` under the whole suite's load failed in four runs of twelve, before test 28's changes as after; none failed alone.
+  Looked at on 2027-01-01, three causes found. A quest's activity said it was waiting before it said why: fixed in the code. A host
+  disposed does not wait for its services' last writes, so that the test's folder was still in use: its deletion is tried again.
+  The interface of the app's tests was made anew for each, and could be taken by the thread of a test beside: one now serves them all.
+  The groups' tests wait for 50 quiet milliseconds instead of the first 50. Not reproduced, so not proved fixed: `GroupFightTests` (14 hosts
+  at once) and `FrameRecorderTests`.

@@ -33,7 +33,7 @@ internal sealed partial class EventsViewModel : ObservableObject
     private GameTextFormatter? _says;
     private TimeProvider _time = TimeProvider.System;
     private int? _unfolded;
-    private (int Version, CultureInfo Culture, int? Unfolded, EventsFilter Filter)? _read;
+    private (int Version, CultureInfo Culture, int? Unfolded, EventsFilter Filter, string Replays)? _read;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
@@ -79,6 +79,9 @@ internal sealed partial class EventsViewModel : ObservableObject
 
     /// <summary>Gets or sets what finds how to open a profile by its name.</summary>
     public Func<string, Action?>? ProfileOpener { get; set; }
+
+    /// <summary>Gets or sets what finds how to start a character's activity again, by its name; none while it cannot.</summary>
+    public Func<CharacterKey, string, Action?>? Replayer { get; set; }
 
     /// <summary>Gets or sets what shows the prices to confirm.</summary>
     public Action? PricesRequested { get; set; }
@@ -144,7 +147,9 @@ internal sealed partial class EventsViewModel : ObservableObject
             book.MarkRead();
         }
 
-        var asked = (book.Version, Localizer.Culture, _unfolded, Filter);
+        // A character back in game, or one that began to play, changes what can be started again.
+        var replays = string.Join(',', book.Events.Where(CanReplay).Where(one => Replayer?.Invoke(one.Character, one.Activity) is not null).Select(one => one.Id));
+        var asked = (book.Version, Localizer.Culture, _unfolded, Filter, replays);
 
         if (asked == _read)
             return;
@@ -214,6 +219,8 @@ internal sealed partial class EventsViewModel : ObservableObject
         var often = _book!.Events.Where(one.IsLike).Sum(other => other.Count);
         var profile = one.Kind is EventKind.ToConfirm ? PricesRequested : one.Activity.Length > 0 ? ProfileOpener?.Invoke(one.Activity) : null;
 
+        var replay = CanReplay(one) ? Replayer?.Invoke(one.Character, one.Activity) : null;
+
         return new EventRowViewModel
         {
             Id = one.Id,
@@ -221,7 +228,7 @@ internal sealed partial class EventsViewModel : ObservableObject
             Who = string.Join(" · ", new[] { one.Name, one.Activity }.Where(said => said.Length > 0)),
             When = Local(one.LastAt),
             Reason = one.Reason is { } reason ? _says?.Say(reason.In(culture)) ?? "" : "",
-            Advice = Localizer["EventAdvice" + one.Kind],
+            Facts = [.. FactsOf(one)],
             Often = string.Join(" · ", new[]
             {
                 often > 1 ? Localizer.Format("EventOften", often, EventBook.MostDays) : "",
@@ -235,8 +242,39 @@ internal sealed partial class EventsViewModel : ObservableObject
             Settle = new RelayCommand(() => Settle(one.Id)),
             Journal = new RelayCommand(() => JournalRequested?.Invoke(one.Character)),
             Open = profile is null ? null : new RelayCommand(profile),
+            Replay = replay is null ? null : new RelayCommand(replay),
+            ReplayText = Localizer[one.Kind is EventKind.Cut ? "EventResume" : "EventReplay"],
             OpenText = Localizer[one.Kind is EventKind.ToConfirm ? "EventOpenPrices" : "EventOpenProfile"],
         };
+    }
+
+    // The summary is above: why, and how often. Then what was wanted, tried, to do, and what it costs.
+    private IEnumerable<EventFact> FactsOf(KeptEvent one)
+    {
+        var isTold = one.IsProblem || one.Kind is EventKind.Restarted;
+
+        if (isTold && one.Activity.Length > 0)
+        {
+            var doing = one.Doing is { } said ? _says?.Say(said.In(Localizer.Culture)) ?? "" : "";
+
+            yield return new EventFact(Localizer["SheetWanted"], doing.Length > 0 ? $"{one.Activity} · {doing}" : one.Activity);
+        }
+
+        if (one.Kind is EventKind.Failed or EventKind.Full or EventKind.GivenUp)
+            yield return new EventFact(Localizer["SheetTries"], one.Tries > 0 ? Localizer.Plural("SheetTried", one.Tries) : Localizer["SheetTriedNone"]);
+
+        yield return new EventFact(Localizer["SheetToDo"], Localizer[EventAdvice.KeyOf(one)]);
+
+        if (!isTold)
+            yield break;
+
+        yield return new EventFact(Localizer["SheetResume"], Localizer[one is { Kind: EventKind.Failed, IsFinal: true } ? "SheetResumeFinal" : "SheetResume" + one.Kind]);
+        yield return new EventFact(Localizer["SheetCost"], Localizer["SheetCost" + one.Kind]);
+    }
+
+    private static bool CanReplay(KeptEvent one)
+    {
+        return one is { IsOpen: true, Activity.Length: > 0, Kind: EventKind.Failed or EventKind.Full or EventKind.Cut };
     }
 
     private string Local(DateTimeOffset at)

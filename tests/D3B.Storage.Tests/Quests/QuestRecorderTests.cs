@@ -38,4 +38,31 @@ public sealed class QuestRecorderTests : IDisposable
         Assert.Equal(new WantedNotice(191_104_002, 55, 630), known.Notices[630]);
         Assert.Equal(WantedNotice.Measured.Count + 1, known.Notices.Count);
     }
+
+    [Fact]
+    public async Task AStepForgottenIsNoLongerKnownTheNextTimeAndOnePutBackIs()
+    {
+        var path = _directory.Combine("d3b.db");
+        var (gone, back) = (new QuestLesson(1, 191_104_000, 0, 12, []), new QuestLesson(2, 191_104_000, 5, 0, [3]));
+
+        await using (var first = await new TestStorage(path).StartedAsync())
+        {
+            var book = first.Services.GetRequiredService<QuestBook>();
+
+            book.Learn(gone);
+            book.Learn(back);
+            await first.Services.GetRequiredService<QuestRecorder>().WrittenAsync();
+
+            Assert.Equal([gone, back], book.Lessons);
+            Assert.Equal(gone, book.Forget(1));
+            Assert.Null(book.Forget(1));
+            book.Learn(book.Forget(2)!);
+            Assert.Equal([back], book.Lessons);
+            await first.Services.GetRequiredService<QuestRecorder>().WrittenAsync();
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+
+        Assert.Equal([back], next.Services.GetRequiredService<QuestBook>().Lessons);
+    }
 }

@@ -227,6 +227,7 @@ public sealed class StorageContext : DbContext
         {
             happened.ToTable("Events");
             happened.Property(kept => kept.Id).ValueGeneratedNever();
+            happened.Property(kept => kept.Doing).HasConversion(doing => RunJson.Write(doing), json => RunJson.ReadReason(json));
             happened.Property(kept => kept.Reason).HasConversion(reason => RunJson.Write(reason), json => RunJson.ReadReason(json));
         });
 

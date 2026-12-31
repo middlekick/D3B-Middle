@@ -145,10 +145,15 @@ internal sealed class StoragePreparation : IHostPreparation
             await _archmonsters.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _quests.LoadAsync(cancellationToken).ConfigureAwait(false);
 
-            await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);
+            var cut = await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _operations.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _events.LoadAsync(cancellationToken).ConfigureAwait(false);
+
+            // Each character's last one: the app offers to go on with it, and never does by itself (D771).
+            foreach (var run in cut.GroupBy(run => (run.AccountId, run.CharacterId)).Select(runs => runs.MaxBy(run => run.LastAt)!))
+                _events.Note(new KeptEvent { Kind = EventKind.Cut, AccountId = run.AccountId, CharacterId = run.CharacterId, Name = run.CharacterName, Activity = run.Title ?? run.Activity });
+
             StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);
 
             return null;

@@ -6762,4 +6762,179 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="ReleaseSeen" xml:space="preserve">
     <value>Visto en el juego, funciona</value>
   </data>
+  <data name="JournalLeaveDungeon" xml:space="preserve">
+    <value>Sale de la mazmorra por su entrada</value>
+  </data>
+  <data name="GroupFailures" xml:space="preserve">
+    <value>Si algo falla</value>
+  </data>
+  <data name="SettingGiveUpAfterRow" xml:space="preserve">
+    <value>Abandonar tras el mismo fallo</value>
+  </data>
+  <data name="SettingGiveUpAfterRowDetail" xml:space="preserve">
+    <value>Número de veces seguidas, sin combate ni recolección entre medias. Una secuencia pasa entonces al paso siguiente; una actividad sola se detiene.</value>
+  </data>
+  <data name="SessionInactiveTurns" xml:space="preserve">
+    <value>Turnos perdidos por inactividad {0:N0} ({1:N0} salvados)</value>
+  </data>
+  <data name="EventCut" xml:space="preserve">
+    <value>Cortada al cerrarse D3B</value>
+  </data>
+  <data name="EventGivenUp" xml:space="preserve">
+    <value>Paso abandonado</value>
+  </data>
+  <data name="ToastGivenUp" xml:space="preserve">
+    <value>{0}
+{1}</value>
+  </data>
+  <data name="EventResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="EventReplay" xml:space="preserve">
+    <value>Volver a empezar</value>
+  </data>
+  <data name="SheetWanted" xml:space="preserve">
+    <value>Lo que se quería</value>
+  </data>
+  <data name="SheetTries" xml:space="preserve">
+    <value>Intentos hechos</value>
+  </data>
+  <data name="SheetToDo" xml:space="preserve">
+    <value>Qué hacer</value>
+  </data>
+  <data name="SheetResume" xml:space="preserve">
+    <value>¿Se puede reanudar?</value>
+  </data>
+  <data name="SheetCost" xml:space="preserve">
+    <value>Consecuencia</value>
+  </data>
+  <data name="SheetTriedOne" xml:space="preserve">
+    <value>{0} nuevo intento, solo</value>
+  </data>
+  <data name="SheetTriedOther" xml:space="preserve">
+    <value>{0} nuevos intentos, solo</value>
+  </data>
+  <data name="SheetTriedNone" xml:space="preserve">
+    <value>Ninguno: reintentar no habría cambiado nada, o el perfil no lo pide.</value>
+  </data>
+  <data name="SheetResumeFailed" xml:space="preserve">
+    <value>Sí: vuelve a empezar desde donde está el personaje.</value>
+  </data>
+  <data name="SheetResumeFinal" xml:space="preserve">
+    <value>No antes de resolver la razón: se detendría en el mismo sitio.</value>
+  </data>
+  <data name="SheetResumeFull" xml:space="preserve">
+    <value>Sí, en cuanto haya sitio en las bolsas.</value>
+  </data>
+  <data name="SheetResumeDisconnected" xml:space="preserve">
+    <value>Sí: la actividad sigue cuando vuelva el personaje.</value>
+  </data>
+  <data name="SheetResumeToSettle" xml:space="preserve">
+    <value>Ya está en marcha.</value>
+  </data>
+  <data name="SheetResumeToConfirm" xml:space="preserve">
+    <value>Sí, para este lote, en cuanto respondas.</value>
+  </data>
+  <data name="SheetResumeRestarted" xml:space="preserve">
+    <value>Ya hecho, solo.</value>
+  </data>
+  <data name="SheetResumeCut" xml:space="preserve">
+    <value>Sí, con el mismo perfil, desde donde el juego coloque al personaje. D3B nunca lo hace solo.</value>
+  </data>
+  <data name="SheetResumeGivenUp" xml:space="preserve">
+    <value>El resto de la secuencia sigue; este paso vuelve si se repite.</value>
+  </data>
+  <data name="SheetCostFailed" xml:space="preserve">
+    <value>El personaje ya no hace nada. Lo ganado se conserva.</value>
+  </data>
+  <data name="SheetCostFull" xml:space="preserve">
+    <value>El personaje se detuvo. Nada se perdió ni se tiró.</value>
+  </data>
+  <data name="SheetCostDisconnected" xml:space="preserve">
+    <value>No se gana nada mientras tanto. Un combate en curso sigue sin él.</value>
+  </data>
+  <data name="SheetCostToSettle" xml:space="preserve">
+    <value>La actividad puede detenerse o dejar una parte.</value>
+  </data>
+  <data name="SheetCostToConfirm" xml:space="preserve">
+    <value>No se ha comprado ni vendido nada. El resto sigue.</value>
+  </data>
+  <data name="SheetCostRestarted" xml:space="preserve">
+    <value>Unos minutos perdidos como mucho cada vez.</value>
+  </data>
+  <data name="SheetCostCut" xml:space="preserve">
+    <value>Lo ganado hasta entonces está contado. No se ha hecho nada desde entonces.</value>
+  </data>
+  <data name="SheetCostGivenUp" xml:space="preserve">
+    <value>Este paso no ha aportado nada más esta vez.</value>
+  </data>
+  <data name="EventAdviceCut" xml:space="preserve">
+    <value>Con el personaje en el juego, pulsa «Reanudar», o resuelve esta línea para dejarlo ahí.</value>
+  </data>
+  <data name="EventAdviceGivenUp" xml:space="preserve">
+    <value>Lee la razón y abre el perfil de ese paso para corregirlo.</value>
+  </data>
+  <data name="EventAdviceWay" xml:space="preserve">
+    <value>Lleva al personaje a mano a la zona, o al zaap más cercano, y vuelve a empezar: D3B sale desde donde está.</value>
+  </data>
+  <data name="EventAdviceNeeds" xml:space="preserve">
+    <value>Haz en el juego lo que pide la razón y vuelve a empezar. Si aún no puedes, elige otra zona en el perfil.</value>
+  </data>
+  <data name="EventAdviceStuck" xml:space="preserve">
+    <value>Mira el juego: cierra lo que esté abierto (diálogo, intercambio, banco), muévete una casilla y vuelve a empezar.</value>
+  </data>
+  <data name="EventAdviceDungeon" xml:space="preserve">
+    <value>Coge la llave en el banco o cómprala, o elige en el perfil una mazmorra del nivel del personaje.</value>
+  </data>
+  <data name="EventAdviceProfile" xml:space="preserve">
+    <value>Abre el perfil: lo que pide no existe o ya no existe. Elige de nuevo la zona, la mazmorra o el maestro.</value>
+  </data>
+  <data name="EventAdviceUnexpected" xml:space="preserve">
+    <value>Vuelve a empezar. Si se repite, haz un informe («Informar de un bug»): contiene lo necesario para corregir D3B.</value>
+  </data>
+  <data name="SandboxBanner" xml:space="preserve">
+    <value>ZONA DE PRUEBAS: personajes y sesiones inventados, tus datos reales no se tocan. El juego sí es el real: lo que gasta un personaje queda gastado.</value>
+  </data>
+  <data name="QuestLessons" xml:space="preserve">
+    <value>Pasos aprendidos ({0})</value>
+  </data>
+  <data name="QuestLessonsTip" xml:space="preserve">
+    <value>Los pasos que enseñaste a D3B: revisarlos, rehacerlos o borrarlos.</value>
+  </data>
+  <data name="QuestLessonTalk" xml:space="preserve">
+    <value>habla con {0}</value>
+  </data>
+  <data name="QuestLessonReplyOne" xml:space="preserve">
+    <value>habla con {1}, {0} respuesta elegida</value>
+  </data>
+  <data name="QuestLessonReplyOther" xml:space="preserve">
+    <value>habla con {1}, {0} respuestas elegidas</value>
+  </data>
+  <data name="QuestLessonItem" xml:space="preserve">
+    <value>usa {0}</value>
+  </data>
+  <data name="QuestLessonUse" xml:space="preserve">
+    <value>usa un elemento del mapa</value>
+  </data>
+  <data name="QuestLessonGo" xml:space="preserve">
+    <value>va allí</value>
+  </data>
+  <data name="QuestLessonAgain" xml:space="preserve">
+    <value>Rehacer</value>
+  </data>
+  <data name="QuestLessonAgainTip" xml:space="preserve">
+    <value>Olvida el paso y te observa: juégalo tú en el juego.</value>
+  </data>
+  <data name="QuestLessonWatched" xml:space="preserve">
+    <value>D3B observa: juega tú este paso en el juego, cuando la misión llegue ahí.</value>
+  </data>
+  <data name="QuestLessonForget" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="QuestLessonForgetTip" xml:space="preserve">
+    <value>D3B buscará este paso solo, o esperará a que se lo enseñes.</value>
+  </data>
+  <data name="QuestLessonPutBack" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
 </root>

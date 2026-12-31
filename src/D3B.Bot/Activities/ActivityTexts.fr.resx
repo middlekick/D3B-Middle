@@ -116,7 +116,28 @@
   <data name="DepartureWay" xml:space="preserve">
     <value>Zone accessible depuis ta position</value>
   </data>
-  <data name="DepartureNoWay" xml:space="preserve">
-    <value>Aucun chemin vers la zone depuis ta position : il manque peut-être un zaap, une quête, une clef ou l'abonnement.</value>
+  <data name="WayNeedsQuest" xml:space="preserve">
+    <value>Aucun chemin n’y mène : le passage de la carte {1} ne s’ouvre qu’avec la quête « {0} », commencée ou terminée.</value>
+  </data>
+  <data name="WayNeedsAchievement" xml:space="preserve">
+    <value>Aucun chemin n’y mène : le passage de la carte {1} ne s’ouvre qu’avec le succès « {0} ».</value>
+  </data>
+  <data name="WayNeedsItem" xml:space="preserve">
+    <value>Aucun chemin n’y mène : le passage de la carte {1} ne s’ouvre qu’à qui porte l’objet {0}.</value>
+  </data>
+  <data name="WayNeedsLevel" xml:space="preserve">
+    <value>Aucun chemin n’y mène : le passage de la carte {1} ne s’ouvre qu’au-dessus du niveau {0}.</value>
+  </data>
+  <data name="WayNeedsSubscription" xml:space="preserve">
+    <value>Aucun chemin n’y mène : après la carte {0}, il faut être abonné.</value>
+  </data>
+  <data name="WayShut" xml:space="preserve">
+    <value>Aucun chemin n’y mène : la carte {0} a un passage que le jeu garde fermé pour ce personnage, à une condition que D3B ne sait pas lire. Passe-le une fois à la main pour voir ce qu’il demande.</value>
+  </data>
+  <data name="WayNone" xml:space="preserve">
+    <value>D3B ne connaît aucun chemin qui y mène depuis la carte {0}.</value>
+  </data>
+  <data name="StepGivenUp" xml:space="preserve">
+    <value>« {0} » abandonnée après {1} échecs de même cause : l'étape suivante est jouée.</value>
   </data>
 </root>

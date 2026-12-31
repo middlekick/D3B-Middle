@@ -10,12 +10,26 @@ public sealed class QuestBook
     private readonly Dictionary<int, QuestLesson> _lessons = [];
     private readonly Dictionary<int, DateTimeOffset> _shown = [];
     private ImmutableDictionary<int, WantedNotice> _notices;
+    private IReadOnlyList<QuestLesson>? _listed;
 
     /// <summary>Gets the notices known, by the quest each starts: those measured, and those learned.</summary>
     public IReadOnlyDictionary<int, WantedNotice> Notices => Volatile.Read(ref _notices);
 
+    /// <summary>Gets the steps learnt, by objective; the same list as long as none changes (D773).</summary>
+    public IReadOnlyList<QuestLesson> Lessons
+    {
+        get
+        {
+            lock (_lock)
+                return _listed ??= [.. _lessons.Values.OrderBy(lesson => lesson.ObjectiveId)];
+        }
+    }
+
     /// <summary>Raised when an objective was met in a way not known yet.</summary>
     public event Action<QuestLesson>? LessonLearned;
+
+    /// <summary>Raised as a step learnt is forgotten, by the player's hand (D773).</summary>
+    public event Action<int>? LessonForgotten;
 
     /// <summary>Raised when a notice was read where none was known.</summary>
     public event Action<WantedNotice>? NoticeLearned;
@@ -42,6 +56,26 @@ public sealed class QuestBook
     {
         if (Remember(lesson))
             LessonLearned?.Invoke(lesson);
+    }
+
+    /// <summary>Forgets a step learnt: the bot looks for it by itself again, or waits to be shown (D773).</summary>
+    /// <param name="objectiveId">The objective.</param>
+    /// <returns>What was learnt, which <see cref="Learn(QuestLesson)"/> puts back; <see langword="null"/> when nothing was.</returns>
+    public QuestLesson? Forget(int objectiveId)
+    {
+        QuestLesson? forgotten;
+
+        lock (_lock)
+        {
+            if (!_lessons.Remove(objectiveId, out forgotten))
+                return null;
+
+            _listed = null;
+        }
+
+        LessonForgotten?.Invoke(objectiveId);
+
+        return forgotten;
     }
 
     /// <summary>Has all that is done from now on kept for the quest's next step: the player shows it (D705).</summary>
@@ -92,6 +126,7 @@ public sealed class QuestBook
                 return false;
 
             _lessons[lesson.ObjectiveId] = lesson;
+            _listed = null;
 
             return true;
         }

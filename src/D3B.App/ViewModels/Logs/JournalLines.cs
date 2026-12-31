@@ -106,6 +106,7 @@ internal sealed class JournalLines
         {
             MapChangeKind.Zaap => Format("JournalZaap", change.To is { } zaap ? PlaceNamed(zaap) : to),
             MapChangeKind.HavenBag => _localizer["JournalLeaveHavenBag"],
+            MapChangeKind.Dungeon => _localizer["JournalLeaveDungeon"],
             MapChangeKind.Door => Format("JournalDoor", from, to),
             MapChangeKind.MapAction => Format("JournalMapAction", from, to),
             MapChangeKind.Npc => Format("JournalNpcWay", from, to),

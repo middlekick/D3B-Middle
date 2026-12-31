@@ -1,0 +1,53 @@
+<UserControl
+    x:Class="D3B.App.Views.QuestLessonsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:QuestLessonsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="12" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:QuestLessonViewModel">
+                <StackPanel Spacing="3">
+                    <TextBlock Classes="Bright" Text="{Binding Quest}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Step}" TextWrapping="Wrap" />
+                    <TextBlock
+                        Classes="Dim"
+                        IsVisible="{Binding IsKnown}"
+                        Text="{Binding Acts}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Classes="Dim"
+                        IsVisible="{Binding IsWatched}"
+                        Text="{l:Tr QuestLessonWatched}"
+                        TextWrapping="Wrap" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding ShowAgainCommand}"
+                            Content="{l:Tr QuestLessonAgain}"
+                            IsVisible="{Binding IsKnown}"
+                            ToolTip.Tip="{l:Tr QuestLessonAgainTip}" />
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding ForgetCommand}"
+                            Content="{l:Tr QuestLessonForget}"
+                            IsVisible="{Binding IsKnown}"
+                            ToolTip.Tip="{l:Tr QuestLessonForgetTip}" />
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding PutBackCommand}"
+                            Content="{l:Tr QuestLessonPutBack}"
+                            IsVisible="{Binding IsForgotten}" />
+                    </WrapPanel>
+                </StackPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

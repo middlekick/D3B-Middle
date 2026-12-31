@@ -14,6 +14,9 @@ public sealed class LocalizedText
     private readonly ResourceManager? _resources;
     private readonly string _key;
 
+    /// <summary>Gets the text's name in its module's resources; <see langword="null"/> for one that is the same in every language.</summary>
+    public string? Key => _resources is null ? null : _key;
+
     private LocalizedText(string? text, ResourceManager? resources, string key)
     {
         _text = text;

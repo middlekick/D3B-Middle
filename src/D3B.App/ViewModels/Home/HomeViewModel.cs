@@ -13,6 +13,7 @@ using D3B.App.ViewModels.Statistics;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.Bot.Auctions;
+using D3B.Bot.Characters;
 using D3B.Bot.Crafting;
 using D3B.Studio.Assets;
 
@@ -82,6 +83,9 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets the notice that the game sessions are recorded, or <see langword="null"/> when there is none to give.</summary>
     public CapturesNoticeViewModel? Notice { get; init; }
+
+    /// <summary>Gets or sets what shows the home page, once it is ready to start what spends.</summary>
+    public Action? Shown { get; set; }
 
     /// <summary>Gets or sets what makes a profile: a dialog asks its name and activity.</summary>
     public Action? ProfileRequested { get; set; }
@@ -176,11 +180,31 @@ internal sealed partial class HomeViewModel : ObservableObject
             _open(profile.Id);
     }
 
+    /// <summary>Finds how to start a character's activity again: asked of the page of the events, never done by itself (D771).</summary>
+    /// <param name="character">The character.</param>
+    /// <param name="name">The profile's or the activity's name.</param>
+    /// <returns>What starts it; <see langword="null"/> while the character is out of the game, plays already, or no longer has it.</returns>
+    public Action? ReplayOf(CharacterKey character, string name)
+    {
+        return _characters.Online.FirstOrDefault(online => online.Bot.Key == character) is { IsActivityRunning: false } bot && ChoiceOf(bot, name) is { } choice
+            ? () => PlayAgain(bot, choice)
+            : null;
+    }
+
+    private static ActivityChoiceViewModel? ChoiceOf(BotViewModel bot, string? name)
+    {
+        return bot.Activities.FirstOrDefault(choice => choice.Name == name && (choice.Definition is not null || choice.Profile is not null));
+    }
+
     // What spends is checked first and started by hand; the rest starts at once, as its own button does.
     private void PlayAgain(BotViewModel bot, ActivityChoiceViewModel choice)
     {
         if (choice.Definition?.Id is AuctionsModule.BuyActivityId or CraftingModule.ActivityId && Launcher.Prepare(bot, choice.Definition.Id, choice.Profile?.Id))
+        {
+            Shown?.Invoke();
+
             return;
+        }
 
         _characters.RunBlock?.Drive(bot.Bot.Key);
         bot.Start(choice);
@@ -195,7 +219,7 @@ internal sealed partial class HomeViewModel : ObservableObject
             var (state, canPlay, tip) = RunBlockViewModel.Read(bot, _localizer);
             var last = Statistics.LastOf.GetValueOrDefault(bot.Bot.Key);
             var running = bot.IsActivityRunning;
-            var again = !running && last is not null ? bot.Activities.FirstOrDefault(choice => choice.Name == last.Title && choice.Definition is not null) : null;
+            var again = !running && last is not null ? ChoiceOf(bot, last.Title) : null;
             var profile = Library.Items.FirstOrDefault(item => item.Name == (running ? bot.ActivityName : bot.SelectedActivity?.Name));
 
             wanted.Add(new HomeCharacterViewModel(_characters, bot.Bot.Key)

@@ -151,6 +151,9 @@ internal static partial class BotLog
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: activity {Activity} failed; the character is put back in order, and restart {Restart} of the last hour comes in {Delay}")]
     public static partial void ActivityRestarting(ILogger logger, long character, string activity, int restart, TimeSpan delay, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: activity {Activity} gave up {Step} after {Times} failures of the same cause, and goes on with the next step")]
+    public static partial void ActivityStepGivenUp(ILogger logger, long character, string activity, string step, int times, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: activity {Activity} made no progress for {Delay}: no map changed, no fight, no pod gained or banked")]
     public static partial void ActivityStalled(ILogger logger, long character, string activity, TimeSpan delay);
 

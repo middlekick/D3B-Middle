@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Tests.Activities;
 using D3B.Studio.Assets;
 using D3B.Studio.Behaviors;
 using static D3B.Studio.Tests.Behaviors.TestBehaviors;
@@ -187,5 +188,32 @@ public sealed class PlaySequenceTests : IAsyncDisposable
         var itself = BehaviorSequences.Write(new BehaviorAsset { Id = "itself", Name = "Itself" }, new BehaviorSequence([Step(BehaviorSequences.Play, ("Sequence", "itself"))], StepRepeat.Once));
 
         Assert.True(BehaviorSequences.Reaches(itself, "itself", id => id == "itself" ? itself : null));
+    }
+
+    [Fact]
+    public async Task AStepThatFailsThreeTimesOfTheSameCauseIsGivenUpForTheNext()
+    {
+        var list = await ListAsync("Night", StepRepeat.Once, Step(BrokenActivityId), Note("after"));
+        var (_, bot) = await _behaviors.Play.EnterAsync(300);
+        var run = await _behaviors.StartAsync(bot, list);
+
+        await _behaviors.Play.AdvanceUntilAsync(() => run.IsOver, TimeSpan.FromSeconds(5));
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+        Assert.Contains("after", Notes(bot));
+        Assert.Contains(run.Reasons, reason => reason.Values is [{ Text: nameof(FailingActivity) }, ..]);
+    }
+
+    [Fact]
+    public async Task AListWhoseStepsAllFailEndsRatherThanGoRoundAllNight()
+    {
+        var list = await ListAsync("Night", StepRepeat.Forever, Step(BrokenActivityId), Step(BrokenActivityId));
+        var (_, bot) = await _behaviors.Play.EnterAsync(300);
+        var run = await _behaviors.StartAsync(bot, list);
+
+        await _behaviors.Play.AdvanceUntilAsync(() => run.IsOver, TimeSpan.FromSeconds(5));
+
+        Assert.Equal((ActivityOutcome.Failed, true), (await run.Completion, run.GaveUp));
+        Assert.Equal(9, _behaviors.Activities.OfType<FailingActivity>().Sum(activity => activity.Started));
     }
 }

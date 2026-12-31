@@ -910,7 +910,7 @@ public sealed class FightActivity : BotActivity
                     {
                         // A ground of the rotation the character cannot reach is left for the others; the activity ends when none is left (D391).
                         if (_grounds.Count < 2 || _settings.Place is not FightPlace.Automatic)
-                            throw Failure("No map of the zone can be reached.", "FailUnreachable");
+                            throw ShutWays.Failure(context, ground.Maps.Keys, "No map of the zone can be reached.", GameText.Of(FightTexts.Text("FailUnreachable")));
 
                         _grounds.Remove(current);
                         _current = _grounds[0];

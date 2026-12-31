@@ -1,37 +1,37 @@
 {
-  "test": 35,
+  "test": 36,
   "news": [
     {
-      "en": "The home page tells at a glance whether all is well, what to look at and what the day brought.",
-      "fr": "L'accueil dit en un coup d'œil si tout va bien, ce qui est à regarder et ce que la journée a rapporté.",
-      "es": "La página de inicio dice de un vistazo si todo va bien, qué hay que mirar y qué ha dado el día."
+      "en": "A character left in a dungeon goes out of it by itself, and a journey that finds no way names what is missing.",
+      "fr": "Un personnage resté dans un donjon en sort seul, et un trajet sans chemin nomme ce qui manque.",
+      "es": "Un personaje que se quedó en una mazmorra sale solo, y un trayecto sin camino nombra lo que falta."
     },
     {
-      "en": "The notifications keep 90 days of events, with the reason, the advice and how often.",
-      "fr": "Les notifications gardent 90 jours d'événements, avec la raison, le conseil et la fréquence.",
-      "es": "Las notificaciones guardan 90 días de eventos, con el motivo, el consejo y la frecuencia."
+      "en": "The same failure three times in a row: the step is given up and the list goes on.",
+      "fr": "Trois fois le même échec : l'étape est abandonnée et l'enchaînement continue.",
+      "es": "Tres veces el mismo fallo: el paso se abandona y la lista continúa."
     },
     {
-      "en": "The same alert no longer repeats within a quarter of an hour, and you choose which ones show.",
-      "fr": "Une même alerte ne se répète plus dans le quart d'heure, et tu choisis lesquelles s'affichent.",
-      "es": "La misma alerta ya no se repite en un cuarto de hora, y eliges cuáles se muestran."
+      "en": "Each error says what was wanted, what was tried and what to do, with a button to resume.",
+      "fr": "Chaque erreur dit ce qui était voulu, ce qui a été essayé et quoi faire, avec un bouton pour reprendre.",
+      "es": "Cada error dice qué se quería, qué se intentó y qué hacer, con un botón para reanudar."
     },
     {
-      "en": "The characters' cards show the progress, the pods and the planned stop, and start the last activity again.",
-      "fr": "Les cartes des personnages montrent l'avancée, les pods et l'arrêt prévu, et relancent la dernière activité.",
-      "es": "Las tarjetas de los personajes muestran el avance, los pods y la parada prevista, y relanzan la última actividad."
+      "en": "The quests' steps you showed D3B can be read again, shown again or forgotten.",
+      "fr": "Les étapes de quêtes que tu as montrées à D3B peuvent être revues, refaites ou supprimées.",
+      "es": "Los pasos de misiones que enseñaste a D3B se pueden revisar, rehacer o borrar."
     },
     {
-      "en": "A star keeps your favourite profiles on the home page, beside the last five used.",
-      "fr": "Une étoile garde tes profils préférés sur l'accueil, à côté des cinq derniers utilisés.",
-      "es": "Una estrella guarda tus perfiles favoritos en el inicio, junto a los cinco últimos usados."
+      "en": "A sandbox opens D3B on made-up characters, beside your data.",
+      "fr": "Un bac à sable ouvre D3B sur des personnages inventés, à côté de tes données.",
+      "es": "Un entorno de pruebas abre D3B con personajes inventados, junto a tus datos."
     }
   ],
   "known": [
     {
-      "en": "Some areas and dungeons still stop for want of a way: the next version works on it.",
-      "fr": "Certaines zones et certains donjons s'arrêtent encore faute de chemin : c'est le travail de la version suivante.",
-      "es": "Algunas zonas y mazmorras aún se paran por falta de camino: es el trabajo de la próxima versión."
+      "en": "Some passages have no known way yet: the reason now says which one is missing.",
+      "fr": "Certains passages n'ont pas encore de chemin connu : la raison dit maintenant lequel manque.",
+      "es": "Algunos pasos aún no tienen camino conocido: el motivo dice ahora cuál falta."
     },
     {
       "en": "What a session lost before Test 30 brought is not found again.",
@@ -40,6 +40,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Leaving a dungeon by the game's own button was not seen in game yet.",
+      "fr": "La sortie d'un donjon par le bouton du jeu n'a pas encore été vue en jeu.",
+      "es": "La salida de una mazmorra con el botón del juego aún no se ha visto en el juego."
+    },
     {
       "en": "Selling from the bank, the history of the sales and the prices to confirm were not seen in game yet.",
       "fr": "La vente depuis la banque, l'historique des ventes et les prix à confirmer n'ont pas encore été vus en jeu.",

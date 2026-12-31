@@ -21,6 +21,9 @@ internal sealed class StateVisit : IDisposable
     private readonly HashSet<string> _done = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _passes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, BotActivity> _activities = new(StringComparer.Ordinal);
+
+    // The steps given up with none of the list played to its end since: one met again there means that nothing goes on (D768).
+    private readonly HashSet<string> _givenUp = new(StringComparer.Ordinal);
     private readonly Lock _counting = new();
     private readonly IServiceProvider _services;
     private readonly ImmutableArray<string> _list;
@@ -92,6 +95,19 @@ internal sealed class StateVisit : IDisposable
             RepeatKind.Until => !State.Until!.Holds(evaluation),
             _ => false,
         };
+    }
+
+    /// <summary>Gives up the step of the list being played, for the one after it, or for the list played again (D768).</summary>
+    /// <returns>The step's name; <see langword="null"/> when the state is no list, when nothing comes after the step, or when it was given up already with none played to its end since.</returns>
+    public string? GiveUpStep()
+    {
+        if (_at is not { } at || _current is not { } current || Place is not var (step, total) || (step == total - 1 && State.Repeat.Kind is RepeatKind.Once) || !_givenUp.Add(at))
+            return null;
+
+        _done.Add(at);
+        _current = null;
+
+        return current.Name;
     }
 
     /// <summary>Starts the leaf's actions again, once played to their end, for a state that repeats.</summary>
@@ -185,7 +201,10 @@ internal sealed class StateVisit : IDisposable
                         var goesOn = await running.StepAsync(context, cancellationToken).ConfigureAwait(false);
 
                         if (!goesOn)
+                        {
                             _done.Add(activity.Id);
+                            _givenUp.Clear();
+                        }
 
                         InFlight = null;
                         played(new PlayedStep(activity.Definition.Name, running.Report?.Doing, !goesOn));

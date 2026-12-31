@@ -20,4 +20,7 @@ public enum MapChangeKind
 
     /// <summary>Through an NPC's dialog, such as Incarnam's portal (D253).</summary>
     Npc,
+
+    /// <summary>By leaving a dungeon from one of its rooms, to its entrance (D764).</summary>
+    Dungeon,
 }

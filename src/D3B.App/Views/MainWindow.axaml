@@ -311,8 +311,20 @@
     </shadui:Window.Hosts>
 
     <Panel>
-        <Grid RowDefinitions="*,24">
-            <Grid ColumnDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,*,24">
+            <Border
+                Background="{DynamicResource WarningColor20}"
+                IsVisible="{Binding IsSandbox}"
+                Name="SandboxBanner"
+                Padding="12,6">
+                <TextBlock
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource WarningColor}"
+                    HorizontalAlignment="Center"
+                    Text="{l:Tr SandboxBanner}"
+                    TextWrapping="Wrap" />
+            </Border>
+            <Grid ColumnDefinitions="Auto,*" Grid.Row="1">
                 <!--  The navigation: every page by its name, the technical ones once the advanced mode is on (D675).  -->
                 <DockPanel
                     Margin="4,0,5,0"
@@ -1113,7 +1125,7 @@
                  opens what it names; colour only for a problem or the update offered.  -->
             <Grid
                 ColumnDefinitions="Auto,*,Auto"
-                Grid.Row="1"
+                Grid.Row="2"
                 Margin="6,0"
                 Name="StatusBar">
                 <StackPanel

@@ -1070,7 +1070,7 @@ public sealed class HarvestActivity : BotActivity
                 }
 
                 if (await _journeys.ClimbAsync(context, "the journey to the zone", cancellationToken).ConfigureAwait(false) is null)
-                    throw Failure("No map of the zone can be reached, even once put back in order and out of the map.", "FailUnreachable");
+                    throw ShutWays.Failure(context, zone.Maps.Keys, "No map of the zone can be reached, even once put back in order and out of the map.", GameText.Of(HarvestTexts.Text("FailUnreachable")));
 
                 break;
             default:
@@ -1114,7 +1114,7 @@ public sealed class HarvestActivity : BotActivity
 
                 // Maps no way leads to that may hold a resource may grow reachable with a level: a failure the run restarts from, not a final one.
                 if (_rotation.Count is 0)
-                    throw tour.Shut(zone) > 0 ? Failure("No map of the zone can be reached.", "FailUnreachable") : Impossible("No map of the zone holds a resource to harvest.", "FailNothing");
+                    throw tour.Shut(zone) > 0 ? ShutWays.Failure(context, zone.Maps.Keys, "No map of the zone can be reached.", GameText.Of(HarvestTexts.Text("FailUnreachable"))) : Impossible("No map of the zone holds a resource to harvest.", "FailNothing");
 
                 _current = NextOf(context, null) ?? _rotation[0];
 

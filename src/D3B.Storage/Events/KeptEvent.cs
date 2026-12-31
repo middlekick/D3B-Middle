@@ -36,6 +36,15 @@ public sealed record KeptEvent
     /// <summary>Gets why, when something says it.</summary>
     public RunReason? Reason { get; init; }
 
+    /// <summary>Gets what the character was doing, when its activity said it (D770).</summary>
+    public RunReason? Doing { get; init; }
+
+    /// <summary>Gets how many times its run tried again by itself.</summary>
+    public int Tries { get; init; }
+
+    /// <summary>Gets whether trying again changes nothing until what the reason names is settled.</summary>
+    public bool IsFinal { get; init; }
+
     /// <summary>Gets the level reached, for one gained.</summary>
     public int? Level { get; init; }
 
@@ -49,7 +58,7 @@ public sealed record KeptEvent
     public CharacterKey Character => new(AccountId, CharacterId);
 
     /// <summary>Gets whether it is a problem, which waits to be settled.</summary>
-    public bool IsProblem => Kind is EventKind.Failed or EventKind.Full or EventKind.Disconnected or EventKind.ToSettle or EventKind.ToConfirm;
+    public bool IsProblem => Kind is EventKind.Failed or EventKind.Full or EventKind.Disconnected or EventKind.ToSettle or EventKind.ToConfirm or EventKind.Cut or EventKind.GivenUp;
 
     /// <summary>Gets whether it is a problem not settled yet.</summary>
     public bool IsOpen => IsProblem && SolvedAt is null;

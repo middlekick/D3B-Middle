@@ -286,11 +286,17 @@ public sealed class WorldPathfinder
 
             foreach (var edge in Graph.EdgesFrom(vertex))
             {
-                if (closed[edge.To] || !MayEnter(edge.To, rules.Facts))
+                if (closed[edge.To])
                     continue;
 
-                var transition = Followed(vertex, edge, rules);
+                var transition = MayEnter(edge.To, rules.Facts) ? Followed(vertex, edge, rules) : -1;
                 var cost = costs[vertex] + ChangeCost + AvoidanceOf(edge.To, rules);
+
+                if (transition < 0 && rules.ThroughClosed)
+                {
+                    transition = Followed(vertex, edge, rules with { ThroughClosed = false, AnyCriterion = true });
+                    cost += AvoidedCost;
+                }
 
                 if (transition < 0 || cost >= costs[edge.To])
                     continue;
@@ -350,6 +356,36 @@ public sealed class WorldPathfinder
         path = reached < 0 ? null : PathTo(from, reached, through, origins);
 
         return path is not null;
+    }
+
+    /// <summary>Finds the first passage shut to the character on the way to maps no open way leads to: of the way that asks for the fewest (D766).</summary>
+    /// <param name="from">The vertex the character stands in.</param>
+    /// <param name="maps">The maps sought.</param>
+    /// <param name="rules">What the character may follow.</param>
+    /// <returns>The passage; <see langword="null"/> when an open way leads there, or the graph holds none at all.</returns>
+    public ClosedWay? FindClosed(int from, IReadOnlySet<long> maps, WorldPathRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        if (!TryFind(from, maps, rules with { ThroughClosed = true, Banned = FrozenSet<int>.Empty }, out var path))
+            return null;
+
+        foreach (var step in path.Steps)
+        {
+            if (step.IsTeleport || step.IsNpcWay)
+                continue;
+
+            var map = Graph.Vertices.Span[step.From].MapId;
+            var answer = Answer(step.Transition, PlaceOf(step.From, rules.Facts));
+
+            if (answer is not CriterionAnswer.True)
+                return new ClosedWay(map, _criteria[step.Transition.CriterionId], answer);
+
+            if (!MayEnter(step.To, rules.Facts))
+                return new ClosedWay(map, null, CriterionAnswer.False);
+        }
+
+        return null;
     }
 
     /// <summary>Lists the zones of a map the graph holds.</summary>
@@ -528,7 +564,7 @@ public sealed class WorldPathfinder
             var transition = transitions[i];
 
             if (IsFollowed(transition) && !rules.Banned.Contains(index)
-                && (transition.CriterionId is WorldTransition.None || Answer(transition, PlaceOf(vertex, rules.Facts)) is CriterionAnswer.True))
+                && (rules.AnyCriterion || transition.CriterionId is WorldTransition.None || Answer(transition, PlaceOf(vertex, rules.Facts)) is CriterionAnswer.True))
             {
                 return index;
             }

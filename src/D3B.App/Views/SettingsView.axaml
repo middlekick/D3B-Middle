@@ -593,6 +593,54 @@
                                 <Button Classes="Outline" Command="{Binding Spending.SuggestCommand}" Content="{l:Tr SpendingSuggest}" />
                             </StackPanel>
                         </StackPanel>
+                        <StackPanel Classes="Group" IsVisible="{Binding GiveUpAfterRow.IsShown}">
+                            <Grid Classes="GroupTitle">
+                                <TextBlock Classes="GroupTitle" Text="{l:Tr GroupFailures}" />
+                            </Grid>
+                            <StackPanel Classes="SRows">
+                                <Border Classes="SRow" IsVisible="{Binding GiveUpAfterRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding IsGiveUpAfterChanged}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding GiveUpAfterRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding GiveUpAfterRow.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                                <Border Classes="Number">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <NumericUpDown
+                                                            AutomationProperties.Name="{Binding GiveUpAfterRow.Label}"
+                                                            FormatString="0"
+                                                            Increment="1"
+                                                            Maximum="{Binding GiveUpAfterMaximum}"
+                                                            Minimum="{Binding GiveUpAfterMinimum}"
+                                                            Value="{Binding GiveUpAfter}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                    Classes="Reset"
+                                                    Classes.Shown="{Binding IsGiveUpAfterChanged}"
+                                                    Command="{Binding ResetGiveUpAfterCommand}"
+                                                    ToolTip.Tip="{l:Tr ResetDefault}">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Reset}"
+                                                        Height="13"
+                                                        Tint="{DynamicResource WarningColor}"
+                                                        Width="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
                         <StackPanel Classes="Group" IsVisible="{Binding IsBankingShown}">
                             <Grid Classes="GroupTitle">
                                 <TextBlock Classes="GroupTitle" Text="{l:Tr GroupBanking}" />

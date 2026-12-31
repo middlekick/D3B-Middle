@@ -1512,3 +1512,16 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D761](decisions/d759-home-events.md#d761-the-home-page-says-first-whether-all-is-well) The home page says first whether all is well (2026-12-31)
 - [D762](decisions/d759-home-events.md#d762-the-favourite-profiles-and-the-last-activity-are-prepared-never-started-from-the-home-pages-chips) The favourite profiles and the last activity are prepared, never started, from the home page's chips (2026-12-31)
 - [D763](decisions/d759-home-events.md#d763-a-version-says-what-of-it-was-not-seen-in-game) A version says what of it was not seen in game (2026-12-31)
+
+## Fewer dead ends, better resumptions (D764 to D773)
+
+- [D764](decisions/d764-fewer-dead-ends.md#d764-a-character-left-in-a-dungeon-goes-out-of-it-before-it-is-said-lost) A character left in a dungeon goes out of it before it is said lost (2027-01-01)
+- [D765](decisions/d764-fewer-dead-ends.md#d765-a-walk-the-client-did-not-follow-is-tried-once-more) A walk the client did not follow is tried once more (2027-01-01)
+- [D766](decisions/d764-fewer-dead-ends.md#d766-a-way-that-is-missing-is-named) A way that is missing is named (2027-01-01)
+- [D767](decisions/d764-fewer-dead-ends.md#d767-the-npcs-ways-are-those-the-captures-show) The NPCs' ways are those the captures show (2027-01-01)
+- [D768](decisions/d764-fewer-dead-ends.md#d768-the-same-failure-three-times-is-not-tried-a-fourth) The same failure three times is not tried a fourth (2027-01-01)
+- [D769](decisions/d764-fewer-dead-ends.md#d769-the-turns-the-inactive-client-would-end-are-counted) The turns the inactive client would end are counted (2027-01-01)
+- [D770](decisions/d764-fewer-dead-ends.md#d770-an-error-says-what-was-wanted-what-was-tried-and-what-to-do) An error says what was wanted, what was tried and what to do (2027-01-01)
+- [D771](decisions/d764-fewer-dead-ends.md#d771-what-d3bs-closing-cut-is-said-at-the-next-start) What D3B's closing cut is said at the next start (2027-01-01)
+- [D772](decisions/d764-fewer-dead-ends.md#d772-a-sandbox-beside-the-owners-data) A sandbox beside the owner's data (2027-01-01)
+- [D773](decisions/d764-fewer-dead-ends.md#d773-the-steps-the-owner-showed-can-be-read-shown-again-or-forgotten) The steps the owner showed can be read, shown again or forgotten (2027-01-01)

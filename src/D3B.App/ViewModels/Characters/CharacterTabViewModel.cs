@@ -487,6 +487,10 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
                 facts.Add(_localizer.Format("SessionFightTime", (int)average.TotalMinutes, average.Seconds));
         }
 
+        // Only once the game called the player inactive: what it cost, most often nothing (D769).
+        if (fights.TurnsHeld + fights.TurnsLost > 0)
+            facts.Add(_localizer.Format("SessionInactiveTurns", fights.TurnsLost, fights.TurnsHeld));
+
         facts.Add(_localizer.Format("SessionDeposits", statistics?.Banks ?? 0));
 
         if (brought.Keys.Count(item => !prices.Prices.ContainsKey(item)) is > 0 and var unpriced)

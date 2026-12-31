@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using D3B.Bot.Characters;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
 using D3B.Engine.Criteria;
@@ -26,6 +27,9 @@ namespace D3B.Bot.Movement;
 public static class WorldTravel
 {
     private const int MostFailures = 3;
+
+    // How long before a map's exits the client did not walk to are tried once more (D765).
+    private static readonly TimeSpan _secondWind = TimeSpan.FromSeconds(3);
 
     /// <summary>Travels to a map, as the bot's behavior.</summary>
     /// <param name="bot">The bot.</param>
@@ -180,6 +184,9 @@ public static class WorldTravel
     private static async Task<(TravelOutcome Outcome, int Changes)> JourneyAsync(BotContext context, IReadOnlySet<long> maps, IReadOnlySet<int> zones, Func<CharacterState, bool>? stopAt, Func<CharacterState, CharacterState, bool>? stayOn, bool useTeleports, CancellationToken cancellationToken)
     {
         var banned = new HashSet<int>();
+        var unwalked = new HashSet<int>();
+        var isTriedAgain = false;
+        var isOut = false;
         var came = context.State;
         var teleports = useTeleports;
         var failures = 0;
@@ -220,7 +227,33 @@ public static class WorldTravel
             if (!context.Maps.TryGet(mapId, out var map) || !context.World.TryGetVertex(map, cell, out var vertex)
                 || !context.World.TryFind(vertex, maps, zones, rules, out var path))
             {
-                return Over(context, state, TravelOutcome.NoPath, changes);
+                // Left in a dungeon by a defeat or a run cut short, the character goes out of it first (D764).
+                // Asked once a journey: a server that did not answer the first time is not waited for again.
+                if (!isOut)
+                {
+                    isOut = true;
+
+                    if (await DungeonDoors.LeaveAsync(context, maps, cancellationToken).ConfigureAwait(false))
+                    {
+                        changes++;
+
+                        continue;
+                    }
+                }
+
+                if (unwalked.Count is 0)
+                    return Over(context, state, TravelOutcome.NoPath, changes);
+
+                // Measured (D765): the client followed none of the walks to a map's only exits, then did 3 s later. Tried once more.
+                if (isTriedAgain)
+                    return Over(context, state, TravelOutcome.Failed, changes);
+
+                isTriedAgain = true;
+                banned.ExceptWith(unwalked);
+                teleports = useTeleports;
+                await context.WaitUntilAsync(now => now.MapId != mapId, _secondWind, cancellationToken).ConfigureAwait(false);
+
+                continue;
             }
 
             budget.Open(changes, path.Steps.Count);
@@ -245,6 +278,9 @@ public static class WorldTravel
                 case MapChangeOutcome.Busy or MapChangeOutcome.NotPlaced:
                     return Over(context, context.State, TravelOutcome.Failed, changes);
                 case var failed:
+                    if (failed is MapChangeOutcome.NotWalked)
+                        unwalked.Add(step.TransitionIndex);
+
                     if (step.IsTeleport)
                     {
                         teleports = false;

@@ -11,6 +11,7 @@ using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Dungeons;
 using D3B.Data.Maps;
+using D3B.Data.World;
 using D3B.Engine.Maps;
 using D3B.Protocol.Game;
 using Google.Protobuf;
@@ -138,6 +139,10 @@ public sealed class FollowActivity : BotActivity, IDisposable
     /// <inheritdoc/>
     /// <remarks>The AI plays its master's fights it joins, and those it meets on its way, such as an aggression.</remarks>
     public override bool FightsItsFights => true;
+
+    /// <inheritdoc/>
+    /// <remarks>It leaves one its master left by itself (D528).</remarks>
+    public override bool StaysInDungeon => true;
 
     /// <inheritdoc/>
     /// <remarks>
@@ -288,9 +293,9 @@ public sealed class FollowActivity : BotActivity, IDisposable
         if (_mastersMap?.Map != theirs.MapId)
             _mastersMap = (theirs.MapId, now);
 
-        var dungeon = DungeonOf(seen);
+        var dungeon = DungeonOf(seen, context.World.Graph);
 
-        if (dungeon is { } inside && DungeonDoors.IsInside(state, _tables.Dungeons, inside))
+        if (dungeon is { } inside && DungeonDoors.IsInside(state, _tables.Dungeons, inside, context.World.Graph))
             _dungeon = inside.Id;
 
         if (dungeon?.Id != _turnedAway)
@@ -402,7 +407,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
     // which no activity follows: the dungeon whose room it stands in, a room's map being reached only through its keeper in the
     // game (D520); else, as on the map the boss's win leads to, which is no room, the dungeon the follower or the activity knew,
     // while the master is still inside it.
-    private Dungeon? DungeonOf(BotSeen master)
+    private Dungeon? DungeonOf(BotSeen master, WorldGraph graph)
     {
         var dungeons = _tables.Dungeons;
         var known = master.Bot.Activity is { IsOver: false, Activity: { DungeonInside: { } id } } && dungeons.TryGetDungeon(id, out var dungeon) ? dungeon : (Dungeon?)null;
@@ -416,7 +421,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
         if (known is null && _dungeon is { } mine && dungeons.TryGetDungeon(mine, out var followed))
             known = followed;
 
-        return known is { } inside && DungeonDoors.IsInside(master.State, dungeons, inside) ? inside : null;
+        return known is { } inside && DungeonDoors.IsInside(master.State, dungeons, inside, graph) ? inside : null;
     }
 
     // Whether it acted for a dungeon this step (D528): inside one its master left, it talks to the exit's NPC of its map; its master
@@ -429,7 +434,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
 
         if (_dungeon is { } id && id != masters?.Id)
         {
-            if (!dungeons.TryGetDungeon(id, out var left) || !DungeonDoors.IsInside(state, dungeons, left))
+            if (!dungeons.TryGetDungeon(id, out var left) || !DungeonDoors.IsInside(state, dungeons, left, context.World.Graph))
             {
                 _dungeon = null;
             }
@@ -437,16 +442,21 @@ public sealed class FollowActivity : BotActivity, IDisposable
             {
                 Publish(GameText.Of(GroupTexts.Text("DoingLeavesDungeon"), name));
 
-                if (await DungeonDoors.ExitAsync(context, _tables, cancellationToken).ConfigureAwait(false) is DoorOutcome.Through)
+                if (await DungeonDoors.ExitAsync(context, _tables, cancellationToken).ConfigureAwait(false) is DoorOutcome.Through
+                    || (dungeons.RoomsOf(left).Contains(state.MapId ?? 0) && await context.LeaveDungeonAsync(cancellationToken).ConfigureAwait(false) is MapChangeOutcome.Changed))
+                {
                     _dungeon = null;
+                }
                 else
+                {
                     await StuckAsync(context, master, name, cancellationToken).ConfigureAwait(false);
+                }
 
                 return true;
             }
         }
 
-        if (masters is not { } dungeon || DungeonDoors.IsInside(state, dungeons, dungeon) || !DungeonDoors.IsInside(master.State, dungeons, dungeon))
+        if (masters is not { } dungeon || DungeonDoors.IsInside(state, dungeons, dungeon, context.World.Graph) || !DungeonDoors.IsInside(master.State, dungeons, dungeon, context.World.Graph))
             return false;
 
         if (state.MapId != dungeon.EntranceMapId)

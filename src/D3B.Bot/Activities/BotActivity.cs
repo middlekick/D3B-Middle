@@ -50,6 +50,10 @@ public abstract class BotActivity
     /// <remarks>Yes by default, as before.</remarks>
     public virtual bool UsesTeleports => true;
 
+    /// <summary>Gets whether the activity plays the dungeon the character stands in: no journey of its own leaves it then (D764).</summary>
+    /// <remarks>No by default: a character left in a dungeon goes out of it before a journey elsewhere.</remarks>
+    public virtual bool StaysInDungeon => false;
+
     /// <summary>Gets whether the activity's journeys to the bank may teleport to a zaap, the general banking settings weighed (D405, D436).</summary>
     /// <remarks>As its other journeys by default; a master's group goes to the bank by it (D442).</remarks>
     public virtual bool BanksByTeleport => UsesTeleports;
@@ -225,6 +229,14 @@ public abstract class BotActivity
     /// <remarks>Asked only of an activity that <see cref="RestartsAfterFailure"/>, between two of its steps. Nothing, by default.</remarks>
     public virtual void Restart()
     {
+    }
+
+    /// <summary>Gives up the step whose activity failed of the same cause again and again, for the one after it (D768).</summary>
+    /// <returns>The step's name; <see langword="null"/> when nothing comes after it, or when all that does was given up too: the run ends.</returns>
+    /// <remarks>Asked between two steps. Nothing to go on to, by default.</remarks>
+    public virtual string? GiveUpStep()
+    {
+        return null;
     }
 
     /// <summary>Puts the character back in order once the bot can act again after an interruption, before the next step.</summary>

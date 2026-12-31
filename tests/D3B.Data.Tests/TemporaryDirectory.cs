@@ -18,6 +18,21 @@ internal sealed class TemporaryDirectory : IDisposable
 
     public void Dispose()
     {
-        Directory.Delete(Path, true);
+        // A host disposed does not wait for what its services still write: a base in use is let go of within moments.
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
+
+        while (true)
+        {
+            try
+            {
+                Directory.Delete(Path, true);
+
+                return;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException && DateTime.UtcNow < deadline)
+            {
+                Thread.Sleep(20);
+            }
+        }
     }
 }

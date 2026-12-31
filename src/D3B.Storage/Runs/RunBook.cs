@@ -25,8 +25,8 @@ public sealed class RunBook
 
     /// <summary>Ends the runs D3B was closed or cut before writing the end of, when they were last seen: as the database opens, no run goes on (D673).</summary>
     /// <param name="cancellationToken">Stops the write.</param>
-    /// <returns>A task that completes once written.</returns>
-    public async Task CloseAsync(CancellationToken cancellationToken)
+    /// <returns>The runs cut, closed.</returns>
+    public async Task<IReadOnlyList<RunRecord>> CloseAsync(CancellationToken cancellationToken)
     {
         var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
@@ -42,6 +42,8 @@ public sealed class RunBook
             }
 
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            return open;
         }
     }
 

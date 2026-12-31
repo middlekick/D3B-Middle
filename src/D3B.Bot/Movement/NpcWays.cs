@@ -25,10 +25,20 @@ public static class NpcWays
     /// character to map 173277701, Sarakech's port, in the same millisecond, no kamas taken. Without Sarakech's zaap, no
     /// other way leads there. The way back is not measured.
     /// </para>
+    /// <para>
+    /// Read in the owner's captures of 3.8.4.9 (D767), played by hand or by the quests: from the Port de givre to the Roc des
+    /// Salbatroces, NPC 2632, 22670 then 22669, where the graph's own door asks for an achievement; from the Campement des
+    /// Gobelins to the Akadémie des Gobs, NPC 6674, 67777 then 67775; between the two sides of the Labyrinthe du Dragon Cochon,
+    /// NPC 784, 2854 then 2855, and 2847 back.
+    /// </para>
     /// </remarks>
     public static IReadOnlyList<NpcWay> Measured { get; } =
     [
         new NpcWay(153880835, 4398, new[] { 36979, 36977, 36982, 36980 }.ToFrozenSet(), 192416776),
         new NpcWay(68422145, 3464, new[] { 30858 }.ToFrozenSet(), 173277701),
+        new NpcWay(54176040, 2632, new[] { 22670, 22669 }.ToFrozenSet(), 140510209),
+        new NpcWay(104071939, 6674, new[] { 67777, 67775 }.ToFrozenSet(), 221774336),
+        new NpcWay(72089600, 784, new[] { 2854, 2855 }.ToFrozenSet(), 72221696),
+        new NpcWay(72221696, 784, new[] { 2847 }.ToFrozenSet(), 72089600),
     ];
 }

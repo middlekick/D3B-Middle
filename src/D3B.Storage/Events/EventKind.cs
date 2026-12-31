@@ -32,4 +32,10 @@ public enum EventKind
 
     /// <summary>It gained a level.</summary>
     LevelUp = 9,
+
+    /// <summary>D3B closed all at once while its activity went on (D771).</summary>
+    Cut = 10,
+
+    /// <summary>Its sequence gave a step up after the same failure again and again, and went on (D768).</summary>
+    GivenUp = 11,
 }

@@ -21,6 +21,7 @@ internal sealed class TestBehaviors : IAsyncDisposable
     public const string PlainActivityId = "test.plain";
     public const string FullActivityId = "test.full";
     public const string FailingActivityId = "test.failing";
+    public const string BrokenActivityId = "test.broken";
     public const string StuckActivityId = "test.stuck";
     public const string BringingActivityId = "test.bringing";
     public const string SpeakingActivityId = "test.speaking";
@@ -59,6 +60,7 @@ internal sealed class TestBehaviors : IAsyncDisposable
             new ActivityDefinition(PlainActivityId, "Plain", _ => new TestActivity()),
             new ActivityDefinition(FullActivityId, "Full", _ => Made(new TestActivity { Full = _ => true, UnloadEmpties = false })),
             new ActivityDefinition(FailingActivityId, "Failing", _ => Made(new FailingActivity { Failure = step => step is 1 ? new InvalidOperationException("The step failed.") : null })),
+            new ActivityDefinition(BrokenActivityId, "Broken", _ => Made(new FailingActivity())),
             new ActivityDefinition(StuckActivityId, "Stuck", _ => Made(new FailingActivity { Failure = _ => null })),
             new ActivityDefinition(BringingActivityId, "Bringing", _ => Made(new TestActivity { Brought = new ActivityStatistics { Items = ImmutableDictionary<int, long>.Empty.Add(303, 5), Banks = 1 } })),
             new ActivityDefinition(SpeakingActivityId, "Speaking", _ => Made(new SpeakingActivity())),

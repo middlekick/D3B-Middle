@@ -116,7 +116,28 @@
   <data name="DepartureWay" xml:space="preserve">
     <value>Se puede llegar a la zona desde aquí</value>
   </data>
-  <data name="DepartureNoWay" xml:space="preserve">
-    <value>No hay camino a la zona desde aquí: quizá falte un zaap, una misión, una llave o el abono.</value>
+  <data name="WayNeedsQuest" xml:space="preserve">
+    <value>Ningún camino lleva allí: el paso del mapa {1} solo se abre con la misión «{0}», empezada o terminada.</value>
+  </data>
+  <data name="WayNeedsAchievement" xml:space="preserve">
+    <value>Ningún camino lleva allí: el paso del mapa {1} solo se abre con el logro «{0}».</value>
+  </data>
+  <data name="WayNeedsItem" xml:space="preserve">
+    <value>Ningún camino lleva allí: el paso del mapa {1} solo se abre a quien lleva el objeto {0}.</value>
+  </data>
+  <data name="WayNeedsLevel" xml:space="preserve">
+    <value>Ningún camino lleva allí: el paso del mapa {1} solo se abre por encima del nivel {0}.</value>
+  </data>
+  <data name="WayNeedsSubscription" xml:space="preserve">
+    <value>Ningún camino lleva allí: más allá del mapa {0} hay que estar abonado.</value>
+  </data>
+  <data name="WayShut" xml:space="preserve">
+    <value>Ningún camino lleva allí: el mapa {0} tiene un paso que el juego mantiene cerrado para este personaje, con una condición que D3B no sabe leer. Crúzalo una vez a mano para ver qué pide.</value>
+  </data>
+  <data name="WayNone" xml:space="preserve">
+    <value>D3B no conoce ningún camino que lleve allí desde el mapa {0}.</value>
+  </data>
+  <data name="StepGivenUp" xml:space="preserve">
+    <value>«{0}» abandonada tras {1} fallos por la misma causa: se juega el paso siguiente.</value>
   </data>
 </root>

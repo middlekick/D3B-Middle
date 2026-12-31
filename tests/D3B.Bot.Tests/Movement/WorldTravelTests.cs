@@ -1,10 +1,13 @@
 using System.Collections.Immutable;
+using System.Globalization;
+using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Engine.Criteria;
+using D3B.Engine.World;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Movement;
@@ -185,15 +188,51 @@ public sealed class WorldTravelTests
     }
 
     [Fact]
-    public async Task AJourneyWhoseOnlyWayFailsEndsWithNoPath()
+    public async Task AJourneyWhoseOnlyWayIsNotWalkedIsTriedOnceMoreThenFails()
     {
         await using var play = new TestPlay();
         var (connection, bot) = await play.EnterAsync(TestPlay.ActionCell + 1);
         var journey = bot.TravelAsync(TestPlay.EastMapId, TestContext.Current.CancellationToken);
 
-        // The server never shows the walk onto the action cell: the change fails, and no other way leads east.
+        // The server never shows the walk onto the action cell, nor the second try's 3 s later, and no other way leads east (D765).
+        Assert.Equal(TravelOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
+        Assert.Equal(2, bot.Journal.All().OfType<MapChangeEntry>().Count());
+    }
+
+    [Fact]
+    public async Task ACharacterLeftInADungeonsRoomLeavesItWhenNoWayLeadsWhereItIsSent()
+    {
+        // As after a defeat: the client's own request leads to the dungeon's entrance, once (D764).
+        await using var play = TestPlay.WithAMapNoWayLeadsTo();
+        var (connection, bot) = await play.EnterAsync(300, TestPlay.OtherInsideMapId);
+        var journey = bot.TravelAsync(TestPlay.ShutMapId, TestContext.Current.CancellationToken);
+
+        Assert.IsType<DungeonLeaveRequest>(await TestWalks.SentAsync(play, connection, 1));
+        TestWalks.Arrive(connection, TestPlay.InsideMapId, 300);
+
         Assert.Equal(TravelOutcome.NoPath, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
         Assert.Single(connection.Sent);
+        Assert.Equal((MapChangeKind.Dungeon, (long?)TestPlay.InsideMapId), bot.Journal.All().OfType<MapChangeEntry>().Select(change => (change.Kind, change.Reached)).Single());
+    }
+
+    [Theory]
+    [InlineData("Qf=903", "WayNeedsQuest", true)]
+    [InlineData("Qo>9080", "WayNeedsQuest", true)]
+    [InlineData("OA=700", "WayNeedsAchievement", true)]
+    [InlineData("PO>468,0", "WayNeedsItem", true)]
+    [InlineData("PL>200", "WayNeedsLevel", true)]
+    [InlineData("Sc=3511", "WayShut", false)]
+    [InlineData(null, "WayNone", false)]
+    public async Task WhatShutsAWayIsNamed(string? criterion, string key, bool isFinal)
+    {
+        // A quest, an achievement or an object the character lacks is named, and asked for no more; a condition D3B cannot read is told as one (D766).
+        await using var play = TestPlay.WithAMapNoWayLeadsTo(criterion);
+        var (_, bot) = await play.EnterAsync(300, TestPlay.NorthMapId, TestPlay.SubscribedAccount);
+        var facts = WorldTravel.JourneyFactsOf(bot.State, play.Time.GetUtcNow()) with { ObjectiveProgress = _ => -1 };
+        var why = ShutWays.Of(bot, new HashSet<long> { TestPlay.ShutMapId }, new WorldPathRules { Facts = facts });
+
+        Assert.Equal((ActivityTexts.Resources.GetString(key, CultureInfo.InvariantCulture)!, isFinal), (why!.Value.Reason.Format.In(CultureInfo.InvariantCulture), why.Value.IsFinal));
+        Assert.Null(ShutWays.Of(bot, new HashSet<long> { TestPlay.EastMapId }, new WorldPathRules { Facts = facts }));
     }
 
     [Fact]

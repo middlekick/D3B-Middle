@@ -26,6 +26,7 @@ internal sealed class QuestRecorder : BackgroundService
         _book = book;
         _log = log;
         _book.LessonLearned += OnLesson;
+        _book.LessonForgotten += OnForgotten;
         _book.NoticeLearned += OnNotice;
     }
 
@@ -91,6 +92,7 @@ internal sealed class QuestRecorder : BackgroundService
     public override void Dispose()
     {
         _book.LessonLearned -= OnLesson;
+        _book.LessonForgotten -= OnForgotten;
         _book.NoticeLearned -= OnNotice;
         base.Dispose();
     }
@@ -118,6 +120,12 @@ internal sealed class QuestRecorder : BackgroundService
         _queue.Writer.TryWrite((new KeptLesson { ObjectiveId = lesson.ObjectiveId, MapId = lesson.MapId, NpcId = lesson.NpcId, ElementId = lesson.ElementId, Replies = Text(lesson) }, null));
     }
 
+    // The objective alone: in its turn, so that a step put back at once is written after.
+    private void OnForgotten(int objectiveId)
+    {
+        _queue.Writer.TryWrite((objectiveId, null));
+    }
+
     private void OnNotice(WantedNotice notice)
     {
         _queue.Writer.TryWrite((new KeptNotice { QuestId = notice.QuestId, MapId = notice.MapId, ElementId = notice.ElementId }, null));
@@ -130,6 +138,13 @@ internal sealed class QuestRecorder : BackgroundService
 
         await using (context.ConfigureAwait(false))
         {
+            if (kept is int forgotten)
+            {
+                await context.Lessons.Where(known => known.ObjectiveId == forgotten).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+
+                return;
+            }
+
             var isKnown = kept switch
             {
                 KeptLesson lesson => await context.Lessons.AnyAsync(known => known.ObjectiveId == lesson.ObjectiveId, cancellationToken).ConfigureAwait(false),

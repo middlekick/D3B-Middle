@@ -121,6 +121,9 @@ public sealed class DungeonActivity : BotActivity
     public override bool UsesTeleports => _settings.UseZaaps;
 
     /// <inheritdoc/>
+    public override bool StaysInDungeon => _inside is not null;
+
+    /// <inheritdoc/>
     public override bool FightsItsFights => true;
 
     /// <inheritdoc/>
@@ -273,7 +276,7 @@ public sealed class DungeonActivity : BotActivity
 
             // The boss's win leads to a map of the dungeon's sub-area that is no room, where its exit stands (client-game.md). An
             // activity begun there, after a pause or the host's restart, knows it by the NPCs the map shows (D598).
-            if (DungeonDoors.IsFinal(state, dungeons, inside) && (_inside == inside.Id || DungeonDoors.ShowsNpc(state, _tables)))
+            if (DungeonDoors.IsFinal(state, dungeons, inside, context.World.Graph) && (_inside == inside.Id || DungeonDoors.ShowsNpc(state, _tables)))
             {
                 Inside = inside.Id;
 
@@ -330,7 +333,7 @@ public sealed class DungeonActivity : BotActivity
 
         if (ending is { Outcome: FightOutcome.Lost })
         {
-            // Measured nowhere yet: the references wake the character at its saved zaap. The dungeon is left for the run (D525).
+            // Measured: a defeat leaves the character in the room. The dungeon is left for the run (D525), the next journey out of it (D764).
             _lost++;
 
             if (_inside is { } dungeon)
@@ -809,7 +812,7 @@ public sealed class DungeonActivity : BotActivity
                 {
                     _failedJourneys = 0;
                     _shut[dungeon.Id] = failed is TravelOutcome.NoPath
-                        ? Failure($"No way leads to the door of dungeon {dungeon.Id}, map {dungeon.EntranceMapId}.", "FailNoPath")
+                        ? ShutWays.Failure(context, [dungeon.EntranceMapId], $"No way leads to the door of dungeon {dungeon.Id}, map {dungeon.EntranceMapId}.", GameText.Of(DungeonTexts.Text("FailNoPath")))
                         : Failure($"The journey to the door of dungeon {dungeon.Id} failed {MostFailedJourneys} times in a row.", "FailJourney");
                 }
 

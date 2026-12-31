@@ -99,8 +99,14 @@ public sealed class HarvestNeverIdleTests : IAsyncDisposable
         // out of the mine, through the bank's door, to the banker.
         var count = 2;
 
-        while (Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(_play, connection, count)).KeyMovements[^1] % 4096 != TestPlay.OtherActionCell)
-            await TestWalks.WalkedAsync(_play, connection, count++);
+        while (await TestWalks.SentAsync(_play, connection, count) is var next && (next is DungeonLeaveRequest || Assert.IsType<MapMovementRequest>(next).KeyMovements[^1] % 4096 != TestPlay.OtherActionCell))
+        {
+            // The mine is a dungeon's room in this world: the way out the client has is asked for, and not answered (D764).
+            if (next is DungeonLeaveRequest)
+                count++;
+            else
+                await TestWalks.WalkedAsync(_play, connection, count++);
+        }
 
         await TestWalks.WalkedAsync(_play, connection, count++, new MapCurrentEvent { MapId = TestPlay.MapId });
         connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
@@ -114,7 +120,9 @@ public sealed class HarvestNeverIdleTests : IAsyncDisposable
 
         Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, count));
         Assert.False(run.IsOver);
-        Assert.Contains(_play.Log.GetSnapshot(), record => record.Message.Contains("the bank failed; before the next try, rung 1", StringComparison.Ordinal));
+
+        // The journey tried its walk again by itself (D765): the banking never failed.
+        Assert.DoesNotContain(_play.Log.GetSnapshot(), record => record.Message.Contains("the bank failed", StringComparison.Ordinal));
         Assert.Equal(0, run.Restarts);
 
         run.Stop();
@@ -292,7 +300,9 @@ public sealed class HarvestNeverIdleTests : IAsyncDisposable
         Assert.True(run.IsOver, "The harvest still runs after two hours of failures.");
         Assert.Equal(ActivityOutcome.Failed, await run.Completion);
         Assert.True(run.GaveUp);
-        Assert.Equal(ActivityRestarts.Default.MostPerHour, run.LastRestart!.Restart);
+
+        // The same failure three times is not tried a fourth (D768).
+        Assert.Equal(ActivityRestarts.Default.SameCause - 1, run.LastRestart!.Restart);
         Assert.NotNull(Assert.IsType<ActivityException>(run.Failure).Reason);
 
         var times = sent.Prepend(run.StartedAt).Append(run.EndedAt!.Value).ToList();

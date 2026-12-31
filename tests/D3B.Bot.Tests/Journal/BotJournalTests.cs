@@ -158,6 +158,25 @@ public sealed class BotJournalTests
     }
 
     [Fact]
+    public async Task ARunCountsTheTurnsTheInactiveClientEnded()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(300);
+        var run = bot.StartActivity(new FailingActivity { Failure = _ => null, Fights = true });
+
+        // No turn of the AI yet, so that nothing withholds the client's end: it is lost.
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+        connection.Client(new FightTurnFinishRequest { Automatic = true });
+        connection.Client(new FightTurnFinishRequest { Automatic = true });
+        await bot.ProcessedAsync();
+
+        Assert.Equal((0, 2), (run.Fights.TurnsHeld, run.Fights.TurnsLost));
+
+        run.Stop();
+        await run.Completion;
+    }
+
+    [Fact]
     public async Task TheClientsInactiveStateIsWrittenOnceAFight()
     {
         await using var play = new TestPlay();

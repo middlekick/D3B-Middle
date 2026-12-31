@@ -250,7 +250,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         var run = bot.StartActivity(Activity(TestPlay.FarDungeonId));
 
         Assert.Equal(ActivityOutcome.Failed, await run.Completion);
-        Assert.Equal("No way leads to the dungeon's door from where the character stands.", Said(run));
+        Assert.Equal("No way D3B knows leads there from map 191104002.", Said(run));
         Assert.False(Assert.IsType<ActivityException>(run.Failure).IsFinal);
         Assert.Empty(connection.Sent);
     }

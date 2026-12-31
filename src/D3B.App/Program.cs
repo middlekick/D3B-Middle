@@ -2,6 +2,7 @@ using Avalonia;
 using D3B.App.Hosting;
 using D3B.App.Updates;
 using D3B.Storage.Backups;
+using D3B.Studio.Assets;
 using Microsoft.Extensions.Configuration;
 using Velopack;
 
@@ -19,8 +20,15 @@ internal static class Program
         // First of all: run by its installer, an update or its uninstaller, the app does what they ask and ends here (D171).
         VelopackApp.Build().Run();
 
+        // A folder of its own to try a version in, and nothing written to the owner's (D772).
+        var sandbox = Sandbox.FolderOf(args);
+        var remembered = sandbox is null ? AppPreferences.DefaultPath : Sandbox.PreferencesOf(sandbox);
+
+        if (sandbox is not null)
+            args = Sandbox.Prepare(sandbox, args, StudioSettings.DefaultPath, TimeProvider.System.GetUtcNow());
+
         // Before the host: it starts with the settings the app changed (D151).
-        var preferences = AppPreferences.Load(AppPreferences.DefaultPath);
+        var preferences = AppPreferences.Load(remembered);
         var configuration = Configuration(preferences, args);
 
         // Before anything is open: the backup the player chose takes the files' place, the app's settings among them (D732).
@@ -29,7 +37,7 @@ internal static class Program
 
         if (restoration is not null)
         {
-            preferences = AppPreferences.Load(AppPreferences.DefaultPath);
+            preferences = AppPreferences.Load(remembered);
             configuration = Configuration(preferences, args);
         }
 
@@ -41,7 +49,7 @@ internal static class Program
 
         try
         {
-            return BuildAvaloniaApp(() => new App { Host = host, Preferences = preferences, Updates = updates, Backups = backups, Restoration = restoration }).StartWithClassicDesktopLifetime(args);
+            return BuildAvaloniaApp(() => new App { Host = host, Preferences = preferences, Updates = updates, Backups = backups, Restoration = restoration, IsSandbox = sandbox is not null }).StartWithClassicDesktopLifetime(args);
         }
         finally
         {

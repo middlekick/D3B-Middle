@@ -116,7 +116,28 @@
   <data name="DepartureWay" xml:space="preserve">
     <value>The zone can be reached from here</value>
   </data>
-  <data name="DepartureNoWay" xml:space="preserve">
-    <value>No way to the zone from here: an unknown zaap, a quest, a key or a subscription may be missing.</value>
+  <data name="WayNeedsQuest" xml:space="preserve">
+    <value>No way leads there: map {1} opens the passage only with the quest “{0}”, under way or done.</value>
+  </data>
+  <data name="WayNeedsAchievement" xml:space="preserve">
+    <value>No way leads there: map {1} opens the passage only with the achievement “{0}”.</value>
+  </data>
+  <data name="WayNeedsItem" xml:space="preserve">
+    <value>No way leads there: map {1} opens the passage only to who carries {0}.</value>
+  </data>
+  <data name="WayNeedsLevel" xml:space="preserve">
+    <value>No way leads there: map {1} opens the passage only above level {0}.</value>
+  </data>
+  <data name="WayNeedsSubscription" xml:space="preserve">
+    <value>No way leads there: beyond map {0}, the maps are for subscribers.</value>
+  </data>
+  <data name="WayShut" xml:space="preserve">
+    <value>No way leads there: map {0} has a passage the game keeps shut to this character, under a condition D3B cannot read. Go through it once by hand to see what it asks for.</value>
+  </data>
+  <data name="WayNone" xml:space="preserve">
+    <value>No way D3B knows leads there from map {0}.</value>
+  </data>
+  <data name="StepGivenUp" xml:space="preserve">
+    <value>"{0}" given up after {1} failures of the same cause: the next step is played.</value>
   </data>
 </root>

@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
+using D3B.App.ViewModels.Events;
 using D3B.App.Views;
 using D3B.Bot.Fighting;
 using D3B.Bot.Tests.Runtime;
@@ -154,6 +155,107 @@ public sealed class EventsViewTests : IAsyncDisposable
             // A value, so that the session awaits the whole of it.
             return true;
         }, cancellation);
+    }
+
+    [Fact]
+    public async Task EveryEventHasItsSheetAndAnActivityCutIsResumedByHandAlone()
+    {
+        using var host = await TestHosts.WithQuestsAsync(_play, _directory.Combine("d3b.db"), _play.Tables, _play.World, _game.Texts);
+        var cancellation = TestContext.Current.CancellationToken;
+        var (_, bot) = await _play.EnterAsync(301, TestPlay.MapId);
+        var events = host.Services.GetRequiredService<EventBook>();
+        var runner = await TestHosts.RunningAsync(host);
+        var localizer = Localizer.Instance;
+
+        await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(EventsViewTests).Assembly).Dispatch(async () =>
+        {
+            localizer.Use(Localizer.French);
+
+            var main = new MainViewModel(runner, localizer) { IsSandbox = true };
+            var window = new MainWindow { DataContext = main, Width = 960, Height = 600 };
+
+            try
+            {
+                main.Refresh();
+                window.Show();
+                main.Refresh();
+
+                var fights = main.Bots.Items.Single().Activities.First(choice => choice.Definition?.Id == FightingModule.ActivityId);
+                var why = D3B.Bot.Activities.ActivityRun.CutShort;
+
+                foreach (var kind in Enum.GetValues<EventKind>())
+                    events.Note(new KeptEvent { Kind = kind, AccountId = TestPlay.AccountId, CharacterId = TestPlay.CharacterId, Name = "Character", Activity = fights.Name, Reason = RunReason.Of(why), Doing = RunReason.Of(why), Tries = 2, IsFinal = kind is EventKind.Failed });
+
+                foreach (var culture in new[] { Localizer.English, Localizer.Spanish, Localizer.French })
+                {
+                    localizer.Use(culture);
+                    main.ShowEvents();
+
+                    foreach (var one in events.Events.Reverse())
+                    {
+                        main.Refresh();
+
+                        if (main.Events.Rows.Single(row => row.Id == one.Id) is { IsUnfolded: false } folded)
+                            folded.Understand.Execute(null);
+
+                        main.Refresh();
+
+                        var facts = main.Events.Rows.Single(row => row.Id == one.Id).Facts;
+
+                        // A text that is missing shows its name in brackets.
+                        Assert.NotEmpty(facts);
+                        Assert.DoesNotContain(facts, fact => fact.Label.StartsWith('[') || fact.Text.StartsWith('[') || fact.Text.Length is 0);
+                        Assert.Equal(one.Kind switch { EventKind.Failed or EventKind.Full or EventKind.GivenUp => 5, _ => one.IsProblem || one.Kind is EventKind.Restarted ? 4 : 1 }, facts.Count);
+                    }
+
+                    Assert.Empty(Layouts.Cut(window, Page<EventsView>(window), "events-sheets-" + culture.Name));
+                }
+
+                // Nothing starts by itself: the button does.
+                Assert.Null(bot.Activity);
+
+                var cut = main.Events.Rows.Single(row => row.Id == events.Events.Single(one => one.Kind is EventKind.Cut).Id);
+
+                Assert.Equal((true, "Reprendre"), (cut.CanReplay, cut.ReplayText));
+                cut.Replay!.Execute(null);
+
+                for (var attempt = 0; attempt < 200 && bot.Activity is null; attempt++)
+                    await Task.Delay(20, cancellation);
+
+                Assert.NotNull(bot.Activity);
+                main.Refresh();
+                Assert.DoesNotContain(main.Events.Rows, row => row.CanReplay);
+                bot.Activity.Stop();
+                await bot.Activity.Completion;
+            }
+            finally
+            {
+                window.Close();
+                localizer.Use(Localizer.English);
+            }
+
+            return true;
+        }, cancellation);
+    }
+
+    [Theory]
+    [InlineData("NotUnloaded", "EventAdviceFull")]
+    [InlineData("FailStillFullHarvest", "EventAdviceFull")]
+    [InlineData("FailStuckInDialog", "EventAdviceStuck")]
+    [InlineData("FailChestNotOpened", "EventAdviceStuck")]
+    [InlineData("WayNeedsQuest", "EventAdviceNeeds")]
+    [InlineData("WayNone", "EventAdviceWay")]
+    [InlineData("FailNoKey", "EventAdviceDungeon")]
+    [InlineData("FailZoneGone", "EventAdviceProfile")]
+    [InlineData("Unexpected", "EventAdviceUnexpected")]
+    [InlineData("SomethingNew", "EventAdviceFailed")]
+    [InlineData(null, "EventAdviceFailed")]
+    public void WhatToDoIsSaidByTheCauseAndInEveryLanguage(string? cause, string key)
+    {
+        var failed = new KeptEvent { Kind = EventKind.Failed, Reason = new RunReason(new Dictionary<string, string> { ["en"] = "Why" }, []) { Cause = cause } };
+
+        Assert.Equal(key, EventAdvice.KeyOf(failed));
+        Assert.All([Localizer.French, Localizer.English, Localizer.Spanish], culture => Assert.DoesNotContain('[', new Localizer(culture)[key]));
     }
 
     private static T Page<T>(Window window)

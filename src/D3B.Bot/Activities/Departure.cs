@@ -105,8 +105,12 @@ public static class Departure
 
         var preview = activity.Settings.Preview(settings, services, [new PreviewPlayer(state.Name, state.Level ?? 0, state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level), state.MapId) { Prospecting = DropOdds.ProspectingOf(state) }]);
 
-        if (preview is { Zone.IsEmpty: false } && IsReached(bot, preview.Zone.Select(map => map.MapId).ToFrozenSet(), UsesZaaps(settings)) is { } reached)
-            notes.Add(reached ? Fine("DepartureWay") : Problem("DepartureNoWay"));
+        if (preview is { Zone.IsEmpty: false } && preview.Zone.Select(map => map.MapId).ToFrozenSet() is var zone && RulesOf(bot, UsesZaaps(settings)) is { } rules)
+        {
+            var shut = zone.Contains(bot.State.MapId ?? 0) ? null : ShutWays.Of(bot, zone, rules);
+
+            notes.Add(shut is { } why ? new DepartureNote(true, why.Reason) : Fine("DepartureWay"));
+        }
 
         return [.. notes.OrderByDescending(note => note.IsProblem)];
     }
@@ -163,26 +167,20 @@ public static class Departure
             yield return Fine("DepartureJobs");
     }
 
-    // Whether any map of the zone is reached from where the character is; none when it cannot be told.
-    private static bool? IsReached(BotActor bot, FrozenSet<long> maps, bool zaaps)
+    // The rules a journey from where the character stands would follow; none when no way can be told from there.
+    private static WorldPathRules? RulesOf(BotActor bot, bool zaaps)
     {
         var state = bot.State;
 
-        if (state.IsInHavenBag || state.IsFighting || state.MapId is not { } mapId || state.Cell is not { } cell)
-            return null;
-
-        if (maps.Contains(mapId))
-            return true;
-
-        var rules = new WorldPathRules
-        {
-            Facts = WorldTravel.JourneyFactsOf(state, bot.Time.GetUtcNow()),
-            KnownZaaps = zaaps ? state.KnownZaaps : FrozenSet<long>.Empty,
-            Kamas = state.Kamas,
-            NoNpcWays = bot.NoNpcWays,
-            NoTeleportFrom = bot.NoTeleportFrom,
-        };
-
-        return bot.Maps.TryGet(mapId, out var map) && bot.World.TryGetVertex(map, cell, out var vertex) ? bot.World.TryFind(vertex, maps, rules, out _) : null;
+        return state.IsInHavenBag || state.IsFighting || state.MapId is not { } mapId || state.Cell is not { } cell || !bot.Maps.TryGet(mapId, out var map) || !bot.World.TryGetVertex(map, cell, out _)
+            ? null
+            : new WorldPathRules
+            {
+                Facts = WorldTravel.JourneyFactsOf(state, bot.Time.GetUtcNow()),
+                KnownZaaps = zaaps ? state.KnownZaaps : FrozenSet<long>.Empty,
+                Kamas = state.Kamas,
+                NoNpcWays = bot.NoNpcWays,
+                NoTeleportFrom = bot.NoTeleportFrom,
+            };
     }
 }
