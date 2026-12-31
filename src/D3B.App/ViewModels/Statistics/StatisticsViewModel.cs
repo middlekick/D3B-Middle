@@ -14,6 +14,7 @@ using D3B.Data.Icons;
 using D3B.Data.Texts;
 using D3B.Data.World;
 using D3B.Storage.Accounts;
+using D3B.Storage.Events;
 using D3B.Storage.Ledgers;
 using D3B.Storage.Runs;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,7 +54,8 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     private CharacterKey? _character;
     private bool _changed = true;
     private bool _rebuilding;
-    private (int Version, int? Prices, CultureInfo Culture)? _latestRead;
+    private (int Version, int? Operations, int? Prices, int? Events, DateTime Day, CultureInfo Culture)? _latestRead;
+    private EventBook? _events;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
@@ -100,6 +102,17 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     /// <summary>Gets the last sessions, whoever ran them, the latest first (D675).</summary>
     [ObservableProperty]
     public partial IReadOnlyList<StatisticsRunViewModel> Latest { get; private set; } = [];
+
+    /// <summary>Gets what was played, by profile or activity, the last first: the home page's (D762).</summary>
+    public IReadOnlyList<string> LastTitles { get; private set; } = [];
+
+    /// <summary>Gets what the day brought, every character's: the home page's (D761).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasToday))]
+    public partial IReadOnlyList<StatisticsTileViewModel> Today { get; private set; } = [];
+
+    /// <summary>Gets whether something was played today.</summary>
+    public bool HasToday => Today.Count > 0;
 
     /// <summary>Gets each character's last session, or the one it runs (D675).</summary>
     public IReadOnlyDictionary<CharacterKey, StatisticsRunViewModel> LastOf { get; private set; } = new Dictionary<CharacterKey, StatisticsRunViewModel>();
@@ -252,13 +265,21 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     {
         Attach(services);
 
-        if (_book is null || (_latestRead is { } read && read.Version == _book.Version && read.Prices == _prices?.Version && Localizer.Culture.Equals(read.Culture)))
+        if (_book is null)
             return;
 
-        _latestRead = (_book.Version, _prices?.Version, Localizer.Culture);
-
         var now = _time.GetLocalNow();
+        var asked = (_book.Version, _operations?.Version, _prices?.Version, _events?.Version, now.Date, Localizer.Culture);
+
+        if (asked == _latestRead)
+            return;
+
+        _latestRead = asked;
+
         var runs = _book.Runs;
+
+        RebuildToday(runs, now);
+        LastTitles = [.. runs.Select(TitleOf).Distinct(StringComparer.Ordinal)];
 
         Latest = [.. runs.Take(LatestCount).Select(run => RunOf(run, now, runs))];
         LastOf = runs.DistinctBy(run => new CharacterKey(run.AccountId, run.CharacterId)).ToDictionary(run => new CharacterKey(run.AccountId, run.CharacterId), run => RunOf(run, now, runs));
@@ -274,6 +295,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             _says = new GameTextFormatter(Localizer, services.GetService<GameWorld>(), services.GetService<GameTexts>(), services.GetService<GameTables>());
             _icons = GameIcons.Of(services.GetService<GameTables>());
             _accounts = services.GetService<AccountBook>();
+            _events = services.GetService<EventBook>();
             _prices = services.GetService<PriceBook>();
             IsAvailable = _book is not null;
         }
@@ -339,14 +361,13 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         TimeValue = DurationText(time);
         RateValue = hours >= 1.0 / 60 ? Localizer.Format("StatisticsRate", Math.Round(total / hours).ToString("N0", culture)) : Localizer["StatisticsNone"];
 
-        // No note says when a level came: it counts where the run ends.
-        var jobs = parts.Where(part => part.Slice.To == part.Slice.Run.StoppedAt).SelectMany(part => part.Slice.Run.Jobs).GroupBy(job => job.JobId).Select(job => (JobId: job.Key, From: job.Min(gained => gained.FromLevel), To: job.Max(gained => gained.ToLevel))).Where(job => job.To > job.From).ToList();
+        var jobs = JobsOf(parts);
 
         var levels = jobs.Sum(job => job.To - job.From);
 
         Summary = string.Join(" · ", ResourcesValue, TimeValue, RateValue);
         LevelsValue = Localizer.Format(levels == 1 ? "StatisticsLevelsOne" : "StatisticsLevels", levels);
-        LevelsDetail = string.Join(", ", jobs.Select(job => Localizer.Format("StatisticsLevelsOf", _says?.Name(GameTextValue.Job(job.JobId)) ?? job.JobId.ToString(culture), job.From, job.To)));
+        LevelsDetail = SaidOf(jobs);
 
         Resources.Clear();
 
@@ -374,6 +395,52 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         foreach (var part in parts.Take(MostRuns))
             Runs.Add(RunOf(part.Slice.Run, now, all));
+    }
+
+    // No note says when a level came: it counts where the run ends.
+    private static List<(int JobId, int From, int To)> JobsOf(List<Part> parts)
+    {
+        return [.. parts.Where(part => part.Slice.To == part.Slice.Run.StoppedAt).SelectMany(part => part.Slice.Run.Jobs).GroupBy(job => job.JobId).Select(job => (JobId: job.Key, From: job.Min(gained => gained.FromLevel), To: job.Max(gained => gained.ToLevel))).Where(job => job.To > job.From)];
+    }
+
+    private string SaidOf(List<(int JobId, int From, int To)> jobs)
+    {
+        return string.Join(", ", jobs.Select(job => Localizer.Format("StatisticsLevelsOf", _says?.Name(GameTextValue.Job(job.JobId)) ?? job.JobId.ToString(Localizer.Culture), job.From, job.To)));
+    }
+
+    // Reckoned as the statistics of today are, whatever period and filters their page shows.
+    private void RebuildToday(IReadOnlyList<RunRecord> all, DateTimeOffset now)
+    {
+        var culture = Localizer.Culture;
+        var from = MidnightOf(DateOnly.FromDateTime(now.Date));
+        var parts = all.Select(run => RunSlice.Of(run, from, DateTimeOffset.MaxValue)).OfType<RunSlice>().Select(Reckoned).ToList();
+        var moved = (_operations?.Operations ?? []).Where(operation => operation.At >= from && LedgerViewModel.Counts(operation.Nature)).ToList();
+        var levels = (_events?.Events ?? []).Count(one => one.Kind is EventKind.LevelUp && one.At >= from);
+
+        if (parts.Count is 0 && moved.Count is 0 && levels is 0)
+        {
+            Today = [];
+
+            return;
+        }
+
+        // Before the ledger's first word, the fights' kamas alone are known.
+        var received = _operations?.Operations is { Count: > 0 } ? moved.Where(operation => operation.Amount > 0).Sum(operation => operation.Amount) : parts.Sum(part => part.Slice.Brought.Kamas);
+        var spent = -moved.Where(operation => operation.Amount < 0).Sum(operation => operation.Amount);
+        var told = parts.Where(part => !part.Slice.Run.IsLootUnknown).ToList();
+        var made = told.Sum(part => part.Kamas);
+        var time = RunSlice.RealTime(parts.Select(part => part.Slice));
+        var (won, lost) = (parts.Sum(part => part.Slice.Brought.Won), parts.Sum(part => part.Slice.Brought.Lost));
+        var jobs = JobsOf(parts);
+
+        Today =
+        [
+            new StatisticsTileViewModel(Localizer["LedgerResult"], (received - spent).ToString("+#,0;-#,0;0", culture), Localizer.Format("LedgerResultOf", received.ToString("N0", culture), spent.ToString("N0", culture))),
+            new StatisticsTileViewModel(Localizer["StatisticsLoot"], parts.Sum(part => part.Loot).ToString("N0", culture), Localizer["HomeLootDetail"]),
+            new StatisticsTileViewModel(Localizer["StatisticsPerHour"], PerHour(made, RunSlice.RealTime(told.Select(part => part.Slice)))?.ToString("N0", culture) ?? "–", Localizer.Format("HomeOverTime", DurationText(time))),
+            new StatisticsTileViewModel(Localizer["StatisticsFightsWon"], won.ToString("N0", culture), Localizer.Format("HomeFightsLost", lost.ToString("N0", culture))),
+            new StatisticsTileViewModel(Localizer["HomeLevels"], (levels + jobs.Sum(job => job.To - job.From)).ToString("N0", culture), jobs.Count > 0 ? SaidOf(jobs) : Localizer["HomeLevelsDetail"]),
+        ];
     }
 
     // The figures at the top, the days and the profiles: the answers looked for first (D687).

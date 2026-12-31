@@ -21,6 +21,7 @@ using D3B.Storage.Archmonsters;
 using D3B.Storage.Backups;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Events;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -121,6 +122,8 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<KnownNpcs>();
         services.AddSingleton<NpcRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<NpcRecorder>());
+        services.AddSingleton(provider => new EventBook(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<EventBook>>()));
+        services.AddHostedService(provider => provider.GetRequiredService<EventBook>());
         services.TryAddSingleton<KamasBook>();
         services.AddSingleton<OperationBook>();
         services.AddSingleton<OperationRecorder>();

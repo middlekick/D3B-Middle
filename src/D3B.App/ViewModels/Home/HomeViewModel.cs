@@ -3,12 +3,17 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Characters;
+using D3B.App.ViewModels.Events;
+using D3B.App.ViewModels.MyProfiles;
 using D3B.App.ViewModels.Statistics;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
+using D3B.Bot.Auctions;
+using D3B.Bot.Crafting;
 using D3B.Studio.Assets;
 
 namespace D3B.App.ViewModels.Home;
@@ -26,6 +31,7 @@ namespace D3B.App.ViewModels.Home;
 internal sealed partial class HomeViewModel : ObservableObject
 {
     private const int RecentCount = 6;
+    private const int LastProfiles = 5;
 
     private readonly Localizer _localizer;
     private readonly CharactersViewModel _characters;
@@ -37,6 +43,7 @@ internal sealed partial class HomeViewModel : ObservableObject
     private int _version = -1;
     private string? _charactersSignature;
     private string? _recentsSignature;
+    private string? _profilesSignature;
 
     /// <summary>Gets the characters, online first.</summary>
     public ObservableCollection<HomeCharacterViewModel> Characters { get; } = [];
@@ -49,6 +56,29 @@ internal sealed partial class HomeViewModel : ObservableObject
 
     /// <summary>Gets the statistics, whose last sessions the page shows (D675).</summary>
     public required StatisticsViewModel Statistics { get; init; }
+
+    /// <summary>Gets whether D3B is ready (D761).</summary>
+    public required DiagnosisViewModel Diagnosis { get; init; }
+
+    /// <summary>Gets what happened, whose problems the page shows (D761).</summary>
+    public required EventsViewModel Events { get; init; }
+
+    /// <summary>Gets the project's profiles.</summary>
+    public required ProfilesViewModel Library { get; init; }
+
+    /// <summary>Gets the profiles marked with a star.</summary>
+    public required FavoriteProfiles Favorites { get; init; }
+
+    /// <summary>Gets the stop planned for every character.</summary>
+    public required ScheduledStopViewModel Stop { get; init; }
+
+    /// <summary>Gets the favourite profiles, then the last used (D762).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProfiles))]
+    public partial IReadOnlyList<HomeProfileViewModel> Profiles { get; private set; } = [];
+
+    /// <summary>Gets whether a profile is offered.</summary>
+    public bool HasProfiles => Profiles.Count > 0;
 
     /// <summary>Gets the notice that the game sessions are recorded, or <see langword="null"/> when there is none to give.</summary>
     public CapturesNoticeViewModel? Notice { get; init; }
@@ -99,6 +129,7 @@ internal sealed partial class HomeViewModel : ObservableObject
         Notice?.Refresh();
         Launcher.Refresh();
         RefreshCharacters();
+        RefreshProfiles();
         RefreshRecents();
     }
 
@@ -123,6 +154,38 @@ internal sealed partial class HomeViewModel : ObservableObject
     }
 
 
+    private void RefreshProfiles()
+    {
+        var offered = Library.Items.Where(profile => Favorites.Contains(profile.Id)).ToList();
+
+        offered.AddRange(Statistics.LastTitles.Select(title => Library.Items.FirstOrDefault(profile => profile.Name == title)).OfType<ProfileViewModel>().Except(offered).Take(LastProfiles));
+
+        var signature = string.Join('\n', offered.Select(profile => $"{profile.Id}|{profile.Name}|{profile.ActivityName}|{Favorites.Contains(profile.Id)}"));
+
+        if (signature == _profilesSignature)
+            return;
+
+        _profilesSignature = signature;
+        Profiles = [.. offered.Select(profile => new HomeProfileViewModel(profile.Id, profile.Name, Looks.OfActivity(profile.SavedActivity?.Definition?.Id), Favorites.Contains(profile.Id), new RelayCommand(() => Prepare(profile))))];
+    }
+
+    // A list of steps is no activity of the page: its own page starts it.
+    private void Prepare(ProfileViewModel profile)
+    {
+        if (!Launcher.Prepare(null, profile.SavedActivity?.Definition?.Id, profile.Id))
+            _open(profile.Id);
+    }
+
+    // What spends is checked first and started by hand; the rest starts at once, as its own button does.
+    private void PlayAgain(BotViewModel bot, ActivityChoiceViewModel choice)
+    {
+        if (choice.Definition?.Id is AuctionsModule.BuyActivityId or CraftingModule.ActivityId && Launcher.Prepare(bot, choice.Definition.Id, choice.Profile?.Id))
+            return;
+
+        _characters.RunBlock?.Drive(bot.Bot.Key);
+        bot.Start(choice);
+    }
+
     private void RefreshCharacters()
     {
         var wanted = new List<HomeCharacterViewModel>();
@@ -132,6 +195,8 @@ internal sealed partial class HomeViewModel : ObservableObject
             var (state, canPlay, tip) = RunBlockViewModel.Read(bot, _localizer);
             var last = Statistics.LastOf.GetValueOrDefault(bot.Bot.Key);
             var running = bot.IsActivityRunning;
+            var again = !running && last is not null ? bot.Activities.FirstOrDefault(choice => choice.Name == last.Title && choice.Definition is not null) : null;
+            var profile = Library.Items.FirstOrDefault(item => item.Name == (running ? bot.ActivityName : bot.SelectedActivity?.Name));
 
             wanted.Add(new HomeCharacterViewModel(_characters, bot.Bot.Key)
             {
@@ -146,6 +211,13 @@ internal sealed partial class HomeViewModel : ObservableObject
                 Figures = running && last is { IsLive: true } ? last.Figures : "",
                 Worth = running && last is { IsLive: true } ? last.Worth : "",
                 Problem = bot.Error is { Length: > 0 } error ? error : bot.ActivityProblem.Length > 0 ? bot.ActivityProblem : running || last is not { IsFailed: true } ? "" : last.Reason,
+                Progress = running ? bot.ProgressText : "",
+                ProgressPercent = running ? bot.ProgressPercent : 0,
+                More = string.Join(" · ", new[] { bot.HasLoad ? _localizer.Format("HomePods", bot.LoadPercentText) : "", running && Stop.IsPlanned ? Stop.Text : "" }.Where(said => said.Length > 0)),
+                Again = again is null ? null : new RelayCommand(() => PlayAgain(bot, again)),
+                AgainText = again is null ? "" : _localizer.Format("HomeAgain", again.Name),
+                OpenProfile = profile is null ? null : new RelayCommand(() => _open(profile.Id)),
+                Explain = new RelayCommand(() => Events.Explain(bot.Bot.Key)),
                 Head = bot.Head,
                 PortraitColor = bot.PortraitColor,
                 StateBrush = OutlinerViewModel.StateOf(bot.PlayState),
@@ -165,7 +237,7 @@ internal sealed partial class HomeViewModel : ObservableObject
             });
         }
 
-        var signature = string.Join('\n', wanted.Select(row => string.Join('|', row.Key, row.Name, row.Detail, row.Head is not null, row.IsDimmed, (row.StateBrush as ISolidColorBrush)?.Color, row.Profile, row.IsPlaying, row.CanPlay, row.PlayTip, row.CanStop, row.Figures, row.Worth, row.Problem)));
+        var signature = string.Join('\n', wanted.Select(row => string.Join('|', row.Key, row.Name, row.Detail, row.Head is not null, row.IsDimmed, (row.StateBrush as ISolidColorBrush)?.Color, row.Profile, row.IsPlaying, row.CanPlay, row.PlayTip, row.CanStop, row.Figures, row.Worth, row.Problem, row.Progress, row.ProgressPercent, row.More, row.AgainText, row.CanOpenProfile)));
 
         if (signature == _charactersSignature)
             return;

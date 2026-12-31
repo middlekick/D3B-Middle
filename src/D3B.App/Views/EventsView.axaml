@@ -1,0 +1,124 @@
+<UserControl
+    x:Class="D3B.App.Views.EventsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:EventsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Events"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="Border.Tile.New">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+            <Setter Property="BorderThickness" Value="2,0,0,0" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding ShowsAll}"
+                            Command="{Binding ShowCommand}"
+                            CommandParameter="{x:Static vm:EventsFilter.All}"
+                            Content="{l:Tr EventsAll}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding ShowsOpen}"
+                            Command="{Binding ShowCommand}"
+                            CommandParameter="{x:Static vm:EventsFilter.Open}"
+                            Content="{l:Tr EventsOpen}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding ShowsNews}"
+                            Command="{Binding ShowCommand}"
+                            CommandParameter="{x:Static vm:EventsFilter.News}"
+                            Content="{l:Tr EventsNews}" />
+                    </StackPanel>
+                </Border>
+                <Button Classes="Dd" ToolTip.Tip="{l:Tr EventsAlertsTip}">
+                    <TextBlock Text="{l:Tr EventsAlerts}" VerticalAlignment="Center" />
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" Padding="12">
+                                <StackPanel Spacing="8">
+                                    <TextBlock
+                                        Classes="Dim"
+                                        MaxWidth="260"
+                                        Text="{l:Tr EventsAlertsTip}"
+                                        TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding Alerts}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AlertViewModel">
+                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Classes="Outline" Command="{Binding SettleAllCommand}" Content="{l:Tr EventsSettleAll}" />
+            </WrapPanel>
+        </Border>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="14,12" MaxWidth="960" Spacing="8">
+                <TextBlock Classes="Empty" IsVisible="{Binding IsEmpty}" Text="{l:Tr EventsNone}" />
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EventRowViewModel">
+                            <Border Classes="Tile" Classes.New="{Binding IsNew}">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <StackPanel Spacing="3">
+                                            <WrapPanel ItemSpacing="10" LineSpacing="2">
+                                                <c:StatusPill Text="{Binding Title}" Tone="{Binding Tone}" VerticalAlignment="Center" />
+                                                <TextBlock Classes="Muted" Text="{Binding Who}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                <TextBlock Classes="Dim" FontSize="11.5" Text="{Binding When}" VerticalAlignment="Center" />
+                                            </WrapPanel>
+                                            <TextBlock IsVisible="{Binding HasReason}" Text="{Binding Reason}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                FontSize="11.5"
+                                                IsVisible="{Binding Often, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Text="{Binding Often}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                                            <Button Classes="Ghost" Command="{Binding Understand}" Content="{l:Tr EventUnderstand}" />
+                                            <Button
+                                                Classes="Outline"
+                                                Command="{Binding Settle}"
+                                                Content="{l:Tr EventSettle}"
+                                                IsVisible="{Binding IsOpen}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding IsUnfolded}" Spacing="8">
+                                        <TextBlock Text="{Binding Advice}" TextWrapping="Wrap" />
+                                        <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                            <Button
+                                                Classes="Outline"
+                                                Command="{Binding Open}"
+                                                Content="{Binding OpenText}"
+                                                IsVisible="{Binding CanOpen}" />
+                                            <Button Classes="Outline" Command="{Binding Journal}" Content="{l:Tr ShowJournal}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

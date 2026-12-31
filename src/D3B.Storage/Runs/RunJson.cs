@@ -44,6 +44,16 @@ internal static class RunJson
         return JsonSerializer.Serialize(reasons ?? []);
     }
 
+    public static string Write(RunReason? reason)
+    {
+        return JsonSerializer.Serialize(reason);
+    }
+
+    public static RunReason? ReadReason(string json)
+    {
+        return JsonSerializer.Deserialize<RunReason>(json);
+    }
+
     public static string Write(List<RunMark>? marks)
     {
         return JsonSerializer.Serialize(marks ?? []);

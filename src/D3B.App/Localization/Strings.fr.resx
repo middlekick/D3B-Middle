@@ -1680,7 +1680,7 @@
     <value>Accueil</value>
   </data>
   <data name="HomeVersion" xml:space="preserve">
-    <value>{0} · client {1}</value>
+    <value>Test {0} · client {1}</value>
   </data>
   <data name="HomeSearch" xml:space="preserve">
     <value>Chercher partout</value>
@@ -6497,5 +6497,269 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   </data>
   <data name="KamasUnsold" xml:space="preserve">
     <value>Lots invendus</value>
+  </data>
+  <data name="Events" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="EventsUnreadOne" xml:space="preserve">
+    <value>{0} nouvelle notification</value>
+  </data>
+  <data name="EventsUnreadOther" xml:space="preserve">
+    <value>{0} nouvelles notifications</value>
+  </data>
+  <data name="EventsAll" xml:space="preserve">
+    <value>Tout</value>
+  </data>
+  <data name="EventsOpen" xml:space="preserve">
+    <value>À régler</value>
+  </data>
+  <data name="EventsNews" xml:space="preserve">
+    <value>Bonnes nouvelles</value>
+  </data>
+  <data name="EventsAlerts" xml:space="preserve">
+    <value>Alertes affichées</value>
+  </data>
+  <data name="EventsAlertsTip" xml:space="preserve">
+    <value>Ce qui affiche un message dans le coin de la fenêtre. Tout reste noté ici, même ce que tu décoches.</value>
+  </data>
+  <data name="EventsSettleAll" xml:space="preserve">
+    <value>Tout marquer réglé</value>
+  </data>
+  <data name="EventsNone" xml:space="preserve">
+    <value>Rien à montrer ici.</value>
+  </data>
+  <data name="EventUnderstand" xml:space="preserve">
+    <value>Comprendre</value>
+  </data>
+  <data name="EventSettle" xml:space="preserve">
+    <value>Réglé</value>
+  </data>
+  <data name="EventOften" xml:space="preserve">
+    <value>{0} fois en {1} jours</value>
+  </data>
+  <data name="EventSettledAt" xml:space="preserve">
+    <value>réglé {0}</value>
+  </data>
+  <data name="EventOpenProfile" xml:space="preserve">
+    <value>Ouvrir le profil</value>
+  </data>
+  <data name="EventOpenPrices" xml:space="preserve">
+    <value>Voir les prix à confirmer</value>
+  </data>
+  <data name="EventLevel" xml:space="preserve">
+    <value>Niveau {0}</value>
+  </data>
+  <data name="EventDone" xml:space="preserve">
+    <value>Activité finie</value>
+  </data>
+  <data name="EventFailed" xml:space="preserve">
+    <value>Activité échouée</value>
+  </data>
+  <data name="EventFull" xml:space="preserve">
+    <value>Encore plein après la banque</value>
+  </data>
+  <data name="EventDisconnected" xml:space="preserve">
+    <value>Déconnecté</value>
+  </data>
+  <data name="EventPaused" xml:space="preserve">
+    <value>En pause, tu joues</value>
+  </data>
+  <data name="EventAttacked" xml:space="preserve">
+    <value>Combat imprévu</value>
+  </data>
+  <data name="EventRestarted" xml:space="preserve">
+    <value>Relancée après une erreur</value>
+  </data>
+  <data name="EventToSettle" xml:space="preserve">
+    <value>À régler avant de partir</value>
+  </data>
+  <data name="EventToConfirm" xml:space="preserve">
+    <value>Prix à confirmer</value>
+  </data>
+  <data name="EventLevelUp" xml:space="preserve">
+    <value>Niveau gagné</value>
+  </data>
+  <data name="EventAdviceDone" xml:space="preserve">
+    <value>Rien à faire.</value>
+  </data>
+  <data name="EventAdviceFailed" xml:space="preserve">
+    <value>Lis la raison, puis ouvre le profil pour le corriger, ou relance-le depuis l'accueil. Le journal dit ce que le personnage faisait juste avant.</value>
+  </data>
+  <data name="EventAdviceFull" xml:space="preserve">
+    <value>La banque n'a rien pris, ou trop peu. Regarde ce que le profil dépose, puis vide les sacs du personnage une fois à la main.</value>
+  </data>
+  <data name="EventAdviceDisconnected" xml:space="preserve">
+    <value>Reconnecte le personnage : cette ligne se règle toute seule à son retour.</value>
+  </data>
+  <data name="EventAdvicePaused" xml:space="preserve">
+    <value>Le bot attend pendant que tu joues. Reprends-le depuis sa carte quand tu as fini.</value>
+  </data>
+  <data name="EventAdviceAttacked" xml:space="preserve">
+    <value>Rien à faire : le bot se bat, puis il reprend.</value>
+  </data>
+  <data name="EventAdviceRestarted" xml:space="preserve">
+    <value>Rien à faire si elle continue. Si ça revient souvent, ouvre le profil : la raison nomme ce qui bloque.</value>
+  </data>
+  <data name="EventAdviceToSettle" xml:space="preserve">
+    <value>L'activité est partie quand même, mais ceci va la gêner. Règle-le, puis relance l'activité : la ligne se règle toute seule.</value>
+  </data>
+  <data name="EventAdviceToConfirm" xml:space="preserve">
+    <value>Le prix est loin de l'habituel. Le bot a laissé ce lot de côté : accepte-le ou refuse-le dans la page Prix.</value>
+  </data>
+  <data name="EventAdviceLevelUp" xml:space="preserve">
+    <value>Rien à faire : les points restent à répartir par toi.</value>
+  </data>
+  <data name="ToastRestarted" xml:space="preserve">
+    <value>{0} : activité relancée après une erreur</value>
+  </data>
+  <data name="ToastLevel" xml:space="preserve">
+    <value>{0} : niveau {1}</value>
+  </data>
+  <data name="ToastToConfirm" xml:space="preserve">
+    <value>{0} : un prix à confirmer</value>
+  </data>
+  <data name="HomeLookAt" xml:space="preserve">
+    <value>À regarder</value>
+  </data>
+  <data name="HomeAllEvents" xml:space="preserve">
+    <value>Toutes les notifications</value>
+  </data>
+  <data name="HomeToday" xml:space="preserve">
+    <value>Aujourd'hui</value>
+  </data>
+  <data name="HomeLootDetail" xml:space="preserve">
+    <value>butin gardé, estimé</value>
+  </data>
+  <data name="HomeOverTime" xml:space="preserve">
+    <value>sur {0} de jeu</value>
+  </data>
+  <data name="HomeFightsLost" xml:space="preserve">
+    <value>{0} perdus</value>
+  </data>
+  <data name="HomeLevels" xml:space="preserve">
+    <value>Niveaux gagnés</value>
+  </data>
+  <data name="HomeLevelsDetail" xml:space="preserve">
+    <value>personnages et métiers</value>
+  </data>
+  <data name="HomeMyProfiles" xml:space="preserve">
+    <value>Mes profils</value>
+  </data>
+  <data name="HomeAllProfiles" xml:space="preserve">
+    <value>Tous les profils</value>
+  </data>
+  <data name="HomePrepare" xml:space="preserve">
+    <value>Le préparer plus bas : il est vérifié, puis tu le lances.</value>
+  </data>
+  <data name="HomePods" xml:space="preserve">
+    <value>Pods {0}</value>
+  </data>
+  <data name="HomeAgain" xml:space="preserve">
+    <value>Relancer : {0}</value>
+  </data>
+  <data name="HomeAgainShort" xml:space="preserve">
+    <value>Relancer</value>
+  </data>
+  <data name="HomeOpenProfile" xml:space="preserve">
+    <value>Ouvrir le profil</value>
+  </data>
+  <data name="MyProfilesStar" xml:space="preserve">
+    <value>Garder sur l'accueil</value>
+  </data>
+  <data name="DiagnosisWell" xml:space="preserve">
+    <value>Tout est en ordre : D3B Test {0} est prêt</value>
+  </data>
+  <data name="DiagnosisProblemsOne" xml:space="preserve">
+    <value>{0} point à regarder</value>
+  </data>
+  <data name="DiagnosisProblemsOther" xml:space="preserve">
+    <value>{0} points à regarder</value>
+  </data>
+  <data name="DiagnosisUnfold" xml:space="preserve">
+    <value>Détails</value>
+  </data>
+  <data name="DiagnosisFold" xml:space="preserve">
+    <value>Masquer</value>
+  </data>
+  <data name="DiagnosisVersionName" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="DiagnosisVersion" xml:space="preserve">
+    <value>Test {0} (D3B {1})</value>
+  </data>
+  <data name="DiagnosisGameName" xml:space="preserve">
+    <value>Jeu</value>
+  </data>
+  <data name="DiagnosisGame" xml:space="preserve">
+    <value>{0}, celui que cette version connaît</value>
+  </data>
+  <data name="DiagnosisOtherGame" xml:space="preserve">
+    <value>{0} ; cette version est faite pour {1}</value>
+  </data>
+  <data name="DiagnosisDataName" xml:space="preserve">
+    <value>Données</value>
+  </data>
+  <data name="DiagnosisData" xml:space="preserve">
+    <value>{0} · {1} personnages connus</value>
+  </data>
+  <data name="DiagnosisNoLauncher" xml:space="preserve">
+    <value>D3B a été ouvert sans son lanceur : tes données habituelles n'apparaissent pas. Elles sont intactes dans {0}. Ferme D3B, puis ouvre-le avec « Lancer D3B Test ».</value>
+  </data>
+  <data name="DiagnosisProfilesName" xml:space="preserve">
+    <value>Profils</value>
+  </data>
+  <data name="DiagnosisProfiles" xml:space="preserve">
+    <value>{0} à toi, aucun à corriger</value>
+  </data>
+  <data name="DiagnosisReviewOne" xml:space="preserve">
+    <value>{0} profil à corriger</value>
+  </data>
+  <data name="DiagnosisReviewOther" xml:space="preserve">
+    <value>{0} profils à corriger</value>
+  </data>
+  <data name="DiagnosisPricesName" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="DiagnosisPrices" xml:space="preserve">
+    <value>prix moyens du {0}</value>
+  </data>
+  <data name="DiagnosisOldPrices" xml:space="preserve">
+    <value>prix moyens du {0} : connecte un personnage pour les rafraîchir</value>
+  </data>
+  <data name="DiagnosisNoPrices" xml:space="preserve">
+    <value>aucun pour l'instant : ils arrivent dès qu'un personnage se connecte</value>
+  </data>
+  <data name="DiagnosisBackupName" xml:space="preserve">
+    <value>Dernière sauvegarde</value>
+  </data>
+  <data name="DiagnosisProblemsName" xml:space="preserve">
+    <value>Problèmes</value>
+  </data>
+  <data name="DiagnosisErrors" xml:space="preserve">
+    <value>{0} erreurs, {1} avertissements, dans le panneau du bas</value>
+  </data>
+  <data name="DiagnosisNoError" xml:space="preserve">
+    <value>aucun</value>
+  </data>
+  <data name="ReleaseTitle" xml:space="preserve">
+    <value>Cette version : Test {0}</value>
+  </data>
+  <data name="ReleaseThis" xml:space="preserve">
+    <value>Cette version</value>
+  </data>
+  <data name="ReleaseNews" xml:space="preserve">
+    <value>Ce qui est nouveau</value>
+  </data>
+  <data name="ReleaseTrial" xml:space="preserve">
+    <value>À confirmer en jeu</value>
+  </data>
+  <data name="ReleaseTrialMark" xml:space="preserve">
+    <value>À confirmer en jeu</value>
+  </data>
+  <data name="ReleaseKnown" xml:space="preserve">
+    <value>Limites connues</value>
+  </data>
+  <data name="ReleaseSeen" xml:space="preserve">
+    <value>Vu en jeu, ça marche</value>
   </data>
 </root>

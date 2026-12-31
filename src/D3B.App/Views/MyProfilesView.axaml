@@ -36,7 +36,7 @@
                 <Grid ColumnDefinitions="4,*">
                 <Border Background="{Binding Look.Tint}" />
                 <StackPanel Grid.Column="1" Margin="12" Spacing="10">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
                         <Border
                             Background="{Binding Look.Soft}"
                             CornerRadius="8"
@@ -64,9 +64,20 @@
                                 TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <Button
+                            AutomationProperties.Name="{l:Tr MyProfilesStar}"
+                            Classes="Tool Small"
+                            Command="{Binding Star}"
+                            Grid.Column="2"
+                            ToolTip.Tip="{l:Tr MyProfilesStar}">
+                            <Panel>
+                                <TextBlock Classes="Dim" IsVisible="{Binding !IsFavorite}" Text="☆" />
+                                <TextBlock Foreground="{DynamicResource WarningTextColor}" IsVisible="{Binding IsFavorite}" Text="★" />
+                            </Panel>
+                        </Button>
+                        <Button
                             AutomationProperties.Name="{l:Tr MyProfilesMore}"
                             Classes="Tool Small"
-                            Grid.Column="2"
+                            Grid.Column="3"
                             IsVisible="{Binding !IsGiven}">
                             <c:Icon Drawing="{StaticResource General.MoreHorizontal}" />
                             <Button.Flyout>

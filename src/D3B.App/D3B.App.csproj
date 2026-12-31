@@ -26,6 +26,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Updates\release.json" LogicalName="release.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <AssemblyMetadata Include="ClientVersion" Value="$(ClientVersion)" />
   </ItemGroup>
 

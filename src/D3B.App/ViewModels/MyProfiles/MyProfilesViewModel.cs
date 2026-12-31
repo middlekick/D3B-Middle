@@ -20,6 +20,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
     private readonly ProfilesViewModel _profiles;
     private readonly AssetsViewModel _library;
     private readonly BotsViewModel _bots;
+    private readonly FavoriteProfiles _favorites;
     private readonly Action<string> _open;
     private readonly Action<BotViewModel> _choose;
     private RunBook? _runs;
@@ -84,7 +85,8 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
     /// <param name="bots">The characters.</param>
     /// <param name="open">Opens a profile's settings.</param>
     /// <param name="choose">Chooses the character the profiles start on.</param>
-    public MyProfilesViewModel(Localizer localizer, ProfilesViewModel profiles, AssetsViewModel library, BotsViewModel bots, Action<string> open, Action<BotViewModel> choose)
+    /// <param name="favorites">The profiles marked with a star.</param>
+    public MyProfilesViewModel(Localizer localizer, ProfilesViewModel profiles, AssetsViewModel library, BotsViewModel bots, Action<string> open, Action<BotViewModel> choose, FavoriteProfiles favorites)
     {
         Localizer = localizer;
         _profiles = profiles;
@@ -92,6 +94,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
         _bots = bots;
         _open = open;
         _choose = choose;
+        _favorites = favorites;
     }
 
     /// <summary>Reads the profiles again, once they, their sessions, the characters or what is asked changed.</summary>
@@ -111,7 +114,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
             return;
 
         var running = _bots.Items.Where(bot => bot.IsActivityRunning).ToList();
-        var shown = string.Join('|', assets.Version, _runs?.Version, Localizer.Culture.Name, Filter, IsByFolder, Character?.Name, Character?.IsActivityRunning, _prices?.Version, string.Join(',', running.Select(bot => bot.Name + bot.ActivityName)));
+        var shown = string.Join('|', assets.Version, _runs?.Version, _favorites.Version, Localizer.Culture.Name, Filter, IsByFolder, Character?.Name, Character?.IsActivityRunning, _prices?.Version, string.Join(',', running.Select(bot => bot.Name + bot.ActivityName)));
 
         if (shown == _shown)
             return;
@@ -153,7 +156,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
             cards.Add((CardOf(profile, folder, folders, runs, running), folder, profile.ActivityName, runs.Count > 0 ? runs.Max(run => run.StartedAt) : default));
         }
 
-        var mine = cards.Where(card => !card.Card.IsGiven).OrderByDescending(card => card.Last).ThenBy(card => card.Card.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        var mine = cards.Where(card => !card.Card.IsGiven).OrderByDescending(card => card.Card.IsFavorite).ThenByDescending(card => card.Last).ThenBy(card => card.Card.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
         IsEmpty = !_profiles.Items.Any(profile => !profile.IsGiven);
         Given = [.. cards.Where(card => card.Card.IsGiven).Select(card => card.Card)];
@@ -204,6 +207,8 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
             Profile = profile,
             Name = profile.Name,
             Activity = profile.ActivityName,
+            IsFavorite = _favorites.Contains(profile.Id),
+            Star = new RelayCommand(() => _favorites.Toggle(profile.Id)),
             Folder = IsByActivity ? folder : "",
             Look = Looks.OfActivity(profile.SavedActivity?.Definition?.Id),
             Rate = kamas > 0 && time >= TimeSpan.FromMinutes(1) ? Localizer.Format("PricesPerHour", Math.Round(kamas / time.TotalHours).ToString("N0", culture)) : "",

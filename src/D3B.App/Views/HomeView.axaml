@@ -4,6 +4,7 @@
     x:DataType="vm:MainViewModel"
     xmlns="https://github.com/avaloniaui"
     xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:events="clr-namespace:D3B.App.ViewModels.Events"
     xmlns:home="clr-namespace:D3B.App.ViewModels.Home"
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
@@ -16,6 +17,12 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="Height" Value="44" />
+        </Style>
+        <Style Selector="Button.Mini">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontSize" Value="11.5" />
         </Style>
         <Style Selector="Border.Step">
             <Setter Property="Width" Value="22" />
@@ -254,6 +261,84 @@
                     </StackPanel>
                 </Border>
 
+                <!--  Whether all is well, in a line, and what to look at first (D761).  -->
+                <StackPanel IsVisible="{Binding Home.Diagnosis.IsShown}" Name="Diagnosis" Spacing="8">
+                    <Border Classes="Card" Padding="16,10">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <Panel VerticalAlignment="Center">
+                                    <c:StatusPill IsVisible="{Binding Home.Diagnosis.IsWell}" Text="{Binding Home.Diagnosis.Summary}" Tone="Success" />
+                                    <c:StatusPill IsVisible="{Binding !Home.Diagnosis.IsWell}" Text="{Binding Home.Diagnosis.Summary}" Tone="Warning" />
+                                </Panel>
+                                <Button Classes="Ghost" Command="{Binding ShowReleaseCommand}" Content="{l:Tr ReleaseThis}" Grid.Column="1" />
+                                <Button Classes="Ghost" Command="{Binding Home.Diagnosis.FoldCommand}" Grid.Column="2">
+                                    <Panel>
+                                        <TextBlock IsVisible="{Binding !Home.Diagnosis.IsUnfolded}" Text="{l:Tr DiagnosisUnfold}" />
+                                        <TextBlock IsVisible="{Binding Home.Diagnosis.IsUnfolded}" Text="{l:Tr DiagnosisFold}" />
+                                    </Panel>
+                                </Button>
+                            </Grid>
+                            <ItemsControl IsVisible="{Binding Home.Diagnosis.IsUnfolded}" ItemsSource="{Binding Home.Diagnosis.Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="home:DiagnosisLineViewModel">
+                                        <Grid ColumnDefinitions="Auto,130,*" ColumnSpacing="8" Margin="0,3">
+                                            <Panel VerticalAlignment="Top">
+                                                <c:Icon Drawing="{StaticResource Status.Warning}" IsVisible="{Binding IsProblem}" />
+                                                <c:Icon Drawing="{StaticResource Status.Success}" IsVisible="{Binding !IsProblem}" />
+                                            </Panel>
+                                            <TextBlock Classes="Muted" Grid.Column="1" Text="{Binding Name}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Text}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding Home.Events.HasToLookAt}" Name="ToLookAt" Spacing="8">
+                    <DockPanel>
+                        <Button
+                            Classes="Ghost"
+                            Command="{Binding ShowEventsCommand}"
+                            Content="{l:Tr HomeAllEvents}"
+                            DockPanel.Dock="Right" />
+                        <TextBlock Classes="GroupTitle" Text="{l:Tr HomeLookAt}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Home.Events.ToLookAt}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="events:EventRowViewModel">
+                                <Border Classes="Card Warned" Padding="16,10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <WrapPanel ItemSpacing="10" LineSpacing="2">
+                                                <c:StatusPill Text="{Binding Title}" Tone="{Binding Tone}" VerticalAlignment="Center" />
+                                                <TextBlock Classes="Muted" Text="{Binding Who}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                <TextBlock Classes="Dim" FontSize="11.5" Text="{Binding When}" VerticalAlignment="Center" />
+                                            </WrapPanel>
+                                            <TextBlock
+                                                IsVisible="{Binding HasReason}"
+                                                MaxLines="2"
+                                                Text="{Binding Reason}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="Wrap"
+                                                ToolTip.Tip="{Binding Reason}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <Button Classes="Outline" Command="{Binding Understand}" Content="{l:Tr EventUnderstand}" />
+                                            <Button Classes="Ghost" Command="{Binding Settle}" Content="{l:Tr EventSettle}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
                 <!--  The characters first, a card each: a click opens its tab, its button plays or pauses it (D514).  -->
                 <StackPanel IsVisible="{Binding !IsFailed}" Spacing="24">
                     <StackPanel Spacing="8">
@@ -406,6 +491,21 @@
                                                     FontSize="12"
                                                     IsVisible="{Binding Figures, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                                     Text="{Binding Figures}" />
+                                                <StackPanel IsVisible="{Binding Progress, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Spacing="4">
+                                                    <TextBlock
+                                                        Classes="Muted"
+                                                        FontSize="12"
+                                                        Text="{Binding Progress}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        ToolTip.Tip="{Binding Progress}" />
+                                                    <ProgressBar Height="4" MinHeight="4" Value="{Binding ProgressPercent, Mode=OneWay}" />
+                                                </StackPanel>
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="12"
+                                                    IsVisible="{Binding More, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Text="{Binding More}"
+                                                    TextWrapping="Wrap" />
                                                 <TextBlock
                                                     FontSize="12"
                                                     Foreground="{DynamicResource PausedColor}"
@@ -415,9 +515,99 @@
                                                     TextTrimming="CharacterEllipsis"
                                                     TextWrapping="Wrap"
                                                     ToolTip.Tip="{Binding Problem}" />
+                                                <WrapPanel
+                                                    IsVisible="{Binding HasCommands}"
+                                                    ItemSpacing="6"
+                                                    LineSpacing="6"
+                                                    Margin="0,4,0,0">
+                                                    <Button
+                                                        Classes="Outline Mini"
+                                                        Command="{Binding Again}"
+                                                        IsVisible="{Binding CanAgain}"
+                                                        ToolTip.Tip="{Binding AgainText}">
+                                                        <TextBlock Text="{l:Tr HomeAgainShort}" />
+                                                    </Button>
+                                                    <Button
+                                                        Classes="Outline Mini"
+                                                        Command="{Binding OpenProfile}"
+                                                        Content="{l:Tr HomeOpenProfile}"
+                                                        IsVisible="{Binding CanOpenProfile}" />
+                                                    <Button
+                                                        Classes="Outline Mini"
+                                                        Command="{Binding Explain}"
+                                                        Content="{l:Tr EventUnderstand}"
+                                                        IsVisible="{Binding HasProblem}" />
+                                                </WrapPanel>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!--  What the day brought, every character's (D761).  -->
+                    <StackPanel IsVisible="{Binding Statistics.HasToday}" Spacing="8">
+                        <TextBlock Classes="GroupTitle" Text="{l:Tr HomeToday}" />
+                        <ItemsControl ItemsSource="{Binding Statistics.Today}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid ColumnSpacing="12" Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="stats:StatisticsTileViewModel">
+                                    <Border Classes="Tile">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Classes="Dim" FontSize="11.5" Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Bright"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding Value}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Value}" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                FontSize="11"
+                                                Text="{Binding Detail}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!--  The favourite profiles, then the last used: a click prepares one below (D762).  -->
+                    <StackPanel IsVisible="{Binding Home.HasProfiles}" Spacing="8">
+                        <DockPanel>
+                            <Button
+                                Classes="Ghost"
+                                Command="{Binding ShowProfilesCommand}"
+                                Content="{l:Tr HomeAllProfiles}"
+                                DockPanel.Dock="Right" />
+                            <TextBlock Classes="GroupTitle" Text="{l:Tr HomeMyProfiles}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Home.Profiles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="home:HomeProfileViewModel">
+                                    <Button Classes="Outline" Command="{Binding Prepare}" ToolTip.Tip="{l:Tr HomePrepare}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <c:Icon
+                                                Drawing="{Binding Look.Icon, Converter={x:Static c:DrawingOf.Instance}}"
+                                                Height="14"
+                                                Tint="{Binding Look.Tint}"
+                                                Width="14" />
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock Foreground="{DynamicResource WarningTextColor}" IsVisible="{Binding IsFavorite}" Text="★" />
+                                        </StackPanel>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -456,7 +646,8 @@
                                                     Classes="Bright"
                                                     FontSize="14"
                                                     FontWeight="SemiBold"
-                                                    Text="{Binding Name}" />
+                                                    Text="{Binding Name}"
+                                                    TextWrapping="Wrap" />
                                                 <TextBlock
                                                     Classes="Muted"
                                                     FontSize="12"

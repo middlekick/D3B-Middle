@@ -4,6 +4,7 @@ using D3B.Storage.Archmonsters;
 using D3B.Storage.Backups;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Events;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -58,9 +59,10 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly ClueRecorder _clues;
     private readonly ArchmonsterRecorder _archmonsters;
     private readonly QuestRecorder _quests;
+    private readonly EventBook _events;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, StockRuleBook rules, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, StockRuleBook rules, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, EventBook events, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _backups = backups;
@@ -84,6 +86,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _clues = clues;
         _archmonsters = archmonsters;
         _quests = quests;
+        _events = events;
         _log = log;
     }
 
@@ -145,6 +148,7 @@ internal sealed class StoragePreparation : IHostPreparation
             await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _operations.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _events.LoadAsync(cancellationToken).ConfigureAwait(false);
             StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);
 
             return null;

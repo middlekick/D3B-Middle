@@ -13,6 +13,7 @@ using D3B.App.ViewModels.Bottom;
 using D3B.App.ViewModels.Breeding;
 using D3B.App.ViewModels.Characters;
 using D3B.App.ViewModels.Dofus;
+using D3B.App.ViewModels.Events;
 using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
@@ -20,6 +21,7 @@ using D3B.App.ViewModels.MyProfiles;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Properties;
 using D3B.App.ViewModels.Quests;
+using D3B.App.ViewModels.Releases;
 using D3B.App.ViewModels.Reports;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Sequences;
@@ -59,6 +61,8 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string CharacterTab = "character:";
     private const string StatisticsTab = "statistics";
     private const string WealthTab = "wealth";
+    private const string EventsTab = "events";
+    private const string ReleaseTab = "release";
     private const string QuestsTab = "quests";
     private const string ArchmonstersTab = "archmonsters";
     private const string DofusTab = "dofus";
@@ -148,6 +152,12 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets what the characters own (D749).</summary>
     public WealthViewModel Wealth { get; }
+
+    /// <summary>Gets the notifications (D759).</summary>
+    public EventsViewModel Events { get; }
+
+    /// <summary>Gets the page « This version » (D763).</summary>
+    public ReleaseViewModel Release { get; }
 
     /// <summary>Gets the quests and the achievements, a tab of the editor (D647).</summary>
     public QuestsViewModel Quests { get; }
@@ -254,6 +264,14 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsWealthShown { get; private set; }
 
+    /// <summary>Gets what of the page shown is still to be confirmed in game, empty when nothing is (D763).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasTrial))]
+    public partial string TrialText { get; private set; } = "";
+
+    /// <summary>Gets whether something of the page shown is still to be confirmed in game.</summary>
+    public bool HasTrial => TrialText.Length > 0;
+
     /// <summary>Gets whether the quests' tab is the one shown.</summary>
     [ObservableProperty]
     public partial bool IsQuestsShown { get; private set; }
@@ -298,7 +316,7 @@ internal sealed partial class MainViewModel : ObservableObject
     public bool IsNotRunning => !IsRunning;
 
     /// <summary>Gets the app's version and the client build it ships, under the welcome's logo.</summary>
-    public string VersionText => _localizer.Format("HomeVersion", Updates.Version, Updates.ClientVersion);
+    public string VersionText => _localizer.Format("HomeVersion", ReleaseNotes.Current.Test, Updates.ClientVersion);
 
     // The world's tab undoes what the route or the zone selected in it does: its map is theirs (D397).
     private IUndoable? Undoable => Editor.Selected?.Content switch
@@ -328,6 +346,7 @@ internal sealed partial class MainViewModel : ObservableObject
         _close = close ?? (() => { });
 
         var choice = new BotChoice();
+        var favorites = new FavoriteProfiles(preferences);
 
         Layout = new StudioLayout(preferences);
         _characterAccounts = new CharacterAccounts(localizer, Dialogs, Toasts);
@@ -358,12 +377,14 @@ internal sealed partial class MainViewModel : ObservableObject
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
         Wealth = new WealthViewModel(localizer) { ProfileNames = () => Profiles.Items.Select(profile => profile.Name) };
+        Events = new EventsViewModel(localizer, Toasts, preferences) { PageRequested = ShowEvents, JournalRequested = ShowJournalOf, PricesRequested = ShowPrices, ProfileOpener = OpenerOf };
+        Release = new ReleaseViewModel(localizer, ReleaseNotes.Current);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts);
         Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts);
         Breeding = new BreedingViewModel(localizer, Bots, Profiles, preferences);
         Prices = new PricesViewModel(localizer, Bots, Profiles);
-        MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key));
+        MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key), favorites);
         Smithmagic = new SmithmagicViewModel(localizer, Bots);
         ScheduledStop = new ScheduledStopViewModel(Bots, localizer);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
@@ -405,6 +426,11 @@ internal sealed partial class MainViewModel : ObservableObject
             ZoneRequested = () => Zones.CreateAsync(""),
             Launcher = new HomeLauncherViewModel(localizer, Bots, Profiles) { QuestsRequested = ShowQuests },
             Statistics = Statistics,
+            Diagnosis = new DiagnosisViewModel(localizer, Profiles, Settings.Backups, Bottom.Problems, Updates),
+            Events = Events,
+            Library = Profiles,
+            Favorites = favorites,
+            Stop = ScheduledStop,
             Notice = new CapturesNoticeViewModel(localizer, Settings, preferences) { SettingsRequested = () => ShowSettings(SettingsSection.Advanced) },
         };
         Selection.Changed += OnSelectionChanged;
@@ -492,9 +518,18 @@ internal sealed partial class MainViewModel : ObservableObject
         RunBlock.Refresh();
         Outliner.Refresh();
 
-        if (Editor.IsShown(HomeTab))
-            Statistics.RefreshLatest(services);
+        Events.Refresh(services, Editor.IsShown(EventsTab));
 
+        if (Editor.IsShown(HomeTab))
+        {
+            Statistics.RefreshLatest(services);
+            Home.Diagnosis.Refresh(services);
+        }
+
+        if (Editor.IsShown(ReleaseTab))
+            Release.Refresh();
+
+        TrialText = Release.TrialOf(Editor.Selected?.Key);
         Home.Refresh();
         Properties.Refresh(services);
         OnlineText = _localizer.Format("CharactersOnline", RunBlock.Online.Count);
@@ -592,6 +627,23 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(WealthTab, () => new EditorTab(WealthTab, () => _localizer["Wealth"], "Nodes.DataTables", Wealth, needsHost: true));
         Wealth.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the notifications: the status bar's bell (D759).</summary>
+    [RelayCommand]
+    public void ShowEvents()
+    {
+        Events.Open();
+        Editor.Open(EventsTab, () => new EditorTab(EventsTab, () => _localizer["Events"], "Toolwindows.Notifications", Events, needsHost: true));
+        Events.Refresh(_host.Services, isShown: true);
+    }
+
+    /// <summary>Shows what this version brings and what is still to be confirmed in game (D763).</summary>
+    [RelayCommand]
+    public void ShowRelease()
+    {
+        Release.Refresh();
+        Editor.Open(ReleaseTab, () => new EditorTab(ReleaseTab, () => Release.Title, "Status.Info", Release, needsHost: false));
     }
 
     /// <summary>Shows the quests' tab: the activity bar's Quests (D647).</summary>
@@ -914,6 +966,12 @@ internal sealed partial class MainViewModel : ObservableObject
                 break;
             case WealthTab:
                 ShowWealth();
+                break;
+            case EventsTab:
+                ShowEvents();
+                break;
+            case ReleaseTab:
+                ShowRelease();
                 break;
             case QuestsTab:
                 ShowQuests();
@@ -1303,6 +1361,11 @@ internal sealed partial class MainViewModel : ObservableObject
             item.Cancel();
 
         return false;
+    }
+
+    private Action? OpenerOf(string name)
+    {
+        return Profiles.Items.FirstOrDefault(profile => profile.Name == name) is { } profile ? () => OpenProfile(profile.Id) : null;
     }
 
     private void ShowJournalOf(CharacterKey key)

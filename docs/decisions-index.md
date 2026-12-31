@@ -1504,3 +1504,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D756](decisions/d754-sales.md#d756-a-lot-on-sale-gets-an-advice-and-no-price-is-changed) A lot on sale gets an advice, and no price is changed (2026-12-31)
 - [D757](decisions/d754-sales.md#d757-a-price-out-of-the-ordinary-waits-for-the-owners-answer) A price out of the ordinary waits for the owner's answer (2026-12-31)
 - [D758](decisions/d754-sales.md#d758-the-prices-page-shows-the-server-chosen) The prices' page shows the server chosen (2026-12-31)
+
+## The home page, the notifications, and what a version says of itself (D759 to D763)
+
+- [D759](decisions/d759-home-events.md#d759-what-happens-to-the-characters-is-kept-and-said-once) What happens to the characters is kept, and said once (2026-12-31)
+- [D760](decisions/d759-home-events.md#d760-the-owner-chooses-which-alerts-show) The owner chooses which alerts show (2026-12-31)
+- [D761](decisions/d759-home-events.md#d761-the-home-page-says-first-whether-all-is-well) The home page says first whether all is well (2026-12-31)
+- [D762](decisions/d759-home-events.md#d762-the-favourite-profiles-and-the-last-activity-are-prepared-never-started-from-the-home-pages-chips) The favourite profiles and the last activity are prepared, never started, from the home page's chips (2026-12-31)
+- [D763](decisions/d759-home-events.md#d763-a-version-says-what-of-it-was-not-seen-in-game) A version says what of it was not seen in game (2026-12-31)

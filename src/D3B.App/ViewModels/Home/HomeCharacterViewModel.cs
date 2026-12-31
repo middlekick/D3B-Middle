@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.ViewModels.Characters;
@@ -60,6 +61,39 @@ internal sealed partial class HomeCharacterViewModel
 
     /// <summary>Gets why it stopped, did not start or began its activity anew, empty when all goes well (D675).</summary>
     public string Problem { get; init; } = "";
+
+    /// <summary>Gets how far its activity is, empty when it does not say (D762).</summary>
+    public string Progress { get; init; } = "";
+
+    /// <summary>Gets how far its activity is, from 0 to 100.</summary>
+    public double ProgressPercent { get; init; }
+
+    /// <summary>Gets how full it is, and when it is to stop, empty when neither is known.</summary>
+    public string More { get; init; } = "";
+
+    /// <summary>Gets what plays its last activity again, if it can.</summary>
+    public ICommand? Again { get; init; }
+
+    /// <summary>Gets the name of its last activity, in the button that plays it again.</summary>
+    public string AgainText { get; init; } = "";
+
+    /// <summary>Gets what opens the profile it plays, or would play, if it has one.</summary>
+    public ICommand? OpenProfile { get; init; }
+
+    /// <summary>Gets what shows its last problem and what to do about it.</summary>
+    public ICommand? Explain { get; init; }
+
+    /// <summary>Gets whether its last activity can be played again.</summary>
+    public bool CanAgain => Again is not null;
+
+    /// <summary>Gets whether it has a profile to open.</summary>
+    public bool CanOpenProfile => OpenProfile is not null;
+
+    /// <summary>Gets whether something went wrong.</summary>
+    public bool HasProblem => Problem.Length > 0;
+
+    /// <summary>Gets whether a button shows under its figures.</summary>
+    public bool HasCommands => CanAgain || CanOpenProfile || HasProblem;
 
     /// <summary>Gets whether its button does something: it plays, or play is allowed.</summary>
     public bool CanPlayOrPause => IsPlaying || CanPlay;

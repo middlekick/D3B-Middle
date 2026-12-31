@@ -56,6 +56,12 @@ internal sealed class AppPreferences
     /// <summary>Gets the mount wanted, if one was chosen (D724).</summary>
     public BreedingChoice? Breeding { get; private set; }
 
+    /// <summary>Gets what happens to the characters that no toast says, by name, if the owner chose (D760).</summary>
+    public IReadOnlyList<string>? MutedAlerts { get; private set; }
+
+    /// <summary>Gets the profiles marked with a star, by id (D762).</summary>
+    public IReadOnlyList<string> Favorites { get; private set; } = [];
+
     /// <summary>Gets the host's settings the app changed, by their configuration's keys, which it gives the host as it starts.</summary>
     public IReadOnlyDictionary<string, string?> Host => _host.ToDictionary(setting => setting.Key, string? (setting) => setting.Value, StringComparer.OrdinalIgnoreCase);
 
@@ -111,6 +117,8 @@ internal sealed class AppPreferences
             Tabs = before?.Tabs,
             AchievementMonsters = before?.AchievementMonsters,
             Breeding = before?.Breeding,
+            MutedAlerts = before?.MutedAlerts,
+            Favorites = before?.Favorites ?? [],
             Trouble = !isUnreadable ? PreferencesTrouble.None : before is null ? PreferencesTrouble.Lost : PreferencesTrouble.Previous,
         };
     }
@@ -121,7 +129,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [] };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -195,6 +203,22 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Remembers what no toast says (D760).</summary>
+    /// <param name="kinds">What happens, by name.</param>
+    public void RememberMutedAlerts(IEnumerable<string> kinds)
+    {
+        MutedAlerts = [.. kinds.Order(StringComparer.Ordinal)];
+        Save();
+    }
+
+    /// <summary>Remembers the profiles marked with a star (D762).</summary>
+    /// <param name="profiles">Their ids.</param>
+    public void RememberFavorites(IEnumerable<string> profiles)
+    {
+        Favorites = [.. profiles];
+        Save();
+    }
+
     /// <summary>Remembers that the player has read the notice of the recorded sessions.</summary>
     public void RememberCapturesNoticeSeen()
     {
@@ -227,7 +251,7 @@ internal sealed class AppPreferences
 
             var written = Path + ".tmp";
 
-            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding), _json));
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null), _json));
 
             // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
             if (File.Exists(Path))
@@ -241,5 +265,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null);
 }

@@ -3,6 +3,7 @@ using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Events;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -70,6 +71,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the owner's rules on what may leave (D750).</summary>
     public DbSet<StockRule> StockRules => Set<StockRule>();
+
+    /// <summary>Gets what happened while D3B ran (D759).</summary>
+    public DbSet<KeptEvent> Events => Set<KeptEvent>();
 
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
@@ -217,6 +221,13 @@ public sealed class StorageContext : DbContext
         {
             rule.ToTable("StockRules");
             rule.Property(kept => kept.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<KeptEvent>(happened =>
+        {
+            happened.ToTable("Events");
+            happened.Property(kept => kept.Id).ValueGeneratedNever();
+            happened.Property(kept => kept.Reason).HasConversion(reason => RunJson.Write(reason), json => RunJson.ReadReason(json));
         });
 
         modelBuilder.Entity<KeptVariable>(variable =>

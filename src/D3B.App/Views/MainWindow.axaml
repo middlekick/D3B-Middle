@@ -24,8 +24,10 @@
     xmlns:smithmagic="clr-namespace:D3B.App.ViewModels.Smithmagic"
     xmlns:archmonsters="clr-namespace:D3B.App.ViewModels.Archmonsters"
     xmlns:dofus="clr-namespace:D3B.App.ViewModels.Dofus"
+    xmlns:events="clr-namespace:D3B.App.ViewModels.Events"
     xmlns:breeding="clr-namespace:D3B.App.ViewModels.Breeding"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:releases="clr-namespace:D3B.App.ViewModels.Releases"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:stocks="clr-namespace:D3B.App.ViewModels.Stocks"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
@@ -778,6 +780,22 @@
                          with rounded top corners; with no tab, the island shows the mark and the main keys.  -->
                     <DockPanel Name="EditorArea">
                             <Border Classes="EditorStrip" DockPanel.Dock="Top">
+                                <DockPanel>
+                                <!--  What of the page shown no one saw work in game yet: its words in the tooltip, the version's page on a click (D763).  -->
+                                <Button
+                                    Classes="Status"
+                                    Command="{Binding ShowReleaseCommand}"
+                                    DockPanel.Dock="Right"
+                                    IsVisible="{Binding HasTrial}"
+                                    Name="TrialMark"
+                                    VerticalAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <TextBlock MaxWidth="360" Text="{Binding TrialText}" TextWrapping="Wrap" />
+                                    </ToolTip.Tip>
+                                    <Border Classes="Badge Warn">
+                                        <TextBlock Text="{l:Tr ReleaseTrialMark}" />
+                                    </Border>
+                                </Button>
                                 <ItemsControl ItemsSource="{Binding Editor.Items}" VerticalAlignment="Bottom">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -841,6 +859,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                </DockPanel>
                             </Border>
                             <Border
                                 Classes="Dock Recess"
@@ -882,6 +901,12 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="stocks:WealthViewModel">
                                                         <views:WealthView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="events:EventsViewModel">
+                                                        <views:EventsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="releases:ReleaseViewModel">
+                                                        <views:ReleaseView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="quests:QuestsViewModel">
                                                         <views:QuestsView />
@@ -1120,6 +1145,24 @@
                             <TextBlock
                                 IsVisible="{Binding StatusBar.RelayFigure, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                 Text="{Binding StatusBar.RelayFigure}"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <!--  What happened, and how much of it was not seen (D759).  -->
+                    <Button
+                        AutomationProperties.Name="{Binding Events.BellTip}"
+                        Classes="Status"
+                        Command="{Binding ShowEventsCommand}"
+                        Name="EventsItem"
+                        ToolTip.Tip="{Binding Events.BellTip}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <c:Icon
+                                Drawing="{StaticResource Toolwindows.Notifications}"
+                                Height="12"
+                                Width="12" />
+                            <TextBlock
+                                IsVisible="{Binding Events.HasUnread}"
+                                Text="{Binding Events.Unread}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>

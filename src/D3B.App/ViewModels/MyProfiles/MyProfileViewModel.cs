@@ -36,6 +36,12 @@ internal sealed record MyProfileViewModel
     /// <summary>Gets the folders it may go to.</summary>
     public IReadOnlyList<MyProfileFolderViewModel> Folders { get; init; } = [];
 
+    /// <summary>Gets whether it is marked with a star (D762).</summary>
+    public bool IsFavorite { get; init; }
+
+    /// <summary>Gets what gives it a star, or takes it back.</summary>
+    public required ICommand Star { get; init; }
+
     /// <summary>Gets what starts it on the character chosen.</summary>
     public required ICommand Start { get; init; }
 

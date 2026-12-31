@@ -1,0 +1,92 @@
+{
+  "test": 35,
+  "news": [
+    {
+      "en": "The home page tells at a glance whether all is well, what to look at and what the day brought.",
+      "fr": "L'accueil dit en un coup d'œil si tout va bien, ce qui est à regarder et ce que la journée a rapporté.",
+      "es": "La página de inicio dice de un vistazo si todo va bien, qué hay que mirar y qué ha dado el día."
+    },
+    {
+      "en": "The notifications keep 90 days of events, with the reason, the advice and how often.",
+      "fr": "Les notifications gardent 90 jours d'événements, avec la raison, le conseil et la fréquence.",
+      "es": "Las notificaciones guardan 90 días de eventos, con el motivo, el consejo y la frecuencia."
+    },
+    {
+      "en": "The same alert no longer repeats within a quarter of an hour, and you choose which ones show.",
+      "fr": "Une même alerte ne se répète plus dans le quart d'heure, et tu choisis lesquelles s'affichent.",
+      "es": "La misma alerta ya no se repite en un cuarto de hora, y eliges cuáles se muestran."
+    },
+    {
+      "en": "The characters' cards show the progress, the pods and the planned stop, and start the last activity again.",
+      "fr": "Les cartes des personnages montrent l'avancée, les pods et l'arrêt prévu, et relancent la dernière activité.",
+      "es": "Las tarjetas de los personajes muestran el avance, los pods y la parada prevista, y relanzan la última actividad."
+    },
+    {
+      "en": "A star keeps your favourite profiles on the home page, beside the last five used.",
+      "fr": "Une étoile garde tes profils préférés sur l'accueil, à côté des cinq derniers utilisés.",
+      "es": "Una estrella guarda tus perfiles favoritos en el inicio, junto a los cinco últimos usados."
+    }
+  ],
+  "known": [
+    {
+      "en": "Some areas and dungeons still stop for want of a way: the next version works on it.",
+      "fr": "Certaines zones et certains donjons s'arrêtent encore faute de chemin : c'est le travail de la version suivante.",
+      "es": "Algunas zonas y mazmorras aún se paran por falta de camino: es el trabajo de la próxima versión."
+    },
+    {
+      "en": "What a session lost before Test 30 brought is not found again.",
+      "fr": "Les gains d'une session perdue avant le Test 30 ne sont pas retrouvés.",
+      "es": "Lo que dio una sesión perdida antes del Test 30 no se recupera."
+    }
+  ],
+  "trial": [
+    {
+      "en": "Selling from the bank, the history of the sales and the prices to confirm were not seen in game yet.",
+      "fr": "La vente depuis la banque, l'historique des ventes et les prix à confirmer n'ont pas encore été vus en jeu.",
+      "es": "La venta desde el banco, el historial de ventas y los precios por confirmar aún no se han visto en el juego.",
+      "page": "prices"
+    },
+    {
+      "en": "The quests corrected from your recordings wait for a full trial.",
+      "fr": "Les quêtes corrigées d'après tes captures attendent un essai complet.",
+      "es": "Las misiones corregidas según tus grabaciones esperan una prueba completa.",
+      "page": "quests"
+    },
+    {
+      "en": "The capture of the archmonsters was not seen in game yet.",
+      "fr": "La capture des archimonstres n'a pas encore été vue en jeu.",
+      "es": "La captura de los archimonstruos aún no se ha visto en el juego.",
+      "page": "archmonsters"
+    },
+    {
+      "en": "The breeding plan is reckoned, but no paddock was compared with the game yet.",
+      "fr": "Le plan d'élevage se calcule, mais aucun enclos n'a encore été comparé au jeu.",
+      "es": "El plan de cría se calcula, pero aún no se ha comparado ningún cercado con el juego.",
+      "page": "breeding"
+    },
+    {
+      "en": "The smithmagic gives advice: the runes are not laid by themselves.",
+      "fr": "La forgemagie donne des conseils : la pose des runes n'est pas automatique.",
+      "es": "La forjamagia da consejos: las runas no se colocan solas.",
+      "page": "smithmagic"
+    },
+    {
+      "en": "The wealth counts what D3B saw: open the bank, the haven bag and the chests once.",
+      "fr": "La fortune compte ce que D3B a vu : ouvre une fois la banque, le havre-sac et les coffres.",
+      "es": "La fortuna cuenta lo que D3B ha visto: abre una vez el banco, la bolsa de viaje y los cofres.",
+      "page": "wealth"
+    }
+  ],
+  "seen": [
+    {
+      "en": "The automatic fights, the challenges and the dungeons in a loop, on the Cra.",
+      "fr": "Les combats automatiques, les challenges et les donjons en boucle, sur le Crâ.",
+      "es": "Los combates automáticos, los retos y las mazmorras en bucle, con el Ocra."
+    },
+    {
+      "en": "The harvest and the way back to the bank.",
+      "fr": "La récolte et le retour à la banque.",
+      "es": "La recolección y la vuelta al banco."
+    }
+  ]
+}

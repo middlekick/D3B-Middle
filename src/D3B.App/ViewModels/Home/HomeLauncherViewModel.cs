@@ -84,6 +84,9 @@ internal sealed partial class HomeLauncherViewModel : ObservableObject
     /// <summary>Gets whether the profile chosen can be edited: one of the project's, not an activity's defaults.</summary>
     public bool CanEdit => Profile?.Profile is not null;
 
+    /// <summary>Occurs once an activity was prepared from elsewhere on the page, so that the view shows it.</summary>
+    public event Action? Prepared;
+
     /// <summary>Initializes a new instance of the <see cref="HomeLauncherViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
     /// <param name="bots">The characters.</param>
@@ -149,6 +152,30 @@ internal sealed partial class HomeLauncherViewModel : ObservableObject
             : Character.Error ?? "";
         CanStart = Character is { IsActivityRunning: false } && Profile is not null;
         StartText = Character is null ? _localizer["HomeStart"] : _localizer.Format("HomeStartOn", Character.Name);
+    }
+
+    /// <summary>Prepares a profile or an activity as if it was chosen here: it is checked, then started by hand (D762).</summary>
+    /// <param name="character">Who would play it, or <see langword="null"/> for the one chosen.</param>
+    /// <param name="activityId">The activity.</param>
+    /// <param name="profileId">The profile, or <see langword="null"/> for the activity's defaults.</param>
+    /// <returns>Whether the page offers that activity.</returns>
+    public bool Prepare(BotViewModel? character, string? activityId, string? profileId)
+    {
+        if (activityId is null || Activities.FirstOrDefault(each => each.ActivityId == activityId) is not { } activity)
+            return false;
+
+        if (Activity != activity)
+            Choose(activity);
+
+        if (character is not null)
+            Character = character;
+
+        RefreshChoices();
+        Profile = Choices.FirstOrDefault(choice => choice.Profile?.Id == profileId) ?? Profile;
+        Refresh();
+        Prepared?.Invoke();
+
+        return true;
     }
 
     private void RefreshChoices()

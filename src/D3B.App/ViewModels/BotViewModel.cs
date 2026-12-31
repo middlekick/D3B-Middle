@@ -9,9 +9,11 @@ using D3B.App.ViewModels.Home;
 using D3B.Bot.Activities;
 using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
+using D3B.Bot.Crafting;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
 using D3B.Bot.Harvesting;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Bot.Transfers;
@@ -21,6 +23,8 @@ using D3B.Data.Icons;
 using D3B.Data.Texts;
 using D3B.Data.World;
 using D3B.Storage.Accounts;
+using D3B.Storage.Events;
+using D3B.Storage.Runs;
 using D3B.Studio.Assets;
 using D3B.Studio.Behaviors;
 using D3B.Studio.Routes;
@@ -43,7 +47,11 @@ internal sealed partial class BotViewModel : ObservableObject
     /// <summary>Under this share of its life, a card's gauge turns red (D323).</summary>
     private const double LowLife = 50;
 
+    // What seeks no fight: one that starts is worth an alert, where a dungeon's or a zone's are its work.
+    private static readonly HashSet<string> _peaceful = [HarvestingModule.ActivityId, ZaapsModule.ActivityId, TransfersModule.ActivityId, AuctionsModule.ActivityId, AuctionsModule.BuyActivityId, AuctionsModule.ScanActivityId, CraftingModule.ActivityId];
+
     private readonly IServiceProvider _services;
+    private readonly EventBook? _events;
     private readonly RouteRuns? _routeRuns;
     private readonly Localizer _localizer;
     private readonly GameWorld? _world;
@@ -55,7 +63,7 @@ internal sealed partial class BotViewModel : ObservableObject
     private readonly Action<CharacterKey>? _showJournal;
     private readonly Action<CharacterKey>? _showMap;
     private readonly Toasts? _toasts;
-    private Task<IReadOnlyList<DepartureNoteViewModel>>? _departure;
+    private Task<IReadOnlyList<DepartureNote>>? _departure;
     private readonly Action<BotViewModel>? _choose;
     private readonly GameTextFormatter _says;
     private readonly GameIcons? _icons;
@@ -71,6 +79,8 @@ internal sealed partial class BotViewModel : ObservableObject
     private bool _wasConnected;
     private bool _wasFighting;
     private ActivityRun? _runningSeen;
+    private ActivityRestart? _restartSeen;
+    private int? _levelSeen;
     private int? _headBreed;
     private bool? _headFemale;
 
@@ -367,6 +377,7 @@ internal sealed partial class BotViewModel : ObservableObject
         _texts = services.GetService<GameTexts>();
         _assets = services.GetService<AssetLibrary>();
         _accounts = services.GetService<AccountBook>();
+        _events = services.GetService<EventBook>();
         _starter = services.GetService<ProfileStarter>();
         _routeRuns = services.GetService<RouteRuns>();
         _nodes = services.GetService<NodeCatalog>();
@@ -613,6 +624,11 @@ internal sealed partial class BotViewModel : ObservableObject
     /// <returns>What to say, the problems first.</returns>
     public IReadOnlyList<DepartureNoteViewModel> CheckDeparture(ActivityChoiceViewModel choice)
     {
+        return [.. NotesOf(choice).Select(note => new DepartureNoteViewModel(_says.Say(note.Text), note.IsProblem))];
+    }
+
+    private IReadOnlyList<DepartureNote> NotesOf(ActivityChoiceViewModel choice)
+    {
         if (choice.Definition is not { } definition)
             return [];
 
@@ -620,7 +636,7 @@ internal sealed partial class BotViewModel : ObservableObject
             ? definition.Settings.Read(ProfileForms.SettingsOf(behavior, profile.Values)).Settings
             : definition.Settings.CreateDefault();
 
-        return [.. Departure.Check(Bot, definition, settings, _services).Select(note => new DepartureNoteViewModel(_says.Say(note.Text), note.IsProblem))];
+        return Departure.Check(Bot, definition, settings, _services);
     }
 
     // The check of a start is made off the UI's thread, and said at the refresh that finds it done.
@@ -631,8 +647,36 @@ internal sealed partial class BotViewModel : ObservableObject
 
         _departure = null;
 
-        if (over.IsCompletedSuccessfully && over.Result.Where(note => note.IsProblem).Select(note => note.Text).ToList() is { Count: > 0 } problems)
-            _toasts?.Show(new Toast(Name + "\n" + string.Join("\n", problems), Tone.Warning));
+        if (!over.IsCompletedSuccessfully)
+            return;
+
+        var problems = over.Result.Where(note => note.IsProblem).Select(note => note.Text).ToList();
+
+        if (problems.Count is 0)
+        {
+            // Started again with nothing in its way: what kept it from going on is settled (D759).
+            _events?.Solve(one => one.Kind is not EventKind.ToConfirm && one.Character == Bot.Key && one.Activity == ActivityName);
+
+            return;
+        }
+
+        if (problems.ConvertAll(problem => IsNews(EventKind.ToSettle, problem)).Contains(true))
+            _toasts?.Show(EventKind.ToSettle, new Toast(Name + "\n" + string.Join("\n", problems.Select(problem => _says.Say(problem))), Tone.Warning));
+    }
+
+    // Notes what happens, and tells whether it is worth an alert: the same thing again within a quarter of an hour is not.
+    private bool IsNews(EventKind kind, GameText? reason = null, int? level = null)
+    {
+        return _events?.Note(new KeptEvent
+        {
+            Kind = kind,
+            AccountId = Bot.Key.AccountId,
+            CharacterId = Bot.Key.CharacterId,
+            Name = Name,
+            Activity = ActivityName,
+            Reason = reason is null ? null : RunReason.Of(reason),
+            Level = level,
+        }) ?? true;
     }
 
     [RelayCommand(CanExecute = nameof(CanStart))]
@@ -670,7 +714,7 @@ internal sealed partial class BotViewModel : ObservableObject
         {
             _startedRun = run;
             _startedChoice = choice;
-            _departure = Task.Run(() => CheckDeparture(choice));
+            _departure = Task.Run(() => NotesOf(choice));
         }
     }
 
@@ -690,7 +734,7 @@ internal sealed partial class BotViewModel : ObservableObject
         {
             _startedRun = Bot.StartActivity(definition.Create(_services, settings));
             _startedChoice = choice;
-            _departure = Task.Run(() => CheckDeparture(choice));
+            _departure = Task.Run(() => NotesOf(choice));
             Error = null;
         }
         catch (Exception exception)
@@ -867,6 +911,21 @@ internal sealed partial class BotViewModel : ObservableObject
         RefreshReport(run, run.Activity.Report);
     }
 
+    private static GameText? CauseSaid(Exception? cause)
+    {
+        return cause switch
+        {
+            null => null,
+            ActivityException { Reason: { } reason } => reason,
+            _ => new GameText(LocalizedText.Invariant("{0}"), [GameTextValue.Of(cause.Message)]),
+        };
+    }
+
+    private static GameText? ReasonOf(ActivityRun run)
+    {
+        return run.Failure is { } failure ? CauseSaid(failure) : run.Reasons is [var said, ..] ? said : null;
+    }
+
     private string CauseOf(Exception? cause)
     {
         return cause is ActivityException { Reason: { } reason } ? _says.Say(reason) : cause?.Message ?? "";
@@ -885,26 +944,37 @@ internal sealed partial class BotViewModel : ObservableObject
             if (run is { IsOver: true } && run == _runningSeen)
             {
                 var outcome = run.Completion.GetAwaiter().GetResult();
-                var (key, tone) = run.IsStillFull ? ("ToastStillFull", Tone.Warning)
-                    : outcome is ActivityOutcome.Failed ? ("ToastFailed", Tone.Danger)
-                    : outcome is ActivityOutcome.Done ? ("ToastDone", Tone.Success)
-                    : (null, Tone.Neutral);
+                var (key, tone, kind) = run.IsStillFull ? ("ToastStillFull", Tone.Warning, EventKind.Full)
+                    : outcome is ActivityOutcome.Failed ? ("ToastFailed", Tone.Danger, EventKind.Failed)
+                    : outcome is ActivityOutcome.Done ? ("ToastDone", Tone.Success, EventKind.Done)
+                    : (null, Tone.Neutral, EventKind.Done);
 
-                if (key is not null)
-                    toasts.Show(new Toast(_localizer.Format(key, Name), tone, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
+                if (key is not null && IsNews(kind, kind is EventKind.Done ? null : ReasonOf(run)))
+                    toasts.Show(kind, new Toast(_localizer.Format(key, Name), tone, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
             }
 
-            if (IsPaused && !_wasPaused)
-                toasts.Show(new Toast(_localizer.Format("ToastPaused", Name), Tone.Warning));
+            if (running && run!.LastRestart is { } restart && restart != _restartSeen && IsNews(EventKind.Restarted, CauseSaid(restart.Cause)))
+                toasts.Show(EventKind.Restarted, new Toast(_localizer.Format("ToastRestarted", Name), Tone.Warning, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
 
-            if (!IsConnected && _wasConnected && (running || _runningSeen is not null))
-                toasts.Show(new Toast(_localizer.Format("ToastDisconnected", Name), Tone.Warning, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
+            if (state.Level is { } level && _levelSeen is { } before && level > before && IsNews(EventKind.LevelUp, level: level))
+                toasts.Show(EventKind.LevelUp, new Toast(_localizer.Format("ToastLevel", Name, level), Tone.Success));
 
-            if (state.IsFighting && !_wasFighting && running)
-                toasts.Show(new Toast(_localizer.Format("ToastFight", Name), Tone.Warning, _localizer["ShowMap"], () => _showMap?.Invoke(Bot.Key)));
+            if (IsPaused && !_wasPaused && IsNews(EventKind.Paused))
+                toasts.Show(EventKind.Paused, new Toast(_localizer.Format("ToastPaused", Name), Tone.Warning));
+
+            if (!IsConnected && _wasConnected && (running || _runningSeen is not null) && IsNews(EventKind.Disconnected))
+                toasts.Show(EventKind.Disconnected, new Toast(_localizer.Format("ToastDisconnected", Name), Tone.Warning, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
+
+            if (state.IsFighting && !_wasFighting && running && ActivityId() is { } played && _peaceful.Contains(played) && IsNews(EventKind.Attacked))
+                toasts.Show(EventKind.Attacked, new Toast(_localizer.Format("ToastFight", Name), Tone.Warning, _localizer["ShowMap"], () => _showMap?.Invoke(Bot.Key)));
         }
 
+        if (IsConnected && !_wasConnected)
+            _events?.Solve(one => one.Kind is EventKind.Disconnected && one.Character == Bot.Key);
+
         _seen = true;
+        _restartSeen = run?.LastRestart;
+        _levelSeen = state.Level ?? _levelSeen;
         _wasPaused = IsPaused;
         _wasConnected = IsConnected;
         _wasFighting = state.IsFighting;

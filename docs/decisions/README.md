@@ -227,3 +227,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [What is owned, by server, and never guessed (D746 to D749)](d746-wealth.md): 4 decisions, 3 KB.
 - [What never leaves, and what may be spent (D750 to D753)](d750-guards.md): 4 decisions, 3 KB.
 - [The sales, the prices over time, and the prices out of the ordinary (D754 to D758)](d754-sales.md): 5 decisions, 3 KB.
+- [The home page, the notifications, and what a version says of itself (D759 to D763)](d759-home-events.md): 5 decisions, 2 KB.

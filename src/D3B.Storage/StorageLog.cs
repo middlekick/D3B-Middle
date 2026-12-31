@@ -58,6 +58,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "The rules on the stocks could not be kept")]
     public static partial void RulesFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "What happened could not be kept")]
+    public static partial void EventsFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "An item crushed could not be recorded")]
     public static partial void CrushesFailed(ILogger logger, Exception exception);
 
