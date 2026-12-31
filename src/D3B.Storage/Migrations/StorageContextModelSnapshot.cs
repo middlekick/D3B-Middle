@@ -310,6 +310,9 @@ namespace D3B.Storage.Migrations
 
             modelBuilder.Entity("D3B.Storage.Prices.KeptMarketPrice", b =>
                 {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ItemId")
                         .HasColumnType("INTEGER");
 
@@ -320,13 +323,16 @@ namespace D3B.Storage.Migrations
                     b.Property<DateTimeOffset>("ReadAt")
                         .HasColumnType("TEXT");
 
-                    b.HasKey("ItemId");
+                    b.HasKey("ServerId", "ItemId");
 
                     b.ToTable("Market", (string)null);
                 });
 
             modelBuilder.Entity("D3B.Storage.Prices.KeptPrices", b =>
                 {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateOnly>("Day")
                         .HasColumnType("TEXT");
 
@@ -334,7 +340,7 @@ namespace D3B.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.HasKey("Day");
+                    b.HasKey("ServerId", "Day");
 
                     b.ToTable("Prices", (string)null);
                 });
@@ -457,6 +463,52 @@ namespace D3B.Storage.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Runs", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Smithmagic.KeptCrush", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("Least")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lines")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("Most")
+                        .HasColumnType("REAL");
+
+                    b.Property<long>("Price")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Runes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Worth")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Crushes", (string)null);
                 });
 
             modelBuilder.Entity("D3B.Storage.TreasureHunts.KeptClue", b =>

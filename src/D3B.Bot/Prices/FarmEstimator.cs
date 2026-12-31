@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Text.RegularExpressions;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Movement;
@@ -14,7 +15,7 @@ using D3B.Engine.Tactics;
 namespace D3B.Bot.Prices;
 
 /// <summary>Reckons what fighting in each sub-area should bring a character: what the monsters drop at the average prices, over the time its spells need to beat them (D655).</summary>
-public sealed class FarmEstimator
+public sealed partial class FarmEstimator
 {
     /// <summary>The chance of a drop, in percent, under which it is left out: a rare one's price is seldom paid, and an hour seldom sees it.</summary>
     public const double LeastChance = 3;
@@ -59,6 +60,9 @@ public sealed class FarmEstimator
         _maps = maps;
         _homes = new Lazy<Dictionary<int, int>>(HomesOfMonsters);
     }
+
+    [GeneratedRegex("[A-Za-z]{2}(?=[=!<>~])")]
+    private static partial Regex Asked();
 
     private static bool IsSeasonal(in SubArea subArea)
     {
@@ -127,17 +131,35 @@ public sealed class FarmEstimator
     /// <returns>The monster, a sub-area it lives in and its chance, in percent; <see langword="null"/> for an item none drops, or hardly ever.</returns>
     public (int MonsterId, int SubAreaId, double Chance)? BestDropOf(int itemId)
     {
+        // A drop that asks something, such as a season or a quest, is not one to count on.
+        return BestDropOf(itemId, LeastChance, criterion => criterion is null or { Length: 0 });
+    }
+
+    /// <summary>Finds the monster of the open world most likely to drop an item to a character of a level, however seldom: most equipment drops only near its own level (D718).</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="level">The character's level.</param>
+    /// <returns>The monster, a sub-area it lives in and its chance, in percent; <see langword="null"/> for an item none drops to it.</returns>
+    public (int MonsterId, int SubAreaId, double Chance)? BestDropOf(int itemId, int level)
+    {
+        var facts = new CriterionFacts { Level = level };
+
+        // The kinds of servers it also asks are not known here; a season or a quest is not one to count on.
+        return BestDropOf(itemId, 0, criterion => criterion is null or { Length: 0 }
+            || (Asked().Matches(criterion).All(code => code.Value is "PL" or "SC" or "ST") && Criterion.Parse(criterion).Evaluate(facts) is not CriterionAnswer.False));
+    }
+
+    private (int MonsterId, int SubAreaId, double Chance)? BestDropOf(int itemId, double least, Func<string?, bool> isMet)
+    {
         (int, int, double Chance)? best = null;
 
         foreach (var drop in _tables.Drops.DropsOfItem(itemId))
         {
-            // A drop that asks something, such as a season or a quest, is not one to count on.
-            if (_tables.Drops.CriterionOf(drop) is { Length: > 0 } || !_homes.Value.TryGetValue(drop.MonsterId, out var home))
+            if (!isMet(_tables.Drops.CriterionOf(drop)) || !_homes.Value.TryGetValue(drop.MonsterId, out var home))
                 continue;
 
             var chance = _tables.Drops.MeanChance(drop, GradesOf(drop.MonsterId).Length);
 
-            if (chance >= LeastChance && chance > (best?.Chance ?? 0))
+            if (chance >= least && chance > (best?.Chance ?? 0))
                 best = (drop.MonsterId, home, chance);
         }
 

@@ -13,6 +13,7 @@ using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
 using D3B.Bot.Prices;
 using D3B.Bot.Quests;
+using D3B.Bot.Smithmagic;
 using D3B.Bot.Settings;
 using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
@@ -89,6 +90,10 @@ public sealed class BotsModule : IModule
         // The average prices, learned from every session, kept by the storage from one run to the next (D654).
         bot.Services.TryAddSingleton<PriceBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new PriceLearner(services.GetRequiredService<PriceBook>(), services.GetRequiredService<TimeProvider>()));
+
+        // Whoever crushes an item, by hand or not, its coefficient and its runes are noted (D718).
+        bot.Services.TryAddSingleton<CrushBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new CrushLearner(services.GetRequiredService<CrushBook>(), services.GetRequiredService<PriceBook>(), services.GetRequiredService<GameTables>, services.GetRequiredService<TimeProvider>(), services.GetRequiredService<ILogger<CrushLearner>>()));
 
         // Whoever puts a hunt's flags, a stage dug right teaches where its clues are (D660).
         bot.Services.TryAddSingleton<ClueBook>();

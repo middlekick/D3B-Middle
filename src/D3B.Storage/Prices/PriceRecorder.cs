@@ -47,12 +47,13 @@ internal sealed class PriceRecorder : BackgroundService
             foreach (var day in days)
             {
                 if (JsonSerializer.Deserialize<Dictionary<int, long>>(day.Items) is { } items)
-                    _prices.Remember(day.Day, items.ToFrozenDictionary());
+                    _prices.Remember(day.Day, items.ToFrozenDictionary(), day.ServerId);
             }
 
             var market = await context.Market.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
 
-            _prices.RememberMarket(market.ToDictionary(kept => kept.ItemId, kept => new MarketPrice(kept.ReadAt, [.. kept.Lots.Split(',').Select(lot => long.Parse(lot, CultureInfo.InvariantCulture))])));
+            foreach (var server in market.GroupBy(kept => kept.ServerId))
+                _prices.RememberMarket(server.ToDictionary(kept => kept.ItemId, kept => new MarketPrice(kept.ReadAt, [.. kept.Lots.Split(',').Select(lot => long.Parse(lot, CultureInfo.InvariantCulture))])), server.Key);
 
             return days.Count;
         }
@@ -78,8 +79,8 @@ internal sealed class PriceRecorder : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var batch = new HashSet<DateOnly>();
-        var market = new Dictionary<int, MarketPrice>();
+        var batch = new HashSet<(int Server, DateOnly Day)>();
+        var market = new Dictionary<(int Server, int ItemId), MarketPrice>();
         var waiting = new List<TaskCompletionSource>();
 
         while (await _queue.Reader.WaitToReadAsync(stoppingToken).ConfigureAwait(false))
@@ -90,10 +91,10 @@ internal sealed class PriceRecorder : BackgroundService
                     waiting.Add(written);
 
                 if (item.Day is { } day)
-                    batch.Add(day);
+                    batch.Add((item.Server, day));
 
                 foreach (var (itemId, price) in item.Market ?? FrozenDictionary<int, MarketPrice>.Empty)
-                    market[itemId] = price;
+                    market[(item.Server, itemId)] = price;
             }
 
             try
@@ -119,52 +120,52 @@ internal sealed class PriceRecorder : BackgroundService
         }
     }
 
-    private void OnLearned(DateOnly day)
+    private void OnLearned(int server, DateOnly day)
     {
-        _queue.Writer.TryWrite(new Learned(day));
+        _queue.Writer.TryWrite(new Learned(server, day));
     }
 
-    private void OnMarketLearned(IReadOnlyDictionary<int, MarketPrice> read)
+    private void OnMarketLearned(int server, IReadOnlyDictionary<int, MarketPrice> read)
     {
-        _queue.Writer.TryWrite(new Learned(Market: read));
+        _queue.Writer.TryWrite(new Learned(server, Market: read));
     }
 
-    private async Task WriteAsync(HashSet<DateOnly> batch, CancellationToken cancellationToken)
+    private async Task WriteAsync(HashSet<(int Server, DateOnly Day)> batch, CancellationToken cancellationToken)
     {
         var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
         await using (context.ConfigureAwait(false))
         {
-            foreach (var day in batch)
+            foreach (var (server, day) in batch)
             {
-                if (_prices.Of(day) is not { } prices)
+                if (_prices.Of(day, server) is not { } prices)
                     continue;
 
-                if (await context.Prices.FindAsync([day], cancellationToken).ConfigureAwait(false) is not { } kept)
-                    context.Prices.Add(kept = new KeptPrices { Day = day });
+                if (await context.Prices.FindAsync([server, day], cancellationToken).ConfigureAwait(false) is not { } kept)
+                    context.Prices.Add(kept = new KeptPrices { ServerId = server, Day = day });
 
                 kept.Items = JsonSerializer.Serialize(prices.OrderBy(pair => pair.Key).ToDictionary());
             }
 
-            var oldest = batch.Max().AddDays(-MostDays);
+            var oldest = batch.Max(learned => learned.Day).AddDays(-MostDays);
 
             await context.Prices.Where(kept => kept.Day < oldest).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 
-    private async Task WriteAsync(Dictionary<int, MarketPrice> market, CancellationToken cancellationToken)
+    private async Task WriteAsync(Dictionary<(int Server, int ItemId), MarketPrice> market, CancellationToken cancellationToken)
     {
         var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
         await using (context.ConfigureAwait(false))
         {
-            var known = await context.Market.ToDictionaryAsync(kept => kept.ItemId, cancellationToken).ConfigureAwait(false);
+            var known = await context.Market.ToDictionaryAsync(kept => (kept.ServerId, kept.ItemId), cancellationToken).ConfigureAwait(false);
 
-            foreach (var (itemId, price) in market)
+            foreach (var (key, price) in market)
             {
-                if (!known.TryGetValue(itemId, out var kept))
-                    context.Market.Add(kept = new KeptMarketPrice { ItemId = itemId });
+                if (!known.TryGetValue(key, out var kept))
+                    context.Market.Add(kept = new KeptMarketPrice { ServerId = key.Server, ItemId = key.ItemId });
 
                 (kept.ReadAt, kept.Lots) = (price.ReadAt, string.Join(',', price.Lots));
             }
@@ -174,5 +175,5 @@ internal sealed class PriceRecorder : BackgroundService
     }
 
     // What the book learned: a day's averages, or prices read in the auction house; or who waits for all that came before to be written.
-    private readonly record struct Learned(DateOnly? Day = null, IReadOnlyDictionary<int, MarketPrice>? Market = null, TaskCompletionSource? Written = null);
+    private readonly record struct Learned(int Server = 0, DateOnly? Day = null, IReadOnlyDictionary<int, MarketPrice>? Market = null, TaskCompletionSource? Written = null);
 }

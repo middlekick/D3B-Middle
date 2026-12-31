@@ -1,12 +1,15 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
+using D3B.App.ViewModels.Smithmagic;
 using D3B.App.Views;
 using D3B.Bot.Prices;
+using D3B.Bot.Smithmagic;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
 using D3B.Protocol.Game;
@@ -54,10 +57,12 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
         connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = amulet, Position = 0 }, new InventoryObject { Item = new ObjectItem { Uid = 6, ItemId = TestPlay.Bread, Quantity = 3 }, Position = 63 } } });
         await bot.ProcessedAsync();
 
+        var crushes = host.Services.GetRequiredService<CrushBook>();
+        var now = _play.Time.GetUtcNow();
         var runner = await TestHosts.RunningAsync(host);
         var localizer = Localizer.Instance;
 
-        var (shown, left, learnt, items, crushed) = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SmithmagicViewTests).Assembly).Dispatch(() =>
+        var (shown, left, learnt, items, crushed, remembered) = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SmithmagicViewTests).Assembly).Dispatch(() =>
         {
             localizer.Use(Localizer.French);
 
@@ -87,10 +92,20 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
             var crushing = TextsOf<SmithmagicView>(window);
 
             Drawings.Draw(window, "crushing-fr");
+            crushes.Note(new Crush(0, TestPlay.Amulet, 1, now.AddDays(-2), 1, ImmutableSortedDictionary<int, int>.Empty, 140, 160, ImmutableSortedDictionary<int, int>.Empty, 142, 50));
+            crushes.Note(new Crush(401, TestPlay.Amulet, 1, now, 1, ImmutableSortedDictionary<int, int>.Empty, 900, 900, ImmutableSortedDictionary<int, int>.Empty, 9_000, 50));
+            crushes.Note(new Crush(0, TestPlay.Amulet, 1, now.AddHours(-3), 1, ImmutableSortedDictionary<int, int>.Empty, 40, 40, ImmutableSortedDictionary<int, int>.Empty, 38, 50));
+            main.Refresh();
+            main.Smithmagic.Crush.SortCommand.Execute(CrushOrder.Known);
+
+            var known = TextsOf<SmithmagicView>(window);
+
+            Assert.Equal(40, main.Smithmagic.Crush.Coefficient);
+            Drawings.Draw(window, "crushing-known-fr");
             localizer.Use(Localizer.English);
             window.Close();
 
-            return Task.FromResult((better, without, training, count, crushing));
+            return Task.FromResult((better, without, training, count, crushing, known));
         }, TestContext.Current.CancellationToken);
 
         // The bread takes no rune.
@@ -107,6 +122,15 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
         Assert.Contains("rentable dès 53 %", crushed.Select(Plain));
         Assert.Contains("Runes 189 − objet 50 = +139 kamas", crushed.Select(Plain));
         Assert.Contains("3. Pose ces runes, dans cet ordre", shown);
-        Assert.All(shown.Concat(crushed), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));
+
+        // Nothing is guessed before; then the last of this server's, how it moved, and what both brought: 142 - 50, and 38 - 50.
+        Assert.Contains("% inconnu", crushed);
+        Assert.DoesNotContain("% inconnu", remembered);
+        Assert.Contains("40 % (-110 depuis le précédent)", remembered.Select(Plain));
+        Assert.Contains("150 %", remembered.Select(Plain));
+        Assert.Contains("il y a 3 h", remembered);
+        Assert.Contains("2 brisages · bénéfice réel +80 kamas", remembered.Select(Plain));
+        Assert.DoesNotContain(remembered, text => text.Contains("900", StringComparison.Ordinal));
+        Assert.All(shown.Concat(crushed).Concat(remembered), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));
     }
 }

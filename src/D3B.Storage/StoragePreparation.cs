@@ -9,6 +9,7 @@ using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Quests;
 using D3B.Storage.Runs;
+using D3B.Storage.Smithmagic;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
@@ -42,12 +43,14 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly VariableRecorder _variables;
     private readonly BankRecorder _banks;
     private readonly PriceRecorder _prices;
+    private readonly ShareFolder _shared;
+    private readonly CrushRecorder _crushes;
     private readonly ClueRecorder _clues;
     private readonly ArchmonsterRecorder _archmonsters;
     private readonly QuestRecorder _quests;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -61,6 +64,8 @@ internal sealed class StoragePreparation : IHostPreparation
         _variables = variables;
         _banks = banks;
         _prices = prices;
+        _shared = shared;
+        _crushes = crushes;
         _clues = clues;
         _archmonsters = archmonsters;
         _quests = quests;
@@ -97,6 +102,8 @@ internal sealed class StoragePreparation : IHostPreparation
             var banks = await _banks.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
+            _shared.Load();
+            await _crushes.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _clues.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _archmonsters.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _quests.LoadAsync(cancellationToken).ConfigureAwait(false);

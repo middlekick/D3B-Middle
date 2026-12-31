@@ -38,6 +38,8 @@ public sealed class FarmEstimatorTests
         // Where an item comes from, whatever the character: one time in two on average over the larva's two grades.
         Assert.Equal((TestPlay.LarvaId, TestPlay.SubAreaId, 50.0), estimator.BestDropOf(TestPlay.Ash));
         Assert.Null(estimator.BestDropOf(TestPlay.Bread));
+        Assert.Equal((TestPlay.LarvaId, TestPlay.SubAreaId, 50.0), estimator.BestDropOf(TestPlay.Ash, 1));
+        Assert.Null(estimator.BestDropOf(TestPlay.Bread, 1));
 
         // At 500 of prospecting each drops one for sure, and never more; what has no price is worth nothing, and an unknown character fights nobody.
         var lucky = state with { Characteristics = state.Characteristics.SetItem(48, 500) };

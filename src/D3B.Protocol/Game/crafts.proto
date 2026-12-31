@@ -53,6 +53,33 @@ enum CraftResult {
   CRAFT_RESULT_FORBIDDEN = 4;
 }
 
+// What crushing gave, by the bot or by hand. No capture holds one (D718): the shape, the numbers and the names are those of
+// AerafalDev/Dofus-Protocol, MIT, of the same build, whose three numbers of a rune have no name.
+message CrushResultEvent {
+  repeated CrushedItem items = 1;
+
+  message CrushedItem {
+    option (d3b.readable.partial) = true;
+
+    repeated CrushedRune runes = 1;
+
+    // The coefficient, as a range: whether 1 or 100 stands for 100 % is not measured.
+    float least_bonus = 2;
+
+    // The item's, as it was in the bags.
+    int32 uid = 5;
+
+    float most_bonus = 7;
+
+    // One of the numbers is the rune's id and another how many: CrushReader tells which from the runes themselves.
+    message CrushedRune {
+      int32 value_1 = 1;
+      int32 value_2 = 2;
+      int32 value_3 = 3;
+    }
+  }
+}
+
 // The server refused what was asked of an exchange, such as a purchase or a craft. No capture holds one: the numbers are the
 // public protocol's.
 message ExchangeErrorEvent {

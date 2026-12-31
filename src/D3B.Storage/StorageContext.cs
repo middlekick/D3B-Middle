@@ -8,6 +8,7 @@ using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Quests;
 using D3B.Storage.Runs;
+using D3B.Storage.Smithmagic;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +60,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets what each item was last read at in the auction house (D694).</summary>
     public DbSet<KeptMarketPrice> Market => Set<KeptMarketPrice>();
+
+    /// <summary>Gets every item crushed (D718).</summary>
+    public DbSet<KeptCrush> Crushes => Set<KeptCrush>();
 
     /// <summary>Gets where each archmonster was last seen (D710).</summary>
     public DbSet<KeptArchmonster> Archmonsters => Set<KeptArchmonster>();
@@ -165,14 +169,19 @@ public sealed class StorageContext : DbContext
         modelBuilder.Entity<KeptPrices>(prices =>
         {
             prices.ToTable("Prices");
-            prices.HasKey(kept => kept.Day);
+            prices.HasKey(kept => new { kept.ServerId, kept.Day });
         });
 
         modelBuilder.Entity<KeptMarketPrice>(market =>
         {
             market.ToTable("Market");
-            market.HasKey(kept => kept.ItemId);
-            market.Property(kept => kept.ItemId).ValueGeneratedNever();
+            market.HasKey(kept => new { kept.ServerId, kept.ItemId });
+        });
+
+        modelBuilder.Entity<KeptCrush>(crush =>
+        {
+            crush.ToTable("Crushes");
+            crush.HasKey(kept => kept.Id);
         });
 
         modelBuilder.Entity<KeptArchmonster>(archmonster =>

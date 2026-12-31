@@ -3,6 +3,9 @@ namespace D3B.Storage.Prices;
 /// <summary>What an item was last read at in the auction house, as the database keeps it (D694).</summary>
 public sealed class KeptMarketPrice
 {
+    /// <summary>Gets the game server, 0 for one D3B did not see chosen (D719).</summary>
+    public int ServerId { get; init; }
+
     /// <summary>Gets the item.</summary>
     public int ItemId { get; init; }
 

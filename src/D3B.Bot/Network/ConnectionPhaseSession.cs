@@ -33,6 +33,7 @@ internal sealed class ConnectionPhaseSession : IConnectionInterceptor
 
     // Set from the client's read loop, read from the server's: the relay shows the request before sending it on.
     private volatile bool _selecting;
+    private volatile int _serverId;
 
     // Read and written from the server's read loop only: the identification's answer comes before the selection's.
     private GameAccount? _account;
@@ -75,8 +76,8 @@ internal sealed class ConnectionPhaseSession : IConnectionInterceptor
 
         if (direction is RelayDirection.FromClient)
         {
-            if (decoded.Message.Request?.ContentCase is ConnectionRequest.ContentOneofCase.ServerSelection)
-                _selecting = true;
+            if (decoded.Message.Request?.ServerSelection is { } asked)
+                (_serverId, _selecting) = (asked.ServerId, true);
 
             return null;
         }
@@ -116,7 +117,7 @@ internal sealed class ConnectionPhaseSession : IConnectionInterceptor
         }
 
         if (_account is not null)
-            _accounts.Remember(success.Ticket, _account);
+            _accounts.Remember(success.Ticket, _account with { ServerId = _serverId });
 
         var listened = string.Join(", ", ports);
 

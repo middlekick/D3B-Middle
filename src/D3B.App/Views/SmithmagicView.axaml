@@ -360,22 +360,34 @@
                                     Command="{Binding ShowSourceCommand}"
                                     CommandParameter="{x:Static vm:CrushSource.Held}"
                                     Content="{l:Tr CrushHeld}" />
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsDropped}"
+                                    Command="{Binding ShowSourceCommand}"
+                                    CommandParameter="{x:Static vm:CrushSource.Dropped}"
+                                    Content="{l:Tr CrushDropped}" />
                             </StackPanel>
                         </Border>
                         <Border Classes="Segs">
                             <StackPanel>
                                 <Button
                                     Classes="Seg"
-                                    Classes.On="{Binding !IsByGain}"
+                                    Classes.On="{Binding IsSafest}"
                                     Command="{Binding SortCommand}"
-                                    CommandParameter="{x:False}"
+                                    CommandParameter="{x:Static vm:CrushOrder.Safest}"
                                     Content="{l:Tr CrushSafest}" />
                                 <Button
                                     Classes="Seg"
-                                    Classes.On="{Binding IsByGain}"
+                                    Classes.On="{Binding IsRichest}"
                                     Command="{Binding SortCommand}"
-                                    CommandParameter="{x:True}"
+                                    CommandParameter="{x:Static vm:CrushOrder.Richest}"
                                     Content="{l:Tr CrushRichest}" />
+                                <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsOnlyKnown}"
+                                    Command="{Binding SortCommand}"
+                                    CommandParameter="{x:Static vm:CrushOrder.Known}"
+                                    Content="{l:Tr CrushKnownOnly}" />
                             </StackPanel>
                         </Border>
                         <TextBox
@@ -401,11 +413,13 @@
                             ShowButtonSpinner="False"
                             Value="{Binding MostLevel}"
                             Width="60" />
+                        <TextBlock Classes="Aside" Text="{Binding TotalText}" VerticalAlignment="Center" />
                     </WrapPanel>
                     <TextBlock
                         Classes="Empty"
+                        DockPanel.Dock="Top"
                         IsVisible="{Binding IsEmpty}"
-                        Text="{l:Tr CrushNothing}"
+                        Text="{Binding EmptyText}"
                         TextWrapping="Wrap" />
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Items}" Margin="8,0,8,8">
@@ -420,7 +434,7 @@
                                         Classes="ItemRow"
                                         Classes.On="{Binding IsSelected}"
                                         Command="{Binding SelectCommand}">
-                                        <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="10">
+                                        <Grid ColumnDefinitions="36,*,130,130" ColumnSpacing="10">
                                             <Border Classes="Slot">
                                                 <Image Margin="3" RenderOptions.BitmapInterpolationMode="HighQuality" Source="{Binding Icon}" />
                                             </Border>
@@ -429,6 +443,10 @@
                                                 <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Classes.Kamas="{Binding Known.IsKnown}" Classes.Aside="{Binding !Known.IsKnown}" HorizontalAlignment="Right" Text="{Binding Known.Text}" />
+                                                <TextBlock Classes="Aside" HorizontalAlignment="Right" Text="{Binding Known.Detail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Known.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                                 <TextBlock Classes="Kamas" Text="{Binding BreakEven}" />
                                                 <TextBlock
                                                     Classes="Aside"
@@ -480,6 +498,31 @@
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="SectionTitle" Text="{Binding FocusText}" TextWrapping="Wrap" />
                                 <ItemsControl ItemTemplate="{StaticResource Rune}" ItemsSource="{Binding Runes}" />
+                            </StackPanel>
+                            <StackPanel IsVisible="{Binding HasLines}" Spacing="6">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr CrushHistory}" />
+                                <ItemsControl ItemsSource="{Binding Lines}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CrushLineViewModel">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Percent}" />
+                                                    <TextBlock Classes="Aside" Text="{Binding When}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Classes="Kamas" Text="{Binding Runes}" />
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        Classes.Down="{Binding IsDown}"
+                                                        Classes.Up="{Binding IsUp}"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding Gain}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Classes="Aside" Text="{l:Tr CrushHistoryTip}" TextWrapping="Wrap" />
                             </StackPanel>
                             <TextBlock Classes="Aside" Text="{l:Tr CrushWarning}" TextWrapping="Wrap" />
                         </StackPanel>

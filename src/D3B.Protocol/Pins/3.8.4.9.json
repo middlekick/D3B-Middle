@@ -266,6 +266,10 @@
       "obfuscated": "csph"
     },
     {
+      "readable": "d3b.game.CrushResultEvent",
+      "obfuscated": "csmd"
+    },
+    {
       "readable": "d3b.game.DetailedCharacteristic",
       "obfuscated": "ctyj"
     },

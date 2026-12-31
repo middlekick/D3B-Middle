@@ -85,6 +85,8 @@ internal sealed partial class MainWindow : ShadUI.Window
             _main.FocusAssets = null;
             _main.Assets.PickExport = null;
             _main.Assets.PickImport = null;
+            _main.Prices.Share.PickExport = null;
+            _main.Prices.Share.PickImport = null;
         }
 
         _main = DataContext as MainViewModel;
@@ -101,6 +103,8 @@ internal sealed partial class MainWindow : ShadUI.Window
             _main.FocusAssets = () => Avalonia.Threading.Dispatcher.UIThread.Post(AssetsPanel.FocusSearch);
             _main.Assets.PickExport = PickExportAsync;
             _main.Assets.PickImport = PickImportAsync;
+            _main.Prices.Share.PickExport = PickExportAsync;
+            _main.Prices.Share.PickImport = PickImportAsync;
             ApplyLayout();
         }
     }

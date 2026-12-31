@@ -159,7 +159,7 @@ public sealed class RuneBook
         if (!lines.Exists(line => line.Price > 0))
             return null;
 
-        var rate = item.Level * CrushRate * (_tables.Recipes.LinesOf(itemId).Length > 0 ? 1 : NoRecipeShare);
+        var rate = RateOf(item);
         var total = lines.Sum(line => line.Weight);
 
         CrushRune Given((Rune Rune, double Weight, long Price) line, double weight)
@@ -176,6 +176,26 @@ public sealed class RuneBook
         return focused.Worth > worth ? new CrushEstimate(focused.Rune.EffectId, [focused], focused.Worth) : new CrushEstimate(null, whole, worth);
     }
 
+    /// <summary>Weighs the runes a crush gave against what the item's own lines would give at a coefficient of 100 %.</summary>
+    /// <param name="itemId">The item crushed.</param>
+    /// <param name="lines">Its lines, by effect.</param>
+    /// <param name="count">How many of it.</param>
+    /// <param name="runes">The runes given, by item.</param>
+    /// <returns>The share, near 1 at 100 %; 0 when either weighs nothing.</returns>
+    public double ShareOf(int itemId, IReadOnlyDictionary<int, int> lines, int count, IReadOnlyDictionary<int, int> runes)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        ArgumentNullException.ThrowIfNull(runes);
+
+        if (!_tables.Items.TryGetItem(itemId, out var item))
+            return 0;
+
+        var whole = count * RateOf(item) * lines.Where(line => line.Value > 0 && _runes.ContainsKey(line.Key)).Sum(line => line.Value * PointWeight(line.Key));
+        var given = _runes.Values.SelectMany(known => known).DistinctBy(rune => rune.ItemId).Sum(rune => rune.Weight * runes.GetValueOrDefault(rune.ItemId));
+
+        return whole > 0 ? given / whole : 0;
+    }
+
     private static JetLine Line(Effect effect, int value, int min, int max)
     {
         return new JetLine(effect.Id, effect.Characteristic, value, min, max, Rate(effect));
@@ -185,6 +205,11 @@ public sealed class RuneBook
     private static double Rate(Effect effect)
     {
         return Math.Round(effect.PowerRate, 3);
+    }
+
+    private double RateOf(Item item)
+    {
+        return item.Level * CrushRate * (_tables.Recipes.LinesOf(item.Id).Length > 0 ? 1 : NoRecipeShare);
     }
 
     private double PointWeight(int effectId)

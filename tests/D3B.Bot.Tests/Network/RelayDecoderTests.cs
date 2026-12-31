@@ -251,7 +251,7 @@ public sealed class RelayDecoderTests
         Present(other, "another-ticket");
         Present(game, Secret);
 
-        Assert.Equal(new GameAccount(1, Secret, "", new DateTimeOffset(2026, 11, 2, 8, 0, 0, TimeSpan.FromHours(1))), game.Account);
+        Assert.Equal(new GameAccount(1, Secret, "", new DateTimeOffset(2026, 11, 2, 8, 0, 0, TimeSpan.FromHours(1)), 401), game.Account);
         Assert.Null(other.Account);
     }
 

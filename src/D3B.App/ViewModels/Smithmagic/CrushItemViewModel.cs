@@ -31,11 +31,14 @@ internal sealed partial class CrushItemViewModel : ObservableObject
     /// <summary>Gets the coefficient from which it pays, said.</summary>
     public string BreakEven { get; }
 
-    /// <summary>Gets what it brings at a coefficient of 100 %.</summary>
+    /// <summary>Gets what it brings at its last known coefficient, else at 100 %.</summary>
     public string Gain { get; }
 
-    /// <summary>Gets whether it pays at 100 %.</summary>
-    public bool IsPaying => Estimate.Worth > Cost;
+    /// <summary>Gets the last coefficient known for it, or that none is.</summary>
+    public CrushKnown Known { get; }
+
+    /// <summary>Gets whether it pays at its last known coefficient, else at 100 %.</summary>
+    public bool IsPaying => Estimate.Worth * (Known.Percent ?? 100) / 100 > Cost;
 
     /// <summary>Gets or sets whether its runes show.</summary>
     [ObservableProperty]
@@ -49,9 +52,10 @@ internal sealed partial class CrushItemViewModel : ObservableObject
     /// <param name="name">Its name.</param>
     /// <param name="detail">Its type, its level and what it costs.</param>
     /// <param name="breakEven">The coefficient from which it pays, said.</param>
-    /// <param name="gain">What it brings at 100 %, said.</param>
+    /// <param name="gain">What it brings, said.</param>
+    /// <param name="known">The last coefficient known for it.</param>
     /// <param name="select">Shows its runes.</param>
-    public CrushItemViewModel(int itemId, CrushEstimate estimate, long cost, IImage? icon, string name, string detail, string breakEven, string gain, Action<CrushItemViewModel> select)
+    public CrushItemViewModel(int itemId, CrushEstimate estimate, long cost, IImage? icon, string name, string detail, string breakEven, string gain, CrushKnown known, Action<CrushItemViewModel> select)
     {
         ItemId = itemId;
         Estimate = estimate;
@@ -61,6 +65,7 @@ internal sealed partial class CrushItemViewModel : ObservableObject
         Detail = detail;
         BreakEven = breakEven;
         Gain = gain;
+        Known = known;
         _select = select;
     }
 

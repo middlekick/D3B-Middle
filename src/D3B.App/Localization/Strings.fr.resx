@@ -4771,7 +4771,9 @@ La liste donne, pour chaque objet, le coefficient à partir duquel ses runes se 
 
 Va au concasseur avec un seul exemplaire, lis son coefficient, tape-le ici, et D3B te dit ce que tu gagnes.
 
-Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en entier et la moitié des autres.</value>
+Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en entier et la moitié des autres.
+
+Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les runes et le bénéfice de chaque objet.</value>
   </data>
   <data name="CrushItemDetail" xml:space="preserve">
     <value>{0} · niv. {1} · coûte {2} kamas</value>
@@ -4804,7 +4806,7 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
     <value>Coefficient lu en jeu (%)</value>
   </data>
   <data name="CrushCoefficientTip" xml:space="preserve">
-    <value>Le concasseur l’affiche quand l’objet est posé dedans, avant de valider.</value>
+    <value>Le dernier connu, ou 100 s’il ne l’est pas. Tape celui du concasseur, affiché quand l’objet est posé dedans, avant de valider.</value>
   </data>
   <data name="CrushWarning" xml:space="preserve">
     <value>C’est une estimation : la formule exacte reste sur le serveur, et l’objet est compté à son jet moyen. Brises-en un seul d’abord, compare, puis continue.</value>
@@ -4816,7 +4818,7 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
     <value>Plus gros gain</value>
   </data>
   <data name="CrushGain" xml:space="preserve">
-    <value>{0} à 100 %</value>
+    <value>{0} à {1} %</value>
   </data>
   <data name="WorldResources" xml:space="preserve">
     <value>Ressources</value>
@@ -5319,5 +5321,110 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   </data>
   <data name="DofusMakeProfileTip" xml:space="preserve">
     <value>Ouvre un nouveau profil avec les quêtes qui restent, pour régler combats, soins et achats.</value>
+  </data>
+  <data name="CrushDropped" xml:space="preserve">
+    <value>À farmer</value>
+  </data>
+  <data name="CrushKnownOnly" xml:space="preserve">
+    <value>% connus</value>
+  </data>
+  <data name="CrushNoneKnown" xml:space="preserve">
+    <value>Aucun pourcentage connu ici pour l’instant. Brise un objet avec D3B ouvert, ou importe le fichier de quelqu’un depuis la page Prix.</value>
+  </data>
+  <data name="CrushUnknown" xml:space="preserve">
+    <value>% inconnu</value>
+  </data>
+  <data name="CrushPercent" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="CrushMoved" xml:space="preserve">
+    <value>{0} % ({1} depuis le précédent)</value>
+  </data>
+  <data name="CrushRunes" xml:space="preserve">
+    <value>{0} kamas de runes</value>
+  </data>
+  <data name="CrushNoPrice" xml:space="preserve">
+    <value>objet sans prix connu</value>
+  </data>
+  <data name="CrushHistory" xml:space="preserve">
+    <value>Déjà brisé</value>
+  </data>
+  <data name="CrushHistoryTip" xml:space="preserve">
+    <value>Aux prix du jour du brisage : valeur des runes moins valeur de l’objet.</value>
+  </data>
+  <data name="CrushTotalCountOne" xml:space="preserve">
+    <value>{0} brisage</value>
+  </data>
+  <data name="CrushTotalCountOther" xml:space="preserve">
+    <value>{0} brisages</value>
+  </data>
+  <data name="CrushTotalGain" xml:space="preserve">
+    <value>bénéfice réel {0} kamas</value>
+  </data>
+  <data name="CrushByOthersOne" xml:space="preserve">
+    <value>par {0} joueur</value>
+  </data>
+  <data name="CrushByOthersOther" xml:space="preserve">
+    <value>par {0} joueurs</value>
+  </data>
+  <data name="PricesShared" xml:space="preserve">
+    <value>partagé</value>
+  </data>
+  <data name="PricesSharedTipOne" xml:space="preserve">
+    <value>Lu en HDV par {0} joueur qui t’a donné son fichier</value>
+  </data>
+  <data name="PricesSharedTipOther" xml:space="preserve">
+    <value>Lu en HDV par {0} joueurs qui t’ont donné leur fichier</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Partager</value>
+  </data>
+  <data name="ShareHow" xml:space="preserve">
+    <value>Donne un fichier avec les prix que tu as lus en HDV cette semaine et les pourcentages de brisage. Il contient le serveur de jeu, l’objet, le lot, le prix et la date : ni compte, ni personnage. Les prix des autres servent là où tu n’en as pas lu ; le maximum payé par le bot reste calculé sur le prix moyen du jeu.</value>
+  </data>
+  <data name="ShareGive" xml:space="preserve">
+    <value>Exporter mes prix…</value>
+  </data>
+  <data name="ShareTake" xml:space="preserve">
+    <value>Importer…</value>
+  </data>
+  <data name="ShareFrom" xml:space="preserve">
+    <value>De qui ?</value>
+  </data>
+  <data name="ShareRemove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="ShareNothing" xml:space="preserve">
+    <value>Rien à donner pour l’instant : connecte-toi au jeu avec D3B, puis lis des prix en HDV.</value>
+  </data>
+  <data name="ShareFileName" xml:space="preserve">
+    <value>prix d3b</value>
+  </data>
+  <data name="ShareGiven" xml:space="preserve">
+    <value>Enregistré : {0}. Envoie ce fichier à qui tu veux.</value>
+  </data>
+  <data name="ShareTaken" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ShareRefused" xml:space="preserve">
+    <value>{0} n’est pas un fichier de prix D3B : rien n’a été pris.</value>
+  </data>
+  <data name="SharePricesOne" xml:space="preserve">
+    <value>prix de {0} objet</value>
+  </data>
+  <data name="SharePricesOther" xml:space="preserve">
+    <value>prix de {0} objets</value>
+  </data>
+  <data name="ShareCrushesOne" xml:space="preserve">
+    <value>{0} pourcentage</value>
+  </data>
+  <data name="ShareCrushesOther" xml:space="preserve">
+    <value>{0} pourcentages</value>
+  </data>
+  <data name="CrushNoneDropped" xml:space="preserve">
+    <value>Rien à farmer ici : la plupart des équipements ne tombent que pour un personnage proche de leur niveau, et peu de monstres en lâchent.</value>
+  </data>
+  <data name="CrushItemSold" xml:space="preserve">
+    <value>{0} · niv. {1} · se vend {2} kamas</value>
   </data>
 </root>

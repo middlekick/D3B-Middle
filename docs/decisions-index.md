@@ -1436,3 +1436,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D715](decisions/d715-the-dofus.md#d715-the-dofus-and-what-gives-each-are-read-from-the-client) The Dofus and what gives each are read from the client (2026-12-30)
 - [D716](decisions/d715-the-dofus.md#d716-one-button-does-everything-and-says-first-what-it-costs) One button does everything, and says first what it costs (2026-12-30)
 - [D717](decisions/d715-the-dofus.md#d717-the-way-to-a-dofus-is-made-of-its-quests-and-those-they-wait-for) The way to a Dofus is made of its quests and those they wait for (2026-12-30)
+
+## What a crush gave is remembered, and prices are shared by file (D718 to D720)
+
+- [D718](decisions/d718-crushes-and-shared-prices.md#d718-every-item-crushed-is-remembered-and-an-unknown-coefficient-is-said-unknown) Every item crushed is remembered, and an unknown coefficient is said unknown (2026-12-31)
+- [D719](decisions/d718-crushes-and-shared-prices.md#d719-prices-are-kept-by-game-server) Prices are kept by game server (2026-12-31)
+- [D720](decisions/d718-crushes-and-shared-prices.md#d720-prices-and-coefficients-are-shared-by-a-file-and-believed-as-far-as-they-agree) Prices and coefficients are shared by a file, and believed as far as they agree (2026-12-31)

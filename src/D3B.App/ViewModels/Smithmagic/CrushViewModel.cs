@@ -3,12 +3,15 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Prices;
 using D3B.Bot.Banks;
 using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
 using D3B.Data;
+using D3B.Data.Maps;
 using D3B.Data.Texts;
+using D3B.Data.World;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Smithmagic;
@@ -19,15 +22,19 @@ internal sealed partial class CrushViewModel : ObservableObject
 {
     private const int HighestLevel = 200;
     private const int MostShown = 200;
+    private const int MostLines = 30;
 
     private GameTables? _tables;
     private SmithmagicNames? _names;
     private GameIcons? _icons;
     private PriceBook? _prices;
     private BankLedger? _banks;
+    private CrushBook? _crushes;
+    private ItemOrigins? _origins;
+    private TimeProvider _time = TimeProvider.System;
     private RuneBook? _runes;
     private BotActor? _bot;
-    private (object? Prices, CultureInfo Culture, object? Inventory, object? Bank)? _shown;
+    private (object? Prices, CultureInfo Culture, object? Inventory, object? Bank, object? Crushes, object? Shared)? _shown;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
@@ -58,7 +65,16 @@ internal sealed partial class CrushViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsPaying { get; private set; }
 
-    /// <summary>Gets or sets the coefficient the crusher shows, in percent.</summary>
+    /// <summary>Gets the last times the item shown was crushed, the last first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLines))]
+    public partial IReadOnlyList<CrushLineViewModel> Lines { get; private set; } = [];
+
+    /// <summary>Gets what every item crushed on this server brought.</summary>
+    [ObservableProperty]
+    public partial string TotalText { get; private set; } = "";
+
+    /// <summary>Gets or sets the coefficient the crusher shows, in percent; the last known one until another is typed.</summary>
     [ObservableProperty]
     public partial int? Coefficient { get; set; } = 100;
 
@@ -74,13 +90,14 @@ internal sealed partial class CrushViewModel : ObservableObject
     [ObservableProperty]
     public partial int? MostLevel { get; set; } = HighestLevel;
 
-    /// <summary>Gets whether the items that bring the most come first, rather than those that pay the soonest.</summary>
+    /// <summary>Gets how the items are ranked.</summary>
     [ObservableProperty]
-    public partial bool IsByGain { get; private set; }
+    [NotifyPropertyChangedFor(nameof(IsSafest), nameof(IsRichest), nameof(IsOnlyKnown), nameof(EmptyText))]
+    public partial CrushOrder Order { get; private set; }
 
     /// <summary>Gets where the items come from.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBought), nameof(IsCrafted), nameof(IsHeld))]
+    [NotifyPropertyChangedFor(nameof(IsBought), nameof(IsCrafted), nameof(IsHeld), nameof(IsDropped), nameof(EmptyText))]
     public partial CrushSource Source { get; private set; } = CrushSource.Bought;
 
     /// <summary>Gets whether the items are bought.</summary>
@@ -91,6 +108,24 @@ internal sealed partial class CrushViewModel : ObservableObject
 
     /// <summary>Gets whether the items are the character's.</summary>
     public bool IsHeld => Source is CrushSource.Held;
+
+    /// <summary>Gets whether the items are dropped by monsters.</summary>
+    public bool IsDropped => Source is CrushSource.Dropped;
+
+    /// <summary>Gets whether those that pay the soonest come first.</summary>
+    public bool IsSafest => Order is CrushOrder.Safest;
+
+    /// <summary>Gets whether those that bring the most come first.</summary>
+    public bool IsRichest => Order is CrushOrder.Richest;
+
+    /// <summary>Gets whether only those whose coefficient is known show.</summary>
+    public bool IsOnlyKnown => Order is CrushOrder.Known;
+
+    /// <summary>Gets why no item shows.</summary>
+    public string EmptyText => Localizer[IsOnlyKnown ? "CrushNoneKnown" : IsDropped ? "CrushNoneDropped" : "CrushNothing"];
+
+    /// <summary>Gets whether the item shown was crushed before.</summary>
+    public bool HasLines => Lines.Count > 0;
 
     /// <summary>Gets whether an item is shown.</summary>
     public bool HasSelected => Selected is not null;
@@ -114,6 +149,9 @@ internal sealed partial class CrushViewModel : ObservableObject
         {
             _tables = tables;
             _names = new SmithmagicNames(Localizer, tables, services.GetService<GameTexts>());
+            _crushes = services.GetService<CrushBook>();
+            _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
+            _origins = new ItemOrigins(Localizer, tables, services.GetService<GameTexts>(), services.GetService<GameWorld>(), services.GetService<GameMaps>() is null ? null : services.GetService<FarmEstimator>());
             _icons = GameIcons.Of(tables);
             _prices = services.GetService<PriceBook>();
             _banks = services.GetService<BankLedger>();
@@ -123,7 +161,7 @@ internal sealed partial class CrushViewModel : ObservableObject
         _bot = bot;
 
         object? bank = IsHeld && bot is not null && _banks is not null && _banks.TryGet(bot.Key.AccountId, out var known) ? known : null;
-        var shown = ((object?)_prices?.Prices, Localizer.Culture, IsHeld ? (object?)bot?.State.Inventory : null, bank);
+        var shown = ((object?)_prices?.Prices, Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, bank, (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
 
         if (_tables is null || (_shown is { } before && before.Equals(shown)))
             return;
@@ -139,7 +177,9 @@ internal sealed partial class CrushViewModel : ObservableObject
 
         var prices = _prices?.Prices ?? FrozenDictionary<int, long>.Empty;
         var held = IsHeld ? HeldItems() : null;
-        var found = new List<(int Id, CrushEstimate Estimate, long Cost, string Name, int Level, int TypeId, double BreakEven)>();
+        var crushed = Crushed();
+        var last = crushed.Where(crush => crush.Percent is not null).GroupBy(crush => crush.ItemId).ToDictionary(group => group.Key, group => group.Last());
+        var found = new List<(int Id, CrushEstimate Estimate, long Cost, string Name, int Level, int TypeId, double BreakEven, CrushKnown Known, double Gain, double Chance, string From)>();
 
         foreach (var item in tables.Items.Items.ToArray())
         {
@@ -147,6 +187,16 @@ internal sealed partial class CrushViewModel : ObservableObject
                 continue;
 
             if (_runes.CrushOf(item.Id, prices) is not { } estimate)
+                continue;
+
+            var known = KnownOf(item.Id, last.GetValueOrDefault(item.Id));
+
+            if (IsOnlyKnown && !known.IsKnown)
+                continue;
+
+            var drop = IsDropped ? _origins?.DropOf(item.Id, _bot?.State.Level ?? HighestLevel) : null;
+
+            if (IsDropped && drop is null)
                 continue;
 
             var price = prices.GetValueOrDefault(item.Id);
@@ -158,25 +208,65 @@ internal sealed partial class CrushViewModel : ObservableObject
             var name = _names.Item(item.Id);
 
             if (Query.Length is 0 || name.Contains(Query, StringComparison.CurrentCultureIgnoreCase))
-                found.Add((item.Id, estimate, cost, name, item.Level, item.TypeId, estimate.BreakEven(cost)));
+                found.Add((item.Id, estimate, cost, name, item.Level, item.TypeId, estimate.BreakEven(cost), known, (estimate.Worth * (known.Percent ?? 100) / 100) - cost, drop?.Chance ?? 1, drop?.Text ?? ""));
         }
 
         var chosen = Selected?.ItemId;
 
         Items =
         [
-            .. found.OrderBy(row => IsByGain ? row.Cost - row.Estimate.Worth : row.BreakEven).Take(MostShown).Select(row => new CrushItemViewModel(
+            // What is dropped rarely is seldom crushed: its gain counts as often as a monster gives it.
+            .. found.OrderBy(row => IsSafest ? row.BreakEven : -row.Gain * row.Chance).Take(MostShown).Select(row => new CrushItemViewModel(
                 row.Id,
                 row.Estimate,
                 row.Cost,
                 _icons?.Item(row.Id),
                 row.Name,
-                Localizer.Format("CrushItemDetail", tables.Items.TryGetType(row.TypeId, out var type) ? _names.Text(type.NameId, row.TypeId) : "", row.Level, row.Cost.ToString("N0", Localizer.Culture)),
+                Localizer.Format(IsDropped ? "CrushItemSold" : "CrushItemDetail", tables.Items.TryGetType(row.TypeId, out var type) ? _names.Text(type.NameId, row.TypeId) : "", row.Level, row.Cost.ToString("N0", Localizer.Culture)) + (row.From.Length > 0 ? " · " + row.From : ""),
                 Localizer.Format("CrushFrom", Math.Ceiling(row.BreakEven).ToString("N0", Localizer.Culture)),
-                Localizer.Format("CrushGain", Math.Round(row.Estimate.Worth - row.Cost).ToString("+#,0;-#,0;0", Localizer.Culture)),
+                Localizer.Format("CrushGain", Signed(row.Gain), Percent(row.Known.Percent ?? 100)),
+                row.Known,
                 Show)),
         ];
+
+        var gains = crushed.Select(crush => crush.Gain).OfType<long>().ToList();
+
+        TotalText = gains.Count > 0 ? Localizer.Plural("CrushTotalCount", gains.Count) + " · " + Localizer.Format("CrushTotalGain", Signed(gains.Sum())) : "";
         Show(Items.FirstOrDefault(row => row.ItemId == chosen) ?? (Items.Count > 0 ? Items[0] : null));
+    }
+
+    // Those of the server whose prices show: a coefficient is a server's.
+    private List<Crush> Crushed()
+    {
+        return [.. (_crushes?.All ?? []).Where(crush => crush.ServerId == _prices?.Server)];
+    }
+
+    // The last one, whoever saw it: it moves with each item crushed on the server.
+    private CrushKnown KnownOf(int itemId, Crush? own)
+    {
+        var now = _time.GetUtcNow();
+
+        if (_prices?.Shared.CrushOf(_prices.Server, itemId) is { } shared && (own is null || shared.At > own.At))
+            return new CrushKnown(shared.Percent, PercentText(shared.Percent), Localizer.Plural("CrushByOthers", shared.Sources) + " · " + Ago.Of(Localizer, "Ago", shared.At, now));
+
+        return own?.Percent is { } percent
+            ? new CrushKnown(percent, PercentText(percent), Ago.Of(Localizer, "Ago", own.At, now))
+            : new CrushKnown(null, Localizer["CrushUnknown"], "");
+    }
+
+    private string Percent(double percent)
+    {
+        return Math.Round(percent).ToString("N0", Localizer.Culture);
+    }
+
+    private string PercentText(double percent)
+    {
+        return Localizer.Format("CrushPercent", Percent(percent));
+    }
+
+    private string Signed(double value)
+    {
+        return Math.Round(value).ToString("+#,0;-#,0;0", Localizer.Culture);
     }
 
     private HashSet<int> HeldItems()
@@ -199,8 +289,13 @@ internal sealed partial class CrushViewModel : ObservableObject
         foreach (var item in Items)
             item.IsSelected = item == row;
 
+        // What was typed stays while the same item shows and no other coefficient came.
+        if (row?.ItemId != Selected?.ItemId || row?.Known.Percent != Selected?.Known.Percent)
+            Coefficient = (int)Math.Round(row?.Known.Percent ?? 100);
+
         Selected = row;
         Reckon();
+        ReadLines();
     }
 
     private void Reckon()
@@ -222,7 +317,7 @@ internal sealed partial class CrushViewModel : ObservableObject
 
         FocusText = row.Estimate.Focus is { } focus ? Localizer.Format("CrushFocus", _names.Effect(focus)) : Localizer["CrushNoFocus"];
         IsPaying = gain > 0;
-        ResultText = Localizer.Format("CrushResult", Math.Round(worth).ToString("N0", culture), row.Cost.ToString("N0", culture), Math.Round(gain).ToString("+#,0;-#,0;0", culture));
+        ResultText = Localizer.Format("CrushResult", Math.Round(worth).ToString("N0", culture), row.Cost.ToString("N0", culture), Signed(gain));
         Runes =
         [
             .. row.Estimate.Runes.Select(rune => new SmithmagicStepViewModel(
@@ -231,6 +326,30 @@ internal sealed partial class CrushViewModel : ObservableObject
                 _names.Effect(rune.Rune.EffectId),
                 Localizer.Format("PricesKamas", Math.Round(rune.Worth * share).ToString("N0", culture)))),
         ];
+    }
+
+    private void ReadLines()
+    {
+        var lines = new List<CrushLineViewModel>();
+        double? before = null;
+
+        foreach (var crush in Crushed().Where(crush => crush.ItemId == Selected?.ItemId))
+        {
+            var percent = crush.Percent is not { } now ? Localizer["CrushUnknown"]
+                : before is { } earlier && Math.Round(now - earlier) is not 0 ? Localizer.Format("CrushMoved", Percent(now), Signed(now - earlier))
+                : PercentText(now);
+
+            before = crush.Percent ?? before;
+            lines.Add(new CrushLineViewModel(
+                percent,
+                Ago.Of(Localizer, "Ago", crush.At, _time.GetUtcNow()),
+                Localizer.Format("CrushRunes", crush.Worth.ToString("N0", Localizer.Culture)),
+                crush.Gain is { } gain ? Localizer.Format("PricesKamas", Signed(gain)) : Localizer["CrushNoPrice"],
+                crush.Gain > 0,
+                crush.Gain < 0));
+        }
+
+        Lines = [.. lines.AsEnumerable().Reverse().Take(MostLines)];
     }
 
     partial void OnCoefficientChanged(int? value)
@@ -254,9 +373,9 @@ internal sealed partial class CrushViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Sort(bool byGain)
+    private void Sort(CrushOrder order)
     {
-        IsByGain = byGain;
+        Order = order;
         Read();
     }
 

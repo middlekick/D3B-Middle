@@ -11,4 +11,7 @@ internal enum CrushSource
 
     /// <summary>Carried by the character, or in its bank as last seen.</summary>
     Held,
+
+    /// <summary>Dropped by monsters.</summary>
+    Dropped,
 }

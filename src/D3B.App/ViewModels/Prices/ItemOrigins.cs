@@ -49,10 +49,19 @@ internal sealed class ItemOrigins
         if (crafted is not null && _tables.Items.IsEquipment(itemId))
             return (ItemSource.Crafted, crafted);
 
-        if (_estimator?.BestDropOf(itemId) is { } drop && _tables.Monsters.TryGetMonster(drop.MonsterId, out var monster))
-            return (ItemSource.Dropped, _localizer.Format("PricesDropped", Name(monster.NameId, monster.Id), drop.Chance.ToString("0.#", _localizer.Culture), SubAreaName(drop.SubAreaId)));
+        if (DropOf(_estimator?.BestDropOf(itemId)) is { } drop)
+            return (ItemSource.Dropped, drop.Text);
 
         return crafted is null ? (ItemSource.Other, "") : (ItemSource.Crafted, crafted);
+    }
+
+    /// <summary>Finds the monster that drops an item the most often to a character of a level.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="level">The character's level.</param>
+    /// <returns>Its chance in percent and what to say of it, or <see langword="null"/> when no usual monster drops it.</returns>
+    public (double Chance, string Text)? DropOf(int itemId, int level)
+    {
+        return DropOf(_estimator?.BestDropOf(itemId, level));
     }
 
     /// <summary>Reads a name of the game.</summary>
@@ -78,5 +87,12 @@ internal sealed class ItemOrigins
     public string SubAreaName(int id)
     {
         return _world is not null && _world.Atlas.TryGetSubArea(id, out var subArea) ? Name(subArea.NameId, id) : $"#{id}";
+    }
+
+    private (double Chance, string Text)? DropOf((int MonsterId, int SubAreaId, double Chance)? found)
+    {
+        return found is { } drop && _tables.Monsters.TryGetMonster(drop.MonsterId, out var monster)
+            ? (drop.Chance, _localizer.Format("PricesDropped", Name(monster.NameId, monster.Id), drop.Chance.ToString("0.##", _localizer.Culture), SubAreaName(drop.SubAreaId)))
+            : null;
     }
 }

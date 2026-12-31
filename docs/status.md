@@ -77,6 +77,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **Crushing remembered and prices shared** (D718 to D720): each crush noted with its coefficient, runes and real gain, the items to farm for their runes; prices kept by game server,
+  given to another player and taken from others in a file, with no service.
 - **The Dofus** (D715 to D717): a tab with each Dofus, its effect, how it is obtained and how far the character is; its quests in order, what they ask, the resources
   held and missing; one button that says the cost, the time and what stays by hand, then runs the quests left.
 - **The archmonsters and the Dofus Ocre** (D709 to D714): a tab with what is held, missing and given; an activity that runs the guardians' dungeons, then
@@ -106,6 +108,8 @@ As of 2026-12-15, after D631 (the app's 1.6.0, on `main`'s stable line: client 3
 
 ## Not measured in game
 
+- A crush (D718): its message was never captured. To do: one item crushed by hand with D3B open, the coefficient the game shows compared with the page's, and the
+  runes; if the page keeps nothing, the log has the numbers. A price file exported and imported between two players (D720).
 - The Dofus' tab (D715 to D717): drawn on the client's data, its run played on the fake game only. To look at: the steps done against the game's own journal, a
   whole Dofus done from the button, the time it took against the one said. To capture: an achievement's reward claimed.
 - The archmonsters and the Dofus Ocre (D709 to D714): on the fake game only. To capture: a soul caught with a stone worn (the item and effect it gives), an

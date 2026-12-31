@@ -182,6 +182,9 @@ internal sealed partial class PricesViewModel : ObservableObject
     /// <summary>Gets whether only the dungeons show.</summary>
     public bool IsOnlyDungeons => ShowsDungeons && !ShowsOpen;
 
+    /// <summary>Gets what gives the prices to others and takes theirs.</summary>
+    public ShareViewModel Share { get; }
+
     /// <summary>Gets whether the items show.</summary>
     public bool ShowsItems => !ShowsZones;
 
@@ -198,6 +201,7 @@ internal sealed partial class PricesViewModel : ObservableObject
     public PricesViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles)
     {
         Localizer = localizer;
+        Share = new ShareViewModel(localizer);
         _bots = bots;
         _profiles = profiles;
     }
@@ -221,6 +225,8 @@ internal sealed partial class PricesViewModel : ObservableObject
             if (_tables is not null)
                 _origins = new ItemOrigins(Localizer, _tables, services.GetService<GameTexts>(), _world, _estimator);
         }
+
+        Share.Refresh(services);
 
         if (_prices is null || _tables is null)
             return;
@@ -264,7 +270,7 @@ internal sealed partial class PricesViewModel : ObservableObject
             var (source, where) = origins.Of(id);
             var cost = CraftCost.Of(tables.Recipes, id, prices.Prices);
 
-            _known.Add(new Known(id, origins.Name(item.NameId, id), item.Level, type.CategoryId, type.Id, origins.Name(type.NameId, type.Id), price, prices.Averages.TryGetValue(id, out var average) && prices.Before.TryGetValue(id, out var before) && before > 0 ? ((double)average / before) - 1 : null, source, where, cost, prices.MarketOf(id)));
+            _known.Add(new Known(id, origins.Name(item.NameId, id), item.Level, type.CategoryId, type.Id, origins.Name(type.NameId, type.Id), price, prices.Averages.TryGetValue(id, out var average) && prices.Before.TryGetValue(id, out var before) && before > 0 ? ((double)average / before) - 1 : null, source, where, cost, prices.MarketOf(id), prices.Others.TryGetValue(id, out var shared) ? shared : null));
         }
     }
 
@@ -343,9 +349,10 @@ internal sealed partial class PricesViewModel : ObservableObject
                     IsUp = item.Change > 0.005,
                     IsDown = item.Change < -0.005,
                     IsRead = item.Market is not null,
-                    Origin = Localizer[item.Market is null ? "PricesAverage" : "PricesRead"],
+                    Origin = Localizer[item.Market is not null ? "PricesRead" : item.Shared is null ? "PricesAverage" : "PricesShared"],
                     OriginTip = item.Market is { } market
                         ? Localizer.Format("PricesReadTip", market.ReadAt.ToLocalTime().ToString("g", culture), string.Join(Environment.NewLine, market.Lots.Zip(MarketPrice.Sizes).Where(lot => lot.First > 0).Select(lot => Localizer.Format("PricesLot", lot.Second.ToString("N0", culture), lot.First.ToString("N0", culture)))))
+                        : item.Shared is { } shared ? Localizer.Plural("PricesSharedTip", shared.Sources) + " · " + shared.ReadAt.ToLocalTime().ToString("g", culture)
                         : Localizer["PricesAverageTip"],
                 }),
         ];
@@ -637,5 +644,5 @@ internal sealed partial class PricesViewModel : ObservableObject
         Refresh(null);
     }
 
-    private sealed record Known(int Id, string Name, int Level, int CategoryId, int TypeId, string TypeName, long Price, double? Change, ItemSource Source, string Where, long? Cost, MarketPrice? Market);
+    private sealed record Known(int Id, string Name, int Level, int CategoryId, int TypeId, string TypeName, long Price, double? Change, ItemSource Source, string Where, long? Cost, MarketPrice? Market, SharedPrice? Shared);
 }

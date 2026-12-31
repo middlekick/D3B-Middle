@@ -27,7 +27,7 @@ public sealed class PriceBookTests
         var book = Book();
         IReadOnlyDictionary<int, MarketPrice>? learned = null;
 
-        book.MarketLearned += read => learned = read;
+        book.MarketLearned += (_, read) => learned = read;
         book.NoteMarket(Read, new MarketPrice(_noon, [90, 850, 8_100, 0]));
         book.NoteMarket(Absurd, new MarketPrice(_noon, [5_000, 0, 0, 0]));
 
