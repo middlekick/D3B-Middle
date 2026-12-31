@@ -106,6 +106,46 @@ message AuctionLotsRepricedEvent {
   }
 }
 
+// What became of the account's last lots, in every house: the game's own history of the sales, sent only when the player opens it.
+// Measured on the owner's two openings (D754): the last 1,000, over one or two days, the oldest first; the 99 sales the same
+// capture told by text 65 are all in it. No capture holds a lot come back unsold: its value is the public protocol's.
+message AuctionHistoryEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated AuctionHistoryEntry entries = 1;
+}
+
+message AuctionHistoryEntry {
+  // The price of the whole lot.
+  int64 price = 1;
+
+  AuctionHistoryItem item = 2;
+
+  // When, in universal time, as ISO 8601 writes it.
+  string happened_at = 3;
+
+  AuctionHistoryKind kind = 4;
+
+  // The house, by its kind.
+  int32 house_id = 5;
+}
+
+message AuctionHistoryItem {
+  option (d3b.readable.partial) = true;
+
+  int32 item_id = 1;
+
+  oneof amount {
+    // The lot's size.
+    int32 quantity = 4;
+  }
+}
+
+enum AuctionHistoryKind {
+  AUCTION_HISTORY_KIND_SOLD = 0;
+  AUCTION_HISTORY_KIND_UNSOLD = 1;
+}
+
 // Asks what an item sells at, the auction house turned to sell.
 message AuctionPricesRequest {
   int32 item_id = 1;

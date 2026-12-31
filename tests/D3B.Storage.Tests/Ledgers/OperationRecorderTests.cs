@@ -104,4 +104,31 @@ public sealed class OperationRecorderTests : IDisposable
 
         Assert.Equal(80, next.Play.Spending.Today);
     }
+
+    // D754: two sales alike were read as they were made; the history tells them again, one more made while D3B was closed, one from before the ledger.
+    [Fact]
+    public async Task TheGamesHistoryAddsOnlyTheSalesNotReadYet()
+    {
+        await using var storage = await new TestStorage(_directory.Combine("d3b.db")).StartedAsync();
+        var kamas = storage.Services.GetRequiredService<KamasBook>();
+        var book = storage.Services.GetRequiredService<OperationBook>();
+        var recorder = storage.Services.GetRequiredService<RunRecorder>();
+
+        kamas.Note(Operation("a-1", KamasNature.Sale, 500));
+        kamas.Note(Operation("a-2", KamasNature.Sale, 500, minutes: 30));
+        await recorder.PollAsync(TestContext.Current.CancellationToken);
+
+        // Opened twice: nothing is added again.
+        for (var opened = 0; opened < 2; opened++)
+        {
+            kamas.Note(Operation("history-0", KamasNature.Sale, 500, minutes: -60));
+            kamas.Note(Operation("history-1", KamasNature.Sale, 500));
+            kamas.Note(Operation("history-2", KamasNature.Sale, 500, minutes: 30));
+            kamas.Note(Operation("history-3", KamasNature.Sale, 500, minutes: 90));
+            kamas.Note(Operation("history-4", KamasNature.Sale, 700, minutes: 10));
+            await recorder.PollAsync(TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(["history-3", "a-2", "history-4", "a-1"], book.Operations.Select(kept => kept.Key));
+    }
 }

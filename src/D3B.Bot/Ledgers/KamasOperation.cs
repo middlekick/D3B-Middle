@@ -12,6 +12,12 @@ namespace D3B.Bot.Ledgers;
 /// <param name="Amount">The kamas, negative when spent.</param>
 public sealed record KamasOperation(string Key, DateTimeOffset At, CharacterKey Character, int ServerId, KamasNature Nature, long Amount)
 {
+    /// <summary>What starts the key of an operation the game's own history of the sales tells, which may have been noted as it happened (D754).</summary>
+    public const string RecalledPrefix = "history-";
+
+    /// <summary>Gets whether the game's history tells it, maybe again.</summary>
+    public bool IsRecalled => Key.StartsWith(RecalledPrefix, StringComparison.Ordinal);
+
     /// <summary>Gets what the purse holds after it, or <see langword="null"/> when the kamas went elsewhere, as a sale's.</summary>
     public long? Purse { get; init; }
 

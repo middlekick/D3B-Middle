@@ -1496,3 +1496,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D751](decisions/d750-guards.md#d751-an-activity-that-gets-items-keeps-what-it-gets) An activity that gets items keeps what it gets (2026-12-31)
 - [D752](decisions/d750-guards.md#d752-nothing-is-spent-until-the-owner-says-how-much) Nothing is spent until the owner says how much (2026-12-31)
 - [D753](decisions/d750-guards.md#d753-the-rules-are-made-where-the-items-show) The rules are made where the items show (2026-12-31)
+
+## The sales, the prices over time, and the prices out of the ordinary (D754 to D758)
+
+- [D754](decisions/d754-sales.md#d754-the-games-own-sales-history-fills-in-what-d3b-did-not-see) The game's own sales history fills in what D3B did not see (2026-12-31)
+- [D755](decisions/d754-sales.md#d755-the-prices-read-in-the-auction-houses-are-kept-over-time) The prices read in the auction houses are kept over time (2026-12-31)
+- [D756](decisions/d754-sales.md#d756-a-lot-on-sale-gets-an-advice-and-no-price-is-changed) A lot on sale gets an advice, and no price is changed (2026-12-31)
+- [D757](decisions/d754-sales.md#d757-a-price-out-of-the-ordinary-waits-for-the-owners-answer) A price out of the ordinary waits for the owner's answer (2026-12-31)
+- [D758](decisions/d754-sales.md#d758-the-prices-page-shows-the-server-chosen) The prices' page shows the server chosen (2026-12-31)

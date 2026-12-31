@@ -1,10 +1,12 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Quests;
+using D3B.App.ViewModels.Statistics;
 using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Dungeons;
@@ -14,6 +16,7 @@ using D3B.Data;
 using D3B.Data.Items;
 using D3B.Data.Texts;
 using D3B.Data.World;
+using D3B.Storage.Prices;
 using D3B.Storage.Runs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -51,7 +54,12 @@ internal sealed partial class PricesViewModel : ObservableObject
     private IReadOnlyList<FarmEstimate> _estimates = [];
     private (IReadOnlyList<FarmEstimate>, int, CharacterKey?, CultureInfo, int)? _shown;
     private List<FarmZoneViewModel> _places = [];
+    private PriceHistory? _history;
+    private TimeProvider _time = TimeProvider.System;
     private bool _filling;
+
+    // The server the player chose to look at; else the last one entered.
+    private int? _server;
 
     /// <summary>Gets the localizer.</summary>
     public Localizer Localizer { get; }
@@ -139,9 +147,23 @@ internal sealed partial class PricesViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowsSeasonal { get; set; }
 
+    /// <summary>Gets the servers prices are known of (D758).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsServers))]
+    public partial IReadOnlyList<StatisticsOptionViewModel> Servers { get; private set; } = [];
+
+    /// <summary>Gets or sets the server whose prices and sales show.</summary>
+    [ObservableProperty]
+    public partial StatisticsOptionViewModel? Server { get; set; }
+
+    /// <summary>Gets whether the owner's sales show.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsItems), nameof(ShowsServers), nameof(IsBrowsing))]
+    public partial bool ShowsSales { get; private set; }
+
     /// <summary>Gets whether the sub-areas show, rather than the items.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsItems))]
+    [NotifyPropertyChangedFor(nameof(ShowsItems), nameof(ShowsServers))]
     public partial bool ShowsZones { get; private set; }
 
     /// <summary>Gets whether the sub-areas are being reckoned.</summary>
@@ -186,7 +208,16 @@ internal sealed partial class PricesViewModel : ObservableObject
     public ShareViewModel Share { get; }
 
     /// <summary>Gets whether the items show.</summary>
-    public bool ShowsItems => !ShowsZones;
+    public bool ShowsItems => !ShowsZones && !ShowsSales;
+
+    /// <summary>Gets whether the items or the sub-areas show, which are searched.</summary>
+    public bool IsBrowsing => !ShowsSales;
+
+    /// <summary>Gets whether a server may be chosen: the sub-areas are reckoned on their character's.</summary>
+    public bool ShowsServers => !ShowsZones && Servers.Count > 1;
+
+    /// <summary>Gets the owner's sales.</summary>
+    public SalesViewModel Sales { get; }
 
     /// <summary>Gets whether a character is connected.</summary>
     public bool HasCharacter => Character is not null;
@@ -202,6 +233,7 @@ internal sealed partial class PricesViewModel : ObservableObject
     {
         Localizer = localizer;
         Share = new ShareViewModel(localizer);
+        Sales = new SalesViewModel(localizer);
         _bots = bots;
         _profiles = profiles;
     }
@@ -215,6 +247,8 @@ internal sealed partial class PricesViewModel : ObservableObject
             _services = services;
             _prices = services.GetService<PriceBook>();
             _book = services.GetService<RunBook>();
+            _history = services.GetService<PriceHistory>();
+            _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
             _tables = services.GetService<GameTables>();
             _world = services.GetService<GameWorld>();
             _icons = GameIcons.Of(_tables);
@@ -228,22 +262,33 @@ internal sealed partial class PricesViewModel : ObservableObject
 
         Share.Refresh(services);
 
-        if (_prices is null || _tables is null)
+        if (_prices is null)
             return;
 
-        if (!ReferenceEquals(_read, _prices.Prices) || !Localizer.Culture.Equals(_culture))
+        ReadServers(_prices);
+
+        var server = _server ?? _prices.Server;
+
+        Sales.Refresh(services, server);
+
+        if (_tables is null)
+            return;
+
+        var sheet = _prices.For(server);
+
+        if (!ReferenceEquals(_read, sheet.Prices) || !Localizer.Culture.Equals(_culture))
         {
-            _read = _prices.Prices;
+            _read = sheet.Prices;
             _culture = Localizer.Culture;
             HasPrices = _read.Count > 0;
-            Summary = _prices.Day is not { } day ? ""
-                : _prices.DayBefore is { } before ? Localizer.Format("PricesSince", day.ToString("d", _culture), before.ToString("d", _culture))
+            Summary = sheet.Day is not { } day ? ""
+                : sheet.DayBefore is { } before ? Localizer.Format("PricesSince", day.ToString("d", _culture), before.ToString("d", _culture))
                 : Localizer.Format("PricesOf", day.ToString("d", _culture));
 
-            if (_prices.Market.Count(read => _prices.MarketOf(read.Key) is not null) is > 0 and var read)
+            if (sheet.Market.Count(read => sheet.MarketOf(read.Key) is not null) is > 0 and var read)
                 Summary += " · " + Localizer.Plural("PricesReadCount", read);
 
-            ReadItems(_prices, _tables, _origins!);
+            ReadItems(sheet, _tables, _origins!);
             ReadChoices(_tables, _origins!);
             ShowItems();
         }
@@ -258,7 +303,31 @@ internal sealed partial class PricesViewModel : ObservableObject
         }
     }
 
-    private void ReadItems(PriceBook prices, GameTables tables, ItemOrigins origins)
+    private void ReadServers(PriceBook prices)
+    {
+        var servers = prices.Servers().Select(server => new StatisticsOptionViewModel(server.ToString(CultureInfo.InvariantCulture), server is 0 ? Localizer["PricesNoServer"] : Localizer.Format("StatisticsServer", server))).ToList();
+        var shown = (_server ?? prices.Server).ToString(CultureInfo.InvariantCulture);
+
+        _filling = true;
+
+        // Set only when they change, or the chooser would lose what it shows.
+        if (!servers.SequenceEqual(Servers))
+            Servers = servers;
+
+        if (Server?.Key != shown || !Servers.Contains(Server))
+            Server = Servers.FirstOrDefault(server => server.Key == shown);
+
+        _filling = false;
+    }
+
+    private PriceHistoryViewModel HistoryOf(int itemId, string name)
+    {
+        var server = _server ?? _prices!.Server;
+
+        return new PriceHistoryViewModel(Localizer, name, _prices!.AveragesOf(itemId, server), () => _history?.OfAsync(server, itemId) ?? Task.FromResult<IReadOnlyList<(DateTime, ImmutableArray<long>)>>([]), _time.GetLocalNow().DateTime);
+    }
+
+    private void ReadItems(PriceSheet prices, GameTables tables, ItemOrigins origins)
     {
         _known.Clear();
 
@@ -336,7 +405,7 @@ internal sealed partial class PricesViewModel : ObservableObject
         [
             .. sorted
                 .Take(MostRows)
-                .Select(item => new PriceItemViewModel
+                .Select(item => new PriceItemViewModel(new Lazy<PriceHistoryViewModel>(() => HistoryOf(item.Id, item.Name)))
                 {
                     Icon = _icons?.Item(item.Id),
                     Name = item.Name,
@@ -570,6 +639,15 @@ internal sealed partial class PricesViewModel : ObservableObject
         FilterZones();
     }
 
+    partial void OnServerChanged(StatisticsOptionViewModel? value)
+    {
+        if (_filling || value?.Key is not { } key)
+            return;
+
+        _server = int.Parse(key, CultureInfo.InvariantCulture);
+        Refresh(null);
+    }
+
     partial void OnTypeChanged(PriceChoiceViewModel? value)
     {
         ShowItems();
@@ -640,7 +718,14 @@ internal sealed partial class PricesViewModel : ObservableObject
     [RelayCommand]
     private void ShowTab(bool zones)
     {
-        ShowsZones = zones;
+        (ShowsZones, ShowsSales) = (zones, false);
+        Refresh(null);
+    }
+
+    [RelayCommand]
+    private void ShowSales()
+    {
+        (ShowsZones, ShowsSales) = (false, true);
         Refresh(null);
     }
 

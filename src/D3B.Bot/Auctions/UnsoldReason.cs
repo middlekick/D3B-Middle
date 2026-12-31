@@ -9,6 +9,9 @@ public enum UnsoldReason
     /// <summary>The lowest prices are too far from the item's average price.</summary>
     AbnormalPrice,
 
+    /// <summary>The lowest prices are too far from the item's average price, or nothing says what it is worth: the owner is asked (D757).</summary>
+    Unusual,
+
     /// <summary>A lot of it is worth less than the profile's least (D651).</summary>
     TooCheap,
 

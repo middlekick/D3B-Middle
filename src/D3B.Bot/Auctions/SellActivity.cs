@@ -23,8 +23,8 @@ namespace D3B.Bot.Auctions;
 /// </para>
 /// <para>
 /// The lowest price may be a mistake or a trap: under the share of the average price the settings give, the size is left out, and
-/// over <see cref="MostTimesAverage"/> times it too, since the house takes its tax on the asked price at once. What stays unsold is
-/// said with its reason.
+/// over <see cref="MostTimesAverage"/> times it too, since the house takes its tax on the asked price at once. Such a lot is left for
+/// the owner to agree to (D757). What stays unsold is said with its reason.
 /// </para>
 /// <para>
 /// The bank's and the haven bag's objects are sold from the house itself, which lists them when asked (D698). A house that does not
@@ -307,11 +307,21 @@ public sealed class SellActivity : BotActivity
         var largest = LargestLot(context.State, itemId);
         var sizes = Priced(prices, lotSizes).Where(lot => lot.Size >= (int)_settings.SmallestLot && lot.Size <= largest).ToList();
         var fair = sizes.Where(lot => IsFair(lot.Price, lot.Size * prices.AveragePrice)).ToList();
+
+        // The largest lot alone is asked about: agreed to, it is sold at once, else the next sale does it (D757).
+        if (fair.Count is 0 && sizes.Count > 0 && !_settings.DryRun)
+        {
+            var (size, price) = sizes.MaxBy(lot => lot.Size);
+
+            if (context.Confirms(true, itemId, size, price, size * prices.AveragePrice))
+                fair = [(size, price)];
+        }
+
         var accepted = fair.Where(lot => lot.Price >= _settings.LeastLotValue).OrderByDescending(lot => lot.Size).ToList();
 
         if (accepted.Count is 0)
         {
-            LeaveUnsold(context, itemId, sizes.Count is 0 ? UnsoldReason.NoPrice : fair.Count is 0 ? UnsoldReason.AbnormalPrice : UnsoldReason.TooCheap);
+            LeaveUnsold(context, itemId, sizes.Count is 0 ? UnsoldReason.NoPrice : fair.Count is 0 ? _settings.DryRun ? UnsoldReason.AbnormalPrice : UnsoldReason.Unusual : UnsoldReason.TooCheap);
 
             return AuctionSaleOutcome.OnSale;
         }

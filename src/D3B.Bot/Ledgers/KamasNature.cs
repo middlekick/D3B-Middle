@@ -44,4 +44,7 @@ public enum KamasNature
 
     /// <summary>Kamas put in or taken from a bank or a chest.</summary>
     Storage = 13,
+
+    /// <summary>A lot that came back unsold: no kamas move, its tax was paid as it went on sale (D754).</summary>
+    Unsold = 14,
 }

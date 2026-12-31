@@ -16,6 +16,9 @@ internal sealed class OperationRecorder : IDisposable
 {
     private static readonly TimeSpan _fightsEvery = TimeSpan.FromMinutes(1);
 
+    // The game's clock and the computer's may differ, and a sale is told at once, or as the character next enters the game.
+    private static readonly TimeSpan _clocks = TimeSpan.FromMinutes(10);
+
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly KamasBook _kamas;
     private readonly OperationBook _book;
@@ -59,6 +62,44 @@ internal sealed class OperationRecorder : IDisposable
             PartnerId = operation.PartnerId,
             IsSeen = operation.IsSeen,
         };
+    }
+
+    // The game's history tells again the sales already read as they were made (D754): each takes one alike, noted no earlier. Nor is
+    // anything taken from before the ledger began, whose spending nobody knows.
+    private static HashSet<string> ToldAlready(KamasOperation[] noted, IReadOnlyList<KeptOperation> kept)
+    {
+        var told = new HashSet<string>();
+
+        foreach (var account in noted.Where(operation => operation.IsRecalled).GroupBy(operation => operation.Character.AccountId))
+        {
+            var read = kept.Where(operation => operation.AccountId == account.Key && !operation.Key.StartsWith(KamasOperation.RecalledPrefix, StringComparison.Ordinal))
+                .Select(operation => (Alike: (operation.Nature, operation.ItemId, operation.Quantity, operation.Amount), operation.At))
+                .Concat(noted.Where(operation => !operation.IsRecalled && operation.Character.AccountId == account.Key).Select(operation => (Alike: (operation.Nature, operation.ItemId, operation.Quantity, operation.Amount), operation.At)))
+                .OrderBy(operation => operation.At)
+                .ToList();
+            var began = read.Count > 0 ? read[0].At : DateTimeOffset.MaxValue;
+            var alike = read.GroupBy(operation => operation.Alike).ToDictionary(group => group.Key, group => new Queue<DateTimeOffset>(group.Select(operation => operation.At)));
+
+            foreach (var operation in account.OrderBy(operation => operation.At))
+            {
+                if (operation.At < began)
+                {
+                    told.Add(operation.Key);
+                    continue;
+                }
+
+                if (!alike.TryGetValue((operation.Nature, operation.ItemId, operation.Quantity, operation.Amount), out var times))
+                    continue;
+
+                while (times.TryPeek(out var at) && at < operation.At - _clocks)
+                    times.Dequeue();
+
+                if (times.TryDequeue(out _))
+                    told.Add(operation.Key);
+            }
+        }
+
+        return told;
     }
 
     public void Dispose()
@@ -109,12 +150,16 @@ internal sealed class OperationRecorder : IDisposable
             var keyed = noted.Select(operation => (Operation: operation, Run: operation.Run is { } run ? runOf(run) : null)).Select(pair => (pair.Operation, pair.Run, Key: KeyOf(pair.Operation, pair.Run))).ToList();
             var keys = keyed.Select(pair => pair.Key).Distinct().ToList();
             var kept = await context.Operations.Where(operation => keys.Contains(operation.Key)).ToDictionaryAsync(operation => operation.Key, cancellationToken).ConfigureAwait(false);
+            var told = ToldAlready(noted, _book.Operations);
             var written = new HashSet<KeptOperation>();
 
             foreach (var (operation, run, key) in keyed)
             {
                 if (!kept.TryGetValue(key, out var row))
                 {
+                    if (told.Contains(key))
+                        continue;
+
                     kept[key] = row = Row(operation, run, key, known);
                     context.Operations.Add(row);
                 }

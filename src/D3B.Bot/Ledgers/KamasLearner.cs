@@ -182,12 +182,40 @@ internal sealed class KamasLearner : IGameObserver
                 hand.Waiting = waiting with { ItemId = (int)Number(item) };
                 Settle(hand);
                 break;
+            case AuctionHistoryEvent history:
+                Recall(hand, history);
+                break;
             case KamasUpdateEvent purse:
                 Read(hand, purse.Kamas);
                 break;
             case InventoryContentEvent bags:
                 Read(hand, bags.Kamas);
                 break;
+        }
+    }
+
+    // The game's last sales, those made while D3B was closed among them: whoever keeps them tells which are new.
+    private void Recall(Hand hand, AuctionHistoryEvent history)
+    {
+        if (hand.Character is not { } self)
+            return;
+
+        var alike = new Dictionary<string, int>();
+
+        foreach (var entry in history.Entries)
+        {
+            if (entry.Item is not { } item || !DateTimeOffset.TryParse(entry.HappenedAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at))
+                continue;
+
+            var key = string.Create(CultureInfo.InvariantCulture, $"{KamasOperation.RecalledPrefix}{self.AccountId}-{at.UtcTicks:x}-{entry.HouseId}-{item.ItemId}-{item.Quantity}-{entry.Price}-{(int)entry.Kind}");
+            var same = alike[key] = alike.GetValueOrDefault(key) + 1;
+            var isSold = entry.Kind is AuctionHistoryKind.Sold;
+
+            _book.Note(new KamasOperation(same is 1 ? key : $"{key}-{same}", at, self, hand.ServerId, isSold ? KamasNature.Sale : KamasNature.Unsold, isSold ? entry.Price : 0)
+            {
+                ItemId = item.ItemId,
+                Quantity = item.Quantity,
+            });
         }
     }
 

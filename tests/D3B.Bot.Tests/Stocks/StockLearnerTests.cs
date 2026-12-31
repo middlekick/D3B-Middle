@@ -1,4 +1,5 @@
 using D3B.Bot.Characters;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Prices;
 using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Runtime;
@@ -15,11 +16,15 @@ public sealed class StockLearnerTests : IAsyncDisposable
     private static readonly StockKey _haven = new(StockPlace.HavenBag, TestPlay.Key.AccountId, 0);
 
     private readonly StockBook _book = new();
+    private readonly List<KamasOperation> _noted = [];
     private readonly TestPlay _play;
 
     public StockLearnerTests()
     {
-        _play = new TestPlay([new StockLearner(_book, TimeProvider.System)]);
+        var kamas = new KamasBook();
+
+        kamas.Noted += _noted.Add;
+        _play = new TestPlay([new StockLearner(_book, TimeProvider.System, kamas)]);
     }
 
     public ValueTask DisposeAsync()
@@ -124,5 +129,22 @@ public sealed class StockLearnerTests : IAsyncDisposable
         var wealth = Wealth.Of(_book, 0, prices);
 
         Assert.Equal((100, 70, 700, 9_999, 870, 1), (wealth.Kamas, wealth.Stocks, wealth.Lots, wealth.Asked, wealth.Total, wealth.Unpriced));
+    }
+
+    // D754: its time over and no sale told, a lot no longer listed came back; one gone before its time was taken back by hand.
+    [Fact]
+    public async Task ALotGoneOnceItsTimeIsOverCameBackUnsold()
+    {
+        var (connection, _) = await _play.EnterAsync(301);
+        var now = DateTimeOffset.UtcNow;
+
+        _book.Put(new KnownLot(TestPlay.AccountId, 1, 0, House, 303, 10, 500, now.AddHours(-1), now.AddDays(-9)));
+        _book.Put(new KnownLot(TestPlay.AccountId, 2, 0, House, 303, 10, 500, now.AddHours(9), now.AddDays(-9)));
+        _book.Put(new KnownLot(TestPlay.AccountId, 3, 0, House + 1, 303, 10, 500, now.AddHours(-1), now.AddDays(-9)));
+        connection.Server(new AuctionSaleOpenedEvent { House = new AuctionHouse { Id = House }, Lots = { Lot(4, 303, 1, 60) } });
+
+        var unsold = Assert.Single(_noted);
+
+        Assert.Equal((KamasNature.Unsold, 0, 303, 10, false, TestPlay.CharacterId), (unsold.Nature, unsold.Amount, unsold.ItemId!.Value, unsold.Quantity, unsold.IsSeen, unsold.Character.CharacterId));
     }
 }

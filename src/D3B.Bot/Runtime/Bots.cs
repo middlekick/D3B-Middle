@@ -70,6 +70,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets what the bots may spend together (D751): without limits unless the host gives its own.</summary>
     public SpendingGate Spending { get; init; } = SpendingGate.Open(TimeProvider.System);
 
+    /// <summary>Gets what the bots leave for their owner to agree to (D757).</summary>
+    public UnusualBook Unusual { get; init; } = new(TimeProvider.System);
+
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
     {
@@ -210,7 +213,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Guard = Guard, Spending = Spending };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Guard = Guard, Spending = Spending, Unusual = Unusual };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

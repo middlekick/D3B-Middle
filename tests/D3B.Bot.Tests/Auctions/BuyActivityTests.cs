@@ -307,4 +307,28 @@ public sealed class BuyActivityTests
         Assert.Contains("your spending limits", Assert.Single(Warnings(activity)), StringComparison.Ordinal);
         Assert.Empty(connection.Sent.Skip(1));
     }
+
+    // D757: a profile that pays any price still asks before one five times over the usual.
+    [Fact]
+    public async Task APurchaseFarOverTheUsualPriceIsLeftWithAQuestion()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play);
+        var settings = Settings(10);
+
+        settings.MostPrices = [new ItemAmount(TestPlay.Ash, 1_000)];
+        settings.Budget = 9_000;
+
+        var activity = new BuyActivity(settings, play.Tables);
+        var run = bot.StartActivity(activity);
+
+        await OpenAsync(play, connection, 1);
+        await OffersAsync(play, connection, 2, TestPlay.Ash, 0, 500, 0, 0);
+        await LeftAsync(play, connection, 3);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Contains("far over its usual price", Assert.Single(Warnings(activity)), StringComparison.Ordinal);
+        Assert.Equal((false, 500, 100), (play.Bots.Unusual.Pending[0].IsSale, play.Bots.Unusual.Pending[0].Price, play.Bots.Unusual.Pending[0].Usual));
+        Assert.Equal(0, play.Spending.Today);
+    }
 }

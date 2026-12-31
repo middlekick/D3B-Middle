@@ -83,6 +83,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets what each item was last read at in the auction house (D694).</summary>
     public DbSet<KeptMarketPrice> Market => Set<KeptMarketPrice>();
 
+    /// <summary>Gets what the items were read at in the auction house, hour by hour (D755).</summary>
+    public DbSet<KeptMarketReading> MarketReadings => Set<KeptMarketReading>();
+
     /// <summary>Gets each account's mounts (D723).</summary>
     public DbSet<KeptStable> Stables => Set<KeptStable>();
 
@@ -241,6 +244,13 @@ public sealed class StorageContext : DbContext
         {
             market.ToTable("Market");
             market.HasKey(kept => new { kept.ServerId, kept.ItemId });
+        });
+
+        modelBuilder.Entity<KeptMarketReading>(reading =>
+        {
+            reading.ToTable("MarketReadings");
+            reading.HasKey(kept => new { kept.ServerId, kept.ItemId, kept.Day, kept.Hour });
+            reading.HasIndex(kept => new { kept.ServerId, kept.Day, kept.Hour });
         });
 
         modelBuilder.Entity<KeptStable>(stable =>

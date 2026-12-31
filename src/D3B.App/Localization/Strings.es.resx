@@ -6354,4 +6354,148 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="RuleRelease" xml:space="preserve">
     <value>Liberar</value>
   </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Mis ventas</value>
+  </data>
+  <data name="SalesWaiting" xml:space="preserve">
+    <value>Mis ventas ({0} por confirmar)</value>
+  </data>
+  <data name="SalesPending" xml:space="preserve">
+    <value>Por confirmar</value>
+  </data>
+  <data name="SalesPendingHelp" xml:space="preserve">
+    <value>Precios muy lejos de lo habitual: el bot dejó estos lotes y siguió. Tu respuesta vale 24 horas; el bot la sigue en su próxima venta o compra.</value>
+  </data>
+  <data name="SalesAskSale" xml:space="preserve">
+    <value>venta a {0} kamas</value>
+  </data>
+  <data name="SalesAskPurchase" xml:space="preserve">
+    <value>compra a {0} kamas</value>
+  </data>
+  <data name="SalesUsual" xml:space="preserve">
+    <value>suele valer {0}</value>
+  </data>
+  <data name="SalesNoUsual" xml:space="preserve">
+    <value>ningún precio conocido</value>
+  </data>
+  <data name="SalesAgree" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="SalesRefuse" xml:space="preserve">
+    <value>Rechazar</value>
+  </data>
+  <data name="SalesLotsOne" xml:space="preserve">
+    <value>{0} lote</value>
+  </data>
+  <data name="SalesLotsOther" xml:space="preserve">
+    <value>{0} lotes</value>
+  </data>
+  <data name="SalesCountLowerOne" xml:space="preserve">
+    <value>{0} por bajar</value>
+  </data>
+  <data name="SalesCountLowerOther" xml:space="preserve">
+    <value>{0} por bajar</value>
+  </data>
+  <data name="SalesCountCheapestOne" xml:space="preserve">
+    <value>{0} al mejor precio</value>
+  </data>
+  <data name="SalesCountCheapestOther" xml:space="preserve">
+    <value>{0} al mejor precio</value>
+  </data>
+  <data name="SalesCountUnreadOne" xml:space="preserve">
+    <value>{0} con precio sin leer</value>
+  </data>
+  <data name="SalesCountUnreadOther" xml:space="preserve">
+    <value>{0} con precio sin leer</value>
+  </data>
+  <data name="SalesLower" xml:space="preserve">
+    <value>Por bajar: el más barato está a {0}. Cambiar el precio cuesta {1} de tasa por lote.</value>
+  </data>
+  <data name="SalesWait" xml:space="preserve">
+    <value>Más barato en otro lote ({0}), pero en venta desde hace menos de un día: esperar</value>
+  </data>
+  <data name="SalesCheapest" xml:space="preserve">
+    <value>Al mejor precio</value>
+  </data>
+  <data name="SalesAbnormal" xml:space="preserve">
+    <value>El más barato ({0}) está muy por debajo de la media: no seguirlo</value>
+  </data>
+  <data name="SalesUnread" xml:space="preserve">
+    <value>Precio sin leer desde hace dos días: sin consejo</value>
+  </data>
+  <data name="SalesAdviceHelp" xml:space="preserve">
+    <value>Solo consejo: D3B no cambia ningún precio por sí solo.</value>
+  </data>
+  <data name="SalesSold" xml:space="preserve">
+    <value>Vendidos</value>
+  </data>
+  <data name="SalesSoldHelp" xml:space="preserve">
+    <value>Anunciadas por el juego, venta por venta. Abre el historial de ventas en el juego: D3B añade las que no vio.</value>
+  </data>
+  <data name="SalesSoldCountOne" xml:space="preserve">
+    <value>{0} lote vendido</value>
+  </data>
+  <data name="SalesSoldCountOther" xml:space="preserve">
+    <value>{0} lotes vendidos</value>
+  </data>
+  <data name="SalesReceived" xml:space="preserve">
+    <value>{0} kamas cobrados</value>
+  </data>
+  <data name="SalesTax" xml:space="preserve">
+    <value>{0} de tasas</value>
+  </data>
+  <data name="SalesUnsoldCountOne" xml:space="preserve">
+    <value>{0} devuelto sin vender</value>
+  </data>
+  <data name="SalesUnsoldCountOther" xml:space="preserve">
+    <value>{0} devueltos sin vender</value>
+  </data>
+  <data name="SalesUnit" xml:space="preserve">
+    <value>{0} la unidad</value>
+  </data>
+  <data name="SalesLast" xml:space="preserve">
+    <value>último el {0}</value>
+  </data>
+  <data name="PeriodDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="PeriodWeek" xml:space="preserve">
+    <value>7 días</value>
+  </data>
+  <data name="PeriodMonth" xml:space="preserve">
+    <value>30 días</value>
+  </data>
+  <data name="PricesNoServer" xml:space="preserve">
+    <value>Sin servidor (precios antiguos)</value>
+  </data>
+  <data name="PriceHistory" xml:space="preserve">
+    <value>Historial de precios</value>
+  </data>
+  <data name="PriceHistoryHelp" xml:space="preserve">
+    <value>Por unidad: en color, el más barato leído en el mercadillo; fino, la media del juego.</value>
+  </data>
+  <data name="PriceHistoryLast" xml:space="preserve">
+    <value>Último</value>
+  </data>
+  <data name="PriceHistoryLot" xml:space="preserve">
+    <value>Por {0}</value>
+  </data>
+  <data name="PriceHistoryMean" xml:space="preserve">
+    <value>{0} (mín. {1})</value>
+  </data>
+  <data name="PriceHistoryNone" xml:space="preserve">
+    <value>Nunca leído en el mercadillo en 30 días.</value>
+  </data>
+  <data name="PriceHistoryCountOne" xml:space="preserve">
+    <value>{0} lectura en 30 días</value>
+  </data>
+  <data name="PriceHistoryCountOther" xml:space="preserve">
+    <value>{0} lecturas en 30 días</value>
+  </data>
+  <data name="PriceHistoryFew" xml:space="preserve">
+    <value>pocas lecturas, tomar con cuidado</value>
+  </data>
+  <data name="KamasUnsold" xml:space="preserve">
+    <value>Lotes sin vender</value>
+  </data>
 </root>

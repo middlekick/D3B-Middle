@@ -1,0 +1,193 @@
+<UserControl
+    x:Class="D3B.App.Views.SalesView"
+    x:ClassModifier="internal"
+    x:DataType="vm:SalesViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:st="clr-namespace:D3B.App.ViewModels.Statistics"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Prices"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="TextBlock.Amount">
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Amount.Gain">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Advice">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="TextBlock.Advice.Lower">
+            <Setter Property="Foreground" Value="{DynamicResource WarningColor}" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel Margin="10" Spacing="10">
+            <Border Classes="Tile" IsVisible="{Binding HasPending}">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="SectionTitle" Text="{l:Tr SalesPending}" />
+                    <TextBlock
+                        Classes="Dim"
+                        FontSize="11"
+                        Text="{l:Tr SalesPendingHelp}"
+                        TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Pending}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="7" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:UnusualViewModel">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Classes="Dim"
+                                            FontSize="11"
+                                            Text="{Binding Detail}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button
+                                        Classes="Outline"
+                                        Command="{Binding AgreeCommand}"
+                                        Content="{l:Tr SalesAgree}"
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center" />
+                                    <Button
+                                        Classes="Outline"
+                                        Command="{Binding RefuseCommand}"
+                                        Content="{l:Tr SalesRefuse}"
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Grid ColumnDefinitions="1*,1*" ColumnSpacing="10">
+                <Border Classes="Tile" VerticalAlignment="Top">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr WealthOnSale}" />
+                        <TextBlock
+                            Classes="Dim"
+                            FontSize="12"
+                            IsVisible="{Binding Lots.Count}"
+                            Text="{Binding LotCount}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="Dim"
+                            FontSize="11"
+                            IsVisible="{Binding Lots.Count}"
+                            Text="{l:Tr SalesAdviceHelp}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="Dim"
+                            FontSize="11"
+                            IsVisible="{Binding !Lots.Count}"
+                            Text="{l:Tr WealthNoLot}"
+                            TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Lots}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="7" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SaleLotViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Advice"
+                                                Classes.Lower="{Binding IsLower}"
+                                                Text="{Binding Advice}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                FontSize="11"
+                                                Text="{Binding Detail}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBlock Classes="Amount" Grid.Column="1" Text="{Binding Amount}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Classes="Tile" Grid.Column="1" VerticalAlignment="Top">
+                    <StackPanel Spacing="10">
+                        <WrapPanel ItemSpacing="10" LineSpacing="6">
+                            <TextBlock Classes="SectionTitle" Text="{l:Tr SalesSold}" VerticalAlignment="Center" />
+                            <Border Classes="Segs">
+                                <StackPanel>
+                                    <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsDay}"
+                                    Command="{Binding ShowCommand}"
+                                    CommandParameter="1"
+                                    Content="{l:Tr PeriodDay}" />
+                                    <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsWeek}"
+                                    Command="{Binding ShowCommand}"
+                                    CommandParameter="7"
+                                    Content="{l:Tr PeriodWeek}" />
+                                    <Button
+                                    Classes="Seg"
+                                    Classes.On="{Binding IsMonth}"
+                                    Command="{Binding ShowCommand}"
+                                    CommandParameter="30"
+                                    Content="{l:Tr PeriodMonth}" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                        <TextBlock
+                            Classes="Dim"
+                            FontSize="12"
+                            Text="{Binding SoldCount}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="Dim"
+                            FontSize="11"
+                            Text="{l:Tr SalesSoldHelp}"
+                            TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Sold}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="7" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="st:LedgerRowViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                FontSize="11"
+                                                Text="{Binding Detail}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Classes="Amount"
+                                            Classes.Gain="{Binding IsGain}"
+                                            Grid.Column="1"
+                                            Text="{Binding Amount}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

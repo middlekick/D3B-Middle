@@ -5,6 +5,8 @@ namespace D3B.App.ViewModels.Prices;
 /// <summary>An item of the prices' tab (D655, D685).</summary>
 internal sealed record PriceItemViewModel
 {
+    private readonly Lazy<PriceHistoryViewModel>? _history;
+
     /// <summary>Gets its icon, or <see langword="null"/> when the pack holds none.</summary>
     public IImage? Icon { get; init; }
 
@@ -43,4 +45,14 @@ internal sealed record PriceItemViewModel
 
     /// <summary>Gets when it was read and the price of each lot, or what an average is.</summary>
     public string OriginTip { get; init; } = "";
+
+    /// <summary>Gets what it sold at over time, read once looked at (D755).</summary>
+    public PriceHistoryViewModel? History => _history?.Value;
+
+    /// <summary>Initializes a new instance of the <see cref="PriceItemViewModel"/> class.</summary>
+    /// <param name="history">Makes its history.</param>
+    public PriceItemViewModel(Lazy<PriceHistoryViewModel>? history = null)
+    {
+        _history = history;
+    }
 }

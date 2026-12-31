@@ -133,6 +133,22 @@ public sealed class PricesViewTests : IAsyncDisposable
             prices.RememberMarket(new Dictionary<int, MarketPrice> { [TestPlay.Ash] = new(now.AddDays(-PriceBook.MarketDays - 1), [0, 2_000, 0, 0]) });
             main.Refresh();
             Assert.All(main.Prices.Items, item => Assert.False(item.IsRead));
+
+            // Another server's prices show once chosen, and those kept without one stay apart (D758).
+            prices.Learn(today.AddDays(-3), new Dictionary<int, long> { [TestPlay.Bread] = 77 }.ToFrozenDictionary(), 401);
+            main.Prices.Server = null;
+            main.Refresh();
+            Assert.Equal(["0", "401"], main.Prices.Servers.Select(server => server.Key));
+            main.Prices.Server = main.Prices.Servers.Single(server => server.Key is "401");
+            Assert.Equal("77 kamas", Plain(Assert.Single(main.Prices.Items).Price));
+            Assert.NotNull(main.Prices.Items[0].History);
+            main.Prices.ShowSalesCommand.Execute(null);
+            Assert.True(main.Prices is { ShowsItems: false, ShowsServers: true, IsBrowsing: false });
+            Assert.Contains("Vendus", TextsOf<SalesView>(window));
+            main.Prices.Server = main.Prices.Servers.Single(server => server.Key is "0");
+
+            // The sessions below hold no server: they are worth what the last one entered says.
+            prices.Learn(today, prices.Of(today)!);
             main.Prices.MostLevel = 200;
             main.Prices.ShowTabCommand.Execute(true);
             await main.Prices.Reckoning.WaitAsync(TimeSpan.FromSeconds(20), cancellation);

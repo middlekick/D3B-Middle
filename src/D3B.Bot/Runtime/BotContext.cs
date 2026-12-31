@@ -1,6 +1,7 @@
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Stocks;
 using D3B.Data.Maps;
 using D3B.Engine.World;
@@ -107,6 +108,18 @@ public sealed class BotContext
 
     /// <summary>Gets what the owner's limits still let the bot's run spend, whatever its profile allows (D751).</summary>
     public long MaySpend => _bot.Spending.LeftFor(_bot.Key, Spent);
+
+    /// <summary>Tells whether the owner agreed to a sale or a purchase of an unusual price; not asked yet, it is asked, and left for now (D757).</summary>
+    /// <param name="isSale">Whether it is a sale.</param>
+    /// <param name="itemId">The item.</param>
+    /// <param name="size">The lot's size.</param>
+    /// <param name="price">The price of the whole lot.</param>
+    /// <param name="usual">What the lot is worth at the game's average price, 0 when it has none.</param>
+    /// <returns>Whether it may be made.</returns>
+    public bool Confirms(bool isSale, int itemId, int size, long price, long usual)
+    {
+        return _bot.Unusual.Confirms(new UnusualOperation(isSale, State.ServerId, _bot.Key, itemId, size, price, usual, Time.GetUtcNow()));
+    }
 
     /// <summary>Tells how many of an item may leave the character, by the owner's rules (D750).</summary>
     /// <param name="itemId">The item.</param>

@@ -494,4 +494,10 @@
   <data name="WarningHeld" xml:space="preserve">
     <value>{0} : protégé, réservé ou gardé par tes règles (page Patrimoine)</value>
   </data>
+  <data name="WarningUnusual" xml:space="preserve">
+    <value>{0} : prix inhabituel, à confirmer dans Prix, Mes ventes</value>
+  </data>
+  <data name="UnboughtUnusual" xml:space="preserve">
+    <value>{0} : bien plus cher que d'habitude, à confirmer dans Prix, Mes ventes</value>
+  </data>
 </root>

@@ -56,4 +56,33 @@ public sealed class PriceRecorderTests : IDisposable
         Assert.Equal([50, 450, 0, 0], known.Market[473].Lots);
         Assert.Equal(360 + (9 * 45), known.WorthOf(new Dictionary<int, long> { [303] = 3, [473] = 9 }));
     }
+
+    // D755: the hour's last reading stands, a day keeps one past a month, and nothing is kept past three.
+    [Fact]
+    public async Task WhatTheHousesShowedIsKeptByTheHourThenByTheDay()
+    {
+        var path = _directory.Combine("d3b.db");
+        DateTimeOffset now;
+
+        await using (var first = await new TestStorage(path).StartedAsync())
+        {
+            var prices = first.Services.GetRequiredService<PriceBook>();
+
+            now = new DateTimeOffset(first.Play.Time.GetLocalNow().Date.AddHours(12), first.Play.Time.GetLocalNow().Offset);
+
+            foreach (var (days, hours, price) in new[] { (0, 0, 10), (0, 0.5, 11), (0, 2, 12), (-40, 0, 20), (-40, 3, 21), (-100, 0, 30) })
+            {
+                prices.NoteMarket(473, new MarketPrice(now.AddDays(days).AddHours(hours), [price, 0, 0, 0]), 291);
+                prices.SettleMarket();
+                await first.Services.GetRequiredService<PriceRecorder>().WrittenAsync();
+            }
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+        var history = await next.Services.GetRequiredService<PriceHistory>().OfAsync(291, 473, TestContext.Current.CancellationToken);
+
+        Assert.Equal([21, 11, 12], history.Select(read => read.Lots[0]));
+        Assert.Equal(now.DateTime.AddHours(2), history[^1].At);
+        Assert.Empty(await next.Services.GetRequiredService<PriceHistory>().OfAsync(0, 473, TestContext.Current.CancellationToken));
+    }
 }

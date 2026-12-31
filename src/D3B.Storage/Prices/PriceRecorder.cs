@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Globalization;
 using System.Text.Json;
 using System.Threading.Channels;
 using D3B.Bot.Prices;
@@ -19,13 +18,18 @@ internal sealed class PriceRecorder : BackgroundService
     /// <summary>How many days of prices are kept.</summary>
     internal const int MostDays = 30;
 
+    /// <summary>How many days of what was read in the auction house are kept, one reading a day past <see cref="MostDays"/>.</summary>
+    internal const int MostReadingDays = 90;
+
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly PriceBook _prices;
+    private readonly TimeProvider _time;
     private readonly ILogger<PriceRecorder> _log;
     private readonly Channel<Learned> _queue = Channel.CreateUnbounded<Learned>(new UnboundedChannelOptions { SingleReader = true });
 
-    public PriceRecorder(IDbContextFactory<StorageContext> contexts, PriceBook prices, ILogger<PriceRecorder> log)
+    public PriceRecorder(IDbContextFactory<StorageContext> contexts, PriceBook prices, TimeProvider time, ILogger<PriceRecorder> log)
     {
+        _time = time;
         _contexts = contexts;
         _prices = prices;
         _log = log;
@@ -53,7 +57,15 @@ internal sealed class PriceRecorder : BackgroundService
             var market = await context.Market.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
 
             foreach (var server in market.GroupBy(kept => kept.ServerId))
-                _prices.RememberMarket(server.ToDictionary(kept => kept.ItemId, kept => new MarketPrice(kept.ReadAt, [.. kept.Lots.Split(',').Select(lot => long.Parse(lot, CultureInfo.InvariantCulture))])), server.Key);
+                _prices.RememberMarket(server.ToDictionary(kept => kept.ItemId, kept => new MarketPrice(kept.ReadAt, PriceHistory.Read(kept.Lots))), server.Key);
+
+            // One reading a day is enough past a month, and none is shown past three.
+            var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+            var (month, last) = (today.AddDays(-MostDays), today.AddDays(-MostReadingDays));
+            var readings = context.MarketReadings;
+
+            await readings.Where(reading => reading.Day < last || (reading.Day < month && readings.Any(later => later.ServerId == reading.ServerId && later.ItemId == reading.ItemId && later.Day == reading.Day && later.Hour > reading.Hour)))
+                .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
 
             return days.Count;
         }
@@ -168,6 +180,19 @@ internal sealed class PriceRecorder : BackgroundService
                     context.Market.Add(kept = new KeptMarketPrice { ServerId = key.Server, ItemId = key.ItemId });
 
                 (kept.ReadAt, kept.Lots) = (price.ReadAt, string.Join(',', price.Lots));
+            }
+
+            foreach (var hour in market.GroupBy(read => (read.Key.Server, Day: DateOnly.FromDateTime(read.Value.ReadAt.DateTime), read.Value.ReadAt.Hour)))
+            {
+                var readings = await context.MarketReadings.Where(kept => kept.ServerId == hour.Key.Server && kept.Day == hour.Key.Day && kept.Hour == hour.Key.Hour).ToDictionaryAsync(kept => kept.ItemId, cancellationToken).ConfigureAwait(false);
+
+                foreach (var ((_, itemId), price) in hour)
+                {
+                    if (!readings.TryGetValue(itemId, out var reading))
+                        context.MarketReadings.Add(reading = new KeptMarketReading { ServerId = hour.Key.Server, ItemId = itemId, Day = hour.Key.Day, Hour = hour.Key.Hour });
+
+                    reading.Lots = string.Join(',', price.Lots);
+                }
             }
 
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -65,6 +65,7 @@ public sealed class BotsModule : IModule
         bot.Services.TryAddSingleton(services => SpendingGate.Read(bot.Configuration, services.GetRequiredService<TimeProvider>()));
         bot.Services.TryAddSingleton(services => new StockGuard(services.GetRequiredService<StockBook>(), item => services.GetRequiredService<GameTables>().Items.TryGetItem(item, out var found) ? found.TypeId : 0, services.GetRequiredService<TimeProvider>()));
         bot.Services.TryAddSingleton<BankLedger>();
+        bot.Services.TryAddSingleton(services => new UnusualBook(services.GetRequiredService<TimeProvider>()));
         bot.Services.AddSingleton(services => new Bots(
             services.GetRequiredService<GameMaps>(),
             services.GetRequiredService<GameWorld>(),
@@ -84,6 +85,7 @@ public sealed class BotsModule : IModule
             Ledger = services.GetRequiredService<BankLedger>(),
             Guard = services.GetRequiredService<StockGuard>(),
             Spending = services.GetRequiredService<SpendingGate>(),
+            Unusual = services.GetRequiredService<UnusualBook>(),
         });
         bot.Services.AddSingleton<IGameObserver>(services => services.GetRequiredService<Bots>());
 
@@ -106,7 +108,7 @@ public sealed class BotsModule : IModule
 
         // Whoever opens a storage or a house to sell, what they hold (D746, D747).
         bot.Services.TryAddSingleton<StockBook>();
-        bot.Services.AddSingleton<IGameObserver>(services => new StockLearner(services.GetRequiredService<StockBook>(), services.GetRequiredService<TimeProvider>()));
+        bot.Services.AddSingleton<IGameObserver>(services => new StockLearner(services.GetRequiredService<StockBook>(), services.GetRequiredService<TimeProvider>(), services.GetRequiredService<KamasBook>()));
 
         // Whoever crushes an item, by hand or not, its coefficient and its runes are noted (D718).
         bot.Services.TryAddSingleton<CrushBook>();

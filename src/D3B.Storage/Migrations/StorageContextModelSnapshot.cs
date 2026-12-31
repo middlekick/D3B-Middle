@@ -489,6 +489,31 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Market", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Prices.KeptMarketReading", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Hour")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lots")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ServerId", "ItemId", "Day", "Hour");
+
+                    b.HasIndex("ServerId", "Day", "Hour");
+
+                    b.ToTable("MarketReadings", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Prices.KeptPrices", b =>
                 {
                     b.Property<int>("ServerId")

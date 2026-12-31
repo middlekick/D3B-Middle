@@ -493,4 +493,27 @@ public sealed class SellActivityTests
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
         Assert.Contains(activity.Report!.Warnings, warning => warning.Format.In(CultureInfo.InvariantCulture).Contains("protected, reserved or kept", StringComparison.Ordinal));
     }
+
+    // D757: left with a question, then sold once the owner agreed to it.
+    [Fact]
+    public async Task AnUnusualPriceWaitsForTheOwnerWhileTheSaleGoesOn()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play, Stack(12, TestPlay.Ash, 12));
+        var sale = new SellActivity(new SellSettings(), play.Tables);
+        var run = bot.StartActivity(sale);
+
+        await OpenAsync(play, connection, 1);
+        await PricesAsync(play, connection, 3, TestPlay.Ash, 10, 4, 30, 0, 0);
+        await LeftAsync(play, connection, 4);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Contains("unusual price", Assert.Single(Warnings(sale)), StringComparison.Ordinal);
+
+        var asked = Assert.Single(play.Bots.Unusual.Pending);
+
+        Assert.Equal((true, TestPlay.Ash, 10, 30, 100), (asked.IsSale, asked.ItemId, asked.Quantity, asked.Price, asked.Usual));
+        play.Bots.Unusual.Answer(asked, true);
+        Assert.True(play.Bots.Unusual.Confirms(asked with { Price = 28 }));
+    }
 }

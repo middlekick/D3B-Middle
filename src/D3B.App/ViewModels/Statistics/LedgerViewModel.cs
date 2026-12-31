@@ -60,7 +60,7 @@ internal sealed partial class LedgerViewModel : ObservableObject
     /// <returns>Whether it is.</returns>
     public static bool Counts(KamasNature nature)
     {
-        return nature is not (KamasNature.Unexplained or KamasNature.Opening or KamasNature.Away or KamasNature.OwnExchange or KamasNature.Storage);
+        return nature is not (KamasNature.Unexplained or KamasNature.Opening or KamasNature.Away or KamasNature.OwnExchange or KamasNature.Storage or KamasNature.Unsold);
     }
 
     /// <summary>Shows a period's operations.</summary>
@@ -72,7 +72,7 @@ internal sealed partial class LedgerViewModel : ObservableObject
     {
         (_operations, _nameOf, _itemOf, _local) = (operations, nameOf, itemOf, local);
 
-        var moved = operations.Where(operation => operation.Nature is not KamasNature.Opening).ToList();
+        var moved = operations.Where(operation => operation.Nature is not (KamasNature.Opening or KamasNature.Unsold)).ToList();
         var counted = moved.Where(operation => Counts(operation.Nature)).ToList();
         var gap = moved.Where(IsGap).Sum(operation => operation.Amount);
 

@@ -93,7 +93,8 @@ public sealed class StorageModule : IModule
         services.AddSingleton(provider => new StockRecorder(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetRequiredService<StockBook>(), provider.GetRequiredService<WealthBook>(), provider.GetRequiredService<PriceBook>(), provider, provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<StockRecorder>>()));
         services.AddHostedService(provider => provider.GetRequiredService<StockRecorder>());
         services.TryAddSingleton<PriceBook>();
-        services.AddSingleton<PriceRecorder>();
+        services.AddSingleton<PriceHistory>();
+        services.AddSingleton(provider => new PriceRecorder(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetRequiredService<PriceBook>(), provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<PriceRecorder>>()));
         services.AddHostedService(provider => provider.GetRequiredService<PriceRecorder>());
         services.AddSingleton(provider => new ShareFolder(provider.GetRequiredService<StorageSettings>(), provider.GetRequiredService<PriceBook>(), provider.GetService<TimeProvider>() ?? TimeProvider.System));
         services.TryAddSingleton<BreedingBook>();

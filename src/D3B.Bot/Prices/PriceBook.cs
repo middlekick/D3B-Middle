@@ -65,7 +65,7 @@ public sealed class PriceBook
         Shared.Changed += () =>
         {
             lock (_lock)
-                Forget(0);
+                ForgetAll();
         };
     }
 
@@ -201,7 +201,25 @@ public sealed class PriceBook
     /// <returns>The price, or <see langword="null"/> when it was never read, too long ago, or at an absurd price.</returns>
     public MarketPrice? MarketOf(int itemId)
     {
-        return !Others.ContainsKey(itemId) && Market.GetValueOrDefault(itemId) is { Unit: { } unit } price && Prices.GetValueOrDefault(itemId) == unit ? price : null;
+        return Shown.MarketOf(itemId);
+    }
+
+    /// <summary>Lists the servers something is known of, by their ids; 0 stands for what was kept before servers were told apart (D758).</summary>
+    /// <returns>The servers.</returns>
+    public IReadOnlyList<int> Servers()
+    {
+        lock (_lock)
+            return [.. _shelves.Where(shelf => shelf.Value.IsKnown).Select(shelf => shelf.Key).Order()];
+    }
+
+    /// <summary>Lists an item's average prices on a server, the oldest day first.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="server">The server.</param>
+    /// <returns>The days it had one, and it.</returns>
+    public IReadOnlyList<(DateOnly Day, long Price)> AveragesOf(int itemId, int server)
+    {
+        lock (_lock)
+            return [.. ShelfOf(server).Days.Where(day => day.Value.ContainsKey(itemId)).Select(day => (day.Key, day.Value[itemId]))];
     }
 
     /// <summary>Finds a server's prices of a day.</summary>
@@ -238,15 +256,17 @@ public sealed class PriceBook
         return shelf;
     }
 
-    // What was kept before servers were told apart serves them all.
+    // What others gave counts on every server.
+    private void ForgetAll()
+    {
+        Version++;
+        _sheets.Clear();
+    }
+
     private void Forget(int server)
     {
         Version++;
-
-        if (server is 0)
-            _sheets.Clear();
-        else
-            _sheets.Remove(server);
+        _sheets.Remove(server);
     }
 
     // As old as the last thing learned makes them: the averages come at each entry in the game, so that no clock is asked. A price
@@ -256,12 +276,7 @@ public sealed class PriceBook
         var shelf = ShelfOf(server);
         var days = shelf.Days;
         var averages = days.Count > 0 ? days.Values[^1] : FrozenDictionary<int, long>.Empty;
-
-        // What was read before servers were told apart still says something, for the days it stands.
-        var market = server is 0 || ShelfOf(0).Market.Count is 0
-            ? shelf.Market
-            : ShelfOf(0).Market.Where(read => !shelf.Market.ContainsKey(read.Key)).Concat(shelf.Market).ToFrozenDictionary();
-
+        var market = shelf.Market;
         var latest = market.Values.Select(price => price.ReadAt).Append(Shared.Latest).Max();
 
         if (days.Count > 0 && new DateTimeOffset(days.Keys[^1], TimeOnly.MinValue, latest.Offset) is var learned && learned > latest)

@@ -9,6 +9,9 @@ public enum UnboughtReason
     /// <summary>Its lowest price is over the profile's limit.</summary>
     TooDear,
 
+    /// <summary>The profile lets it be bought, but far over what it is worth: the owner is asked (D757).</summary>
+    Unusual,
+
     /// <summary>The game has no average price of it, and the profile gives it no price.</summary>
     NoLimit,
 

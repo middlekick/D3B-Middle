@@ -66,6 +66,18 @@
       "obfuscated": "csnc"
     },
     {
+      "readable": "d3b.game.AuctionHistoryEntry",
+      "obfuscated": "ctlw"
+    },
+    {
+      "readable": "d3b.game.AuctionHistoryEvent",
+      "obfuscated": "ctls"
+    },
+    {
+      "readable": "d3b.game.AuctionHistoryItem",
+      "obfuscated": "ctok"
+    },
+    {
       "readable": "d3b.game.AuctionHouse",
       "obfuscated": "csng"
     },

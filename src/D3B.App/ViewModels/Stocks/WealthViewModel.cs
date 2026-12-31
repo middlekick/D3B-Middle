@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Statistics;
+using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Prices;
 using D3B.Bot.Stocks;
@@ -26,9 +27,6 @@ internal sealed partial class WealthViewModel : ObservableObject
     // Items not owned are offered too, so that they can be protected before they come.
     private const int MostOffered = 20;
     private const int LeastTyped = 3;
-
-    /// <summary>The house's tax on a price asked, paid when the lot is put on sale: every house of the captures says 2 %.</summary>
-    private const double Tax = 0.02;
 
     private static readonly TimeSpan _old = TimeSpan.FromDays(7);
 
@@ -210,7 +208,7 @@ internal sealed partial class WealthViewModel : ObservableObject
         ];
         RebuildItems(wealth, stocks, lots, accounts, prices, serverId);
         RebuildRules(serverId);
-        LotCount = lots.Count is 0 ? "" : $"{Localizer.Plural("WealthLotCount", lots.Count)} · {Localizer.Format("WealthTax", Number((long)(wealth.Asked * Tax)))}";
+        LotCount = lots.Count is 0 ? "" : $"{Localizer.Plural("WealthLotCount", lots.Count)} · {Localizer.Format("WealthTax", Number((long)(wealth.Asked * AuctionHouses.Tax)))}";
         Lots = [.. lots.Take(MostListed).Select(LotOf)];
         Days = [.. _days.Days.Where(day => day.ServerId == serverId).Reverse().Take(DayCount).Select(DayOf)];
     }

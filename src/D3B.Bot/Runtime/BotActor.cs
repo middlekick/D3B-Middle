@@ -211,6 +211,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Gets what the bots may spend together (D751).</summary>
     internal SpendingGate Spending { get; init; } = SpendingGate.Open(TimeProvider.System);
 
+    /// <summary>Gets what the bots leave for their owner to agree to (D757).</summary>
+    internal UnusualBook Unusual { get; init; } = new(TimeProvider.System);
+
     /// <summary>Gets when the client has drawn the map the server last placed the character on.</summary>
     /// <remarks>Reckoned from the display time now: raised, it holds the requests to come on a map placed before.</remarks>
     internal DateTimeOffset DrawnAt => new DateTimeOffset(Volatile.Read(ref _placedAt), TimeSpan.Zero) + Delays.Display;

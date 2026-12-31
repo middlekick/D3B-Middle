@@ -24,6 +24,9 @@ public sealed class AuctionBuyer
     // A price that changed since the row was read is read again; a second refusal is the item's.
     private const int RefusalsTried = 2;
 
+    // Over this many times the average price of what is wanted, a purchase waits for the owner: a price that high, or a lot far larger than needed.
+    private const int MostTimesAverage = 3;
+
     private readonly PurchaseSettings _settings;
     private readonly ItemCatalog _items;
     private readonly FrozenDictionary<AuctionHouseKind, FrozenSet<long>> _maps;
@@ -244,6 +247,15 @@ public sealed class AuctionBuyer
             if (AuctionLot.Choose(lots, left, limit, LeftOf(context), IsDry ? long.MaxValue : context.State.Kamas, room, out var reason) is not { } lot)
             {
                 Leave(context, item with { Amount = left }, reason is UnboughtReason.Budget && !IsDry && LeftOf(context) == context.MaySpend ? UnboughtReason.Limits : reason);
+
+                return true;
+            }
+
+            var usual = context.State.AveragePrices.GetValueOrDefault(item.ItemId) * Math.Min(lot.Size, left);
+
+            if (!IsDry && usual > 0 && lot.Price > usual * MostTimesAverage && !context.Confirms(false, item.ItemId, lot.Size, lot.Price, usual))
+            {
+                Leave(context, item with { Amount = left }, UnboughtReason.Unusual);
 
                 return true;
             }

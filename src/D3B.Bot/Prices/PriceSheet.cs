@@ -30,6 +30,14 @@ public sealed class PriceSheet
     /// <summary>Gets the day of <see cref="Before"/>.</summary>
     public DateOnly? DayBefore { get; init; }
 
+    /// <summary>Tells what an item was read at in the auction house, while that stands for its price.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>The price, or <see langword="null"/> when it was never read, too long ago, or at an absurd price.</returns>
+    public MarketPrice? MarketOf(int itemId)
+    {
+        return !Others.ContainsKey(itemId) && Market.GetValueOrDefault(itemId) is { Unit: { } unit } price && Prices.GetValueOrDefault(itemId) == unit ? price : null;
+    }
+
     /// <summary>Tells what items are worth.</summary>
     /// <param name="items">How many of each, by item.</param>
     /// <returns>The kamas; an item of no known price counts for none.</returns>

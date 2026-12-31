@@ -494,4 +494,10 @@
   <data name="WarningHeld" xml:space="preserve">
     <value>{0}: protected, reserved or kept by your rules (Wealth page)</value>
   </data>
+  <data name="WarningUnusual" xml:space="preserve">
+    <value>{0}: unusual price, to be agreed to in Prices, My sales</value>
+  </data>
+  <data name="UnboughtUnusual" xml:space="preserve">
+    <value>{0}: far over its usual price, to be agreed to in Prices, My sales</value>
+  </data>
 </root>

@@ -165,4 +165,19 @@ public sealed class KamasLearnerTests : IAsyncDisposable
         Assert.Equal(900, 1_000 + _noted.Where(operation => operation.Purse is not null).Sum(operation => operation.Amount));
         Assert.Equal(900, _book.PurseOf(TestPlay.Key));
     }
+
+    // D754: the game's own history, opened by the player: each sale at its own time, a lot come back worth nothing.
+    [Fact]
+    public async Task TheGamesHistoryTellsEachSaleAtItsTime()
+    {
+        var connection = await EnteredAsync();
+        var sold = new AuctionHistoryEntry { Price = 500, HappenedAt = "2026-12-30T10:00:00.123456Z", HouseId = 1_262, Item = new AuctionHistoryItem { ItemId = TestPlay.Ash, Quantity = 10 } };
+
+        connection.Server(new AuctionHistoryEvent { Entries = { sold, sold, new AuctionHistoryEntry(sold) { Kind = AuctionHistoryKind.Unsold }, new AuctionHistoryEntry(sold) { HappenedAt = "?" } } });
+
+        Assert.Equal([(KamasNature.Sale, 500L, (long?)null), (KamasNature.Sale, 500, null), (KamasNature.Unsold, 0, null)], Noted().Skip(1));
+        Assert.All(_noted.Skip(1), operation => Assert.True(operation.IsRecalled));
+        Assert.Equal(3, _noted.Skip(1).Select(operation => operation.Key).Distinct().Count());
+        Assert.Equal(new DateTimeOffset(2026, 12, 30, 10, 0, 0, TimeSpan.Zero), _noted[1].At, TimeSpan.FromSeconds(1));
+    }
 }

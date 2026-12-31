@@ -34,6 +34,9 @@ public static class AuctionHouses
     /// <summary>The text of a sale refused because the character has as many lots on sale as the house lets it.</summary>
     public const int FullTextId = 67;
 
+    /// <summary>What a house takes on a price asked or changed: every house of the captures says 2 % (D746).</summary>
+    public const double Tax = 0.02;
+
     /// <summary>The most lots a character has on sale in one house, which text 67 said on 2026-12-28 (D642).</summary>
     public const int MostLots = 200;
 

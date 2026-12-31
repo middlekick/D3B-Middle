@@ -1,5 +1,8 @@
 using System.Collections.Frozen;
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using D3B.Bot.Characters;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Network;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
@@ -24,16 +27,19 @@ internal sealed class StockLearner : IGameObserver
     private const int SoldText = 65;
 
     private readonly StockBook _book;
+    private readonly KamasBook? _kamas;
     private readonly TimeProvider _time;
     private readonly ConditionalWeakTable<GameSession, Window> _windows = [];
 
     /// <summary>Initializes a new instance of the <see cref="StockLearner"/> class.</summary>
     /// <param name="book">Where they are noted.</param>
     /// <param name="time">The bots' clock.</param>
-    public StockLearner(StockBook book, TimeProvider time)
+    /// <param name="kamas">Where the lots come back unsold are noted.</param>
+    public StockLearner(StockBook book, TimeProvider time, KamasBook? kamas = null)
     {
         _book = book;
         _time = time;
+        _kamas = kamas;
     }
 
     private static StockPlace? PlaceOf(ExchangeType type)
@@ -171,8 +177,12 @@ internal sealed class StockLearner : IGameObserver
 
         switch (message)
         {
+            case CharacterSelectionEvent { Success.Character: { } character }:
+                window.CharacterId = character.Id;
+                break;
             case AuctionSaleOpenedEvent { House: { } house } opened:
                 window.HouseId = house.Id;
+                Return(window, account, house.Id, [.. opened.Lots.Where(lot => lot.Item is not null).Select(lot => lot.Item.Uid)]);
                 _book.List(account.Id, house.Id, [.. opened.Lots.Where(lot => lot.Item is not null).Select(lot => LotOf(lot.Item, lot.Price, lot.SecondsLeft))]);
                 break;
             case AuctionLotAddedEvent { Item: { } item } added when window.HouseId is not null:
@@ -203,6 +213,22 @@ internal sealed class StockLearner : IGameObserver
         }
     }
 
+    // No text told them sold and their time is over: they came back. Deduced, no capture holds one.
+    private void Return(Window window, GameAccount account, int houseId, HashSet<int> listed)
+    {
+        var now = _time.GetUtcNow();
+
+        foreach (var lot in _book.Lots.Values.Where(lot => lot.AccountId == account.Id && lot.HouseId == houseId && lot.EndsAt <= now && !listed.Contains(lot.Uid)))
+        {
+            _kamas?.Note(new KamasOperation(string.Create(CultureInfo.InvariantCulture, $"unsold-{account.Id}-{lot.Uid}"), lot.EndsAt, new CharacterKey(account.Id, window.CharacterId), lot.ServerId, KamasNature.Unsold, 0)
+            {
+                ItemId = lot.ItemId,
+                Quantity = lot.Quantity,
+                IsSeen = false,
+            });
+        }
+    }
+
     private void Sold(Window window, GameAccount account, int itemId, int quantity, long paid)
     {
         _book.Pay(new StockKey(StockPlace.Bank, account.Id, account.ServerId), paid);
@@ -221,6 +247,8 @@ internal sealed class StockLearner : IGameObserver
 
     private sealed class Window
     {
+        public long CharacterId { get; set; }
+
         public StockPlace? Place { get; set; }
 
         public Dictionary<int, (int ItemId, long Quantity)>? Stored { get; set; }
