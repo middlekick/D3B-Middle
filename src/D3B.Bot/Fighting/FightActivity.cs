@@ -541,7 +541,7 @@ public sealed class FightActivity : BotActivity
     {
         var state = context.State;
 
-        if (_bankRead || context.Ledger.TryGet(state.Key.AccountId, out _) || FightGoals.Lacking(_settings.Goals, state, null).Values.All(lacking => lacking is 0))
+        if (_bankRead || context.Ledger.TryGet(state.Key.AccountId, state.ServerId, out _) || FightGoals.Lacking(_settings.Goals, state, null).Values.All(lacking => lacking is 0))
             return false;
 
         _bankRead = true;
@@ -562,7 +562,7 @@ public sealed class FightActivity : BotActivity
     private bool Pursue(BotContext context)
     {
         var state = context.State;
-        var bank = context.Ledger.TryGet(state.Key.AccountId, out var known) ? known : null;
+        var bank = context.Ledger.TryGet(state.Key.AccountId, state.ServerId, out var known) ? known : null;
         var lacking = FightGoals.Lacking(_settings.Goals, state, bank);
         var changed = false;
 

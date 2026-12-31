@@ -725,7 +725,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
     private (object? Inventory, object? Prices, object? Bank) Counted()
     {
-        return (Character?.Bot.State.Inventory, PricesHere(), Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var bank) ? bank : null);
+        return (Character?.Bot.State.Inventory, PricesHere(), Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, character.Bot.State.ServerId, out var bank) ? bank : null);
     }
 
     // What the ticked quests, and those they bring along, ask to have beforehand (D686).

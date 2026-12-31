@@ -6,6 +6,9 @@ public sealed class KeptBank
     /// <summary>Gets the account.</summary>
     public long AccountId { get; init; }
 
+    /// <summary>Gets the server, or 0 for a bank kept before the servers were told apart (D747).</summary>
+    public int ServerId { get; init; }
+
     /// <summary>Gets or sets how many of each item it held, as a JSON object from the item's id to its count.</summary>
     public string Items { get; set; } = "{}";
 

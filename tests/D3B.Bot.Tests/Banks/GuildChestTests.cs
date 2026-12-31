@@ -65,7 +65,7 @@ public sealed class GuildChestTests
         Assert.Contains(bot.Journal.All(), entry => entry is BankEntry { GuildChest: true, Stacks: 2, Outcome: BankOutcome.Refused });
 
         // The guild's chest is not the account's bank (D623).
-        Assert.False(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, out _));
+        Assert.False(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, 0, out _));
     }
 
     [Fact]

@@ -13,6 +13,7 @@ using D3B.Storage.Prices;
 using D3B.Storage.Quests;
 using D3B.Storage.Runs;
 using D3B.Storage.Smithmagic;
+using D3B.Storage.Stocks;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
@@ -48,6 +49,7 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly OperationRecorder _operations;
     private readonly VariableRecorder _variables;
     private readonly BankRecorder _banks;
+    private readonly StockRecorder _stocks;
     private readonly PriceRecorder _prices;
     private readonly ShareFolder _shared;
     private readonly CrushRecorder _crushes;
@@ -57,7 +59,7 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly QuestRecorder _quests;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _backups = backups;
@@ -72,6 +74,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _operations = operations;
         _variables = variables;
         _banks = banks;
+        _stocks = stocks;
         _prices = prices;
         _shared = shared;
         _crushes = crushes;
@@ -127,6 +130,7 @@ internal sealed class StoragePreparation : IHostPreparation
             var variables = await _variables.LoadAsync(cancellationToken).ConfigureAwait(false);
             var banks = await _banks.LoadAsync(cancellationToken).ConfigureAwait(false);
 
+            await _stocks.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
             _shared.Load();
             await _crushes.LoadAsync(cancellationToken).ConfigureAwait(false);

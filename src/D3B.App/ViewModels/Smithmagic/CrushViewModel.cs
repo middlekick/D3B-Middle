@@ -161,7 +161,7 @@ internal sealed partial class CrushViewModel : ObservableObject
 
         _bot = bot;
 
-        object? bank = IsHeld && bot is not null && _banks is not null && _banks.TryGet(bot.Key.AccountId, out var known) ? known : null;
+        object? bank = IsHeld && bot is not null && _banks is not null && _banks.TryGet(bot.Key.AccountId, bot.State.ServerId, out var known) ? known : null;
         var shown = ((object?)_prices?.For(ServerHere), Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, bank, (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
 
         if (_tables is null || (_shown is { } before && before.Equals(shown)))
@@ -279,7 +279,7 @@ internal sealed partial class CrushViewModel : ObservableObject
 
         held.UnionWith(_bot.State.Inventory.Values.Where(item => !item.IsWorn).Select(item => item.ItemId));
 
-        if (_banks is not null && _banks.TryGet(_bot.Key.AccountId, out var bank))
+        if (_banks is not null && _banks.TryGet(_bot.Key.AccountId, _bot.State.ServerId, out var bank))
             held.UnionWith(bank.Items.Keys);
 
         return held;

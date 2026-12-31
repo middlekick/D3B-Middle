@@ -1826,7 +1826,7 @@ public sealed class QuestActivity : BotActivity
     {
         var state = context.State;
 
-        if (!_settings.UseBank || (context.Ledger.TryGet(state.Key.AccountId, out var known) && known.Items.GetValueOrDefault(itemId) + Carried(state, itemId) < count))
+        if (!_settings.UseBank || (context.Ledger.TryGet(state.Key.AccountId, state.ServerId, out var known) && known.Items.GetValueOrDefault(itemId) + Carried(state, itemId) < count))
             return false;
 
         var useZaaps = _banking.UseZaapsOf(false, _settings.UseZaaps);

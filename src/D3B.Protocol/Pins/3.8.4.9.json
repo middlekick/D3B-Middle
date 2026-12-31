@@ -78,6 +78,22 @@
       "obfuscated": "csmh"
     },
     {
+      "readable": "d3b.game.AuctionLotGoneEvent",
+      "obfuscated": "csmw"
+    },
+    {
+      "readable": "d3b.game.AuctionLotItem",
+      "obfuscated": "csmo"
+    },
+    {
+      "readable": "d3b.game.AuctionLotsRepricedEvent",
+      "obfuscated": "csny"
+    },
+    {
+      "readable": "d3b.game.AuctionLotsRepricedEvent.Repriced",
+      "obfuscated": "csof"
+    },
+    {
       "readable": "d3b.game.AuctionOfferChangedEvent",
       "obfuscated": "csno"
     },
@@ -108,6 +124,10 @@
     {
       "readable": "d3b.game.AuctionSaleOpenedEvent",
       "obfuscated": "csoj"
+    },
+    {
+      "readable": "d3b.game.AuctionSaleOpenedEvent.Lot",
+      "obfuscated": "csoj.csoh"
     },
     {
       "readable": "d3b.game.AuctionSellRequest",

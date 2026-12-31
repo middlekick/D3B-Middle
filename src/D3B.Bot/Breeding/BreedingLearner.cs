@@ -129,8 +129,16 @@ internal sealed class BreedingLearner : IGameObserver
             case InventoryContentEvent content:
                 Pack(session, Packed(content.Objects.Select(stack => stack.Item), Stable.Bags), Stable.Bags);
                 break;
-            case StorageContentEvent content:
-                Pack(session, Packed(content.Objects.Select(stack => stack.Item), Stable.Bank), Stable.Bank);
+            case ExchangeStartedWithStorageEvent opened:
+                window.Storage = opened.Type switch { ExchangeType.Storage => Stable.Bank, ExchangeType.HavenBag => Stable.HavenBag, _ => null };
+                break;
+            case ExchangeStartedWithTabbedStorageEvent:
+                window.Storage = null;
+                break;
+
+            // The haven bag's chest is no bank, and the guild's holds none of the account's (D747).
+            case StorageContentEvent content when window.Storage is { } place:
+                Pack(session, Packed(content.Objects.Select(stack => stack.Item), place), place);
                 break;
             case ObjectAddedEvent { Object.Item: { } added } when IsMount(added):
                 Note(session, known => known.With(Stable.Bags, Packed([added], Stable.Bags)[Stable.Bags], isWhole: false));
@@ -227,6 +235,8 @@ internal sealed class BreedingLearner : IGameObserver
         public int? Next { get; set; }
 
         public int? Paddock { get; set; }
+
+        public int? Storage { get; set; }
 
         public Paddock? Waiting { get; set; }
     }

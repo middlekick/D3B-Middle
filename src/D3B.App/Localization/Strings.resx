@@ -6078,4 +6078,145 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   <data name="KamasStorage" xml:space="preserve">
     <value>Bank or chest</value>
   </data>
+  <data name="Wealth" xml:space="preserve">
+    <value>Wealth</value>
+  </data>
+  <data name="CommandShowWealth" xml:space="preserve">
+    <value>Show the wealth</value>
+  </data>
+  <data name="WealthServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="WealthSearch" xml:space="preserve">
+    <value>Find an item anywhere</value>
+  </data>
+  <data name="WealthEmpty" xml:space="preserve">
+    <value>Nothing known yet: enter the game with D3B, then open the bank, the haven bag's chest and the auction house once.</value>
+  </data>
+  <data name="WealthTotal" xml:space="preserve">
+    <value>Fortune</value>
+  </data>
+  <data name="WealthTotalDetail" xml:space="preserve">
+    <value>kamas, objects and lots on sale</value>
+  </data>
+  <data name="WealthKamas" xml:space="preserve">
+    <value>Kamas</value>
+  </data>
+  <data name="WealthKamasDetail" xml:space="preserve">
+    <value>purses, bank and haven bag</value>
+  </data>
+  <data name="WealthStocks" xml:space="preserve">
+    <value>Objects</value>
+  </data>
+  <data name="WealthStocksDetail" xml:space="preserve">
+    <value>at the known price, equipment included</value>
+  </data>
+  <data name="WealthLots" xml:space="preserve">
+    <value>On sale</value>
+  </data>
+  <data name="WealthLotsDetail" xml:space="preserve">
+    <value>{0} kamas asked</value>
+  </data>
+  <data name="WealthNeverOne" xml:space="preserve">
+    <value>{0} place never opened: unknown, not empty</value>
+  </data>
+  <data name="WealthNeverOther" xml:space="preserve">
+    <value>{0} places never opened: unknown, not empty</value>
+  </data>
+  <data name="WealthOldOne" xml:space="preserve">
+    <value>{0} place not seen for over 7 days</value>
+  </data>
+  <data name="WealthOldOther" xml:space="preserve">
+    <value>{0} places not seen for over 7 days</value>
+  </data>
+  <data name="WealthPlaces" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="WealthPlacesDetail" xml:space="preserve">
+    <value>The bank, the haven bag and the lots are shared by an account's characters: counted once.</value>
+  </data>
+  <data name="WealthPlaceBags" xml:space="preserve">
+    <value>Bags</value>
+  </data>
+  <data name="WealthPlaceWorn" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="WealthPlaceBank" xml:space="preserve">
+    <value>Bank</value>
+  </data>
+  <data name="WealthPlaceHavenBag" xml:space="preserve">
+    <value>Haven bag</value>
+  </data>
+  <data name="WealthPlaceGuildChest" xml:space="preserve">
+    <value>Guild chest</value>
+  </data>
+  <data name="WealthNeverOpened" xml:space="preserve">
+    <value>never opened with D3B</value>
+  </data>
+  <data name="WealthUnknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="WealthSeen" xml:space="preserve">
+    <value>seen {0}</value>
+  </data>
+  <data name="WealthHolds" xml:space="preserve">
+    <value>{0} kamas in it</value>
+  </data>
+  <data name="WealthReopen" xml:space="preserve">
+    <value>old: open it again</value>
+  </data>
+  <data name="WealthItems" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="WealthWorth" xml:space="preserve">
+    <value>{0} kamas ({1} each)</value>
+  </data>
+  <data name="WealthNoPrice" xml:space="preserve">
+    <value>no known price</value>
+  </data>
+  <data name="WealthOnSale" xml:space="preserve">
+    <value>Lots on sale</value>
+  </data>
+  <data name="WealthLotCountOne" xml:space="preserve">
+    <value>{0} lot</value>
+  </data>
+  <data name="WealthLotCountOther" xml:space="preserve">
+    <value>{0} lots</value>
+  </data>
+  <data name="WealthTax" xml:space="preserve">
+    <value>about {0} kamas of tax paid</value>
+  </data>
+  <data name="WealthPut" xml:space="preserve">
+    <value>put on sale {0}</value>
+  </data>
+  <data name="WealthLeftOne" xml:space="preserve">
+    <value>{0} day left</value>
+  </data>
+  <data name="WealthLeftOther" xml:space="preserve">
+    <value>{0} days left</value>
+  </data>
+  <data name="WealthEnded" xml:space="preserve">
+    <value>its time is over</value>
+  </data>
+  <data name="WealthNoLot" xml:space="preserve">
+    <value>No lot known: open each auction house once.</value>
+  </data>
+  <data name="WealthDays" xml:space="preserve">
+    <value>Day by day</value>
+  </data>
+  <data name="WealthDaysDetail" xml:space="preserve">
+    <value>Real gains: neither the prices that moved nor what D3B only discovered.</value>
+  </data>
+  <data name="WealthPriceEffect" xml:space="preserve">
+    <value>prices {0}</value>
+  </data>
+  <data name="WealthFound" xml:space="preserve">
+    <value>discovered {0}</value>
+  </data>
+  <data name="WealthFirstDay" xml:space="preserve">
+    <value>first day</value>
+  </data>
+  <data name="WealthNotCounted" xml:space="preserve">
+    <value>the guild's: not counted</value>
+  </data>
 </root>

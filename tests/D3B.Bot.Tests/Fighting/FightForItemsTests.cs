@@ -85,7 +85,7 @@ public sealed class FightForItemsTests : IAsyncDisposable
         connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
-        Assert.True(Ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.True(Ledger.TryGet(TestPlay.Key.AccountId, 0, out var bank));
         Assert.Equal(6, bank.Items[TestPlay.Ash]);
         Assert.Equal("10 303 gathered", Said(Assert.Single(bot.Journal.All().OfType<ActivityNoteEntry>()).Note));
     }
@@ -118,7 +118,7 @@ public sealed class FightForItemsTests : IAsyncDisposable
         connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
 
         Assert.Equal(ActivityOutcome.Done, await run.Completion);
-        Assert.True(Ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.True(Ledger.TryGet(TestPlay.Key.AccountId, 0, out var bank));
         Assert.Equal(10, bank.Items[TestPlay.Ash]);
     }
 
@@ -167,17 +167,17 @@ public sealed class FightForItemsTests : IAsyncDisposable
         var ledger = new BankLedger();
         var read = new List<long>();
 
-        ledger.Read += read.Add;
-        ledger.Seen(7, new OpenStorage(0) { Stacks = ImmutableSortedDictionary<int, StorageItem>.Empty.Add(1, new(1, TestPlay.Ash, 4)).Add(2, new(2, TestPlay.Ash, 3)) }, DateTimeOffset.UnixEpoch);
+        ledger.Read += (account, _) => read.Add(account);
+        ledger.Seen(7, 0, new OpenStorage(0) { Stacks = ImmutableSortedDictionary<int, StorageItem>.Empty.Add(1, new(1, TestPlay.Ash, 4)).Add(2, new(2, TestPlay.Ash, 3)) }, DateTimeOffset.UnixEpoch);
         ledger.Remember(7, new Dictionary<int, long> { [TestPlay.Ash] = 100 }, DateTimeOffset.UnixEpoch);
         ledger.Remember(8, new Dictionary<int, long> { [TestPlay.Ash] = 100 }, DateTimeOffset.UnixEpoch);
 
         Assert.Equal([7L], read);
-        Assert.True(ledger.TryGet(7, out var seen));
+        Assert.True(ledger.TryGet(7, 0, out var seen));
         Assert.Equal(7, seen.Items[TestPlay.Ash]);
-        Assert.True(ledger.TryGet(8, out var remembered));
+        Assert.True(ledger.TryGet(8, 0, out var remembered));
         Assert.Equal(100, remembered.Items[TestPlay.Ash]);
-        Assert.False(ledger.TryGet(9, out _));
+        Assert.False(ledger.TryGet(9, 0, out _));
     }
 
     [Fact]

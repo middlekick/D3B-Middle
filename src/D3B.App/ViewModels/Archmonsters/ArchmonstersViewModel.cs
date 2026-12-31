@@ -177,7 +177,7 @@ internal sealed partial class ArchmonstersViewModel : ObservableObject
         ReadCharacters();
 
         var state = Character?.Bot.State;
-        var bank = Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var known) ? known : null;
+        var bank = Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, character.Bot.State.ServerId, out var known) ? known : null;
         var said = (Character, state?.Inventory, state?.Quests, state?.FinishedQuests, bank);
 
         // The state's collections are immutable: the same ones say the same thing.

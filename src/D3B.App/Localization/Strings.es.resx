@@ -6078,4 +6078,145 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="KamasStorage" xml:space="preserve">
     <value>Banco o cofre</value>
   </data>
+  <data name="Wealth" xml:space="preserve">
+    <value>Patrimonio</value>
+  </data>
+  <data name="CommandShowWealth" xml:space="preserve">
+    <value>Mostrar el patrimonio</value>
+  </data>
+  <data name="WealthServer" xml:space="preserve">
+    <value>Servidor</value>
+  </data>
+  <data name="WealthSearch" xml:space="preserve">
+    <value>Buscar un objeto en todas partes</value>
+  </data>
+  <data name="WealthEmpty" xml:space="preserve">
+    <value>Aún no se sabe nada: entra en el juego con D3B y abre una vez el banco, el cofre de la merkasaco y el mercadillo.</value>
+  </data>
+  <data name="WealthTotal" xml:space="preserve">
+    <value>Fortuna</value>
+  </data>
+  <data name="WealthTotalDetail" xml:space="preserve">
+    <value>kamas, objetos y lotes en venta</value>
+  </data>
+  <data name="WealthKamas" xml:space="preserve">
+    <value>Kamas</value>
+  </data>
+  <data name="WealthKamasDetail" xml:space="preserve">
+    <value>bolsas, banco y merkasaco</value>
+  </data>
+  <data name="WealthStocks" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="WealthStocksDetail" xml:space="preserve">
+    <value>al precio conocido, equipo incluido</value>
+  </data>
+  <data name="WealthLots" xml:space="preserve">
+    <value>En venta</value>
+  </data>
+  <data name="WealthLotsDetail" xml:space="preserve">
+    <value>{0} kamas pedidos</value>
+  </data>
+  <data name="WealthNeverOne" xml:space="preserve">
+    <value>{0} lugar nunca abierto: desconocido, no vacío</value>
+  </data>
+  <data name="WealthNeverOther" xml:space="preserve">
+    <value>{0} lugares nunca abiertos: desconocidos, no vacíos</value>
+  </data>
+  <data name="WealthOldOne" xml:space="preserve">
+    <value>{0} lugar sin ver desde hace más de 7 días</value>
+  </data>
+  <data name="WealthOldOther" xml:space="preserve">
+    <value>{0} lugares sin ver desde hace más de 7 días</value>
+  </data>
+  <data name="WealthPlaces" xml:space="preserve">
+    <value>Lugares</value>
+  </data>
+  <data name="WealthPlacesDetail" xml:space="preserve">
+    <value>El banco, la merkasaco y los lotes son comunes a los personajes de una cuenta: se cuentan una sola vez.</value>
+  </data>
+  <data name="WealthPlaceBags" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="WealthPlaceWorn" xml:space="preserve">
+    <value>Equipo</value>
+  </data>
+  <data name="WealthPlaceBank" xml:space="preserve">
+    <value>Banco</value>
+  </data>
+  <data name="WealthPlaceHavenBag" xml:space="preserve">
+    <value>Merkasaco</value>
+  </data>
+  <data name="WealthPlaceGuildChest" xml:space="preserve">
+    <value>Cofre de gremio</value>
+  </data>
+  <data name="WealthNeverOpened" xml:space="preserve">
+    <value>nunca abierto con D3B</value>
+  </data>
+  <data name="WealthUnknown" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="WealthSeen" xml:space="preserve">
+    <value>visto el {0}</value>
+  </data>
+  <data name="WealthHolds" xml:space="preserve">
+    <value>con {0} kamas</value>
+  </data>
+  <data name="WealthReopen" xml:space="preserve">
+    <value>antiguo: ábrelo de nuevo</value>
+  </data>
+  <data name="WealthItems" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="WealthWorth" xml:space="preserve">
+    <value>{0} kamas ({1} la unidad)</value>
+  </data>
+  <data name="WealthNoPrice" xml:space="preserve">
+    <value>precio desconocido</value>
+  </data>
+  <data name="WealthOnSale" xml:space="preserve">
+    <value>Lotes en venta</value>
+  </data>
+  <data name="WealthLotCountOne" xml:space="preserve">
+    <value>{0} lote</value>
+  </data>
+  <data name="WealthLotCountOther" xml:space="preserve">
+    <value>{0} lotes</value>
+  </data>
+  <data name="WealthTax" xml:space="preserve">
+    <value>unos {0} kamas de impuesto pagados</value>
+  </data>
+  <data name="WealthPut" xml:space="preserve">
+    <value>puesto en venta el {0}</value>
+  </data>
+  <data name="WealthLeftOne" xml:space="preserve">
+    <value>queda {0} día</value>
+  </data>
+  <data name="WealthLeftOther" xml:space="preserve">
+    <value>quedan {0} días</value>
+  </data>
+  <data name="WealthEnded" xml:space="preserve">
+    <value>su plazo ha terminado</value>
+  </data>
+  <data name="WealthNoLot" xml:space="preserve">
+    <value>Ningún lote conocido: abre una vez cada mercadillo.</value>
+  </data>
+  <data name="WealthDays" xml:space="preserve">
+    <value>Día a día</value>
+  </data>
+  <data name="WealthDaysDetail" xml:space="preserve">
+    <value>Las ganancias reales: ni los precios que cambiaron ni lo que D3B acaba de descubrir.</value>
+  </data>
+  <data name="WealthPriceEffect" xml:space="preserve">
+    <value>precios {0}</value>
+  </data>
+  <data name="WealthFound" xml:space="preserve">
+    <value>descubierto {0}</value>
+  </data>
+  <data name="WealthFirstDay" xml:space="preserve">
+    <value>primer día</value>
+  </data>
+  <data name="WealthNotCounted" xml:space="preserve">
+    <value>del gremio: no se cuenta</value>
+  </data>
 </root>

@@ -1291,7 +1291,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **The quests' lessons and notices** (`QuestRecorder`, D664, D665): `QuestBook`, a row per objective (table `QuestLessons`) and per quest
   (table `WantedNotices`, migration `QuestLessons`).
 - **The average prices** (`PriceRecorder`, D654): `PriceBook` by day, each item's price as JSON, the last 30 days kept.
-- **The banks last read** (`BankRecorder`, D623): `BankLedger` by account, how many of each item its bank held as JSON and when a
+- **The banks last read** (`BankRecorder`, D623): `BankLedger` by account and server (D747), how many of each item its bank held as JSON and when a
   bot read it, written at each read and read back before the host starts (table `Banks`, migration `Banks`), so that a fight for
   items counts its goals in the bank from its start.
 - **The fights' placement cells** (`PlacementRecorder`, D275): `FightPlacements`, taught by `FightPlacementLearner` from
@@ -1305,6 +1305,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
+- **The wealth** (D746 to D749): `StockLearner`, in the bots, keeps the storages and the lots in `StockBook`; `StockRecorder` adds the bags of the bots connected, writes what changed (`Stocks`, `Lots`) and reckons each server's day (`Wealth`), which `WealthBook` gives the page `WealthViewModel`.
 - **The ledger** (D741 to D744): `KamasLearner`, in the bots, turns the messages into `KamasOperation`s held by `KamasBook`; `OperationRecorder` writes them at the end of each `RunRecorder.PollAsync`, `OperationBook` gives them, and the statistics' `LedgerViewModel` adds them up.
   An operation of a session's cost or reward is also counted in its `ActivityRun`.
 - **What a run tells** (D736 to D740): its server, the prices of its items at its end and what it had brought as each hour began are in its row. `RunSlice` cuts a run by a period and tells real time from added time; `RunWorth`, in the app, is the only place a run's

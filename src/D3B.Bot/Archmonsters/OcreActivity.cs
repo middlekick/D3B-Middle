@@ -355,7 +355,7 @@ public sealed class OcreActivity : BotActivity
     // A soul in the bank is not sought again: read once when no run read the account's.
     private async Task<bool> ReadBankAsync(BotContext context, CancellationToken cancellationToken)
     {
-        if (_bankRead || !_settings.UseBank || _settings.Monsters.Count > 0 || context.Ledger.TryGet(context.State.Key.AccountId, out _))
+        if (_bankRead || !_settings.UseBank || _settings.Monsters.Count > 0 || context.Ledger.TryGet(context.State.Key.AccountId, context.State.ServerId, out _))
             return false;
 
         _bankRead = true;
@@ -380,7 +380,7 @@ public sealed class OcreActivity : BotActivity
 
         _bagged = bags;
 
-        var held = _harvest.Held(state, context.Ledger.TryGet(state.Key.AccountId, out var bank) ? bank : null);
+        var held = _harvest.Held(state, context.Ledger.TryGet(state.Key.AccountId, state.ServerId, out var bank) ? bank : null);
 
         _missing =
         [
@@ -680,7 +680,7 @@ public sealed class OcreActivity : BotActivity
     // Takes from the bank what it holds of an item, up to a count: false when it gave none, which is not asked again.
     private async Task<bool> FetchAsync(BotContext context, int itemId, int count, CancellationToken cancellationToken)
     {
-        if (!_settings.UseBank || _unfetched.Contains(itemId) || (context.Ledger.TryGet(context.State.Key.AccountId, out var known) && known.Items.GetValueOrDefault(itemId) is 0))
+        if (!_settings.UseBank || _unfetched.Contains(itemId) || (context.Ledger.TryGet(context.State.Key.AccountId, context.State.ServerId, out var known) && known.Items.GetValueOrDefault(itemId) is 0))
             return false;
 
         var before = DungeonActivity.Carried(context.State, itemId);

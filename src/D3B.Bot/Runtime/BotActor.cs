@@ -586,7 +586,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         // Whoever opened it, an activity, a group's master or the player's hand, the bank left holds what it held as it closed:
         // what went in or out is in, and no other bot of the host moves the account's bank meanwhile (D627).
         if (before.Storage is { IsGuildChest: false } bank && state.Storage is null)
-            Ledger.Seen(Key.AccountId, bank, Time.GetUtcNow());
+            Ledger.Seen(Key.AccountId, state.ServerId, bank, Time.GetUtcNow());
 
         if (before.Use is not null && state.Use is null && message is InteractiveUseEndedEvent)
             Volatile.Write(ref _useEndedAt, Time.GetUtcNow().UtcTicks);

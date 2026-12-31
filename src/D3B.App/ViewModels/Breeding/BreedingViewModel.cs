@@ -482,7 +482,7 @@ internal sealed partial class BreedingViewModel : ObservableObject
     private IReadOnlyList<ItemAmount> Items(BreedingPlan plan)
     {
         var net = MountCapture.Nets.Single(net => net.Value.Race is null).Key;
-        var bank = Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var known) ? known : null;
+        var bank = Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, character.Bot.State.ServerId, out var known) ? known : null;
 
         return
         [

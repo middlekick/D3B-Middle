@@ -15,8 +15,9 @@ using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
 using D3B.Bot.Prices;
 using D3B.Bot.Quests;
-using D3B.Bot.Smithmagic;
 using D3B.Bot.Settings;
+using D3B.Bot.Smithmagic;
+using D3B.Bot.Stocks;
 using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
 using D3B.Data;
@@ -96,6 +97,10 @@ public sealed class BotsModule : IModule
         // Whoever plays, what moves each purse, kept by the storage as the ledger (D741).
         bot.Services.TryAddSingleton<KamasBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new KamasLearner(services.GetRequiredService<KamasBook>(), key => services.GetRequiredService<Bots>().TryGet(key, out var bot) ? bot : null, services.GetRequiredService<TimeProvider>()));
+
+        // Whoever opens a storage or a house to sell, what they hold (D746, D747).
+        bot.Services.TryAddSingleton<StockBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new StockLearner(services.GetRequiredService<StockBook>(), services.GetRequiredService<TimeProvider>()));
 
         // Whoever crushes an item, by hand or not, its coefficient and its runes are noted (D718).
         bot.Services.TryAddSingleton<CrushBook>();

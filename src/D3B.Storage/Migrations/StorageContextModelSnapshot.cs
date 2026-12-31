@@ -17,6 +17,40 @@ namespace D3B.Storage.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
+            modelBuilder.Entity("D3B.Bot.Stocks.KnownLot", b =>
+                {
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Uid")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Price")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("AccountId", "Uid");
+
+                    b.ToTable("Lots", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Accounts.KnownAccount", b =>
                 {
                     b.Property<long>("Id")
@@ -106,6 +140,9 @@ namespace D3B.Storage.Migrations
                     b.Property<long>("AccountId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Items")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -117,7 +154,7 @@ namespace D3B.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.HasKey("AccountId");
+                    b.HasKey("AccountId", "ServerId");
 
                     b.ToTable("Banks", (string)null);
                 });
@@ -620,6 +657,70 @@ namespace D3B.Storage.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Crushes", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Stocks.KeptStock", b =>
+                {
+                    b.Property<int>("Place")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("Kamas")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Place", "AccountId", "ServerId", "CharacterId");
+
+                    b.ToTable("Stocks", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Stocks.KeptWealth", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Change")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Found")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Kamas")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Lots")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("PriceEffect")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Stocks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Day", "ServerId");
+
+                    b.ToTable("Wealth", (string)null);
                 });
 
             modelBuilder.Entity("D3B.Storage.TreasureHunts.KeptClue", b =>

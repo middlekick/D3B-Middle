@@ -31,23 +31,23 @@ public sealed class BankRecorderTests : IDisposable
         {
             var ledger = first.Services.GetRequiredService<BankLedger>();
 
-            ledger.Seen(7, Holding((303, 4), (303, 3), (468, 1)), start);
-            ledger.Seen(8, Holding(), start);
+            ledger.Seen(7, 0, Holding((303, 4), (303, 3), (468, 1)), start);
+            ledger.Seen(8, 0, Holding(), start);
             await first.Services.GetRequiredService<BankRecorder>().WrittenAsync();
 
             // Read again: the last read stands.
-            ledger.Seen(7, new OpenStorage(0) { Stacks = Holding((303, 10)).Stacks.SetItem(1, new StorageItem(1, 7_010, 1) { Souls = [4_500] }) }, start.AddMinutes(5));
+            ledger.Seen(7, 0, new OpenStorage(0) { Stacks = Holding((303, 10)).Stacks.SetItem(1, new StorageItem(1, 7_010, 1) { Souls = [4_500] }) }, start.AddMinutes(5));
             await first.Services.GetRequiredService<BankRecorder>().WrittenAsync();
         }
 
         await using var next = await new TestStorage(path).StartedAsync();
         var known = next.Services.GetRequiredService<BankLedger>();
 
-        Assert.True(known.TryGet(7, out var mine));
+        Assert.True(known.TryGet(7, 0, out var mine));
         Assert.Equal(new Dictionary<int, long> { [303] = 10, [7_010] = 1 }, mine.Items);
         Assert.Equal(new Dictionary<int, long> { [4_500] = 1 }, mine.Souls);
         Assert.Equal(start.AddMinutes(5), mine.At);
-        Assert.True(known.TryGet(8, out var empty));
+        Assert.True(known.TryGet(8, 0, out var empty));
         Assert.Empty(empty.Items);
         Assert.Contains(next.Log.GetSnapshot(), record => record.Message.Contains(", 2 banks", StringComparison.Ordinal));
     }

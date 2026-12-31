@@ -46,6 +46,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "What the bots read of the accounts' banks could not be recorded")]
     public static partial void BanksFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "What the characters own could not be recorded")]
+    public static partial void StocksFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "The items' average prices could not be recorded")]
     public static partial void PricesFailed(ILogger logger, Exception exception);
 

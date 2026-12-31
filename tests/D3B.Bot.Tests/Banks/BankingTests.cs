@@ -121,7 +121,7 @@ public sealed class BankingTests
 
         // Read as it is left, once what the character put in is in: not while it is open.
         Assert.Equal(new ExchangeTransferFromInventoryRequest { Uids = { 12 } }, await TestWalks.SentAsync(play, connection, 3));
-        Assert.False(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, out _));
+        Assert.False(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, 0, out _));
         connection.Server(new ObjectsDeletedEvent { Uids = { 12 } });
         connection.Server(new StorageObjectsUpdateEvent { Objects = { Stored(500, 303, 46) } });
 
@@ -129,7 +129,7 @@ public sealed class BankingTests
         connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
 
         Assert.Equal(BankOutcome.Done, await banking);
-        Assert.True(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, out var bank));
+        Assert.True(play.Bots.Ledger.TryGet(TestPlay.Key.AccountId, 0, out var bank));
         Assert.Equal(46, bank.Items[303]);
         Assert.Equal(2, bank.Items[1_782]);
     }

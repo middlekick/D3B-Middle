@@ -27,6 +27,7 @@
     xmlns:breeding="clr-namespace:D3B.App.ViewModels.Breeding"
     xmlns:quests="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:statistics="clr-namespace:D3B.App.ViewModels.Statistics"
+    xmlns:stocks="clr-namespace:D3B.App.ViewModels.Stocks"
     xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
     xmlns:views="clr-namespace:D3B.App.Views"
     xmlns:vm="clr-namespace:D3B.App.ViewModels"
@@ -142,6 +143,10 @@
                         Command="{Binding ShowStatisticsCommand}"
                         Header="{l:Tr ActivityStatistics}"
                         IsChecked="{Binding IsStatisticsShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowWealthCommand}"
+                        Header="{l:Tr Wealth}"
+                        IsChecked="{Binding IsWealthShown, Mode=OneWay}" />
                     <MenuItem
                         Command="{Binding ShowQuestsCommand}"
                         Header="{l:Tr Quests}"
@@ -426,6 +431,16 @@
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <c:Icon Drawing="{StaticResource Toolwindows.Profiler}" />
                                 <TextBlock Text="{l:Tr ActivityStatistics}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr Wealth}"
+                            Classes="Activity"
+                            Classes.On="{Binding IsWealthShown}"
+                            Command="{Binding ShowWealthCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <c:Icon Drawing="{StaticResource Nodes.DataTables}" />
+                                <TextBlock Text="{l:Tr Wealth}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button
@@ -864,6 +879,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="statistics:StatisticsViewModel">
                                                         <views:StatisticsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="stocks:WealthViewModel">
+                                                        <views:WealthView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="quests:QuestsViewModel">
                                                         <views:QuestsView />

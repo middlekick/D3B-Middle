@@ -5,7 +5,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Banks;
 
-/// <summary>What each account's bank held of each item, as a bot last left it: one per host, which every bot shares (D623, D627).</summary>
+/// <summary>What each account's bank held of each item on each server, as a bot last left it: one per host, which every bot shares (D623, D627, D747).</summary>
 /// <remarks>
 /// <para>
 /// A fight for items counts its goals in the bags and the bank. The bank is known only while it is open: each bot tells what it
@@ -14,23 +14,24 @@ namespace D3B.Bot.Banks;
 /// bags alone miss a goal visits the bank once only for an account no bot left the bank of yet.
 /// </para>
 /// <para>
-/// The bank is the account's, not the character's. An account playing on two servers has two banks, which the bot cannot
-/// tell apart, since it does not know the server: the last read stands for both.
+/// The bank is the account's on a server, not the character's. One kept before the servers were told apart is of server 0: it
+/// stands for the bank of any, until a bot reads one of the account's.
 /// </para>
 /// </remarks>
 public sealed class BankLedger
 {
-    private readonly ConcurrentDictionary<long, KnownBank> _banks = new();
+    private readonly ConcurrentDictionary<(long AccountId, int ServerId), KnownBank> _banks = new();
 
-    /// <summary>Raised when a bot read an account's bank, with the account: <see cref="TryGet"/> says what it held.</summary>
+    /// <summary>Raised when a bot read an account's bank, with the account and the server: <see cref="TryGet"/> says what it held.</summary>
     /// <remarks>Raised on the bot's thread: a handler must not wait.</remarks>
-    public event Action<long>? Read;
+    public event Action<long, int>? Read;
 
     /// <summary>Remembers what an account's bank holds, as a bot read it while open.</summary>
     /// <param name="accountId">The account.</param>
+    /// <param name="serverId">The server.</param>
     /// <param name="storage">The bank, open.</param>
     /// <param name="at">When, by the bot's clock.</param>
-    public void Seen(long accountId, OpenStorage storage, DateTimeOffset at)
+    public void Seen(long accountId, int serverId, OpenStorage storage, DateTimeOffset at)
     {
         ArgumentNullException.ThrowIfNull(storage);
 
@@ -45,8 +46,12 @@ public sealed class BankLedger
                 souls[monster] = souls.GetValueOrDefault(monster) + stack.Quantity;
         }
 
-        _banks[accountId] = new KnownBank(items.ToFrozenDictionary(), at) { Souls = souls.ToFrozenDictionary() };
-        Read?.Invoke(accountId);
+        _banks[(accountId, serverId)] = new KnownBank(items.ToFrozenDictionary(), at) { Souls = souls.ToFrozenDictionary() };
+
+        if (serverId is not 0)
+            _banks.TryRemove((accountId, 0), out _);
+
+        Read?.Invoke(accountId, serverId);
     }
 
     /// <summary>Takes back what an account's bank held, such as what the database kept, without raising <see cref="Read"/>, unless a bot read it since.</summary>
@@ -54,19 +59,21 @@ public sealed class BankLedger
     /// <param name="items">How many of each item it held.</param>
     /// <param name="at">When a bot read it.</param>
     /// <param name="souls">How many souls of each monster its filled soul stones held; none when not given (D709).</param>
-    public void Remember(long accountId, IReadOnlyDictionary<int, long> items, DateTimeOffset at, IReadOnlyDictionary<int, long>? souls = null)
+    /// <param name="serverId">The server, or 0 when it is not known.</param>
+    public void Remember(long accountId, IReadOnlyDictionary<int, long> items, DateTimeOffset at, IReadOnlyDictionary<int, long>? souls = null, int serverId = 0)
     {
         ArgumentNullException.ThrowIfNull(items);
 
-        _banks.TryAdd(accountId, new KnownBank(items.ToFrozenDictionary(), at) { Souls = souls?.ToFrozenDictionary() ?? FrozenDictionary<int, long>.Empty });
+        _banks.TryAdd((accountId, serverId), new KnownBank(items.ToFrozenDictionary(), at) { Souls = souls?.ToFrozenDictionary() ?? FrozenDictionary<int, long>.Empty });
     }
 
     /// <summary>Finds what an account's bank held when last read.</summary>
     /// <param name="accountId">The account.</param>
+    /// <param name="serverId">The server.</param>
     /// <param name="bank">What it held, when a bot read it.</param>
     /// <returns>Whether a bot of the host, in this run or an earlier one, read it.</returns>
-    public bool TryGet(long accountId, [NotNullWhen(true)] out KnownBank? bank)
+    public bool TryGet(long accountId, int serverId, [NotNullWhen(true)] out KnownBank? bank)
     {
-        return _banks.TryGetValue(accountId, out bank);
+        return _banks.TryGetValue((accountId, serverId), out bank) || _banks.TryGetValue((accountId, 0), out bank);
     }
 }

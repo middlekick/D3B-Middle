@@ -1,0 +1,222 @@
+<UserControl
+    x:Class="D3B.App.Views.WealthView"
+    x:ClassModifier="internal"
+    x:DataType="vm:WealthViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:st="clr-namespace:D3B.App.ViewModels.Statistics"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Stocks"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="TextBlock.Amount">
+            <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.Amount.Gain">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Amount.Loss">
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+        </Style>
+        <Style Selector="Border.Kind.Item">
+            <Setter Property="Background" Value="{DynamicResource RaisedColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource VeilColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.Resources>
+        <DataTemplate x:DataType="st:LedgerRowViewModel" x:Key="Row">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Classes="Dim"
+                        FontSize="11"
+                        Text="{Binding Detail}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock
+                    Classes="Amount"
+                    Classes.Gain="{Binding IsGain}"
+                    Classes.Loss="{Binding IsLoss}"
+                    Grid.Column="1"
+                    Text="{Binding Amount}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <Grid ColumnDefinitions="*">
+                <StackPanel>
+                    <ComboBox
+                        AutomationProperties.Name="{l:Tr WealthServer}"
+                        ItemsSource="{Binding Servers}"
+                        MinWidth="180"
+                        Name="Servers"
+                        SelectedItem="{Binding Server}" />
+                    <TextBox
+                        AutomationProperties.Name="{l:Tr WealthSearch}"
+                        Classes="Find"
+                        PlaceholderText="{l:Tr WealthSearch}"
+                        Text="{Binding Query}"
+                        Width="260" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Panel>
+            <TextBlock Classes="Empty" IsVisible="{Binding IsEmpty}" Text="{l:Tr WealthEmpty}" />
+            <ScrollViewer IsVisible="{Binding !IsEmpty}">
+                <Grid
+                    ColumnDefinitions="1.3*,1*"
+                    ColumnSpacing="10"
+                    Margin="10"
+                    RowDefinitions="Auto,Auto,Auto"
+                    RowSpacing="10"
+                    VerticalAlignment="Top">
+                    <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding Tiles}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid ColumnSpacing="10" Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="st:StatisticsTileViewModel">
+                                <Border Classes="Tile">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Classes="Dim" Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="Big" Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Classes="Dim"
+                                            FontSize="11"
+                                            Text="{Binding Detail}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock
+                        Classes="Dim"
+                        Grid.ColumnSpan="2"
+                        Grid.Row="1"
+                        IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Text="{Binding Notes}"
+                        TextWrapping="Wrap" />
+                    <Border
+                        Classes="Tile"
+                        Grid.Row="2"
+                        VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr WealthItems}" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="12"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Right"
+                                    Text="{Binding ItemCount}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="7" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WealthItemViewModel">
+                                        <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="8">
+                                            <Border Classes="Kind Large Item" VerticalAlignment="Top">
+                                                <Image
+                                                    IsVisible="{Binding HasIcon}"
+                                                    Margin="2"
+                                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                    Source="{Binding Icon}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    Text="{Binding Places}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    Text="{Binding Worth}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Classes="Amount" Grid.Column="2" Text="{Binding Count}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="1" Grid.Row="2" Spacing="10">
+                        <Border Classes="Tile">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr WealthPlaces}" />
+                                <ItemsControl ItemTemplate="{StaticResource Row}" ItemsSource="{Binding Places}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="7" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="11"
+                                    Text="{l:Tr WealthPlacesDetail}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Tile">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr WealthOnSale}" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="12"
+                                    IsVisible="{Binding LotCount, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding LotCount}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="11"
+                                    IsVisible="{Binding !Lots.Count}"
+                                    Text="{l:Tr WealthNoLot}"
+                                    TextWrapping="Wrap" />
+                                <ItemsControl ItemTemplate="{StaticResource Row}" ItemsSource="{Binding Lots}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="7" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="Tile">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr WealthDays}" />
+                                <ItemsControl ItemTemplate="{StaticResource Row}" ItemsSource="{Binding Days}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="7" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="11"
+                                    Text="{l:Tr WealthDaysDetail}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
+</UserControl>

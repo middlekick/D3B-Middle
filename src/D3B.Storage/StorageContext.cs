@@ -1,3 +1,4 @@
+using D3B.Bot.Stocks;
 using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
@@ -11,6 +12,7 @@ using D3B.Storage.Prices;
 using D3B.Storage.Quests;
 using D3B.Storage.Runs;
 using D3B.Storage.Smithmagic;
+using D3B.Storage.Stocks;
 using D3B.Storage.TreasureHunts;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +58,15 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets what the characters' purses held last (D741).</summary>
     public DbSet<KeptPurse> Purses => Set<KeptPurse>();
+
+    /// <summary>Gets what each place of the characters' held (D747).</summary>
+    public DbSet<KeptStock> Stocks => Set<KeptStock>();
+
+    /// <summary>Gets the lots they have on sale (D746).</summary>
+    public DbSet<KnownLot> Lots => Set<KnownLot>();
+
+    /// <summary>Gets what they owned at the end of each day, by server (D748).</summary>
+    public DbSet<KeptWealth> Wealth => Set<KeptWealth>();
 
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
@@ -177,6 +188,25 @@ public sealed class StorageContext : DbContext
             purse.HasKey(kept => new { kept.AccountId, kept.CharacterId });
         });
 
+        modelBuilder.Entity<KeptStock>(stock =>
+        {
+            stock.ToTable("Stocks");
+            stock.HasKey(kept => new { kept.Place, kept.AccountId, kept.ServerId, kept.CharacterId });
+        });
+
+        modelBuilder.Entity<KnownLot>(lot =>
+        {
+            lot.ToTable("Lots");
+            lot.HasKey(kept => new { kept.AccountId, kept.Uid });
+            lot.Ignore(kept => kept.PutAt);
+        });
+
+        modelBuilder.Entity<KeptWealth>(wealth =>
+        {
+            wealth.ToTable("Wealth");
+            wealth.HasKey(kept => new { kept.Day, kept.ServerId });
+        });
+
         modelBuilder.Entity<KeptVariable>(variable =>
         {
             variable.ToTable("Variables");
@@ -189,8 +219,7 @@ public sealed class StorageContext : DbContext
             bank.ToTable("Banks");
 
             // No key to the accounts: forgetting one leaves its bank's counts, which a fight for items reads again if it is back.
-            bank.HasKey(kept => kept.AccountId);
-            bank.Property(kept => kept.AccountId).ValueGeneratedNever();
+            bank.HasKey(kept => new { kept.AccountId, kept.ServerId });
         });
 
         modelBuilder.Entity<KeptPrices>(prices =>

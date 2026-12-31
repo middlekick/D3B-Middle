@@ -129,6 +129,7 @@ public sealed class BreedingLearnerTests : IAsyncDisposable
         var connection = await EnteredAsync();
 
         connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = Item(1, 3_830), Position = InventoryItem.NotWorn }, new InventoryObject { Item = new ObjectItem { Uid = 9, ItemId = TestPlay.Bread, Quantity = 1 }, Position = InventoryItem.NotWorn } } });
+        connection.Server(new ExchangeStartedWithStorageEvent { Type = ExchangeType.Storage });
         connection.Server(new StorageContentEvent { Objects = { new InventoryObject { Item = Item(2, 3_832) }, new InventoryObject { Item = Item(3, 3_836) } } });
 
         Assert.Equal(new OwnedMount("item 1", TestPlay.WildMount, 0, true, false, false, 1, 2, 3, -7, Stable.Bags), Known().Mounts["item 1"]);

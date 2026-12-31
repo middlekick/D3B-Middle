@@ -13,6 +13,19 @@ option csharp_namespace = "D3B.Protocol.Game";
 message AuctionHouse {
   option (d3b.readable.partial) = true;
 
+  // What putting a lot on sale costs, in percent of its price, and what changing a lot's price costs: 2 for both in the captures.
+  float tax_percent = 6;
+  float reprice_tax_percent = 1;
+
+  // How many lots of the character it holds at most: 200 to 546 in the captures.
+  int32 max_lots = 4;
+
+  // The house, by its kind: 1261 to 1266 in the captures, equipment, resources and so on (D746).
+  int32 id = 7;
+
+  // How many hours a lot stays on sale: 672, 28 days.
+  int32 lot_hours = 8;
+
   // The highest level of the items it takes from the character: 60 then 200 in the captures.
   int32 max_level = 2;
 
@@ -32,11 +45,65 @@ message AuctionHouseOpenedEvent {
 }
 
 // The auction house turned to sell: the answer to NpcActionRequest's action 5, right after ExchangeLeaveEvent ended the
-// buying. It also lists the character's lots on sale, which no step reads yet.
+// buying. It lists every lot the character has on sale in this house: 23,400 read over 77 openings (D746).
 message AuctionSaleOpenedEvent {
   option (d3b.readable.partial) = true;
 
   AuctionHouse house = 1;
+
+  repeated Lot lots = 2;
+
+  message Lot {
+    option (d3b.readable.partial) = true;
+
+    // The time left before it comes back unsold.
+    int32 seconds_left = 1;
+
+    // The price of the whole lot.
+    int64 price = 3;
+
+    AuctionLotItem item = 4;
+  }
+}
+
+// What a lot holds.
+message AuctionLotItem {
+  option (d3b.readable.partial) = true;
+
+  int32 item_id = 2;
+
+  // The lot's size, one of the house's.
+  int32 quantity = 3;
+
+  // The lot's own id, which its sale or its withdrawal names.
+  int32 uid = 4;
+}
+
+// A lot of the character's is no longer on sale in the open house: sold or taken back. A sale made while no house is open
+// comes as text 65 alone.
+message AuctionLotGoneEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 uid = 2;
+}
+
+// Lots of the character's have a new price: what the client's request to change them is answered with, the tax paid.
+message AuctionLotsRepricedEvent {
+  repeated Repriced lots = 1;
+
+  message Repriced {
+    option (d3b.readable.partial) = true;
+
+    int64 price = 3;
+
+    int32 seconds_left = 4;
+
+    int32 quantity = 5;
+
+    // The lot's id before, and the one it has now.
+    int32 former_uid = 6;
+    int32 uid = 7;
+  }
 }
 
 // Asks what an item sells at, the auction house turned to sell.
@@ -159,7 +226,12 @@ message AuctionSellRequest {
 message AuctionLotAddedEvent {
   option (d3b.readable.partial) = true;
 
+  // The time left before it comes back unsold: 28 days.
+  int64 seconds_left = 1;
+
   int64 price = 3;
+
+  AuctionLotItem item = 5;
 }
 
 // The game's average price of every item it has one of, sent as the character enters the game: 9777 items on 2026-12-28 (D651).

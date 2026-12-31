@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 31 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 32 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **The wealth** (D746 to D749): what each place holds, by account and server, the lots on sale, the search of an item anywhere, and each day's change, the prices' part told apart.
 - **The ledger** (D741 to D745): each change of a purse with its cause, the result in kamas apart from the estimated profit, each purse checked, the statistics' filters, the CSV export, and no lot bought twice after a cut.
 - **Fair statistics** (D736 to D740): each session valued at its own server's prices and at its end's, shared at midnight, real time beside the time added up, kamas received apart from the loot estimated, and what is not known said.
 - **The backups** (D732): the database, the project, the settings and the shared prices in one archive a day, before each migration and on demand, put back from the settings; a damaged database or a later version's is left untouched.
@@ -116,6 +117,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- The wealth (D746 to D749): replayed on the captures, not seen live. Opening once the bank, the haven bag's chest and each auction house fills it.
 - The ledger (D741 to D745): replayed on the captures, not seen live. A sale made and one travel paid would show it.
 - The statistics (D736 to D740): a short session of two characters, and one over midnight.
 - The backups (D732), on the owner's database: the first of the day, and one restoration tried for good.

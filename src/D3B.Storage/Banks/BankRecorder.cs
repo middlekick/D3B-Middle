@@ -18,7 +18,7 @@ internal sealed class BankRecorder : BackgroundService
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly BankLedger _ledger;
     private readonly ILogger<BankRecorder> _log;
-    private readonly Channel<(long AccountId, TaskCompletionSource? Written)> _queue = Channel.CreateUnbounded<(long, TaskCompletionSource?)>(new UnboundedChannelOptions { SingleReader = true });
+    private readonly Channel<(long AccountId, int ServerId, TaskCompletionSource? Written)> _queue = Channel.CreateUnbounded<(long, int, TaskCompletionSource?)>(new UnboundedChannelOptions { SingleReader = true });
 
     public BankRecorder(IDbContextFactory<StorageContext> contexts, BankLedger ledger, ILogger<BankRecorder> log)
     {
@@ -42,7 +42,7 @@ internal sealed class BankRecorder : BackgroundService
             foreach (var bank in banks)
             {
                 if (JsonSerializer.Deserialize<Dictionary<int, long>>(bank.Items) is { } items)
-                    _ledger.Remember(bank.AccountId, items, bank.ReadAt, JsonSerializer.Deserialize<Dictionary<int, long>>(bank.Souls));
+                    _ledger.Remember(bank.AccountId, items, bank.ReadAt, JsonSerializer.Deserialize<Dictionary<int, long>>(bank.Souls), bank.ServerId);
             }
 
             return banks.Count;
@@ -55,7 +55,7 @@ internal sealed class BankRecorder : BackgroundService
     {
         var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        _queue.Writer.TryWrite((0, written));
+        _queue.Writer.TryWrite((0, 0, written));
 
         await written.Task.ConfigureAwait(false);
     }
@@ -68,7 +68,7 @@ internal sealed class BankRecorder : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var batch = new HashSet<long>();
+        var batch = new HashSet<(long AccountId, int ServerId)>();
         var waiting = new List<TaskCompletionSource>();
 
         while (await _queue.Reader.WaitToReadAsync(stoppingToken).ConfigureAwait(false))
@@ -78,7 +78,7 @@ internal sealed class BankRecorder : BackgroundService
                 if (item.Written is { } written)
                     waiting.Add(written);
                 else
-                    batch.Add(item.AccountId);
+                    batch.Add((item.AccountId, item.ServerId));
             }
 
             try
@@ -100,26 +100,31 @@ internal sealed class BankRecorder : BackgroundService
         }
     }
 
-    private void OnRead(long accountId)
+    private void OnRead(long accountId, int serverId)
     {
-        _queue.Writer.TryWrite((accountId, null));
+        _queue.Writer.TryWrite((accountId, serverId, null));
     }
 
-    private async Task WriteAsync(HashSet<long> batch, CancellationToken cancellationToken)
+    private async Task WriteAsync(HashSet<(long AccountId, int ServerId)> batch, CancellationToken cancellationToken)
     {
         var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
         await using (context.ConfigureAwait(false))
         {
-            var known = await context.Banks.Where(bank => batch.Contains(bank.AccountId)).ToDictionaryAsync(bank => bank.AccountId, cancellationToken).ConfigureAwait(false);
+            var accounts = batch.Select(read => read.AccountId).ToHashSet();
+            var known = await context.Banks.Where(bank => accounts.Contains(bank.AccountId)).ToDictionaryAsync(bank => (bank.AccountId, bank.ServerId), cancellationToken).ConfigureAwait(false);
 
-            foreach (var accountId in batch)
+            foreach (var (accountId, serverId) in batch)
             {
-                if (!_ledger.TryGet(accountId, out var bank))
+                if (!_ledger.TryGet(accountId, serverId, out var bank))
                     continue;
 
-                if (!known.TryGetValue(accountId, out var kept))
-                    context.Banks.Add(kept = new KeptBank { AccountId = accountId });
+                if (!known.TryGetValue((accountId, serverId), out var kept))
+                    context.Banks.Add(kept = new KeptBank { AccountId = accountId, ServerId = serverId });
+
+                // The one kept before the servers were told apart is one of these.
+                if (serverId is not 0 && known.Remove((accountId, 0), out var former))
+                    context.Banks.Remove(former);
 
                 kept.Items = JsonSerializer.Serialize(bank.Items.OrderBy(pair => pair.Key).ToDictionary());
                 kept.Souls = JsonSerializer.Serialize(bank.Souls.OrderBy(pair => pair.Key).ToDictionary());

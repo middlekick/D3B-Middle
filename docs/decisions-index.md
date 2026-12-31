@@ -1482,3 +1482,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D743](decisions/d741-ledger.md#d743-the-statistics-filters-fold-in-one-menu) The statistics' filters fold in one menu (2026-12-31)
 - [D744](decisions/d741-ledger.md#d744-a-purchase-cut-before-its-answer-is-counted-until-proved-otherwise) A purchase cut before its answer is counted until proved otherwise (2026-12-31)
 - [D745](decisions/d741-ledger.md#d745-the-export-is-a-csv-file) The export is a CSV file (2026-12-31)
+
+## What is owned, by server, and never guessed (D746 to D749)
+
+- [D746](decisions/d746-wealth.md#d746-the-lots-on-sale-are-read-from-the-house-itself) The lots on sale are read from the house itself (2026-12-31)
+- [D747](decisions/d746-wealth.md#d747-a-stock-is-a-place-an-account-a-server) A stock is a place, an account, a server (2026-12-31)
+- [D748](decisions/d746-wealth.md#d748-a-days-wealth-tells-the-gains-from-the-prices) A day's wealth tells the gains from the prices (2026-12-31)
+- [D749](decisions/d746-wealth.md#d749-the-wealth-has-its-page-one-server-at-a-time) The wealth has its page, one server at a time (2026-12-31)

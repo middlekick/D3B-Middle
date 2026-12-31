@@ -25,6 +25,7 @@ using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Sequences;
 using D3B.App.ViewModels.Smithmagic;
 using D3B.App.ViewModels.Statistics;
+using D3B.App.ViewModels.Stocks;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.App.ViewModels.Zones;
@@ -57,6 +58,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string SettingsTab = "settings";
     private const string CharacterTab = "character:";
     private const string StatisticsTab = "statistics";
+    private const string WealthTab = "wealth";
     private const string QuestsTab = "quests";
     private const string ArchmonstersTab = "archmonsters";
     private const string DofusTab = "dofus";
@@ -143,6 +145,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the statistics, a tab of the editor that the activity bar opens (D146, D516).</summary>
     public StatisticsViewModel Statistics { get; }
+
+    /// <summary>Gets what the characters own (D749).</summary>
+    public WealthViewModel Wealth { get; }
 
     /// <summary>Gets the quests and the achievements, a tab of the editor (D647).</summary>
     public QuestsViewModel Quests { get; }
@@ -244,6 +249,10 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <summary>Gets whether the statistics' tab shows, which the activity bar's entry says pressed (D516).</summary>
     [ObservableProperty]
     public partial bool IsStatisticsShown { get; private set; }
+
+    /// <summary>Gets whether the wealth's tab shows.</summary>
+    [ObservableProperty]
+    public partial bool IsWealthShown { get; private set; }
 
     /// <summary>Gets whether the quests' tab is the one shown.</summary>
     [ObservableProperty]
@@ -348,6 +357,7 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
+        Wealth = new WealthViewModel(localizer);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts);
         Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts);
@@ -507,6 +517,9 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(StatisticsTab))
             Statistics.Refresh(services);
 
+        if (Editor.IsShown(WealthTab))
+            Wealth.Refresh(services);
+
         if (Editor.IsShown(QuestsTab))
             Quests.Refresh(services);
 
@@ -570,6 +583,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(StatisticsTab, () => new EditorTab(StatisticsTab, () => _localizer["ActivityStatistics"], "Toolwindows.Profiler", Statistics, needsHost: true));
         Statistics.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the wealth's tab: the activity bar's Wealth (D749).</summary>
+    [RelayCommand]
+    public void ShowWealth()
+    {
+        Editor.Open(WealthTab, () => new EditorTab(WealthTab, () => _localizer["Wealth"], "Nodes.DataTables", Wealth, needsHost: true));
+        Wealth.Refresh(_host.Services);
     }
 
     /// <summary>Shows the quests' tab: the activity bar's Quests (D647).</summary>
@@ -890,6 +911,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case StatisticsTab:
                 ShowStatistics();
                 break;
+            case WealthTab:
+                ShowWealth();
+                break;
             case QuestsTab:
                 ShowQuests();
                 break;
@@ -1017,6 +1041,7 @@ internal sealed partial class MainViewModel : ObservableObject
         {
             IsHomeShown = Editor.IsShown(HomeTab);
             IsStatisticsShown = Editor.IsShown(StatisticsTab);
+            IsWealthShown = Editor.IsShown(WealthTab);
             IsQuestsShown = Editor.IsShown(QuestsTab);
             IsArchmonstersShown = Editor.IsShown(ArchmonstersTab);
             IsDofusShown = Editor.IsShown(DofusTab);
@@ -1080,6 +1105,7 @@ internal sealed partial class MainViewModel : ObservableObject
         yield return Command("CommandToggleJournal", "Ctrl J", ToggleBottom);
         yield return Command("CommandShowSequencer", "", ShowSequencer);
         yield return Command("CommandShowStatistics", "", ShowStatistics);
+        yield return Command("CommandShowWealth", "", ShowWealth);
         yield return Command("CommandShowQuests", "", ShowQuests);
         yield return Command("CommandShowArchmonsters", "", ShowArchmonsters);
         yield return Command("CommandShowDofus", "", ShowDofus);

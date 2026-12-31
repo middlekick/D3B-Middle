@@ -324,7 +324,7 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     private KnownBank? Bank()
     {
-        return Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, out var bank) ? bank : null;
+        return Character is { } character && _banks is not null && _banks.TryGet(character.Bot.Key.AccountId, character.Bot.State.ServerId, out var bank) ? bank : null;
     }
 
     private Dictionary<int, long> Held(bool isWornToo)
