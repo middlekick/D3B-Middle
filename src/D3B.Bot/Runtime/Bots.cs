@@ -5,8 +5,10 @@ using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Movement;
 using D3B.Bot.Network;
+using D3B.Bot.Stocks;
 using D3B.Data;
 using D3B.Data.Maps;
 using D3B.Data.World;
@@ -61,6 +63,12 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
 
     /// <summary>Gets what each account's bank held when one of the host's bots last left it, whatever it was doing (D623, D627).</summary>
     public BankLedger Ledger { get; init; } = new();
+
+    /// <summary>Gets what tells how many of an item may leave (D750): one without rules unless the host gives its own.</summary>
+    public StockGuard Guard { get; init; } = new(new StockBook(), _ => 0, TimeProvider.System);
+
+    /// <summary>Gets what the bots may spend together (D751): without limits unless the host gives its own.</summary>
+    public SpendingGate Spending { get; init; } = SpendingGate.Open(TimeProvider.System);
 
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
@@ -202,7 +210,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Guard = Guard, Spending = Spending };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

@@ -1,6 +1,7 @@
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
+using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
@@ -94,5 +95,29 @@ public sealed class GuildChestTests
         var (_, bot) = await play.EnterAsync(300);
 
         Assert.Equal(BankOutcome.NoBank, await bot.RunAsync((context, token) => context.GuildChestAsync(new HashSet<long>(), _ => true, token), TestContext.Current.CancellationToken));
+    }
+
+    // D750: what goes in the guild's chest is the guild's. A stack more than what is free stays whole.
+    [Fact]
+    public async Task WhatTheOwnerKeepsNeverGoesInTheGuildsChest()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(301, TestPlay.InsideMapId);
+
+        play.Guard.Use([new StockRule(StockRuleKind.Keep, TestPlay.Ash, 0, 0, 0, 1, StockUse.Other, null, DateTimeOffset.UnixEpoch), new StockRule(StockRuleKind.Protect, 9_000, 0, 0, 0, 0, StockUse.Other, null, DateTimeOffset.UnixEpoch)]);
+        connection.Server(WithChest(301));
+        connection.Server(new InventoryContentEvent { Objects = { Stack(12, TestPlay.Ash, 40), Stack(13, 9_000, 1) } });
+        await bot.ProcessedAsync();
+
+        var deposit = bot.RunAsync((context, token) => context.GuildChestAsync(new HashSet<long> { TestPlay.InsideMapId }, _ => true, token), TestContext.Current.CancellationToken);
+
+        Assert.IsType<InteractiveUseRequest>(await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(new InteractiveUsedEvent { ActorId = TestPlay.CharacterId, ElementId = TestPlay.ChestElementId, SkillId = GuildChest.SkillId });
+        connection.Server(new ExchangeStartedWithTabbedStorageEvent { Type = ExchangeType.GuildChest });
+        connection.Server(new StorageContentEvent());
+
+        Assert.Equal(new DialogLeaveRequest(), await TestWalks.SentAsync(play, connection, 2));
+        connection.Server(new ExchangeLeaveEvent { Type = DialogType.Storage });
+        await TestWalks.AdvanceUntilDoneAsync(play.Time, deposit);
     }
 }

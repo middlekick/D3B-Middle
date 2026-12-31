@@ -350,4 +350,7 @@
   <data name="SupplyHelp" xml:space="preserve">
     <value>Avec les métiers du perso, ingrédients compris. Ne coûte rien : les achats se règlent plus bas.</value>
   </data>
+  <data name="AsideProtected" xml:space="preserve">
+    <value>{0} : {1} est protégé par tes règles</value>
+  </data>
 </root>

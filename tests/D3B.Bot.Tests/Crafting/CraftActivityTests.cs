@@ -9,6 +9,7 @@ using D3B.Bot.Interactives;
 using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
+using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
@@ -203,5 +204,43 @@ public sealed class CraftActivityTests : IAsyncLifetime
     public ValueTask DisposeAsync()
     {
         return _play.DisposeAsync();
+    }
+
+    // D750: enough chestnut for the amulets' ash, but all of it kept: none is used, and none bought to make up for it.
+    [Fact]
+    public async Task AProtectedIngredientIsNeitherUsedNorBought()
+    {
+        var (connection, bot) = await InTheWorkshopAsync(1, Stack(1, TestPlay.Chestnut, 10));
+        var settings = Settings(TestPlay.Ash, 1);
+
+        settings.AllowPurchases = true;
+        _play.Guard.Use([Rule(StockRuleKind.Protect, TestPlay.Chestnut)]);
+
+        var activity = Activity(settings);
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(["{0} is protected by your rules: it is not used up"], Warnings(activity));
+        Assert.Empty(connection.Sent.Skip(1));
+    }
+
+    [Fact]
+    public async Task OnlyWhatIsAboveTheLeastKeptIsCrafted()
+    {
+        var (connection, bot) = await InTheWorkshopAsync(1, Stack(1, TestPlay.Chestnut, 10));
+
+        _play.Guard.Use([Rule(StockRuleKind.Keep, TestPlay.Chestnut, 9)]);
+
+        var activity = Activity(Settings(TestPlay.Ash, 1));
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(["{0} not crafted: {1} cannot be had"], Warnings(activity));
+        Assert.Empty(connection.Sent.Skip(1));
+    }
+
+    private static StockRule Rule(StockRuleKind kind, int itemId, long quantity = 0, StockUse use = StockUse.Other)
+    {
+        return new StockRule(kind, itemId, 0, 0, 0, quantity, use, null, DateTimeOffset.UnixEpoch);
     }
 }

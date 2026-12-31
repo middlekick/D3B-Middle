@@ -1,8 +1,10 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Bot.Transfers;
@@ -734,5 +736,24 @@ public sealed class TransferActivityTests
 
         run.Stop();
         await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion);
+    }
+
+    // D750: 150 in the bank, 100 to be kept: 50 alone go to the guild.
+    [Fact]
+    public async Task WhatTheOwnerKeepsStaysInTheBankWhenTheRestGoesToTheGuild()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheBankAsync(play);
+
+        play.Guard.Use([new StockRule(StockRuleKind.Keep, TestPlay.Ash, 0, 0, 0, 100, StockUse.Other, null, DateTimeOffset.UnixEpoch)]);
+        play.Stocks.Hold(new KnownStock(new StockKey(StockPlace.Bank, bot.Key.AccountId, bot.State.ServerId), new Dictionary<int, long> { [TestPlay.Ash] = 150 }.ToFrozenDictionary(), null, play.Time.GetUtcNow()));
+
+        var run = bot.StartActivity(Transfer(play, new TransferSettings { Categories = [ItemCategory.Resource] }));
+
+        await OpenBankAsync(play, connection, 1, Stack(BankAsh, TestPlay.Ash, 150));
+        Assert.Equal(new ExchangeObjectMoveRequest { Uid = BankAsh, Quantity = -50 }, await TestWalks.SentAsync(play, connection, 3));
+
+        run.Stop();
+        await run.Completion;
     }
 }

@@ -6,6 +6,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
+using D3B.Bot.Stocks;
 using D3B.Bot.Transfers;
 using D3B.Data;
 using D3B.Data.Items;
@@ -78,6 +79,9 @@ public sealed class SellActivity : BotActivity
     // Whether the last visit took out all there was to sell: the bank is gone back to only to put something back.
     private bool _emptied;
     private bool _noRoom;
+
+    // How many of an item the owner's rules let go (D750).
+    private Func<int, long> _spare = _ => long.MaxValue;
     private int _closings;
     private volatile ActivityReport? _report;
 
@@ -144,6 +148,8 @@ public sealed class SellActivity : BotActivity
 
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false))
             return true;
+
+        _spare = item => context.SpareOf(item, StockUse.Sale);
 
         while (_left.TryPeek(out var next) && ItemsFor(context.State, next).Count is 0 && !IsUnknown(next))
             _left.Dequeue();
@@ -297,7 +303,7 @@ public sealed class SellActivity : BotActivity
     private async Task<AuctionSaleOutcome> SellItemAsync(BotContext context, int itemId, AuctionPricesEvent prices, ImmutableArray<int> lotSizes, CancellationToken cancellationToken)
     {
         var stacks = Stacks(context.State, itemId);
-        var available = stacks.Sum(stack => stack.Quantity) - _settings.Keep;
+        var available = FreeOf(itemId, stacks.Sum(stack => stack.Quantity));
         var largest = LargestLot(context.State, itemId);
         var sizes = Priced(prices, lotSizes).Where(lot => lot.Size >= (int)_settings.SmallestLot && lot.Size <= largest).ToList();
         var fair = sizes.Where(lot => IsFair(lot.Price, lot.Size * prices.AveragePrice)).ToList();
@@ -450,7 +456,13 @@ public sealed class SellActivity : BotActivity
     {
         var stacks = Stacks(state, itemId);
 
-        return stacks.Count is 0 ? 0 : Math.Min(stacks[0].Quantity, stacks.Sum(stack => stack.Quantity) - _settings.Keep);
+        return stacks.Count is 0 ? 0 : Math.Min(stacks[0].Quantity, FreeOf(itemId, stacks.Sum(stack => stack.Quantity)));
+    }
+
+    // What the profile keeps and what the owner's rules hold back: the more of the two stays.
+    private int FreeOf(int itemId, int held)
+    {
+        return (int)Math.Min(held - _settings.Keep, _spare(itemId));
     }
 
     private void SeekHouses()
@@ -631,7 +643,7 @@ public sealed class SellActivity : BotActivity
             if (!IsSellable(state, itemId) || !IsDear(state, itemId, value) || (_drawn.TryGetValue(itemId, out var lots) && _sold.GetValueOrDefault(itemId).Lots <= lots))
                 continue;
 
-            if (Math.Min(stacks[0].Quantity, stacks.Sum(stack => stack.Quantity) + held - _settings.Keep) < (int)_settings.SmallestLot)
+            if (Math.Min(stacks[0].Quantity, FreeOf(itemId, stacks.Sum(stack => stack.Quantity) + held)) < (int)_settings.SmallestLot)
                 continue;
 
             foreach (var kind in Enum.GetValues<AuctionHouseKind>().Where(kind => IsFor(itemId, kind) && !_full.ContainsKey(kind)))
@@ -651,6 +663,9 @@ public sealed class SellActivity : BotActivity
     {
         foreach (var kept in Held(context.State).Where(IsWellRolled).Select(stack => stack.ItemId).Distinct())
             LeaveUnsold(context, kept, UnsoldReason.WellRolled);
+
+        foreach (var held in Held(context.State).Where(stack => IsSellable(context.State, stack.ItemId) && _spare(stack.ItemId) < (int)_settings.SmallestLot).Select(stack => stack.ItemId).Distinct().ToList())
+            LeaveUnsold(context, held, UnsoldReason.Held);
 
         var lots = _sold.Values.Sum(sold => sold.Lots);
         var kamas = _sold.Values.Sum(sold => sold.Kamas);

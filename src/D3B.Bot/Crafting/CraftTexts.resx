@@ -182,4 +182,7 @@
   <data name="FigureWorth" xml:space="preserve">
     <value>worth of the crafts</value>
   </data>
+  <data name="LeftProtected" xml:space="preserve">
+    <value>{0} is protected by your rules: it is not used up</value>
+  </data>
 </root>

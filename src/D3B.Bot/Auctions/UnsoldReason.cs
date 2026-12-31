@@ -18,6 +18,9 @@ public enum UnsoldReason
     /// <summary>The equipment is rolled better than the profile sells (D693).</summary>
     WellRolled,
 
+    /// <summary>The owner protects it, or keeps what is held of it (D750).</summary>
+    Held,
+
     /// <summary>The server refused the lot, or never answered.</summary>
     Refused,
 }

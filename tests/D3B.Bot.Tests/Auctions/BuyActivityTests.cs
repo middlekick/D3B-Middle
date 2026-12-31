@@ -269,4 +269,42 @@ public sealed class BuyActivityTests
         Assert.Equal(7, settings.LimitOf(TestPlay.Bread, 1_000));
         Assert.Null(settings.LimitOf(TestPlay.Ash, 0));
     }
+
+    // D751: the session's limit is reached with one lot of the three bought, whatever the profile's own budget.
+    [Fact]
+    public async Task TheOwnersLimitStopsAPurchaseUnderWay()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play);
+        var activity = new BuyActivity(Settings(30), play.Tables);
+
+        play.Spending.PerSession = 100;
+
+        var run = bot.StartActivity(activity);
+
+        await OpenAsync(play, connection, 1);
+        await OffersAsync(play, connection, 2, TestPlay.Ash, 0, 80, 0, 0);
+        await BoughtAsync(play, connection, 3, 10, 80, 9_920, 0, 80, 0, 0);
+        await LeftAsync(play, connection, 4);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Contains("your spending limits", Assert.Single(Warnings(activity)), StringComparison.Ordinal);
+        Assert.Equal(80, play.Spending.Today);
+    }
+
+    [Fact]
+    public async Task NothingIsBoughtWhileTheSpendingIsCut()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play);
+        var activity = new BuyActivity(Settings(10), play.Tables);
+
+        play.Spending.IsCut = true;
+
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Contains("your spending limits", Assert.Single(Warnings(activity)), StringComparison.Ordinal);
+        Assert.Empty(connection.Sent.Skip(1));
+    }
 }

@@ -477,6 +477,122 @@
                                 </Panel>
                             </Border>
                         </StackPanel>
+                        <StackPanel Classes="Group" IsVisible="{Binding Spending.IsShown}">
+                            <Grid Classes="GroupTitle">
+                                <TextBlock Classes="GroupTitle" Text="{l:Tr GroupSpending}" />
+                            </Grid>
+                            <StackPanel Classes="SRows">
+                                <Border Classes="SRow" IsVisible="{Binding Spending.CutRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding Spending.IsCut}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Spending.CutRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding Spending.CutRow.Detail}" />
+                                            </StackPanel>
+                                            <CheckBox
+                                                AutomationProperties.Name="{Binding Spending.CutRow.Label}"
+                                                Grid.Column="1"
+                                                IsChecked="{Binding Spending.IsCut}"
+                                                Margin="0,0,32,0"
+                                                VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                                <Border Classes="SRow" IsVisible="{Binding Spending.PerDayRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Spending.PerDayRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding Spending.PerDayRow.Detail}" />
+                                            </StackPanel>
+                                            <Border
+                                                Classes="Number"
+                                                Grid.Column="1"
+                                                Margin="0,0,32,0"
+                                                VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <NumericUpDown
+                                                        AutomationProperties.Name="{Binding Spending.PerDayRow.Label}"
+                                                        FormatString="N0"
+                                                        Increment="10000"
+                                                        Maximum="{Binding Spending.Most}"
+                                                        Minimum="0"
+                                                        Value="{Binding Spending.PerDay}"
+                                                        Width="130" />
+                                                    <TextBlock Classes="Unit" Text="{l:Tr KamasUnit}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                                <Border Classes="SRow" IsVisible="{Binding Spending.PerSessionRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Spending.PerSessionRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding Spending.PerSessionRow.Detail}" />
+                                            </StackPanel>
+                                            <Border
+                                                Classes="Number"
+                                                Grid.Column="1"
+                                                Margin="0,0,32,0"
+                                                VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <NumericUpDown
+                                                        AutomationProperties.Name="{Binding Spending.PerSessionRow.Label}"
+                                                        FormatString="N0"
+                                                        Increment="10000"
+                                                        Maximum="{Binding Spending.Most}"
+                                                        Minimum="0"
+                                                        Value="{Binding Spending.PerSession}"
+                                                        Width="130" />
+                                                    <TextBlock Classes="Unit" Text="{l:Tr KamasUnit}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                                <Border Classes="SRow" IsVisible="{Binding Spending.PerCharacterRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding Spending.PerCharacterRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding Spending.PerCharacterRow.Detail}" />
+                                            </StackPanel>
+                                            <Border
+                                                Classes="Number"
+                                                Grid.Column="1"
+                                                Margin="0,0,32,0"
+                                                VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <NumericUpDown
+                                                        AutomationProperties.Name="{Binding Spending.PerCharacterRow.Label}"
+                                                        FormatString="N0"
+                                                        Increment="10000"
+                                                        Maximum="{Binding Spending.Most}"
+                                                        Minimum="0"
+                                                        Value="{Binding Spending.PerCharacter}"
+                                                        Width="130" />
+                                                    <TextBlock Classes="Unit" Text="{l:Tr KamasUnit}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel
+                                IsVisible="{Binding Spending.HasNoLimit}"
+                                Margin="12,8,0,0"
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <Button Classes="Outline" Command="{Binding Spending.SuggestCommand}" Content="{l:Tr SpendingSuggest}" />
+                            </StackPanel>
+                        </StackPanel>
                         <StackPanel Classes="Group" IsVisible="{Binding IsBankingShown}">
                             <Grid Classes="GroupTitle">
                                 <TextBlock Classes="GroupTitle" Text="{l:Tr GroupBanking}" />

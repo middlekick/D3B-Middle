@@ -68,6 +68,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets what they owned at the end of each day, by server (D748).</summary>
     public DbSet<KeptWealth> Wealth => Set<KeptWealth>();
 
+    /// <summary>Gets the owner's rules on what may leave (D750).</summary>
+    public DbSet<StockRule> StockRules => Set<StockRule>();
+
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
 
@@ -205,6 +208,12 @@ public sealed class StorageContext : DbContext
         {
             wealth.ToTable("Wealth");
             wealth.HasKey(kept => new { kept.Day, kept.ServerId });
+        });
+
+        modelBuilder.Entity<StockRule>(rule =>
+        {
+            rule.ToTable("StockRules");
+            rule.Property(kept => kept.Id).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KeptVariable>(variable =>

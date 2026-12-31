@@ -1123,6 +1123,16 @@
                                 VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
+                    <!--  What the bots spent today, and the switch that stops every purchase (D751).  -->
+                    <Button
+                        AutomationProperties.Name="{Binding Settings.Spending.Text}"
+                        Classes="Status"
+                        Classes.Failed="{Binding Settings.Spending.IsCut}"
+                        Command="{Binding Settings.Spending.ToggleCommand}"
+                        Name="SpendingItem"
+                        ToolTip.Tip="{Binding Settings.Spending.Tip}">
+                        <TextBlock Text="{Binding Settings.Spending.Text}" VerticalAlignment="Center" />
+                    </Button>
                     <Button
                         Classes="Status"
                         Command="{Binding StatusBar.ShowDataFilesCommand}"

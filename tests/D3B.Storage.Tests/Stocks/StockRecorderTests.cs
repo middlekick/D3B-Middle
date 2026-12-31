@@ -138,4 +138,32 @@ public sealed class StockRecorderTests : IDisposable
             return new OpenStorage(0) { Stacks = System.Collections.Immutable.ImmutableSortedDictionary<int, StorageItem>.Empty.Add(1, new StorageItem(1, 303, count)) };
         }
     }
+
+    // D750: the order is the owner's, and a rule asked again takes the place of the former.
+    [Fact]
+    public async Task TheRulesAreKeptInTheirOrderFromOneRunToTheNext()
+    {
+        var path = _directory.Combine("d3b.db");
+        var bows = new StockRule(StockRuleKind.Reserve, 303, 0, Here, 0, 10, StockUse.Other, "Bows", _at);
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            var rules = storage.Services.GetRequiredService<StockRuleBook>();
+
+            Assert.True(await rules.AddAsync(bows));
+            Assert.True(await rules.AddAsync(new StockRule(StockRuleKind.Protect, 468, 0, 0, 0, 0, StockUse.Other, null, _at)));
+            Assert.True(await rules.AddAsync(bows with { Profile = "Shields" }));
+            Assert.True(await rules.AddAsync(bows with { Quantity = 25 }));
+            Assert.True(await rules.RaiseAsync(3));
+        }
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            var guard = storage.Services.GetRequiredService<StockGuard>();
+
+            Assert.Equal([(1, "Shields", 10L), (2, null, 0L), (3, "Bows", 25L)], guard.Rules.Select(rule => (rule.Id, rule.Profile, rule.Quantity)));
+            Assert.True(await storage.Services.GetRequiredService<StockRuleBook>().RemoveAsync(1));
+            Assert.Equal([1, 2], guard.Rules.Select(rule => rule.Id));
+        }
+    }
 }

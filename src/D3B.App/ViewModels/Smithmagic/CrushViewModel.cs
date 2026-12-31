@@ -7,6 +7,7 @@ using D3B.Bot.Banks;
 using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
+using D3B.Bot.Stocks;
 using D3B.Data;
 using D3B.Data.Maps;
 using D3B.Data.Texts;
@@ -28,6 +29,7 @@ internal sealed partial class CrushViewModel : ObservableObject
     private GameIcons? _icons;
     private PriceBook? _prices;
     private BankLedger? _banks;
+    private StockGuard? _guard;
     private CrushBook? _crushes;
     private ItemOrigins? _origins;
     private TimeProvider _time = TimeProvider.System;
@@ -156,13 +158,14 @@ internal sealed partial class CrushViewModel : ObservableObject
             _icons = GameIcons.Of(tables);
             _prices = services.GetService<PriceBook>();
             _banks = services.GetService<BankLedger>();
+            _guard = services.GetService<StockGuard>();
             _runes = new RuneBook(tables);
         }
 
         _bot = bot;
 
         object? bank = IsHeld && bot is not null && _banks is not null && _banks.TryGet(bot.Key.AccountId, bot.State.ServerId, out var known) ? known : null;
-        var shown = ((object?)_prices?.For(ServerHere), Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, bank, (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
+        var shown = ((object?)_prices?.For(ServerHere), Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, (bank, _guard?.Version), (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
 
         if (_tables is null || (_shown is { } before && before.Equals(shown)))
             return;
@@ -281,6 +284,10 @@ internal sealed partial class CrushViewModel : ObservableObject
 
         if (_banks is not null && _banks.TryGet(_bot.Key.AccountId, _bot.State.ServerId, out var bank))
             held.UnionWith(bank.Items.Keys);
+
+        // Crushing an item the owner's rules hold back is not to be suggested (D750).
+        if (_guard is { Rules.IsEmpty: false } guard)
+            held.RemoveWhere(item => guard.Spare(_bot.State, item, StockUse.Other, null) <= 0);
 
         return held;
     }

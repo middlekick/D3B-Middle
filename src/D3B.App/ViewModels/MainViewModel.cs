@@ -357,7 +357,7 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
-        Wealth = new WealthViewModel(localizer);
+        Wealth = new WealthViewModel(localizer) { ProfileNames = () => Profiles.Items.Select(profile => profile.Name) };
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts);
         Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts);
@@ -377,6 +377,7 @@ internal sealed partial class MainViewModel : ObservableObject
             Studio = Layout,
             OpenFolder = path => OpenFolder?.Invoke(path),
             OpenFile = path => OpenFile?.Invoke(path),
+            ShowSpending = () => ShowSettings(SettingsSection.Bots),
         };
         RunBlock = new RunBlockViewModel(Bots, localizer) { Characters = Characters, Chose = Chose };
         Characters.RunBlock = RunBlock;

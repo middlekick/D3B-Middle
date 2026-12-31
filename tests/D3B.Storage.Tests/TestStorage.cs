@@ -57,6 +57,7 @@ internal sealed class TestStorage : IAsyncDisposable
         // The recorder sees the game as the bots do, after them.
         Play = new TestPlay([new DeferredObserver(() => _services!.GetRequiredService<AccountRecorder>())]);
         services.AddSingleton(Play.Bots);
+        services.AddSingleton(Play.Spending);
         services.AddSingleton<TimeProvider>(Play.Time);
         services.AddLogging(logging => logging.AddProvider(new FakeLoggerProvider(Log)).SetMinimumLevel(LogLevel.Debug));
         services.AddSingleton(TestReferences.Game());

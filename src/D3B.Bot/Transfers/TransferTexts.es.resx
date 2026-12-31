@@ -260,4 +260,7 @@
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Sigue caminando tras dos minutos, incluso tras volver a ponerlo en orden.</value>
   </data>
+  <data name="WarningHeld" xml:space="preserve">
+    <value>{0}: protegido, reservado o guardado por tus reglas (página Patrimonio)</value>
+  </data>
 </root>

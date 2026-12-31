@@ -6,7 +6,9 @@ using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
 using D3B.Bot.Journal;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Network;
+using D3B.Bot.Stocks;
 using D3B.Data.Maps;
 using D3B.Engine.World;
 using D3B.Network.Relay;
@@ -202,6 +204,12 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
     /// <summary>Gets what each account's bank held when a bot of the host last left it, which this bot's tells as it leaves its own (D627).</summary>
     internal BankLedger Ledger { get; init; } = new();
+
+    /// <summary>Gets what tells how many of an item may leave (D750).</summary>
+    internal StockGuard Guard { get; init; } = new(new StockBook(), _ => 0, TimeProvider.System);
+
+    /// <summary>Gets what the bots may spend together (D751).</summary>
+    internal SpendingGate Spending { get; init; } = SpendingGate.Open(TimeProvider.System);
 
     /// <summary>Gets when the client has drawn the map the server last placed the character on.</summary>
     /// <remarks>Reckoned from the display time now: raised, it holds the requests to come on a map placed before.</remarks>

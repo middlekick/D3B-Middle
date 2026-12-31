@@ -2,15 +2,16 @@ using System.Collections.Frozen;
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Characters;
 using D3B.Bot.Interactives;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Network;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Network;
 using D3B.Data;
+using D3B.Data.Achievements;
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
-using D3B.Data.Achievements;
 using D3B.Data.Challenges;
-using D3B.Data.Quests;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
 using D3B.Data.Hints;
@@ -22,13 +23,14 @@ using D3B.Data.Monsters;
 using D3B.Data.Mounts;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
+using D3B.Data.Quests;
 using D3B.Data.Spells;
 using D3B.Data.Tests;
 using D3B.Data.Texts;
 using D3B.Data.TreasureHunts;
 using D3B.Data.World;
-using D3B.Engine.Maps;
 using D3B.Engine.Criteria;
+using D3B.Engine.Maps;
 using D3B.Engine.World;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
@@ -338,6 +340,15 @@ internal sealed class TestPlay : IAsyncDisposable
 
     public Bots Bots { get; }
 
+    /// <summary>What each place holds, which <see cref="Guard"/> counts.</summary>
+    public StockBook Stocks { get; } = new();
+
+    /// <summary>The owner's rules, none until a test gives some (D750).</summary>
+    public StockGuard Guard { get; }
+
+    /// <summary>The owner's limits, none until a test sets some (D751).</summary>
+    public SpendingGate Spending { get; }
+
     public TestPlay(params int[] blocked)
         : this([], blocked)
     {
@@ -362,7 +373,9 @@ internal sealed class TestPlay : IAsyncDisposable
         Places = new GraphicPlaces(_pack, World);
         _logs = LoggerFactory.Create(logging => logging.AddProvider(new FakeLoggerProvider(Log)).SetMinimumLevel(LogLevel.Debug));
         // The wait between two steps is a test's own to ask for: the others drive their steps by the server's answers alone.
-        Bots = new Bots(Maps, World, Tables, Time, _logs, npcWays) { Delays = BotDelays.Measured with { BetweenSteps = TimeSpan.Zero } };
+        Guard = new StockGuard(Stocks, item => Tables.Items.TryGetItem(item, out var found) ? found.TypeId : 0, Time);
+        Spending = SpendingGate.Open(Time);
+        Bots = new Bots(Maps, World, Tables, Time, _logs, npcWays) { Delays = BotDelays.Measured with { BetweenSteps = TimeSpan.Zero }, Guard = Guard, Spending = Spending };
         _accounts = new GameAccounts(_settings.SelectionLifetime, Time);
         _decoder = new RelayDecoder(Translation, new GameServerSelections(_settings, Time), _accounts, [Bots, .. observers], _logs);
     }

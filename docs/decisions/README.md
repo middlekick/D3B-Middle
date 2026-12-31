@@ -225,3 +225,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Each figure of the statistics is exact, or says what it lacks (D736 to D740)](d736-fair-statistics.md): 5 decisions, 3 KB.
 - [Every kama is counted once, and what nothing explains is said (D741 to D745)](d741-ledger.md): 5 decisions, 3 KB.
 - [What is owned, by server, and never guessed (D746 to D749)](d746-wealth.md): 4 decisions, 3 KB.
+- [What never leaves, and what may be spent (D750 to D753)](d750-guards.md): 4 decisions, 3 KB.

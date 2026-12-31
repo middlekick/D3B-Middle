@@ -182,4 +182,7 @@
   <data name="FigureWorth" xml:space="preserve">
     <value>valor de lo fabricado</value>
   </data>
+  <data name="LeftProtected" xml:space="preserve">
+    <value>{0} está protegido por tus reglas: no se usa</value>
+  </data>
 </root>

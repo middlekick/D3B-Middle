@@ -6219,4 +6219,139 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   <data name="WealthNotCounted" xml:space="preserve">
     <value>the guild's: not counted</value>
   </data>
+  <data name="GroupSpending" xml:space="preserve">
+    <value>Spending</value>
+  </data>
+  <data name="SettingSpendingCut" xml:space="preserve">
+    <value>Cut the spending</value>
+  </data>
+  <data name="SettingSpendingCutDetail" xml:space="preserve">
+    <value>The bots buy nothing any more, whatever their profile says. What they are doing goes on without buying. The status bar has the same switch.</value>
+  </data>
+  <data name="SettingSpendingPerDay" xml:space="preserve">
+    <value>Most kamas a day</value>
+  </data>
+  <data name="SettingSpendingPerDayDetail" xml:space="preserve">
+    <value>Purchases of every bot together, on every server. At 0, nothing is bought. Zaaps and sale taxes are not counted.</value>
+  </data>
+  <data name="SettingSpendingPerSession" xml:space="preserve">
+    <value>Most kamas a session</value>
+  </data>
+  <data name="SettingSpendingPerSessionDetail" xml:space="preserve">
+    <value>What one start of a profile may buy. The profile's own budget still holds: the lower of the two wins. At 0, nothing is bought.</value>
+  </data>
+  <data name="SettingSpendingPerCharacter" xml:space="preserve">
+    <value>Most kamas a day for one character</value>
+  </data>
+  <data name="SettingSpendingPerCharacterDetail" xml:space="preserve">
+    <value>At 0, only the day's limit counts.</value>
+  </data>
+  <data name="KamasUnit" xml:space="preserve">
+    <value>kamas</value>
+  </data>
+  <data name="SpendingSuggest" xml:space="preserve">
+    <value>Use the suggested limits: 100,000 a session, 200,000 a day</value>
+  </data>
+  <data name="SpendingCut" xml:space="preserve">
+    <value>Spending cut</value>
+  </data>
+  <data name="SpendingNone" xml:space="preserve">
+    <value>No purchase allowed</value>
+  </data>
+  <data name="SpendingToday" xml:space="preserve">
+    <value>Purchases: {0} / {1}</value>
+  </data>
+  <data name="SpendingCutTip" xml:space="preserve">
+    <value>The bots buy nothing. Click to allow the purchases again.</value>
+  </data>
+  <data name="SpendingNoneTip" xml:space="preserve">
+    <value>No limit is set, so the bots buy nothing. Click to set the limits.</value>
+  </data>
+  <data name="SpendingTodayTip" xml:space="preserve">
+    <value>What the bots bought today, of the day's limit. Click to cut the spending.</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Protections</value>
+  </data>
+  <data name="RulesDetail" xml:space="preserve">
+    <value>What the bots never sell, give to the guild, craft with or hand over. The lock of an item adds one. The first reservation is served first.</value>
+  </data>
+  <data name="RulesUnwritten" xml:space="preserve">
+    <value>The last change could not be saved: it holds until D3B closes.</value>
+  </data>
+  <data name="RuleOpen" xml:space="preserve">
+    <value>Protect or reserve this item</value>
+  </data>
+  <data name="RuleKind" xml:space="preserve">
+    <value>What to keep</value>
+  </data>
+  <data name="RuleQuantity" xml:space="preserve">
+    <value>How many</value>
+  </data>
+  <data name="RuleUse" xml:space="preserve">
+    <value>What for</value>
+  </data>
+  <data name="RulePlace" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="RuleAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="RuleProtect" xml:space="preserve">
+    <value>Protect all of it</value>
+  </data>
+  <data name="RuleProtectType" xml:space="preserve">
+    <value>Protect the whole type: {0}</value>
+  </data>
+  <data name="RuleKeep" xml:space="preserve">
+    <value>Always keep at least</value>
+  </data>
+  <data name="RuleReserve" xml:space="preserve">
+    <value>Reserve a quantity</value>
+  </data>
+  <data name="RuleHere" xml:space="preserve">
+    <value>On this server</value>
+  </data>
+  <data name="RuleEverywhere" xml:space="preserve">
+    <value>On every server</value>
+  </data>
+  <data name="RuleCharacter" xml:space="preserve">
+    <value>For {0} only</value>
+  </data>
+  <data name="RuleUseCraft" xml:space="preserve">
+    <value>for the crafts</value>
+  </data>
+  <data name="RuleUseQuest" xml:space="preserve">
+    <value>for the quests</value>
+  </data>
+  <data name="RuleUseOther" xml:space="preserve">
+    <value>for me: no bot takes it</value>
+  </data>
+  <data name="RuleUseProfile" xml:space="preserve">
+    <value>for the profile {0}</value>
+  </data>
+  <data name="RuleType" xml:space="preserve">
+    <value>Type: {0}</value>
+  </data>
+  <data name="RuleProtected" xml:space="preserve">
+    <value>protected</value>
+  </data>
+  <data name="RuleProtectedForOne" xml:space="preserve">
+    <value>protected for a character</value>
+  </data>
+  <data name="RuleReserved" xml:space="preserve">
+    <value>{0} reserved</value>
+  </data>
+  <data name="RuleKept" xml:space="preserve">
+    <value>{0} kept</value>
+  </data>
+  <data name="RuleFree" xml:space="preserve">
+    <value>{0} free</value>
+  </data>
+  <data name="RuleRaise" xml:space="preserve">
+    <value>Serve it before the one above</value>
+  </data>
+  <data name="RuleRelease" xml:space="preserve">
+    <value>Release</value>
+  </data>
 </root>

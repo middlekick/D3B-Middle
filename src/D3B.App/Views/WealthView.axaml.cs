@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace D3B.App.Views;
 
@@ -9,5 +10,10 @@ internal sealed partial class WealthView : UserControl
     public WealthView()
     {
         InitializeComponent();
+    }
+
+    private void OnRuleAdded(object? sender, RoutedEventArgs e)
+    {
+        FlyoutRows.Close(sender);
     }
 }

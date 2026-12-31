@@ -488,4 +488,10 @@
   <data name="BuyDoubtful" xml:space="preserve">
     <value>{0}: a purchase was cut before its answer: check it, it is not made again</value>
   </data>
+  <data name="UnboughtLimits" xml:space="preserve">
+    <value>{0}: your spending limits let no more be bought (Settings, Spending)</value>
+  </data>
+  <data name="WarningHeld" xml:space="preserve">
+    <value>{0}: protected, reserved or kept by your rules (Wealth page)</value>
+  </data>
 </root>

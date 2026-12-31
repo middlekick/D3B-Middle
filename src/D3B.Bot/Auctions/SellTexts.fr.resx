@@ -488,4 +488,10 @@
   <data name="BuyDoubtful" xml:space="preserve">
     <value>{0} : achat coupé avant sa réponse, à vérifier ; il n'est pas refait</value>
   </data>
+  <data name="UnboughtLimits" xml:space="preserve">
+    <value>{0} : tes limites de dépense ne laissent plus rien acheter (Paramètres, Dépenses)</value>
+  </data>
+  <data name="WarningHeld" xml:space="preserve">
+    <value>{0} : protégé, réservé ou gardé par tes règles (page Patrimoine)</value>
+  </data>
 </root>

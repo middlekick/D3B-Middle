@@ -1,6 +1,9 @@
 using System.Collections.Frozen;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using D3B.App.Localization;
 using D3B.App.Tests.Views;
 using D3B.App.ViewModels.Statistics;
@@ -8,14 +11,18 @@ using D3B.App.ViewModels.Stocks;
 using D3B.App.Views;
 using D3B.Bot.Prices;
 using D3B.Bot.Stocks;
+using D3B.Data.Tests;
+using D3B.Storage;
 using D3B.Storage.Stocks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Stocks;
 
 /// <summary>The page of what is owned, by server (D749).</summary>
-public sealed class WealthViewModelTests
+public sealed class WealthViewModelTests : IDisposable
 {
     private const int Ash = 303;
     private const int Unpriced = 999;
@@ -28,10 +35,21 @@ public sealed class WealthViewModelTests
     private readonly WealthBook _days = new();
     private readonly PriceBook _prices = new();
     private readonly FakeTimeProvider _time = new(_now);
+    private readonly TemporaryDirectory _directory = new();
+    private readonly StockGuard _guard;
+    private readonly StockRuleBook _rules;
 
     public WealthViewModelTests()
     {
+        _guard = new StockGuard(_book, _ => 0, _time);
+        _rules = new StockRuleBook(new Contexts(_directory.Combine("rules.db")), _guard, NullLogger<StockRuleBook>.Instance);
         _prices.Learn(new DateOnly(2026, 12, 31), new Dictionary<int, long> { [Ash] = 100 }.ToFrozenDictionary(), Here);
+    }
+
+    public void Dispose()
+    {
+        _rules.Dispose();
+        _directory.Dispose();
     }
 
     private static string Plain(string text)
@@ -48,7 +66,7 @@ public sealed class WealthViewModelTests
     {
         var page = new WealthViewModel(new Localizer(Localizer.French));
 
-        page.Refresh(new ServiceCollection().AddSingleton(_book).AddSingleton(_days).AddSingleton(_prices).AddSingleton<TimeProvider>(_time).BuildServiceProvider());
+        page.Refresh(new ServiceCollection().AddSingleton(_book).AddSingleton(_days).AddSingleton(_prices).AddSingleton(_guard).AddSingleton(_rules).AddSingleton<TimeProvider>(_time).BuildServiceProvider());
 
         return page;
     }
@@ -113,6 +131,11 @@ public sealed class WealthViewModelTests
         _book.Put(new KnownLot(1, 1, Here, 1_261, Ash, 1_000, 987_654_321, _now.AddDays(20), _now));
         _days.Show([new KeptWealth { Day = new(2026, 12, 31), ServerId = Here, Kamas = 9_876_543_210, Change = 990_000_000, PriceEffect = 500_000_000, Found = -600_000_000 }]);
 
+        foreach (var use in new[] { StockUse.Craft, StockUse.Quest })
+            await _rules.AddAsync(new StockRule(StockRuleKind.Reserve, Ash, 0, Here, 0, 1_000_000, use, null, _now));
+
+        await _rules.AddAsync(new StockRule(StockRuleKind.Protect, Unpriced, 0, Here, 10, 0, StockUse.Other, null, _now));
+
         var page = Page();
         var cut = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(WealthViewModelTests).Assembly).Dispatch(
             () =>
@@ -122,6 +145,18 @@ public sealed class WealthViewModelTests
                 var window = new Window { Content = view };
 
                 window.Show();
+
+                // The lock's menu is one for every row: it shows the row's own editor, and its button adds the rule.
+                var open = view.GetVisualDescendants().OfType<Button>().First(button => button.Flyout is not null);
+
+                open.Flyout!.ShowAt(open);
+                Dispatcher.UIThread.RunJobs();
+
+                var form = (Control)((Flyout)open.Flyout).Content!;
+                var button = form.GetLogicalDescendants().OfType<Button>().Last(button => button.Command is not null);
+
+                Assert.Same((open.DataContext as WealthItemViewModel)!.Editor!.AddCommand, button.Command);
+                open.Flyout.Hide();
 
                 foreach (var culture in new[] { Localizer.English, Localizer.French, Localizer.Spanish })
                 {
@@ -140,5 +175,52 @@ public sealed class WealthViewModelTests
             TestContext.Current.CancellationToken);
 
         Assert.Empty(cut);
+    }
+
+    // D750: 113 held, of which 100 on sale: 13 can leave, 5 of them reserved for the crafts and 2 kept.
+    [Fact]
+    public async Task ARuleMadeFromAnItemsRowHoldsAtOnceAndIsReleasedFromTheList()
+    {
+        Holds(StockPlace.Bags, 50, 13, character: 1);
+
+        var page = Page();
+        var editor = page.Items.Single(item => item.Name.Contains($"{Ash}", StringComparison.Ordinal)).Editor!;
+
+        editor.Kind = editor.Kinds.Single(kind => kind.Key == nameof(StockRuleKind.Reserve));
+        editor.Quantity = 5;
+        await editor.AddCommand.ExecuteAsync(null);
+        editor.Kind = editor.Kinds.Single(kind => kind.Key == nameof(StockRuleKind.Keep));
+        editor.Quantity = 2;
+        editor.Place = editor.Places.Single(place => place.Name is "Sur tous les serveurs");
+        await editor.AddCommand.ExecuteAsync(null);
+
+        Assert.Equal([(StockRuleKind.Reserve, Here, 5L, StockUse.Craft, _now), (StockRuleKind.Keep, 0, 2L, StockUse.Other, _now)], _guard.Rules.Select(rule => (rule.Kind, rule.ServerId, rule.Quantity, rule.Use, rule.CreatedAt)));
+        Assert.Equal("5 réservés · 2 gardés · 6 disponibles", page.Items.Single(item => item.Name.Contains($"{Ash}", StringComparison.Ordinal)).HeldBack);
+        Assert.Equal(["5 réservés (pour les fabrications) · 31/12/2026", "2 gardés · Sur tous les serveurs · 31/12/2026"], page.Rules.Select(rule => rule.Detail));
+
+        page.Rules[0].ReleaseCommand.Execute(null);
+        await Task.Run(() => SpinWait.SpinUntil(() => _guard.Rules.Length is 1, TimeSpan.FromSeconds(10)), TestContext.Current.CancellationToken);
+
+        Assert.Equal(StockRuleKind.Keep, Assert.Single(_guard.Rules).Kind);
+        Assert.False(page.IsUnwritten);
+    }
+
+    private sealed class Contexts : IDbContextFactory<StorageContext>
+    {
+        private readonly string _path;
+
+        public Contexts(string path)
+        {
+            _path = path;
+
+            using var context = CreateDbContext();
+
+            context.Database.EnsureCreated();
+        }
+
+        public StorageContext CreateDbContext()
+        {
+            return new StorageContext(new DbContextOptionsBuilder<StorageContext>().UseSqlite($"Data Source={_path};Pooling=False").Options);
+        }
     }
 }

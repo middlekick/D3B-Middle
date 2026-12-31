@@ -3,6 +3,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Items;
@@ -470,5 +471,26 @@ public sealed class SellActivityTests
 
         // A house takes 200 lots, which a dry run counts by itself.
         Assert.Equal(AuctionHouses.MostLots, Would(play).Length);
+    }
+
+    // D750: 25 carried, 12 reserved for a quest: one lot of 10 goes, and the bread protected is said.
+    [Fact]
+    public async Task WhatTheOwnersRulesHoldBackIsNotSold()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play, Stack(1, TestPlay.Ash, 25), Stack(2, TestPlay.Chestnut, 25));
+        var activity = new SellActivity(new SellSettings { SmallestLot = AuctionLotSize.Ten }, play.Tables);
+
+        play.Guard.Use([new StockRule(StockRuleKind.Reserve, TestPlay.Ash, 0, 0, 0, 12, StockUse.Quest, null, DateTimeOffset.UnixEpoch), new StockRule(StockRuleKind.Protect, TestPlay.Chestnut, 0, 0, 0, 0, StockUse.Other, null, DateTimeOffset.UnixEpoch)]);
+
+        var run = bot.StartActivity(activity);
+
+        await OpenAsync(play, connection, 1);
+        await PricesAsync(play, connection, 3, TestPlay.Ash, 10, 10, 100, 1_000, 10_000);
+        await SoldAsync(play, connection, 4, 1, 10, 100, 15);
+        await LeftAsync(play, connection, 5);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Contains(activity.Report!.Warnings, warning => warning.Format.In(CultureInfo.InvariantCulture).Contains("protected, reserved or kept", StringComparison.Ordinal));
     }
 }

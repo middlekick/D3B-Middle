@@ -71,6 +71,14 @@ internal sealed class GameTextFormatter
         };
     }
 
+    /// <summary>Names a type of items.</summary>
+    /// <param name="typeId">The type.</param>
+    /// <returns>Its name, or its id.</returns>
+    public string ItemType(int typeId)
+    {
+        return _tables is not null && _tables.Items.TryGetType(typeId, out var type) && Text(type.NameId) is { } name ? name : typeId.ToString(_localizer.Culture);
+    }
+
     /// <summary>Names an item.</summary>
     /// <param name="itemId">The item.</param>
     /// <returns>Its name in the pack's texts, else its id.</returns>

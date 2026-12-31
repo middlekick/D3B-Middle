@@ -1489,3 +1489,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D747](decisions/d746-wealth.md#d747-a-stock-is-a-place-an-account-a-server) A stock is a place, an account, a server (2026-12-31)
 - [D748](decisions/d746-wealth.md#d748-a-days-wealth-tells-the-gains-from-the-prices) A day's wealth tells the gains from the prices (2026-12-31)
 - [D749](decisions/d746-wealth.md#d749-the-wealth-has-its-page-one-server-at-a-time) The wealth has its page, one server at a time (2026-12-31)
+
+## What never leaves, and what may be spent (D750 to D753)
+
+- [D750](decisions/d750-guards.md#d750-one-guard-tells-how-many-of-an-item-may-leave) One guard tells how many of an item may leave (2026-12-31)
+- [D751](decisions/d750-guards.md#d751-an-activity-that-gets-items-keeps-what-it-gets) An activity that gets items keeps what it gets (2026-12-31)
+- [D752](decisions/d750-guards.md#d752-nothing-is-spent-until-the-owner-says-how-much) Nothing is spent until the owner says how much (2026-12-31)
+- [D753](decisions/d750-guards.md#d753-the-rules-are-made-where-the-items-show) The rules are made where the items show (2026-12-31)

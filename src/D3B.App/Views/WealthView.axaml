@@ -3,6 +3,7 @@
     x:ClassModifier="internal"
     x:DataType="vm:WealthViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:st="clr-namespace:D3B.App.ViewModels.Statistics"
     xmlns:vm="clr-namespace:D3B.App.ViewModels.Stocks"
@@ -28,6 +29,46 @@
         </Style>
     </UserControl.Styles>
     <UserControl.Resources>
+        <!--  One for every row: its content is the row's own editor.  -->
+        <Flyout Placement="BottomEdgeAlignedRight" x:Key="RuleFlyout">
+            <Border x:DataType="vm:WealthItemViewModel">
+                <StackPanel
+                    DataContext="{Binding Editor}"
+                    Spacing="8"
+                    Width="280"
+                    x:DataType="vm:StockRuleEditorViewModel">
+                    <ComboBox
+                        AutomationProperties.Name="{l:Tr RuleKind}"
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Kinds}"
+                        SelectedItem="{Binding Kind}" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr RuleQuantity}"
+                        FormatString="N0"
+                        IsVisible="{Binding HasQuantity}"
+                        Maximum="1000000000"
+                        Minimum="1"
+                        Value="{Binding Quantity}" />
+                    <ComboBox
+                        AutomationProperties.Name="{l:Tr RuleUse}"
+                        HorizontalAlignment="Stretch"
+                        IsVisible="{Binding IsReservation}"
+                        ItemsSource="{Binding Uses}"
+                        SelectedItem="{Binding Use}" />
+                    <ComboBox
+                        AutomationProperties.Name="{l:Tr RulePlace}"
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Places}"
+                        SelectedItem="{Binding Place}" />
+                    <Button
+                        Classes="Primary"
+                        Click="OnRuleAdded"
+                        Command="{Binding AddCommand}"
+                        Content="{l:Tr RuleAdd}"
+                        HorizontalAlignment="Right" />
+                </StackPanel>
+            </Border>
+        </Flyout>
         <DataTemplate x:DataType="st:LedgerRowViewModel" x:Key="Row">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <StackPanel>
@@ -127,7 +168,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WealthItemViewModel">
-                                        <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="8">
+                                        <Grid ColumnDefinitions="22,*,Auto,Auto" ColumnSpacing="8">
                                             <Border Classes="Kind Large Item" VerticalAlignment="Top">
                                                 <Image
                                                     IsVisible="{Binding HasIcon}"
@@ -147,8 +188,27 @@
                                                     FontSize="11"
                                                     Text="{Binding Worth}"
                                                     TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    FontSize="11"
+                                                    Foreground="{DynamicResource WarningColor}"
+                                                    IsVisible="{Binding HeldBack, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Text="{Binding HeldBack}"
+                                                    TextWrapping="Wrap" />
                                             </StackPanel>
                                             <TextBlock Classes="Amount" Grid.Column="2" Text="{Binding Count}" />
+                                            <Button
+                                                AutomationProperties.Name="{l:Tr RuleOpen}"
+                                                Classes="IconButton Compact"
+                                                Flyout="{StaticResource RuleFlyout}"
+                                                Grid.Column="3"
+                                                IsVisible="{Binding CanRule}"
+                                                ToolTip.Tip="{l:Tr RuleOpen}"
+                                                VerticalAlignment="Center">
+                                                <c:Icon
+                                                    Drawing="{StaticResource General.Locked}"
+                                                    Height="13"
+                                                    Width="13" />
+                                            </Button>
                                         </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -156,6 +216,68 @@
                         </StackPanel>
                     </Border>
                     <StackPanel Grid.Column="1" Grid.Row="2" Spacing="10">
+                        <Border Classes="Tile">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="SectionTitle" Text="{l:Tr Rules}" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="11"
+                                    Text="{l:Tr RulesDetail}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{DynamicResource WarningColor}"
+                                    IsVisible="{Binding IsUnwritten}"
+                                    Text="{l:Tr RulesUnwritten}"
+                                    TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding Rules}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="7" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:StockRuleViewModel">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        FontSize="11"
+                                                        Text="{Binding Detail}"
+                                                        TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr RuleRaise}"
+                                                    Classes="IconButton Compact"
+                                                    Command="{Binding RaiseCommand}"
+                                                    Grid.Column="1"
+                                                    IsVisible="{Binding CanRaise}"
+                                                    ToolTip.Tip="{l:Tr RuleRaise}"
+                                                    VerticalAlignment="Center">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.MoveUp}"
+                                                        Height="13"
+                                                        Width="13" />
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr RuleRelease}"
+                                                    Classes="IconButton Compact"
+                                                    Command="{Binding ReleaseCommand}"
+                                                    Grid.Column="2"
+                                                    ToolTip.Tip="{l:Tr RuleRelease}"
+                                                    VerticalAlignment="Center">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Delete}"
+                                                        Height="13"
+                                                        Width="13" />
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
                         <Border Classes="Tile">
                             <StackPanel Spacing="10">
                                 <TextBlock Classes="SectionTitle" Text="{l:Tr WealthPlaces}" />

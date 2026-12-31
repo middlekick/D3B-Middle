@@ -350,4 +350,7 @@
   <data name="SupplyHelp" xml:space="preserve">
     <value>With the character’s own professions, the ingredients too. Costs nothing by itself: buying is set below.</value>
   </data>
+  <data name="AsideProtected" xml:space="preserve">
+    <value>{0}: {1} is protected by your rules</value>
+  </data>
 </root>

@@ -60,6 +60,10 @@ public sealed class BotsModule : IModule
         // Read as the module is built too: a share out of its bounds stops the host before it starts (D405).
         bot.Services.AddSingleton(BankingPreferences.Read(bot.Configuration));
 
+        // Read as the module is built too: an amount that is no number stops the host before it starts (D751).
+        _ = SpendingGate.Read(bot.Configuration, TimeProvider.System);
+        bot.Services.TryAddSingleton(services => SpendingGate.Read(bot.Configuration, services.GetRequiredService<TimeProvider>()));
+        bot.Services.TryAddSingleton(services => new StockGuard(services.GetRequiredService<StockBook>(), item => services.GetRequiredService<GameTables>().Items.TryGetItem(item, out var found) ? found.TypeId : 0, services.GetRequiredService<TimeProvider>()));
         bot.Services.TryAddSingleton<BankLedger>();
         bot.Services.AddSingleton(services => new Bots(
             services.GetRequiredService<GameMaps>(),
@@ -78,6 +82,8 @@ public sealed class BotsModule : IModule
 
             // One per host, which the storage keeps from one run to the next (D623).
             Ledger = services.GetRequiredService<BankLedger>(),
+            Guard = services.GetRequiredService<StockGuard>(),
+            Spending = services.GetRequiredService<SpendingGate>(),
         });
         bot.Services.AddSingleton<IGameObserver>(services => services.GetRequiredService<Bots>());
 

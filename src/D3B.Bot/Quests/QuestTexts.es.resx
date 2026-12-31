@@ -350,4 +350,7 @@
   <data name="SupplyHelp" xml:space="preserve">
     <value>Con los oficios del personaje, ingredientes incluidos. No cuesta nada: las compras se ajustan más abajo.</value>
   </data>
+  <data name="AsideProtected" xml:space="preserve">
+    <value>{0}: {1} está protegido por tus reglas</value>
+  </data>
 </root>

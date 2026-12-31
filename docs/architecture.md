@@ -1305,6 +1305,7 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
+- **The guards** (D750 to D753): `StockGuard`, reached by `BotContext.SpareOf`, counts what may leave from `StockBook` and the rules `StockRuleBook` keeps; `StockAllowance` is its reading for an activity that also gets items. `SpendingGate`, reached by `BotContext.MaySpend`, is over the budget `AuctionBuyer` holds.
 - **The wealth** (D746 to D749): `StockLearner`, in the bots, keeps the storages and the lots in `StockBook`; `StockRecorder` adds the bags of the bots connected, writes what changed (`Stocks`, `Lots`) and reckons each server's day (`Wealth`), which `WealthBook` gives the page `WealthViewModel`.
 - **The ledger** (D741 to D744): `KamasLearner`, in the bots, turns the messages into `KamasOperation`s held by `KamasBook`; `OperationRecorder` writes them at the end of each `RunRecorder.PollAsync`, `OperationBook` gives them, and the statistics' `LedgerViewModel` adds them up.
   An operation of a session's cost or reward is also counted in its `ActivityRun`.

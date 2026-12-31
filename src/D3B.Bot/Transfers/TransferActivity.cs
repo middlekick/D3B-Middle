@@ -5,6 +5,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Interactives;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Data;
 
 namespace D3B.Bot.Transfers;
@@ -40,6 +41,9 @@ public sealed class TransferActivity : BotActivity
 
     private readonly TransferSettings _settings;
     private readonly TransferFilter _filter;
+
+    // How many of an item the owner's rules let go to the guild (D750).
+    private Func<int, long> _spare = _ => long.MaxValue;
     private readonly IReadOnlySet<long> _chests;
     private readonly BankingPreferences _banking;
     private readonly RecoveryLadder _openings = new();
@@ -137,6 +141,9 @@ public sealed class TransferActivity : BotActivity
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false))
             return true;
 
+        if (FromBank)
+            _spare = item => context.SpareOf(item, StockUse.GuildChest);
+
         if (!_begun)
             Begin(context);
 
@@ -163,6 +170,9 @@ public sealed class TransferActivity : BotActivity
 
         await GiveBackAsync(context, cancellationToken).ConfigureAwait(false);
         Remember(context.State);
+
+        foreach (var held in Stored(context.State).Select(stack => stack.ItemId).Distinct().Where(item => _spare(item) <= 0).ToList())
+            GiveUp(context, held, StorageMoveOutcome.Held);
 
         if (_settings.DryRun)
             return await SayWhatWouldMoveAsync(context, cancellationToken).ConfigureAwait(false);
@@ -638,7 +648,7 @@ public sealed class TransferActivity : BotActivity
             _ => int.MaxValue,
         };
 
-        return (int)Math.Clamp(allowance, 0, int.MaxValue);
+        return (int)Math.Clamp(Math.Min(allowance, _spare(itemId) - Carried(state, itemId)), 0, int.MaxValue);
     }
 
     private int Fitting(CharacterState state, int itemId)

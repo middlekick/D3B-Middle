@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
 using Google.Protobuf;
@@ -130,6 +131,13 @@ public static class StorageMoves
 
         if (state.Storage is null || !state.Inventory.TryGetValue(uid, out var stack) || stack.IsWorn)
             return StorageMoveOutcome.Busy;
+
+        // What goes in the guild's chest is the guild's.
+        if (state.Storage.IsGuildChest)
+            quantity = (int)Math.Min(quantity, context.SpareOf(stack.ItemId, StockUse.GuildChest));
+
+        if (quantity <= 0)
+            return StorageMoveOutcome.Held;
 
         var request = new ExchangeObjectMoveRequest { Uid = uid, Quantity = Math.Min(quantity, stack.Quantity) };
 

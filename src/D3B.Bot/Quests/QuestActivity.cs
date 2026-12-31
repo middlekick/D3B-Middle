@@ -17,6 +17,7 @@ using D3B.Bot.Movement;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
+using D3B.Bot.Stocks;
 using D3B.Data;
 using D3B.Data.Dungeons;
 using D3B.Data.Quests;
@@ -81,6 +82,7 @@ public sealed class QuestActivity : BotActivity
     private readonly QuestGuide? _guide;
     private readonly CraftMeans? _means;
     private readonly AuctionBuyer _buyer;
+    private readonly StockAllowance _allowance = new(StockUse.Quest);
     private readonly QuestReader? _reader;
     private readonly ConcurrentQueue<Action> _requests = [];
     private readonly Lazy<FrozenSet<int>> _doors;
@@ -195,6 +197,12 @@ public sealed class QuestActivity : BotActivity
     private static int Carried(CharacterState state, int itemId)
     {
         return state.Inventory.Values.Where(stack => stack.ItemId == itemId && !stack.IsWorn).Sum(stack => stack.Quantity);
+    }
+
+    // Those the owner's rules let the quests hand over (D750).
+    private int Usable(BotContext context, int itemId)
+    {
+        return _allowance.Of(context, itemId, Carried(context.State, itemId));
     }
 
     private static GameTextValue NameOf(in Quest quest)
@@ -1065,7 +1073,8 @@ public sealed class QuestActivity : BotActivity
                 },
                 _means,
                 _buyer,
-                workshop is null)
+                workshop is null,
+                _allowance)
             {
                 Near = workshop is > 0 and var mapId ? new HashSet<long> { mapId } : new HashSet<long>(),
             };
@@ -1311,12 +1320,24 @@ public sealed class QuestActivity : BotActivity
 
         foreach (var objective in _quests.ObjectivesOf(quest))
         {
-            if (objective.TakesItems && !_shut.ContainsKey(objective.Id) && IsActive(context.State, quest.Id, objective.Id) && Carried(context.State, objective.Detail) < objective.Count)
+            if (objective.TakesItems && !_shut.ContainsKey(objective.Id) && IsActive(context.State, quest.Id, objective.Id) && Usable(context, objective.Detail) < objective.Count)
                 missing.Add(objective);
         }
 
         if (missing.Count is 0)
             return false;
+
+        // What the owner protects is not handed over, however much of it is held (D750).
+        if (missing.FindAll(objective => context.Guard.IsProtected(context.State, objective.Detail)) is { Count: > 0 } kept)
+        {
+            foreach (var objective in kept)
+            {
+                Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideProtected"), NameOf(quest), GameTextValue.Item(objective.Detail)));
+                _until[objective.Id] = state => !context.Guard.IsProtected(state, objective.Detail);
+            }
+
+            return true;
+        }
 
         if (missing.Find(objective => _tables.Items.IsDeposited(objective.Detail) && !attempt.Fetched.Contains(objective.Detail)) is { Id: > 0 } banked)
         {
@@ -1333,7 +1354,7 @@ public sealed class QuestActivity : BotActivity
                 return true;
         }
 
-        var held = missing.Sum(objective => Carried(context.State, objective.Detail));
+        var held = missing.Sum(objective => Usable(context, objective.Detail));
         var sought = missing.ConvertAll(objective => objective.Detail);
 
         if (held > attempt.Gathered)
@@ -1351,14 +1372,14 @@ public sealed class QuestActivity : BotActivity
 
         var next = missing[0];
 
-        Publish(GameText.Of(QuestTexts.Text("DoingGather"), NameOf(quest), GameTextValue.Number(Carried(context.State, next.Detail)), GameTextValue.Number(next.Count), GameTextValue.Item(next.Detail)));
+        Publish(GameText.Of(QuestTexts.Text("DoingGather"), NameOf(quest), GameTextValue.Number(Usable(context, next.Detail)), GameTextValue.Number(next.Count), GameTextValue.Item(next.Detail)));
 
         if (attempt.Hunt is { } hunt && await StepHuntAsync(context, attempt, hunt, cancellationToken).ConfigureAwait(false))
             return true;
 
         foreach (var objective in missing.Where(objective => attempt.Hunt is null || DroppersOf(context, objective.Detail).Count > 0))
         {
-            Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideMissing"), NameOf(quest), GameTextValue.Number(objective.Count - Carried(context.State, objective.Detail)), GameTextValue.Item(objective.Detail)));
+            Shut(objective.Id, GameText.Of(QuestTexts.Text("AsideMissing"), NameOf(quest), GameTextValue.Number(objective.Count - Usable(context, objective.Detail)), GameTextValue.Item(objective.Detail)));
             _until[objective.Id] = state => Carried(state, objective.Detail) >= objective.Count;
         }
 
@@ -1370,7 +1391,7 @@ public sealed class QuestActivity : BotActivity
     {
         var state = context.State;
         var now = context.Time.GetUtcNow();
-        var lacking = missing.GroupBy(objective => objective.Detail).ToDictionary(item => item.Key, item => item.Max(objective => objective.Count) - Carried(state, item.Key));
+        var lacking = missing.GroupBy(objective => objective.Detail).ToDictionary(item => item.Key, item => item.Max(objective => objective.Count) - Usable(context, item.Key));
 
         // A dungeon's sub-area ranks first for its monsters, and holds no group to attack: measured, the Kankreblath's hideout for Cindy Cah's quest.
         var ranking = DropPlanner.Rank(new FightSettings(), _world.Atlas, _world.Graph, _tables.Monsters, _tables.Drops, FactsOf(context), state.IsSubscribedAt(now), lacking, DropOdds.ProspectingOf(state))
@@ -1825,6 +1846,10 @@ public sealed class QuestActivity : BotActivity
     private async Task<bool> FetchAsync(BotContext context, int itemId, int count, CancellationToken cancellationToken)
     {
         var state = context.State;
+
+        // Those the owner's rules hold back are not fetched (D750).
+        if (_allowance.Of(context, itemId, int.MaxValue) < count)
+            return false;
 
         if (!_settings.UseBank || (context.Ledger.TryGet(state.Key.AccountId, state.ServerId, out var known) && known.Items.GetValueOrDefault(itemId) + Carried(state, itemId) < count))
             return false;

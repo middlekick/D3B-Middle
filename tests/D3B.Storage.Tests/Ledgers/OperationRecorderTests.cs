@@ -80,4 +80,28 @@ public sealed class OperationRecorderTests : IDisposable
 
         Assert.Equal([KamasNature.Exchange, KamasNature.OwnExchange], book.Operations.Select(kept => kept.Nature));
     }
+
+    // D751: starting D3B again gives nothing back of the day's limit; the owner's own purchases do not count against it.
+    [Fact]
+    public async Task WhatTheBotsSpentTodayIsCountedAgainAsD3BStarts()
+    {
+        var path = _directory.Combine("d3b.db");
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            var (_, bot) = await storage.Play.EnterAsync(300);
+            var run = bot.StartActivity(new Bot.Tests.Activities.TestActivity(), "Ortie");
+            var kamas = storage.Services.GetRequiredService<KamasBook>();
+            var now = storage.Play.Time.GetUtcNow();
+
+            kamas.Note(Operation("b-1", KamasNature.Purchase, -80) with { At = now, Run = run });
+            kamas.Note(Operation("b-2", KamasNature.Purchase, -500) with { At = now });
+            kamas.Note(Operation("b-3", KamasNature.Purchase, -900) with { At = now.AddDays(-1), Run = run });
+            await storage.Services.GetRequiredService<RunRecorder>().PollAsync(TestContext.Current.CancellationToken);
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+
+        Assert.Equal(80, next.Play.Spending.Today);
+    }
 }

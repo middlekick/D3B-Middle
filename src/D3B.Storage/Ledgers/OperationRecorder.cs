@@ -20,15 +20,17 @@ internal sealed class OperationRecorder : IDisposable
     private readonly KamasBook _kamas;
     private readonly OperationBook _book;
     private readonly AccountBook _accounts;
+    private readonly SpendingGate? _spending;
     private readonly ConcurrentQueue<KamasOperation> _queue = new();
     private DateTimeOffset _writtenAt;
 
-    public OperationRecorder(IDbContextFactory<StorageContext> contexts, KamasBook kamas, OperationBook book, AccountBook accounts)
+    public OperationRecorder(IDbContextFactory<StorageContext> contexts, KamasBook kamas, OperationBook book, AccountBook accounts, SpendingGate? spending = null)
     {
         _contexts = contexts;
         _kamas = kamas;
         _book = book;
         _accounts = accounts;
+        _spending = spending;
         _kamas.Noted += _queue.Enqueue;
     }
 
@@ -64,7 +66,7 @@ internal sealed class OperationRecorder : IDisposable
         _kamas.Noted -= _queue.Enqueue;
     }
 
-    /// <summary>Reads what was kept, the purses too, so that the first one of a connection tells what moved since.</summary>
+    /// <summary>Reads what was kept, the purses too, so that the first one of a connection tells what moved since, and what the bots spent today (D751).</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     /// <returns>A task that completes once read.</returns>
     public async Task LoadAsync(CancellationToken cancellationToken)
@@ -77,6 +79,12 @@ internal sealed class OperationRecorder : IDisposable
         {
             foreach (var purse in await context.Purses.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false))
                 _kamas.Remember(new(purse.AccountId, purse.CharacterId), purse.Kamas);
+
+            if (_spending is null)
+                return;
+
+            foreach (var bought in _book.Operations.Where(operation => operation.Nature is KamasNature.Purchase && operation.RunId is not null && operation.At >= _spending.Midnight))
+                _spending.Spend(new(bought.AccountId, bought.CharacterId), -bought.Amount);
         }
     }
 

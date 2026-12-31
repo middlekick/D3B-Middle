@@ -10,6 +10,7 @@ using D3B.App.ViewModels.Settings;
 using D3B.Bot.Banks;
 using D3B.Bot.Data;
 using D3B.Bot.Fights;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Texts;
@@ -100,8 +101,14 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the row of the share of pods at which the bots bank (D405).</summary>
     public SettingsRowViewModel BankFullAtRow { get; }
 
+    /// <summary>Gets what the bots may spend, all together (D751).</summary>
+    public SpendingViewModel Spending { get; }
+
     /// <summary>Gets the row of whether the bots take a zaap to the bank (D405).</summary>
     public SettingsRowViewModel BankZaapsRow { get; }
+
+    /// <summary>Gets or sets what opens this page at the bots' limits.</summary>
+    public Action? ShowSpending { get; set; }
 
     /// <summary>Gets the least share of pods the bots may bank at, for the box.</summary>
     public decimal BankFullAtMinimum { get; } = BankingPreferences.LeastFullAt;
@@ -397,6 +404,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         BankFullAt = banking.FullAt;
         BankUseZaaps = banking.UseZaaps;
+        Spending = new SpendingViewModel(localizer, preferences, Stored(() => SpendingGate.Read(stored, TimeProvider.System), new SpendingGate(TimeProvider.System))) { Changed = MarkChanges, ShowLimits = () => ShowSpending?.Invoke() };
 
         var conduct = Stored(() => FightConduct.Read(stored), FightConduct.Default);
 
@@ -498,6 +506,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
         if (_bankingLive is null && services?.GetService<BankingPreferences>() is { } banking)
             AttachBanking(banking);
 
+        Spending.Refresh(services?.GetService<SpendingGate>());
+
         NameSpells(services);
         Backups.Refresh(services);
 
@@ -593,7 +603,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
+        return [.. Spending.Rows, BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -618,10 +628,11 @@ internal sealed partial class SettingsViewModel : ObservableObject
         foreach (var row in Rows())
             row.IsShown = row.Holds(filter);
 
+        Spending.Searched();
         OnPropertyChanged(nameof(IsBankingShown));
         OnPropertyChanged(nameof(IsFightsShown));
         OnPropertyChanged(nameof(IsCapturesShown));
-        Bots.IsShown = Delays().Any(delay => delay.IsShown) || IsBankingShown || IsFightsShown;
+        Bots.IsShown = Delays().Any(delay => delay.IsShown) || Spending.IsShown || IsBankingShown || IsFightsShown;
         Advanced.IsShown = IsCapturesShown || AdvancedToolsRow.IsShown;
         General.IsShown = Language.IsShown || Layout.IsShown;
         Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown || Backups.Row.IsShown || Backups.SecondFolderRow.IsShown;
@@ -635,7 +646,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce || IsFightPlacementChanged || HasExcludedSpells;
+        Bots.HasChanges = Spending.IsChanged || Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || FightSpectators || FightReadyAtOnce || IsFightPlacementChanged || HasExcludedSpells;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }

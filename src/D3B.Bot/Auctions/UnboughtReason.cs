@@ -15,6 +15,9 @@ public enum UnboughtReason
     /// <summary>What is left of the profile's budget buys none.</summary>
     Budget,
 
+    /// <summary>What is left of the owner's limits buys none, or the spending is cut (D751).</summary>
+    Limits,
+
     /// <summary>The character has not the kamas.</summary>
     Kamas,
 

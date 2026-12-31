@@ -1,6 +1,7 @@
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
+using D3B.Bot.Stocks;
 using D3B.Data.Maps;
 using D3B.Engine.World;
 using D3B.Network.Relay;
@@ -46,6 +47,9 @@ public sealed class BotContext
 
     /// <summary>Gets what each account's bank held when a bot of the host last left it (D623, D627).</summary>
     public BankLedger Ledger => _bot.Ledger;
+
+    /// <summary>Gets what tells how many of an item may leave (D750).</summary>
+    public StockGuard Guard => _bot.Guard;
 
     /// <summary>Gets the clock every delay goes through.</summary>
     public TimeProvider Time => _bot.Time;
@@ -98,6 +102,19 @@ public sealed class BotContext
     public void Spend(long kamas)
     {
         _bot.Activity?.Spend(kamas);
+        _bot.Spending.Spend(_bot.Key, kamas);
+    }
+
+    /// <summary>Gets what the owner's limits still let the bot's run spend, whatever its profile allows (D751).</summary>
+    public long MaySpend => _bot.Spending.LeftFor(_bot.Key, Spent);
+
+    /// <summary>Tells how many of an item may leave the character, by the owner's rules (D750).</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="use">What for.</param>
+    /// <returns>How many; <see cref="long.MaxValue"/> when no rule names it.</returns>
+    public long SpareOf(int itemId, StockUse use)
+    {
+        return Guard.Rules.IsEmpty ? long.MaxValue : Guard.Spare(State, itemId, use, _bot.Activity?.Title);
     }
 
     /// <summary>Gets how many map changes a teleport counts as on a journey: as the running activity says, 1 without one (D167).</summary>

@@ -488,4 +488,10 @@
   <data name="BuyDoubtful" xml:space="preserve">
     <value>{0}: compra cortada antes de su respuesta, compruébala; no se repite</value>
   </data>
+  <data name="UnboughtLimits" xml:space="preserve">
+    <value>{0}: tus límites de gasto no dejan comprar más (Ajustes, Gastos)</value>
+  </data>
+  <data name="WarningHeld" xml:space="preserve">
+    <value>{0}: protegido, reservado o guardado por tus reglas (página Patrimonio)</value>
+  </data>
 </root>

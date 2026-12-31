@@ -260,4 +260,7 @@
   <data name="FailStuckWalking" xml:space="preserve">
     <value>Toujours en train de marcher après deux minutes, même remis en ordre.</value>
   </data>
+  <data name="WarningHeld" xml:space="preserve">
+    <value>{0} : protégé, réservé ou gardé par tes règles (page Patrimoine)</value>
+  </data>
 </root>

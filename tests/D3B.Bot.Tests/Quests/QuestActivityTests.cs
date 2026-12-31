@@ -10,6 +10,7 @@ using D3B.Bot.Journal;
 using D3B.Bot.Prices;
 using D3B.Bot.Quests;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Quests;
@@ -941,5 +942,34 @@ public sealed class QuestActivityTests : IAsyncDisposable
         var preview = QuestsModule.Preview(new QuestSettings { Categories = [TestPlay.QuestZoneId] }, _play.Tables.Quests, planner);
 
         Assert.Equal([1L, 0L, 1L], preview.Figures.Select(figure => figure.Value.Values[0].Id));
+    }
+
+    // D750: the bags hold the offering, which the owner protects: the keeper is not spoken to again, and the bot says why.
+    [Fact]
+    public async Task AnOfferingTheOwnerProtectsIsNotGiven()
+    {
+        var temple = TestPlay.Information(301, TestPlay.InsideMapId);
+
+        temple.Actors.Add(new Actor { Id = KeeperActorId, Disposition = new ActorDisposition { CellId = 330 }, Information = new ActorInformation { Roleplay = new RoleplayActor { Npc = new NpcActor { NpcId = AlmanaxTemple.KeeperNpcId } } } });
+
+        var (connection, bot) = await InsideAsync(temple);
+
+        _play.Guard.Use([new StockRule(StockRuleKind.Protect, TestPlay.Ash, 0, 0, 0, 0, StockUse.Other, null, DateTimeOffset.UnixEpoch)]);
+        connection.Server(new ObjectAddedEvent { Object = Ashes(3) });
+        await bot.ProcessedAsync();
+
+        var activity = Activity(new QuestSettings { Mode = QuestMode.Almanax });
+        var run = bot.StartActivity(activity);
+
+        await TestWalks.SentAsync(_play, connection, 1);
+        Asked(connection, KeeperActorId, Reply(6, (NpcReplyMark.StartsQuest, TestPlay.OfferingQuestId)));
+        await TestWalks.SentAsync(_play, connection, 2);
+        connection.Server(new QuestStartedEvent { QuestId = TestPlay.OfferingQuestId });
+        connection.Server(Details(TestPlay.OfferingQuestId, 93, TestPlay.OfferingObjectiveId));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(2, connection.Sent.Count);
+        Assert.Contains("protected by your rules", Warning(activity), StringComparison.Ordinal);
     }
 }

@@ -96,6 +96,18 @@ public sealed class AuctionBuyer
         return !_unbought.ContainsKey(itemId) && HouseOf(itemId) is not null;
     }
 
+    /// <summary>Tells what may still be spent: what a dry visit would spend is its own, what is spent for good counts against every step of the run, and against the owner's limits.</summary>
+    /// <param name="context">The step's context.</param>
+    /// <returns>How many kamas.</returns>
+    public long LeftOf(BotContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var left = _settings.Budget - Math.Max(Spent, context.Spent);
+
+        return IsDry ? left : Math.Min(left, context.MaySpend);
+    }
+
     /// <summary>Settles a purchase whose answer never came, before what is still wanted is counted: not made, it is wanted again (D744).</summary>
     /// <param name="context">The step's context.</param>
     /// <param name="cancellationToken">The step's token.</param>
@@ -143,6 +155,15 @@ public sealed class AuctionBuyer
 
         foreach (var item in wanted.Where(item => HouseOf(item.ItemId) is null))
             Leave(context, item, UnboughtReason.NotTaken);
+
+        // Not worth the way: nothing may be spent, and the activity goes on without buying.
+        if (!IsDry && context.MaySpend is 0)
+        {
+            foreach (var item in wanted.Where(item => item.Amount > 0 && MayBuy(item.ItemId)))
+                Leave(context, item, UnboughtReason.Limits);
+
+            return false;
+        }
 
         var left = wanted.Where(item => item.Amount > 0 && MayBuy(item.ItemId)).ToList();
 
@@ -222,7 +243,7 @@ public sealed class AuctionBuyer
 
             if (AuctionLot.Choose(lots, left, limit, LeftOf(context), IsDry ? long.MaxValue : context.State.Kamas, room, out var reason) is not { } lot)
             {
-                Leave(context, item with { Amount = left }, reason);
+                Leave(context, item with { Amount = left }, reason is UnboughtReason.Budget && !IsDry && LeftOf(context) == context.MaySpend ? UnboughtReason.Limits : reason);
 
                 return true;
             }
@@ -302,11 +323,6 @@ public sealed class AuctionBuyer
             _bought[itemId] = (had + quantity, kamas + price);
     }
 
-    // What a dry visit would spend is its own; what is spent for good counts against every step of the run.
-    private long LeftOf(BotContext context)
-    {
-        return _settings.Budget - Math.Max(Spent, context.Spent);
-    }
 
     private void Spend(BotContext context, long kamas)
     {

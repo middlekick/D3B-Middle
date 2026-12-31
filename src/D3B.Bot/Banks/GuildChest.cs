@@ -3,6 +3,7 @@ using D3B.Bot.Interactives;
 using D3B.Bot.Journal;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
+using D3B.Bot.Stocks;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
 
@@ -60,7 +61,16 @@ public static class GuildChest
 
         if (outcome is BankOutcome.Done)
         {
-            var uids = context.State.Inventory.Values.Where(stack => !stack.IsWorn && stacks(stack)).Select(stack => stack.Uid).ToList();
+            var carried = context.State.Inventory.Values.Where(stack => !stack.IsWorn && stacks(stack)).ToList();
+            var spare = carried.Select(stack => stack.ItemId).Distinct().ToDictionary(item => item, item => context.SpareOf(item, StockUse.GuildChest));
+            var uids = new List<int>();
+
+            // The chest is given whole stacks: one the owner's rules hold back in part stays (D750).
+            foreach (var stack in carried.Where(stack => stack.Quantity <= spare[stack.ItemId]))
+            {
+                spare[stack.ItemId] -= stack.Quantity;
+                uids.Add(stack.Uid);
+            }
 
             asked = uids.Count;
 

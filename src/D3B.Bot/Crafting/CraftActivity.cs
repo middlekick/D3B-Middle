@@ -6,6 +6,7 @@ using D3B.Bot.Fights;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
+using D3B.Bot.Stocks;
 using D3B.Data.Jobs;
 using D3B.Engine.World;
 using D3B.Protocol.Game;
@@ -32,6 +33,7 @@ public sealed class CraftActivity : BotActivity
     private readonly CraftMeans _means;
     private readonly AuctionBuyer _buyer;
     private readonly bool _obtains;
+    private readonly StockAllowance _allowance;
     private readonly RecipeCatalog _recipes;
     private readonly BusyWait _busy = new();
     private readonly RecoveryLadder _bankings = new();
@@ -87,7 +89,8 @@ public sealed class CraftActivity : BotActivity
     /// <param name="means">What the host has to get an item with.</param>
     /// <param name="buyer">The leading activity's buyer, whose budget goes on; <see langword="null"/> for one of its own.</param>
     /// <param name="obtains">Whether the items are to be held, had in any way, rather than crafted.</param>
-    internal CraftActivity(CraftSettings settings, CraftMeans means, AuctionBuyer? buyer, bool obtains)
+    /// <param name="allowance">What the leading activity may use up (D750); <see langword="null"/> for what a craft may.</param>
+    internal CraftActivity(CraftSettings settings, CraftMeans means, AuctionBuyer? buyer, bool obtains, StockAllowance? allowance = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(means);
@@ -96,6 +99,7 @@ public sealed class CraftActivity : BotActivity
         _means = means;
         _buyer = buyer ?? new AuctionBuyer(settings, means.Tables);
         _obtains = obtains;
+        _allowance = allowance ?? new StockAllowance(StockUse.Craft);
         _recipes = means.Tables.Recipes;
         _banked = !settings.UseBank;
     }
@@ -158,7 +162,7 @@ public sealed class CraftActivity : BotActivity
         }
 
         var state = context.State;
-        var bags = Bags(state);
+        var bags = Usable(context, Bags(state));
         var item = _settings.Items.FirstOrDefault(item => !_left.ContainsKey(item.ItemId) && LeftOf(item, bags) > 0);
 
         if (item.ItemId is 0)
@@ -168,8 +172,8 @@ public sealed class CraftActivity : BotActivity
             return false;
         }
 
-        var planner = PlannerOf(state);
-        var plan = PlanOf(planner, item, bags, state);
+        var planner = PlannerOf(context, item.ItemId);
+        var plan = PlanOf(context, planner, item, bags);
 
         if (!_banked && plan is not { IsReady: true })
         {
@@ -211,14 +215,28 @@ public sealed class CraftActivity : BotActivity
         return item.Amount - (_obtains ? bags.GetValueOrDefault(item.ItemId) : _made.GetValueOrDefault(item.ItemId));
     }
 
-    private CraftPlanner PlannerOf(CharacterState state)
+    // What the owner protects is neither used nor got on the way: it could not be used once held (D750). The item asked for may be.
+    private CraftPlanner PlannerOf(BotContext context, int asked)
     {
-        return new CraftPlanner(_recipes, _settings.Pace, (item, source) => !_failed.ContainsKey((item, source)) && Offers(state, item, source), (item, amount) => PriceOf(state, item, amount));
+        var state = context.State;
+
+        return new CraftPlanner(
+            _recipes,
+            _settings.Pace,
+            (item, source) => !_failed.ContainsKey((item, source)) && ((item == asked && !_obtains) || !context.Guard.IsProtected(state, item)) && Offers(state, item, source),
+            (item, amount) => context.Guard.IsProtected(state, item) ? null : PriceOf(context, item, amount));
+    }
+
+    private Dictionary<int, int> Usable(BotContext context, Dictionary<int, int> held)
+    {
+        return held.ToDictionary(item => item.Key, item => _allowance.Of(context, item.Key, item.Value));
     }
 
     // As many at once as the pods hold the ingredients of, one at least.
-    private CraftPlan? PlanOf(CraftPlanner planner, ItemAmount item, Dictionary<int, int> stock, CharacterState state)
+    private CraftPlan? PlanOf(BotContext context, CraftPlanner planner, ItemAmount item, Dictionary<int, int> stock)
     {
+        var state = context.State;
+
         if (_obtains)
             return planner.Obtain(item.ItemId, item.Amount, stock);
 
@@ -228,7 +246,7 @@ public sealed class CraftActivity : BotActivity
 
         if (each > 0 && state.MaxWeight > 0)
         {
-            var bags = Bags(state);
+            var bags = Usable(context, Bags(state));
             var room = (long)state.MaxWeight - state.Weight + lines.Sum(line => Math.Min(bags.GetValueOrDefault(line.IngredientId), (long)line.Quantity * count) * WeightOf(line.IngredientId));
 
             count = (int)Math.Clamp(room / each, 1, count);
@@ -262,15 +280,17 @@ public sealed class CraftActivity : BotActivity
         return state.Jobs.TryGetValue(line.JobId, out var job) && job.Level >= item.Level ? null : (line.JobId, item.Level);
     }
 
-    private long? PriceOf(CharacterState state, int itemId, int amount)
+    private long? PriceOf(BotContext context, int itemId, int amount)
     {
+        var state = context.State;
+
         if (_buyer.IsDry || !_buyer.MayBuy(itemId))
             return null;
 
         var limit = _settings.LimitOf(itemId, state.AveragePrices.GetValueOrDefault(itemId));
         var price = _means.Prices.For(state.ServerId).Prices.GetValueOrDefault(itemId, limit ?? 0) * amount;
 
-        return limit is { } most && price <= most * amount && price <= Math.Min(_settings.Budget - _buyer.Spent, state.Kamas) ? price : null;
+        return limit is { } most && price <= most * amount && price <= Math.Min(_buyer.LeftOf(context), state.Kamas) ? price : null;
     }
 
     private async Task VisitBankAsync(BotContext context, ItemAmount item, CancellationToken cancellationToken)
@@ -302,9 +322,9 @@ public sealed class CraftActivity : BotActivity
         var state = context.State;
         var bags = Bags(state);
         var stored = (state.Storage?.Stacks.Values ?? []).GroupBy(stack => stack.ItemId).ToDictionary(stacks => stacks.Key, stacks => stacks.ToList());
-        var stock = bags.Keys.Union(stored.Keys).ToDictionary(id => id, id => bags.GetValueOrDefault(id) + (stored.TryGetValue(id, out var stacks) ? stacks.Sum(stack => stack.Quantity) : 0));
+        var stock = Usable(context, bags.Keys.Union(stored.Keys).ToDictionary(id => id, id => bags.GetValueOrDefault(id) + (stored.TryGetValue(id, out var stacks) ? stacks.Sum(stack => stack.Quantity) : 0)));
 
-        foreach (var (id, amount) in PlanOf(PlannerOf(state), item, stock, state)?.Taken ?? new Dictionary<int, int>())
+        foreach (var (id, amount) in PlanOf(context, PlannerOf(context, item.ItemId), item, stock)?.Taken ?? new Dictionary<int, int>())
         {
             var lacking = amount - bags.GetValueOrDefault(id);
 
@@ -470,7 +490,8 @@ public sealed class CraftActivity : BotActivity
         var state = context.State;
 
         // Of the item itself, what keeps its own recipe from being made; of an ingredient, that nothing gives it.
-        _left[itemId] = missing != itemId ? GameText.Of(CraftTexts.Text("LeftMissing"), GameTextValue.Item(itemId), GameTextValue.Item(missing))
+        _left[itemId] = (missing != itemId || _obtains) && context.Guard.IsProtected(state, missing) ? GameText.Of(CraftTexts.Text("LeftProtected"), GameTextValue.Item(missing))
+            : missing != itemId ? GameText.Of(CraftTexts.Text("LeftMissing"), GameTextValue.Item(itemId), GameTextValue.Item(missing))
             : _obtains ? GameText.Of(CraftTexts.Text("LeftNothing"), GameTextValue.Item(itemId))
             : _recipes.LinesOf(itemId).Length is 0 ? GameText.Of(CraftTexts.Text("LeftNoRecipe"), GameTextValue.Item(itemId))
             : LevelLacking(state, itemId) is { } lacking ? GameText.Of(CraftTexts.Text("LeftLevel"), GameTextValue.Item(itemId), GameTextValue.Job(lacking.JobId), GameTextValue.Number(lacking.Level))

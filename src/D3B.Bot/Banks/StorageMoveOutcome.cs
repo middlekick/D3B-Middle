@@ -21,6 +21,9 @@ public enum StorageMoveOutcome
     /// <summary>The chest's tab does not take that type of object: text 661.</summary>
     TypeRefused,
 
+    /// <summary>The owner's rules keep it from the guild's chest (D750): nothing was sent.</summary>
+    Held,
+
     /// <summary>The server refused with another text of the error kind.</summary>
     Refused,
 

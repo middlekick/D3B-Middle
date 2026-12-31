@@ -15,6 +15,7 @@ using D3B.Bot.Smithmagic;
 using D3B.Bot.Stocks;
 using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
+using D3B.Data;
 using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Backups;
@@ -87,6 +88,8 @@ public sealed class StorageModule : IModule
         services.AddHostedService(provider => provider.GetRequiredService<BankRecorder>());
         services.TryAddSingleton<StockBook>();
         services.AddSingleton<WealthBook>();
+        services.TryAddSingleton(provider => new StockGuard(provider.GetRequiredService<StockBook>(), item => provider.GetService<GameTables>()?.Items.TryGetItem(item, out var found) is true ? found.TypeId : 0, provider.GetService<TimeProvider>() ?? TimeProvider.System));
+        services.AddSingleton<StockRuleBook>();
         services.AddSingleton(provider => new StockRecorder(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetRequiredService<StockBook>(), provider.GetRequiredService<WealthBook>(), provider.GetRequiredService<PriceBook>(), provider, provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<StockRecorder>>()));
         services.AddHostedService(provider => provider.GetRequiredService<StockRecorder>());
         services.TryAddSingleton<PriceBook>();

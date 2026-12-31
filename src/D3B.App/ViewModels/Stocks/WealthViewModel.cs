@@ -1,5 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Statistics;
 using D3B.Bot.Characters;
@@ -22,6 +23,10 @@ internal sealed partial class WealthViewModel : ObservableObject
     private const int MostListed = 100;
     private const int DayCount = 30;
 
+    // Items not owned are offered too, so that they can be protected before they come.
+    private const int MostOffered = 20;
+    private const int LeastTyped = 3;
+
     /// <summary>The house's tax on a price asked, paid when the lot is put on sale: every house of the captures says 2 %.</summary>
     private const double Tax = 0.02;
 
@@ -31,10 +36,13 @@ internal sealed partial class WealthViewModel : ObservableObject
     private WealthBook? _days;
     private PriceBook? _prices;
     private AccountBook? _accounts;
+    private StockGuard? _guard;
+    private StockRuleBook? _rules;
+    private GameTables? _tables;
     private GameTextFormatter? _says;
     private GameIcons? _icons;
     private TimeProvider _time = TimeProvider.System;
-    private (int Stocks, int Days, int? Prices, int? Accounts, DateOnly Day, CultureInfo Culture)? _read;
+    private (int Stocks, int Days, int? Prices, int? Accounts, int? Rules, DateOnly Day, CultureInfo Culture)? _read;
     private bool _rebuilding;
 
     /// <summary>Gets the app's texts.</summary>
@@ -84,6 +92,17 @@ internal sealed partial class WealthViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<LedgerRowViewModel> Days { get; private set; } = [];
 
+    /// <summary>Gets the owner's rules on what may leave this server (D750).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<StockRuleViewModel> Rules { get; private set; } = [];
+
+    /// <summary>Gets whether the last change of the rules could not be written: it holds until D3B closes only.</summary>
+    [ObservableProperty]
+    public partial bool IsUnwritten { get; private set; }
+
+    /// <summary>Gets or sets what names the profiles a reservation may be for.</summary>
+    public Func<IEnumerable<string>>? ProfileNames { get; set; }
+
     /// <summary>Gets whether nothing is known yet.</summary>
     [ObservableProperty]
     public partial bool IsEmpty { get; private set; } = true;
@@ -105,6 +124,9 @@ internal sealed partial class WealthViewModel : ObservableObject
             _days = services.GetService<WealthBook>();
             _prices = services.GetService<PriceBook>();
             _accounts = services.GetService<AccountBook>();
+            _guard = services.GetService<StockGuard>();
+            _rules = services.GetService<StockRuleBook>();
+            _tables = services.GetService<GameTables>();
             _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
             _says = new GameTextFormatter(Localizer, services.GetService<GameWorld>(), services.GetService<GameTexts>(), services.GetService<GameTables>());
             _icons = GameIcons.Of(services.GetService<GameTables>());
@@ -113,7 +135,7 @@ internal sealed partial class WealthViewModel : ObservableObject
         if (_book is null || _days is null)
             return;
 
-        var read = (_book.Version, _days.Version, _prices?.Version, _accounts?.Version, DateOnly.FromDateTime(_time.GetLocalNow().DateTime), Localizer.Culture);
+        var read = (_book.Version, _days.Version, _prices?.Version, _accounts?.Version, _guard?.Version, DateOnly.FromDateTime(_time.GetLocalNow().DateTime), Localizer.Culture);
 
         if (_read == read)
             return;
@@ -186,22 +208,29 @@ internal sealed partial class WealthViewModel : ObservableObject
             .. stocks.OrderBy(stock => stock.Key.AccountId).ThenBy(stock => stock.Key.Place).ThenBy(stock => NameOf(stock.Key, accounts), StringComparer.Create(Localizer.Culture, true)).Select(stock => PlaceOf(stock, accounts, prices)),
             .. never.Select(place => new LedgerRowViewModel(NameOf(place, accounts), Localizer["WealthNeverOpened"], Localizer["WealthUnknown"])),
         ];
-        RebuildItems(wealth, stocks, lots, accounts, prices);
+        RebuildItems(wealth, stocks, lots, accounts, prices, serverId);
+        RebuildRules(serverId);
         LotCount = lots.Count is 0 ? "" : $"{Localizer.Plural("WealthLotCount", lots.Count)} · {Localizer.Format("WealthTax", Number((long)(wealth.Asked * Tax)))}";
         Lots = [.. lots.Take(MostListed).Select(LotOf)];
         Days = [.. _days.Days.Where(day => day.ServerId == serverId).Reverse().Take(DayCount).Select(DayOf)];
     }
 
-    private void RebuildItems(Wealth wealth, List<KnownStock> stocks, List<KnownLot> lots, List<long> accounts, PriceSheet prices)
+    private void RebuildItems(Wealth wealth, List<KnownStock> stocks, List<KnownLot> lots, List<long> accounts, PriceSheet prices, int serverId)
     {
         var compare = Localizer.Culture.CompareInfo;
         var query = Query.Trim();
         var found = wealth.Items
-            .Select(item => (Id: item.Key, Count: item.Value, Name: _says?.Item(item.Key) ?? item.Key.ToString(Localizer.Culture), Worth: item.Value * prices.Prices.GetValueOrDefault(item.Key)))
-            .Where(item => query.Length is 0 || compare.IndexOf(item.Name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
+            .Select(item => (Id: item.Key, Count: item.Value, Name: NameOfItem(item.Key), Worth: item.Value * prices.Prices.GetValueOrDefault(item.Key)))
+            .Where(item => Holds(item.Name))
             .OrderByDescending(item => item.Worth).ThenByDescending(item => item.Count).ThenBy(item => item.Id)
             .ToList();
         var onSale = lots.ToLookup(lot => lot.ItemId);
+        var characters = stocks.Where(stock => stock.Key.CharacterId is not 0).Select(stock => new CharacterKey(stock.Key.AccountId, stock.Key.CharacterId)).Distinct()
+            .Select(character => new StatisticsOptionViewModel(character.CharacterId.ToString(CultureInfo.InvariantCulture), CharacterName(character))).ToList();
+        var profiles = ProfileNames?.Invoke().ToList() ?? [];
+
+        if (query.Length >= LeastTyped && _tables is { } tables)
+            found.AddRange(tables.Items.Items.ToArray().Where(item => !wealth.Items.ContainsKey(item.Id)).Select(item => (item.Id, 0L, Name: NameOfItem(item.Id), 0L)).Where(item => Holds(item.Name)).OrderBy(item => item.Name.Length).ThenBy(item => item.Id).Take(MostOffered));
 
         ItemCount = found.Count > MostListed ? Localizer.Format("StatisticsRunsListed", MostListed, Number(found.Count)) : Number(found.Count);
         Items =
@@ -213,8 +242,98 @@ internal sealed partial class WealthViewModel : ObservableObject
                     .Select(stock => $"{NameOf(stock.Key, accounts)} {Number(stock.Items[item.Id])}{(Local(stock.At).Date == _time.GetLocalNow().Date ? "" : $" ({Local(stock.At).ToString("d", Localizer.Culture)})")}")
                     .Concat(onSale[item.Id].Any() ? [$"{Localizer["WealthLots"]} {Number(onSale[item.Id].Sum(lot => (long)lot.Quantity))}"] : [])),
                 Number(item.Count),
-                prices.Prices.TryGetValue(item.Id, out var price) ? Localizer.Format("WealthWorth", Number(item.Worth), Number(price)) : Localizer["WealthNoPrice"])),
+                prices.Prices.TryGetValue(item.Id, out var price) ? Localizer.Format("WealthWorth", Number(item.Worth), Number(price)) : Localizer["WealthNoPrice"],
+                HeldBack(item.Id, stocks, serverId),
+                _rules is null ? null : new Lazy<StockRuleEditorViewModel>(() => new StockRuleEditorViewModel(Localizer, item.Id, TypeOf(item.Id), serverId, characters, profiles, AddAsync)))),
         ];
+
+        bool Holds(string name)
+        {
+            return query.Length is 0 || compare.IndexOf(name, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+        }
+    }
+
+    // What the rules hold back of an item, and what is left to sell or give; empty when no rule names it.
+    private string HeldBack(int itemId, List<KnownStock> stocks, int serverId)
+    {
+        var type = TypeOf(itemId).Id;
+        var rules = RulesOf(serverId).Where(rule => rule.ItemId == itemId || (rule.TypeId is not 0 && rule.TypeId == type)).ToList();
+
+        if (rules.Count is 0)
+            return "";
+
+        if (rules.Exists(rule => rule.Kind is StockRuleKind.Protect))
+            return Localizer[rules.Exists(rule => rule.Kind is StockRuleKind.Protect && rule.CharacterId is 0) ? "RuleProtected" : "RuleProtectedForOne"];
+
+        var reserved = rules.Where(rule => rule.Kind is StockRuleKind.Reserve).Sum(rule => rule.Quantity);
+        var kept = rules.Where(rule => rule.Kind is StockRuleKind.Keep).Select(rule => rule.Quantity).DefaultIfEmpty().Max();
+        var held = stocks.Where(stock => stock.Key.Place is StockPlace.Bags or StockPlace.Bank or StockPlace.HavenBag && !IsOld(stock)).Sum(stock => stock.Items.GetValueOrDefault(itemId));
+
+        return string.Join(" · ", new[]
+        {
+            reserved > 0 ? Localizer.Format("RuleReserved", Number(reserved)) : "",
+            kept > 0 ? Localizer.Format("RuleKept", Number(kept)) : "",
+            Localizer.Format("RuleFree", Number(Math.Max(0, held - reserved - kept))),
+        }.Where(part => part.Length > 0));
+    }
+
+    private IEnumerable<StockRule> RulesOf(int serverId)
+    {
+        return (_guard?.Rules ?? []).Where(rule => rule.ServerId is 0 || rule.ServerId == serverId);
+    }
+
+    private void RebuildRules(int serverId)
+    {
+        var rules = RulesOf(serverId).ToList();
+
+        Rules =
+        [
+            .. rules.Select((rule, index) => new StockRuleViewModel(
+                rule.TypeId is 0 ? NameOfItem(rule.ItemId) : Localizer.Format("RuleType", _says?.ItemType(rule.TypeId) ?? $"{rule.TypeId}"),
+                string.Join(" · ", new[]
+                {
+                    rule.Kind switch
+                    {
+                        StockRuleKind.Protect => Localizer["RuleProtected"],
+                        StockRuleKind.Keep => Localizer.Format("RuleKept", Number(rule.Quantity)),
+                        _ => $"{Localizer.Format("RuleReserved", Number(rule.Quantity))} ({(rule.Profile is { } profile ? Localizer.Format("RuleUseProfile", profile) : Localizer[$"RuleUse{rule.Use}"])})",
+                    },
+                    rule.CharacterId is not 0 ? CharacterName(_book!.Stocks.Keys.Where(key => key.CharacterId == rule.CharacterId).Select(key => new CharacterKey(key.AccountId, key.CharacterId)).FirstOrDefault(new CharacterKey(0, rule.CharacterId))) : rule.ServerId is 0 ? Localizer["RuleEverywhere"] : "",
+                    Local(rule.CreatedAt).ToString("d", Localizer.Culture),
+                }.Where(part => part.Length > 0)),
+                rule.Kind is StockRuleKind.Reserve && rules.Take(index).Any(other => other.Kind is StockRuleKind.Reserve && other.ItemId == rule.ItemId),
+                new AsyncRelayCommand(() => ChangeAsync(book => book.RaiseAsync(rule.Id))),
+                new AsyncRelayCommand(() => ChangeAsync(book => book.RemoveAsync(rule.Id))))),
+        ];
+    }
+
+    private Task AddAsync(StockRule rule)
+    {
+        return ChangeAsync(book => book.AddAsync(rule with { CreatedAt = _time.GetUtcNow() }));
+    }
+
+    private async Task ChangeAsync(Func<StockRuleBook, Task<bool>> change)
+    {
+        if (_rules is null)
+            return;
+
+        IsUnwritten = !await change(_rules);
+        Rebuild();
+    }
+
+    private string NameOfItem(int itemId)
+    {
+        return _says?.Item(itemId) ?? itemId.ToString(Localizer.Culture);
+    }
+
+    private (int Id, string Name) TypeOf(int itemId)
+    {
+        return _tables is { } tables && tables.Items.TryGetItem(itemId, out var item) ? (item.TypeId, _says?.ItemType(item.TypeId) ?? $"{item.TypeId}") : (0, "");
+    }
+
+    private string CharacterName(CharacterKey character)
+    {
+        return _accounts?.Find(character)?.Name ?? character.CharacterId.ToString(CultureInfo.InvariantCulture);
     }
 
     private LedgerRowViewModel PlaceOf(KnownStock stock, List<long> accounts, PriceSheet prices)
@@ -258,7 +377,7 @@ internal sealed partial class WealthViewModel : ObservableObject
     {
         var place = Localizer[$"WealthPlace{key.Place}"];
         var owner = key.CharacterId is not 0
-            ? _accounts?.Find(new CharacterKey(key.AccountId, key.CharacterId))?.Name ?? key.CharacterId.ToString(CultureInfo.InvariantCulture)
+            ? CharacterName(new CharacterKey(key.AccountId, key.CharacterId))
             : accounts.Count > 1 ? _accounts?.Accounts.FirstOrDefault(account => account.Id == key.AccountId)?.Nickname ?? key.AccountId.ToString(CultureInfo.InvariantCulture) : null;
 
         return owner is null ? place : $"{place} ({owner})";
