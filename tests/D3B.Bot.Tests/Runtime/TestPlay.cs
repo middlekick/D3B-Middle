@@ -176,6 +176,18 @@ internal sealed class TestPlay : IAsyncDisposable
     /// <summary>The soul of <see cref="ArchmonsterId"/>, in a play whose sub-area shows it (D709).</summary>
     public const int SoulItemId = 34_001;
 
+    /// <summary>A Dofus given by an achievement that asks for <see cref="NextQuestId"/>, for another achievement and for words nothing meets.</summary>
+    public const int DofusItemId = 20_001;
+
+    /// <summary>A Dofus the game's data give no source.</summary>
+    public const int LostDofusItemId = 20_002;
+
+    /// <summary>The achievement that gives <see cref="DofusItemId"/>; the next one, which it asks for, is met by <see cref="SoulsQuestId"/> or <see cref="FreeQuestId"/>, and by <see cref="CraftQuestId"/> and <see cref="AskingQuestId"/>.</summary>
+    public const int DofusAchievementId = 8_000;
+
+    /// <summary>A quest open to a character of level 13 with a profession at level 20, a side and <see cref="LostDofusItemId"/> on it.</summary>
+    public const int AskingQuestId = 914;
+
     /// <summary>The soul two guardians beaten together share.</summary>
     public const int SharedSoulItemId = 34_002;
     public const int GuardianStepId = 106;
@@ -514,6 +526,29 @@ internal sealed class TestPlay : IAsyncDisposable
             new AchievementCategory[] { new(45, 53_005) });
     }
 
+    private static DofusCatalog Dofus()
+    {
+        return new DofusCatalog(
+            new DofusSource[] { new(DofusItemId, DofusAchievementId, 0, 54_041), new(LostDofusItemId, 0, 0, 0) },
+            new AchievementCatalog(
+                new Achievement[]
+                {
+                    new() { Id = DofusAchievementId, NameId = 53_012, Level = 100, ObjectiveCount = 3 },
+                    new() { Id = DofusAchievementId + 1, NameId = 53_013, Level = 60, FirstObjective = 3, ObjectiveCount = 4 },
+                },
+                new AchievementObjective[]
+                {
+                    new() { Id = 8_001, QuestId = NextQuestId },
+                    new() { Id = 8_002, AchievementId = DofusAchievementId + 1 },
+                    new() { Id = 8_003, NameId = 54_040 },
+                    new() { Id = 8_004, QuestId = SoulsQuestId },
+                    new() { Id = 8_004, QuestId = FreeQuestId },
+                    new() { Id = 8_005, QuestId = CraftQuestId },
+                    new() { Id = 8_006, QuestId = AskingQuestId },
+                },
+                Array.Empty<AchievementCategory>()));
+    }
+
     /// <summary>A zone's quest the way's NPC starts and takes ashes for, a notice for the larva brought back to the same NPC, an offering, and a quest to craft.</summary>
     private static QuestCatalog Quests(bool harvest)
     {
@@ -550,6 +585,7 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = WordsQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 13, ObjectiveCount = 2, FirstStart = 9, StartCount = 1 },
                 new() { Id = CraftQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 15, ObjectiveCount = 1, FirstStart = 10, StartCount = 1 },
                 new() { Id = NearQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 16, ObjectiveCount = 2, FirstStart = 11, StartCount = 1 },
+                new() { Id = AskingQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 18, ObjectiveCount = 1, FirstStart = 12, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -571,9 +607,10 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = CraftObjectiveId, StepId = 104, Kind = QuestObjectiveKind.Craft, Target = Ash, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = 9_130, StepId = 105, Kind = QuestObjectiveKind.BeatAtOnce, Target = ArchmonsterId, Detail = 1, X = nowhere, Y = nowhere },
                 new() { Id = 9_131, StepId = 105, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = 9_140, StepId = 106, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
             },
-            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 12).ToArray(),
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5" },
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 13).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", $"PL>12&PJ>a,19&Ps=1&PO={LostDofusItemId}" },
             new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(GuidedZoneId, 54_033), new(QuestCategory.Almanax, 54_022) });
     }
 
@@ -619,7 +656,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap, archmonster));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(VitalityRune, 7_001, ItemType.SmithmagicRune, 1, 1, 0), new Item(GreatVitalityRune, 7_002, ItemType.SmithmagicRune, 10, 1, 0), new Item(ActionPointRune, 7_003, ItemType.SmithmagicRune, 100, 1, 0), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(HuntChest, 32_382, 172, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment, Jewelmagus), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(ItemType.SmithmagicRune, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(172, 1_172, 6, 1) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(VitalityRune, 7_001, ItemType.SmithmagicRune, 1, 1, 0), new Item(GreatVitalityRune, 7_002, ItemType.SmithmagicRune, 10, 1, 0), new Item(ActionPointRune, 7_003, ItemType.SmithmagicRune, 100, 1, 0), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(DofusItemId, 53_010, 23, 100, 1, 0), new Item(LostDofusItemId, 53_011, 23, 60, 1, 0), new Item(HuntChest, 32_382, 172, 1, 1, 0) }, new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment, Jewelmagus), new ItemType(12, 1_012, 6, 1), new ItemType(23, 1_023, 13, (int)ItemCategory.Equipment), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(ItemType.SmithmagicRune, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(172, 1_172, 6, 1) }));
             writer.Add(HintCatalog.EntryName, new HintCatalog(new Hint[] { new(1, 2, 226, 1, InsideMapId, 1, 0, 0, 0), new(2, 2, 228, 1, InsideMapId, 1, 0, 0, 0), new(3, 2, 220, 1, InsideMapId, 1, 0, 0, 0), new(4, 2, 227, 1, InsideMapId, 1, 0, 0, 0) }, Array.Empty<HintCategory>(), new IconTable(2, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(IconCatalog.EntryName, new IconCatalog(
                 new IconTable(IconSize, new[] { AshIconId, ChestnutIconId }, Disc(0x8B, 0xC3, 0x4A).Concat(Disc(0x9C, 0x5B, 0x2E)).ToArray()),
@@ -633,11 +670,12 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(DungeonCatalog.EntryName, Dungeons(dungeonArea));
             writer.Add(AchievementCatalog.EntryName, Achievements());
             writer.Add(AchievementCatalog.QuestsEntryName, QuestAchievements());
+            writer.Add(DofusCatalog.EntryName, Dofus());
             writer.Add(QuestCatalog.EntryName, Quests(archmonster));
             writer.Add(NpcCatalog.EntryName, new NpcCatalog(new[] { new Npc(WayNpcId, 54_034) }, new[] { new NpcText(NamedReplyId, 54_042) }, Array.Empty<NpcText>()));
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [403, 54_030, 54_034, 54_040, 54_041, 54_042], ["Cendre", "L'Épée oubliée", "Pépé Ronchon", "Tuer une dizaine de larves", "Larve Bleue", "Demander son chemin"]));
             writer.Add(RecipeCatalog.EntryName, new RecipeCatalog(new RecipeLine[] { new(Ash, Lumberjack, Chestnut, 2, CraftSkill), new(Amulet, Lumberjack, Ash, 3, CraftSkill) }));
-            writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10), new(SoulItemId, ItemLineCatalog.SoulEffect, ArchmonsterId, ArchmonsterId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, MuldoId, MuldoId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, LarvaId, LarvaId) }));
+            writer.Add(ItemLineCatalog.EntryName, new ItemLineCatalog(new ItemLine[] { new(VitalityRune, VitalityEffect, 5, 5), new(GreatVitalityRune, VitalityEffect, 50, 50), new(ActionPointRune, ActionPointEffect, 1, 1), new(Amulet, VitalityEffect, 41, 60), new(Amulet, ActionPointEffect, 1, 1), new(Amulet, PenaltyEffect, 5, 10), new(DofusItemId, VitalityEffect, 100, 0), new(SoulItemId, ItemLineCatalog.SoulEffect, ArchmonsterId, ArchmonsterId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, MuldoId, MuldoId), new(SharedSoulItemId, ItemLineCatalog.SoulEffect, LarvaId, LarvaId) }));
             writer.Add(D3B.Data.Characteristics.CharacteristicCatalog.EntryName, new D3B.Data.Characteristics.CharacteristicCatalog(new D3B.Data.Characteristics.Characteristic[] { new(1, 7_101, 0, 0, 0, true, false), new(11, 7_111, 0, 0, 0, true, false), new(87, 7_187, 0, 0, 0, true, false) }, Enumerable.Repeat("", 3).ToArray(), ReadOnlyMemory<int>.Empty, ReadOnlyMemory<string>.Empty));
             writer.Add(ClueCatalog.EntryName, new ClueCatalog(new Clue[] { new(UnknownClueId, 55_001), new(CandleClueId, 55_002) }));
             writer.Add(MapDrawings.EntryName, MapDrawings.Of(new Dictionary<long, int[]> { [NorthMapId] = [CandleGraphic], [EastMapId] = [CandleGraphic] }));

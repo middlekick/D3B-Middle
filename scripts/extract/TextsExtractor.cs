@@ -59,7 +59,7 @@ internal static class TextsExtractor
     }
 
     /// <summary>Gets the texts the tables name.</summary>
-    public static IReadOnlySet<int> Named(WorldAtlas atlas, ItemCatalog items, JobCatalog jobs, InteractiveCatalog interactives, BankCatalog banks, NpcCatalog npcs, HintCatalog hints, ChallengeCatalog challenges, DungeonCatalog dungeons, QuestCatalog quests, IReadOnlyList<AchievementCatalog> achievements, ClueCatalog clues, FightTables fights, WorldMapCatalog worldMaps)
+    public static IReadOnlySet<int> Named(WorldAtlas atlas, ItemCatalog items, JobCatalog jobs, InteractiveCatalog interactives, BankCatalog banks, NpcCatalog npcs, HintCatalog hints, ChallengeCatalog challenges, DungeonCatalog dungeons, QuestCatalog quests, IReadOnlyList<AchievementCatalog> achievements, DofusCatalog dofus, ClueCatalog clues, FightTables fights, WorldMapCatalog worldMaps)
     {
         var named = new HashSet<int>();
 
@@ -132,7 +132,13 @@ internal static class TextsExtractor
                 named.Add(objective.Target);
         }
 
-        foreach (var catalog in achievements)
+        foreach (var source in dofus.Sources.Span)
+            named.Add(source.PowerId);
+
+        foreach (var objective in dofus.Achievements.Objectives.Span)
+            named.Add(objective.NameId);
+
+        foreach (var catalog in achievements.Append(dofus.Achievements))
         {
             foreach (var achievement in catalog.Achievements.Span)
                 named.Add(achievement.NameId);

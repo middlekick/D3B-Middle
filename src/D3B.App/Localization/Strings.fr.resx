@@ -5146,4 +5146,178 @@ Un focus transforme tout l’objet en runes d’une seule ligne : cette ligne en
   <data name="ArchmonstersCountNobody" xml:space="preserve">
     <value>{0} dans la liste</value>
   </data>
+  <data name="Dofus" xml:space="preserve">
+    <value>Dofus</value>
+  </data>
+  <data name="CommandShowDofus" xml:space="preserve">
+    <value>Afficher les Dofus</value>
+  </data>
+  <data name="DofusSearch" xml:space="preserve">
+    <value>Chercher un Dofus ou un effet</value>
+  </data>
+  <data name="DofusOnlyMissing" xml:space="preserve">
+    <value>Seulement ceux à obtenir</value>
+  </data>
+  <data name="DofusNobody" xml:space="preserve">
+    <value>Aucun personnage n’est en jeu : la liste montre toutes les étapes, sans ce qui est fait.</value>
+  </data>
+  <data name="DofusByAchievement" xml:space="preserve">
+    <value>Récompense du succès « {0} »</value>
+  </data>
+  <data name="DofusByQuest" xml:space="preserve">
+    <value>Donné par la quête « {0} »</value>
+  </data>
+  <data name="DofusLost" xml:space="preserve">
+    <value>Les données du jeu ne disent pas comment l’obtenir.</value>
+  </data>
+  <data name="DofusLostKaliptus" xml:space="preserve">
+    <value>Se trouve en donjon d’après Dofus pour les Noobs ; les données du jeu ne disent pas lequel, donc le bot ne peut pas aller le chercher.</value>
+  </data>
+  <data name="DofusLostCacao" xml:space="preserve">
+    <value>Dofus d’événement : une suite de cinq quêtes sur l’île de Pwâk, seulement quand elle est ouverte. Le bot ne la fait pas.</value>
+  </data>
+  <data name="DofusLostDomDePin" xml:space="preserve">
+    <value>S’obtient par une suite de quêtes d’après Dofus pour les Noobs ; les données du jeu ne le relient pas à elles. Le Dofus Sylvestre le demande.</value>
+  </data>
+  <data name="DofusLostJyfus" xml:space="preserve">
+    <value>Offert pour les vingt ans du jeu, jusqu’au 17 septembre 2024 : il ne s’obtient plus.</value>
+  </data>
+  <data name="DofusHeld" xml:space="preserve">
+    <value>possédé</value>
+  </data>
+  <data name="DofusObtained" xml:space="preserve">
+    <value>obtenu</value>
+  </data>
+  <data name="DofusCount" xml:space="preserve">
+    <value>{0} Dofus sur {1}</value>
+  </data>
+  <data name="DofusCountNobodyOne" xml:space="preserve">
+    <value>{0} Dofus</value>
+  </data>
+  <data name="DofusCountNobodyOther" xml:space="preserve">
+    <value>{0} Dofus</value>
+  </data>
+  <data name="DofusStepsTitle" xml:space="preserve">
+    <value>Quêtes, dans l’ordre</value>
+  </data>
+  <data name="DofusSteps" xml:space="preserve">
+    <value>{0} sur {1} faites</value>
+  </data>
+  <data name="DofusStepsBeforeOne" xml:space="preserve">
+    <value>{0} demandée par une autre quête</value>
+  </data>
+  <data name="DofusStepsBeforeOther" xml:space="preserve">
+    <value>{0} demandées par d’autres quêtes</value>
+  </data>
+  <data name="DofusNoSteps" xml:space="preserve">
+    <value>Aucune étape connue</value>
+  </data>
+  <data name="DofusBefore" xml:space="preserve">
+    <value>prérequis</value>
+  </data>
+  <data name="DofusLeadByHand" xml:space="preserve">
+    <value>à la main</value>
+  </data>
+  <data name="DofusLeadSouls" xml:space="preserve">
+    <value>voir l’onglet Archimonstres</value>
+  </data>
+  <data name="DofusAsks" xml:space="preserve">
+    <value>Ce qu’il faut au personnage</value>
+  </data>
+  <data name="DofusAskLevel" xml:space="preserve">
+    <value>Niveau {0}</value>
+  </data>
+  <data name="DofusAskJob" xml:space="preserve">
+    <value>{0} niveau {1}</value>
+  </data>
+  <data name="DofusAskAnyJob" xml:space="preserve">
+    <value>Un métier au niveau {0}</value>
+  </data>
+  <data name="DofusAskItem" xml:space="preserve">
+    <value>{0} sur soi, pour « {1} »</value>
+  </data>
+  <data name="DofusAskSide" xml:space="preserve">
+    <value>Un alignement, pour « {0} » : à choisir toi-même, le bot ne le fait jamais</value>
+  </data>
+  <data name="DofusAskSubscription" xml:space="preserve">
+    <value>Un abonnement</value>
+  </data>
+  <data name="DofusAskOther" xml:space="preserve">
+    <value>Une autre condition de « {0} », que le bot ne sait pas lire</value>
+  </data>
+  <data name="DofusAskDungeon" xml:space="preserve">
+    <value>Donjon : {0} (niveau {1})</value>
+  </data>
+  <data name="DofusNeeds" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="DofusEffects" xml:space="preserve">
+    <value>Effets</value>
+  </data>
+  <data name="DofusPlay" xml:space="preserve">
+    <value>Tout faire…</value>
+  </data>
+  <data name="DofusPlayTip" xml:space="preserve">
+    <value>Montre d’abord le coût, la durée et ce qui restera à la main. Rien ne part avant ton accord.</value>
+  </data>
+  <data name="DofusStart" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="DofusSummary" xml:space="preserve">
+    <value>Ce que le bot va faire</value>
+  </data>
+  <data name="DofusSummaryOcre" xml:space="preserve">
+    <value>Capturer ce qui manque et apporter les âmes à la quête ; le détail est dans l’onglet Archimonstres.</value>
+  </data>
+  <data name="DofusSummaryQuestsOne" xml:space="preserve">
+    <value>{0} quête à tenter, donjons compris</value>
+  </data>
+  <data name="DofusSummaryQuestsOther" xml:space="preserve">
+    <value>{0} quêtes à tenter, donjons compris</value>
+  </data>
+  <data name="DofusSummaryHighOne" xml:space="preserve">
+    <value>{0} quête dépasse le niveau du personnage : laissée pour plus tard</value>
+  </data>
+  <data name="DofusSummaryHighOther" xml:space="preserve">
+    <value>{0} quêtes dépassent le niveau du personnage : laissées pour plus tard</value>
+  </data>
+  <data name="DofusSummaryTime" xml:space="preserve">
+    <value>Environ {0} de trajets et de combats en tout, récolte non comptée : un calcul, jamais mesuré</value>
+  </data>
+  <data name="DofusUnderAnHour" xml:space="preserve">
+    <value>moins d’une heure</value>
+  </data>
+  <data name="DofusHoursOne" xml:space="preserve">
+    <value>{0} heure</value>
+  </data>
+  <data name="DofusHoursOther" xml:space="preserve">
+    <value>{0} heures</value>
+  </data>
+  <data name="DofusSummaryUnpricedOne" xml:space="preserve">
+    <value>{0} sans prix connu</value>
+  </data>
+  <data name="DofusSummaryUnpricedOther" xml:space="preserve">
+    <value>{0} sans prix connu</value>
+  </data>
+  <data name="DofusSummaryReward" xml:space="preserve">
+    <value>Une récompense que le jeu laisse dans la fenêtre des succès se récupère à la main.</value>
+  </data>
+  <data name="DofusManual" xml:space="preserve">
+    <value>Ce qui reste à ta charge</value>
+  </data>
+  <data name="DofusAllowsPurchases" xml:space="preserve">
+    <value>Autoriser les achats en hôtel de vente</value>
+  </data>
+  <data name="DofusNoPurchases" xml:space="preserve">
+    <value>Décoché, le bot ne dépense rien : il récolte, combat et fabrique ce qu’il peut.</value>
+  </data>
+  <data name="DofusBudget" xml:space="preserve">
+    <value>Budget de la session, en kamas</value>
+  </data>
+  <data name="DofusMostShare" xml:space="preserve">
+    <value>Prix maximum, en % du prix moyen</value>
+  </data>
+  <data name="DofusMakeProfileTip" xml:space="preserve">
+    <value>Ouvre un nouveau profil avec les quêtes qui restent, pour régler combats, soins et achats.</value>
+  </data>
 </root>

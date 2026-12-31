@@ -112,6 +112,7 @@ internal static class ExtractCommand
             .Concat(ChallengesExtractor.Inputs(client))
             .Concat(DungeonsExtractor.Inputs(client))
             .Concat(QuestsExtractor.Inputs(client))
+            .Concat(DofusExtractor.Inputs(client))
             .Concat(CluesExtractor.Inputs(client))
             .Concat(IconsExtractor.Inputs(client))
             .Concat(EffectsExtractor.Inputs(client))
@@ -158,6 +159,7 @@ internal static class ExtractCommand
         var quests = QuestsExtractor.Read(client, TextsExtractor.Held(client), monsters);
         var achievements = QuestsExtractor.ReadMonsterAchievements(client, TextsExtractor.Held(client));
         var questAchievements = QuestsExtractor.ReadQuestAchievements(client, TextsExtractor.Held(client));
+        var dofus = DofusExtractor.Read(client, TextsExtractor.Held(client), quests);
         var clues = CluesExtractor.Read(client, TextsExtractor.Held(client));
         var icons = IconsExtractor.Read(client, items, jobs, spells, breeds, monsters, atlas);
         var fights = new FightTables(spells, states, effects, monsters, breeds, characteristics);
@@ -165,7 +167,7 @@ internal static class ExtractCommand
 
         WorldExtractor.Check(graph, atlas, maps);
 
-        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, [achievements, questAchievements], clues, fights, worldMaps));
+        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, quests, [achievements, questAchievements], dofus, clues, fights, worldMaps));
 
         Console.WriteLine($"Read in {reading.Elapsed.TotalSeconds:F1} s");
 
@@ -204,6 +206,7 @@ internal static class ExtractCommand
             writer.Add(QuestCatalog.EntryName, quests);
             writer.Add(AchievementCatalog.EntryName, achievements);
             writer.Add(AchievementCatalog.QuestsEntryName, questAchievements);
+            writer.Add(DofusCatalog.EntryName, dofus);
             writer.Add(ClueCatalog.EntryName, clues);
             writer.Add(ItemLineCatalog.EntryName, itemLines);
             writer.Add(RecipeCatalog.EntryName, recipes);

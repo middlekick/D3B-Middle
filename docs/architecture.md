@@ -632,6 +632,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   "Treasure hunts", with `HuntSettings`, steps from `CharacterState.Hunt`, a hunt the player began included. `HuntLines` gives the maps
   straight ahead of a flag, `ClueDrawings` over the pack's `MapDrawings` which of them show a clue, `ClueBook` where one was found
   before, taught by `ClueLearner` from every session. `HuntOffice` holds where a hunt is taken.
+- **The Dofus** (D715 to D717): `GameTables.Dofus`, a `DofusCatalog`, holds what gives each and the achievements on the way. `DofusPath` (`D3B.Bot.Quests`) makes a
+  character's way of it: the steps in order, the quests left, what they ask, the dungeons, the time. The tab is `DofusViewModel`, whose run is the
+  quests' activity or the Ocre's.
 - **The archmonsters** (D709 to D714), in `D3B.Bot.Archmonsters`, registered by `OcreModule`: `SoulHarvest` holds what the quest asks for and reads what a
   character holds (`InventoryItem.Souls`, `KnownBank.Souls`); `ArchmonsterSightings`, taught by `ArchmonsterLearner` from every session and kept by
   `ArchmonsterRecorder` (`D3B.Storage`), where each was last seen. `OcreActivity`, "Dofus Ocre", with `OcreSettings`, steps an inner

@@ -1430,3 +1430,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D712](decisions/d709-archmonsters-and-the-ocre.md#d712-the-last-blow-waits-for-the-capture) The last blow waits for the capture (2026-12-30)
 - [D713](decisions/d709-archmonsters-and-the-ocre.md#d713-the-achievements-hunt-runs-the-dungeons-that-hold-what-no-other-place-does) The achievements' hunt runs the dungeons that hold what no other place does (2026-12-30)
 - [D714](decisions/d709-archmonsters-and-the-ocre.md#d714-the-archmonsters-have-their-tab-and-the-seeking-fairy-waits-for-a-measure) The archmonsters have their tab, and the seeking fairy waits for a measure (2026-12-30)
+
+## The Dofus, what gives them and the way to each (D715 to D717)
+
+- [D715](decisions/d715-the-dofus.md#d715-the-dofus-and-what-gives-each-are-read-from-the-client) The Dofus and what gives each are read from the client (2026-12-30)
+- [D716](decisions/d715-the-dofus.md#d716-one-button-does-everything-and-says-first-what-it-costs) One button does everything, and says first what it costs (2026-12-30)
+- [D717](decisions/d715-the-dofus.md#d717-the-way-to-a-dofus-is-made-of-its-quests-and-those-they-wait-for) The way to a Dofus is made of its quests and those they wait for (2026-12-30)

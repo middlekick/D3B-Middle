@@ -407,6 +407,34 @@
         </GeometryDrawing>
     </DrawingGroup>
 
+    <!--  a Dofus: an egg with its zigzag, drawn for D3B  -->
+    <DrawingGroup x:Key="Game.Dofus">
+        <GeometryDrawing>
+            <GeometryDrawing.Geometry>
+                <PathGeometry FillRule="NonZero" Figures="M 12 2 C 8 2 4 8 4 14 a 8 8 0 0 0 16 0 c 0 -6 -4 -12 -8 -12 z">
+                    <PathGeometry.Transform>
+                        <MatrixTransform Matrix="0.666667,0,0,0.666667,0,0" />
+                    </PathGeometry.Transform>
+                </PathGeometry>
+            </GeometryDrawing.Geometry>
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FFCED0D6" LineCap="Round" LineJoin="Round" Thickness="1" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing>
+            <GeometryDrawing.Geometry>
+                <PathGeometry FillRule="NonZero" Figures="M 5 11 l 3.5 2.5 l 3.5 -3 l 3.5 3 l 3.5 -2.5">
+                    <PathGeometry.Transform>
+                        <MatrixTransform Matrix="0.666667,0,0,0.666667,0,0" />
+                    </PathGeometry.Transform>
+                </PathGeometry>
+            </GeometryDrawing.Geometry>
+            <GeometryDrawing.Pen>
+                <Pen Brush="#FFCED0D6" LineCap="Round" LineJoin="Round" Thickness="1" />
+            </GeometryDrawing.Pen>
+        </GeometryDrawing>
+    </DrawingGroup>
+
     <!--  castle  -->
     <DrawingGroup x:Key="Game.Dungeon">
         <GeometryDrawing>

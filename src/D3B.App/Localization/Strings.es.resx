@@ -5146,4 +5146,178 @@ Un foco convierte todo el objeto en runas de una sola línea: esa línea entera 
   <data name="ArchmonstersCountNobody" xml:space="preserve">
     <value>{0} en la lista</value>
   </data>
+  <data name="Dofus" xml:space="preserve">
+    <value>Dofus</value>
+  </data>
+  <data name="CommandShowDofus" xml:space="preserve">
+    <value>Mostrar los Dofus</value>
+  </data>
+  <data name="DofusSearch" xml:space="preserve">
+    <value>Buscar un Dofus o un efecto</value>
+  </data>
+  <data name="DofusOnlyMissing" xml:space="preserve">
+    <value>Solo los que faltan</value>
+  </data>
+  <data name="DofusNobody" xml:space="preserve">
+    <value>Ningún personaje está en el juego: la lista muestra todas las etapas, sin lo que está hecho.</value>
+  </data>
+  <data name="DofusByAchievement" xml:space="preserve">
+    <value>Recompensa del logro «{0}»</value>
+  </data>
+  <data name="DofusByQuest" xml:space="preserve">
+    <value>Lo da la misión «{0}»</value>
+  </data>
+  <data name="DofusLost" xml:space="preserve">
+    <value>Los datos del juego no dicen cómo se obtiene.</value>
+  </data>
+  <data name="DofusLostKaliptus" xml:space="preserve">
+    <value>Se encuentra en una mazmorra según Dofus pour les Noobs; los datos del juego no dicen en cuál, así que el bot no puede ir a buscarlo.</value>
+  </data>
+  <data name="DofusLostCacao" xml:space="preserve">
+    <value>De un evento: una serie de cinco misiones en la isla de Pwâk, solo mientras está abierta. El bot no la hace.</value>
+  </data>
+  <data name="DofusLostDomDePin" xml:space="preserve">
+    <value>Se obtiene con una serie de misiones según Dofus pour les Noobs; los datos del juego no lo relacionan con ellas. El Dofus Silvestre lo pide.</value>
+  </data>
+  <data name="DofusLostJyfus" xml:space="preserve">
+    <value>Regalado por los veinte años del juego, hasta el 17 de septiembre de 2024: ya no se puede obtener.</value>
+  </data>
+  <data name="DofusHeld" xml:space="preserve">
+    <value>en tu poder</value>
+  </data>
+  <data name="DofusObtained" xml:space="preserve">
+    <value>obtenido</value>
+  </data>
+  <data name="DofusCount" xml:space="preserve">
+    <value>{0} Dofus de {1}</value>
+  </data>
+  <data name="DofusCountNobodyOne" xml:space="preserve">
+    <value>{0} Dofus</value>
+  </data>
+  <data name="DofusCountNobodyOther" xml:space="preserve">
+    <value>{0} Dofus</value>
+  </data>
+  <data name="DofusStepsTitle" xml:space="preserve">
+    <value>Misiones, en orden</value>
+  </data>
+  <data name="DofusSteps" xml:space="preserve">
+    <value>{0} de {1} hechas</value>
+  </data>
+  <data name="DofusStepsBeforeOne" xml:space="preserve">
+    <value>{0} la pide otra misión</value>
+  </data>
+  <data name="DofusStepsBeforeOther" xml:space="preserve">
+    <value>{0} las piden otras misiones</value>
+  </data>
+  <data name="DofusNoSteps" xml:space="preserve">
+    <value>Ninguna etapa conocida</value>
+  </data>
+  <data name="DofusBefore" xml:space="preserve">
+    <value>requisito</value>
+  </data>
+  <data name="DofusLeadByHand" xml:space="preserve">
+    <value>a mano</value>
+  </data>
+  <data name="DofusLeadSouls" xml:space="preserve">
+    <value>ver la pestaña Archimonstruos</value>
+  </data>
+  <data name="DofusAsks" xml:space="preserve">
+    <value>Lo que necesita el personaje</value>
+  </data>
+  <data name="DofusAskLevel" xml:space="preserve">
+    <value>Nivel {0}</value>
+  </data>
+  <data name="DofusAskJob" xml:space="preserve">
+    <value>{0} nivel {1}</value>
+  </data>
+  <data name="DofusAskAnyJob" xml:space="preserve">
+    <value>Un oficio de nivel {0}</value>
+  </data>
+  <data name="DofusAskItem" xml:space="preserve">
+    <value>{0} encima, para «{1}»</value>
+  </data>
+  <data name="DofusAskSide" xml:space="preserve">
+    <value>Un alineamiento, para «{0}»: elígelo tú, el bot nunca lo hace</value>
+  </data>
+  <data name="DofusAskSubscription" xml:space="preserve">
+    <value>Una suscripción</value>
+  </data>
+  <data name="DofusAskOther" xml:space="preserve">
+    <value>Otra condición de «{0}», que el bot no sabe leer</value>
+  </data>
+  <data name="DofusAskDungeon" xml:space="preserve">
+    <value>Mazmorra: {0} (nivel {1})</value>
+  </data>
+  <data name="DofusNeeds" xml:space="preserve">
+    <value>Recursos</value>
+  </data>
+  <data name="DofusEffects" xml:space="preserve">
+    <value>Efectos</value>
+  </data>
+  <data name="DofusPlay" xml:space="preserve">
+    <value>Hacerlo todo…</value>
+  </data>
+  <data name="DofusPlayTip" xml:space="preserve">
+    <value>Muestra primero el coste, la duración y lo que quedará a mano. Nada empieza sin tu acuerdo.</value>
+  </data>
+  <data name="DofusStart" xml:space="preserve">
+    <value>Empezar</value>
+  </data>
+  <data name="DofusSummary" xml:space="preserve">
+    <value>Lo que hará el bot</value>
+  </data>
+  <data name="DofusSummaryOcre" xml:space="preserve">
+    <value>Capturar lo que falta y llevar las almas a la misión; el detalle está en la pestaña Archimonstruos.</value>
+  </data>
+  <data name="DofusSummaryQuestsOne" xml:space="preserve">
+    <value>{0} misión que intentar, mazmorras incluidas</value>
+  </data>
+  <data name="DofusSummaryQuestsOther" xml:space="preserve">
+    <value>{0} misiones que intentar, mazmorras incluidas</value>
+  </data>
+  <data name="DofusSummaryHighOne" xml:space="preserve">
+    <value>{0} misión supera el nivel del personaje: queda para más tarde</value>
+  </data>
+  <data name="DofusSummaryHighOther" xml:space="preserve">
+    <value>{0} misiones superan el nivel del personaje: quedan para más tarde</value>
+  </data>
+  <data name="DofusSummaryTime" xml:space="preserve">
+    <value>Unas {0} de viajes y combates en total, sin contar la recolección: un cálculo, nunca medido</value>
+  </data>
+  <data name="DofusUnderAnHour" xml:space="preserve">
+    <value>menos de una hora</value>
+  </data>
+  <data name="DofusHoursOne" xml:space="preserve">
+    <value>{0} hora</value>
+  </data>
+  <data name="DofusHoursOther" xml:space="preserve">
+    <value>{0} horas</value>
+  </data>
+  <data name="DofusSummaryUnpricedOne" xml:space="preserve">
+    <value>{0} sin precio conocido</value>
+  </data>
+  <data name="DofusSummaryUnpricedOther" xml:space="preserve">
+    <value>{0} sin precio conocido</value>
+  </data>
+  <data name="DofusSummaryReward" xml:space="preserve">
+    <value>Una recompensa que el juego deja en la ventana de logros se recoge a mano.</value>
+  </data>
+  <data name="DofusManual" xml:space="preserve">
+    <value>Lo que te queda a ti</value>
+  </data>
+  <data name="DofusAllowsPurchases" xml:space="preserve">
+    <value>Permitir las compras en el mercadillo</value>
+  </data>
+  <data name="DofusNoPurchases" xml:space="preserve">
+    <value>Sin marcar, el bot no gasta nada: recolecta, combate y fabrica lo que puede.</value>
+  </data>
+  <data name="DofusBudget" xml:space="preserve">
+    <value>Presupuesto de la sesión, en kamas</value>
+  </data>
+  <data name="DofusMostShare" xml:space="preserve">
+    <value>Precio máximo, en % del precio medio</value>
+  </data>
+  <data name="DofusMakeProfileTip" xml:space="preserve">
+    <value>Abre un perfil nuevo con las misiones que quedan, para ajustar combates, curas y compras.</value>
+  </data>
 </root>

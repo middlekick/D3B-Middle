@@ -35,6 +35,8 @@ and fights, alone or in a group, and a desktop app shows what each bot does.
   know, and remembers where you found them. New, not yet seen in game.
 - **Monsters' achievements**: hunts the monsters your achievements still lack, a challenge won in each fight, then runs the dungeons that hold
   the others, with their key. New, not yet seen in game.
+- **The Dofus**: a tab says what each gives, how it is obtained and how far your character is, with its quests in order and the resources they take; one
+  button says the cost, the time and what stays by hand, then does the quests left. New, not yet seen in game.
 - **Archmonsters and the Dofus Ocre**: a tab says which souls you hold, lack and gave, and where each archmonster was last seen; one button runs
   the guardians' dungeons, then tours the missing archmonsters, a stone worn and the last blow held until the capture is cast. New, not yet seen in game.
 - **Auction house**: sells your resources, consumables, runes, equipment, creatures and souls at the lowest price of each lot size, and

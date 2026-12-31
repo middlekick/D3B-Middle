@@ -249,6 +249,17 @@ internal static class TestTables
             new AchievementCategory[] { new(28, 15_002) });
     }
 
+    /// <summary>Dofus 1 is the reward of achievement 9, which asks for quest 10, achievement 8 and item 2; Dofus 2 has no source.</summary>
+    public static DofusCatalog Dofus()
+    {
+        return new DofusCatalog(
+            new DofusSource[] { new(1, 9, 0, 15_005), new(2, 0, 0, 0) },
+            new AchievementCatalog(
+                new Achievement[] { new() { Id = 9, NameId = 15_003, Level = 20, ObjectiveCount = 3 } },
+                new AchievementObjective[] { new() { Id = 90, QuestId = 10, NameId = 15_006 }, new() { Id = 91, AchievementId = 8 }, new() { Id = 92, ItemId = 2 } },
+                Array.Empty<AchievementCategory>()));
+    }
+
     /// <summary>Achievement 8 asks for quest 10 finished, then for quest 10 or quest 20.</summary>
     public static AchievementCatalog QuestAchievements()
     {

@@ -8,6 +8,7 @@
 #:include extract/BreedsExtractor.cs
 #:include extract/ChallengesExtractor.cs
 #:include extract/CharacteristicsExtractor.cs
+#:include extract/DofusExtractor.cs
 #:include extract/DungeonsExtractor.cs
 #:include extract/ClientMapLayout.cs
 #:include extract/CluesExtractor.cs

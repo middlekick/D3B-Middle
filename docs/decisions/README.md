@@ -217,3 +217,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Bought, crafted, and the quests that ask for it (D701 to D705)](d701-bought-crafted-and-shown.md): 5 decisions, 5 KB.
 - [The zones that were missing, and the loops that bring the most (D706 to D708)](d706-zones-and-loops.md): 3 decisions, 4 KB.
 - [The archmonsters, the Dofus Ocre and the achievements in dungeons (D709 to D714)](d709-archmonsters-and-the-ocre.md): 6 decisions, 5 KB.
+- [The Dofus, what gives them and the way to each (D715 to D717)](d715-the-dofus.md): 3 decisions, 3 KB.

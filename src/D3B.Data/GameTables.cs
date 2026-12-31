@@ -36,6 +36,7 @@ public sealed class GameTables
     private readonly Lazy<QuestCatalog> _quests;
     private readonly Lazy<AchievementCatalog> _achievements;
     private readonly Lazy<AchievementCatalog> _questAchievements;
+    private readonly Lazy<DofusCatalog> _dofus;
     private readonly Lazy<ClueCatalog> _clues;
     private readonly Lazy<ItemLineCatalog> _itemLines;
     private readonly Lazy<RecipeCatalog> _recipes;
@@ -113,6 +114,11 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">The pack does not hold them, or they do not hold what they should.</exception>
     public AchievementCatalog QuestAchievements => _questAchievements.Value;
 
+    /// <summary>Gets the Dofus and what gives each (D715).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public DofusCatalog Dofus => _dofus.Value;
+
     /// <summary>Gets the clues of the treasure hunts.</summary>
     public ClueCatalog Clues => _clues.Value;
 
@@ -185,6 +191,7 @@ public sealed class GameTables
         _quests = new Lazy<QuestCatalog>(() => pack.Read<QuestCatalog>(QuestCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _achievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _questAchievements = new Lazy<AchievementCatalog>(() => pack.Read<AchievementCatalog>(AchievementCatalog.QuestsEntryName), LazyThreadSafetyMode.PublicationOnly);
+        _dofus = new Lazy<DofusCatalog>(() => pack.Read<DofusCatalog>(DofusCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _itemLines = new Lazy<ItemLineCatalog>(() => pack.Read<ItemLineCatalog>(ItemLineCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _recipes = new Lazy<RecipeCatalog>(() => pack.Read<RecipeCatalog>(RecipeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _clues = new Lazy<ClueCatalog>(() => pack.Read<ClueCatalog>(ClueCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

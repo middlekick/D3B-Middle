@@ -90,6 +90,9 @@ public sealed class PackFormatTests
 
         // The layout of 24: 25 also lists, among the items' lines, the monster whose soul an item is (D709).
         (25, "1db1e8c2d54d42f4601cff7a68096863080ac912e9c03b335e32f37335524d00"),
+
+        // The Dofus, and what an achievement's objective asks for besides a monster or a quest (D715).
+        (26, "7591981cca78c3085985a1c54487bc9f6624e1dbfb0eb13089a923926ac412f9"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -310,6 +313,12 @@ public sealed class PackFormatTests
             new Achievement[] { new() { Id = 305, NameId = 306, CategoryId = 307, Level = 308, FirstObjective = 0, ObjectiveCount = 1 } },
             new AchievementObjective[] { new() { Id = 309, MonsterId = 310, QuestId = 311 } },
             new AchievementCategory[] { new(312, 313) }));
+        Append(hash, new DofusCatalog(
+            new DofusSource[] { new(325, 326, 327, 328) },
+            new AchievementCatalog(
+                new Achievement[] { new() { Id = 329, NameId = 330, CategoryId = 331, Level = 332, FirstObjective = 0, ObjectiveCount = 1 } },
+                new AchievementObjective[] { new() { Id = 333, MonsterId = 334, QuestId = 335, AchievementId = 336, ItemId = 337, NameId = 338 } },
+                Array.Empty<AchievementCategory>())));
         Append(hash, new ClueCatalog(new Clue[] { new(314, 315) }));
         Append(hash, new ItemLineCatalog(new ItemLine[] { new(316, 317, 318, 319) }));
         Append(hash, new RecipeCatalog(new RecipeLine[] { new(320, 321, 322, 323, 324) }));

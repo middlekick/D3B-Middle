@@ -43,7 +43,18 @@ public sealed class QuestGates
         ArgumentNullException.ThrowIfNull(breeds);
         ArgumentNullException.ThrowIfNull(state);
 
-        var facts = WorldTravel.FactsOf(state, now) with
+        return new QuestGates(quests, planner, FactsOf(planner, breeds, state, now), least);
+    }
+
+    /// <summary>Gets what a character's start criteria are answered on.</summary>
+    /// <param name="planner">What the tables say of doing quests.</param>
+    /// <param name="breeds">The pack's classes.</param>
+    /// <param name="state">The character.</param>
+    /// <param name="now">The moment, which says whether the account is still subscribed.</param>
+    /// <returns>What is known of it.</returns>
+    internal static CriterionFacts FactsOf(QuestPlanner planner, BreedCatalog breeds, CharacterState state, DateTimeOffset now)
+    {
+        return WorldTravel.FactsOf(state, now) with
         {
             // A map or a zone asked for is where the quest starts, where the bot goes: not where the character stands.
             MapId = null,
@@ -58,8 +69,22 @@ public sealed class QuestGates
             // Its meaning is not known; the owner's character finished 14 quests that ask it, and it is asked with no other value.
             StartFlag = 1,
         };
+    }
 
-        return new QuestGates(quests, planner, facts, least);
+    /// <summary>Gets the quest that would meet a condition once done, or under way.</summary>
+    /// <param name="condition">The condition, which fails.</param>
+    /// <param name="facts">What it was answered on.</param>
+    /// <param name="planner">What the tables say of doing quests.</param>
+    /// <returns>The quest's id; null when none would.</returns>
+    internal static int? NeededBy(CriterionCondition condition, CriterionFacts facts, QuestPlanner planner)
+    {
+        if (condition is { Code: "Qo", Comparison: '>' or '=', Value: { } objective } && planner.QuestOf((int)objective) is { } owner)
+            return condition.Comparison is '=' && facts.FinishedQuests!.Contains(owner) ? null : owner;
+
+        if (condition is not { Code: "Qf" or "QF" or "Qa", Value: { } value } || condition.Comparison is not ('=' or '>'))
+            return null;
+
+        return condition.Code is "Qa" && facts.FinishedQuests!.Contains((int)value) ? null : (int)value;
     }
 
     /// <summary>Judges a quest the character has not started.</summary>
@@ -101,7 +126,7 @@ public sealed class QuestGates
 
         foreach (var condition in criterion.Unmet(_facts))
         {
-            if (NeededBy(condition) is not { } id || !_quests.TryGetQuest(id, out var needed))
+            if (NeededBy(condition, _facts, _planner) is not { } id || !_quests.TryGetQuest(id, out var needed))
                 return new QuestGate(QuestAccess.Closed) { Unmet = condition };
 
             var isActive = _facts.ActiveQuests!.Contains(id);
@@ -114,17 +139,5 @@ public sealed class QuestGates
 
         // Unmet names nothing for a criterion met on no map of its starts: the map is then what fails.
         return first.Count is 0 ? new QuestGate(QuestAccess.Closed) : new QuestGate(QuestAccess.Waiting) { First = [.. first.Distinct()] };
-    }
-
-    // The quest that would meet a condition once done, or under way; null when none would.
-    private int? NeededBy(CriterionCondition condition)
-    {
-        if (condition is { Code: "Qo", Comparison: '>' or '=', Value: { } objective } && _planner.QuestOf((int)objective) is { } owner)
-            return condition.Comparison is '=' && _facts.FinishedQuests!.Contains(owner) ? null : owner;
-
-        if (condition is not { Code: "Qf" or "QF" or "Qa", Value: { } value } || condition.Comparison is not ('=' or '>'))
-            return null;
-
-        return condition.Code is "Qa" && _facts.FinishedQuests!.Contains((int)value) ? null : (int)value;
     }
 }
