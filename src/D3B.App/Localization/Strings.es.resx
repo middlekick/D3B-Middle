@@ -5679,4 +5679,100 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="BreedingSummaryTotal" xml:space="preserve">
     <value>coste estimado: {0}</value>
   </data>
+  <data name="GroupBackups" xml:space="preserve">
+    <value>Copias de seguridad</value>
+  </data>
+  <data name="SettingBackups" xml:space="preserve">
+    <value>Copias de seguridad</value>
+  </data>
+  <data name="SettingBackupsDetail" xml:space="preserve">
+    <value>Una al día y antes de cada versión nueva: base, perfiles, rutas, zonas y ajustes. Nunca una captura.</value>
+  </data>
+  <data name="SettingSecondFolder" xml:space="preserve">
+    <value>Segunda carpeta</value>
+  </data>
+  <data name="SettingSecondFolderDetail" xml:space="preserve">
+    <value>Cada copia se guarda también ahí, mejor en otro disco</value>
+  </data>
+  <data name="BackupNow" xml:space="preserve">
+    <value>Guardar ahora</value>
+  </data>
+  <data name="BackupRestore" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="BackupRestoreTitle" xml:space="preserve">
+    <value>¿Volver a la copia del {0}?</value>
+  </data>
+  <data name="BackupRestoreMessage" xml:space="preserve">
+    <value>La base, los perfiles, las rutas, las zonas y los ajustes vuelven a ese momento la próxima vez que se inicie D3B. Lo que tienes ahora se guarda antes, y podrás volver a ello.</value>
+  </data>
+  <data name="BackupAsked" xml:space="preserve">
+    <value>Copia del {0} por restaurar: cierra D3B y vuelve a iniciarlo.</value>
+  </data>
+  <data name="BackupLast" xml:space="preserve">
+    <value>Última copia: {0}</value>
+  </data>
+  <data name="BackupNone" xml:space="preserve">
+    <value>Todavía no hay copias</value>
+  </data>
+  <data name="BackupLine" xml:space="preserve">
+    <value>{0}, {1} MB</value>
+  </data>
+  <data name="BackupKindDaily" xml:space="preserve">
+    <value>Diaria</value>
+  </data>
+  <data name="BackupKindVersion" xml:space="preserve">
+    <value>Antes de una versión nueva</value>
+  </data>
+  <data name="BackupKindManual" xml:space="preserve">
+    <value>Pedida, nunca se borra</value>
+  </data>
+  <data name="BackupKindReplaced" xml:space="preserve">
+    <value>Antes de una restauración</value>
+  </data>
+  <data name="BackupMade" xml:space="preserve">
+    <value>Copia hecha y comprobada</value>
+  </data>
+  <data name="BackupFailed" xml:space="preserve">
+    <value>La última copia falló: {0}</value>
+  </data>
+  <data name="BackupRestored" xml:space="preserve">
+    <value>La copia {0} está restaurada.</value>
+  </data>
+  <data name="BackupNotRestored" xml:space="preserve">
+    <value>No se pudo restaurar la copia {0}, y no se reemplazó nada: {1}</value>
+  </data>
+  <data name="BackupNoSecondFolder" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="BackupSameFolder" xml:space="preserve">
+    <value>Las copias ya están ahí: elige otra carpeta</value>
+  </data>
+  <data name="DatabaseDamaged" xml:space="preserve">
+    <value>La base de datos está dañada y D3B no la toca: restaura la última copia de abajo.</value>
+  </data>
+  <data name="DatabaseNewer" xml:space="preserve">
+    <value>Una versión más reciente de D3B cambió la base de datos: inicia esa versión. No se ha tocado nada.</value>
+  </data>
+  <data name="PreferencesTroublePrevious" xml:space="preserve">
+    <value>No se pudieron leer los ajustes de la app: se usan los anteriores. Compruébalos.</value>
+  </data>
+  <data name="PreferencesTroubleLost" xml:space="preserve">
+    <value>No se pudieron leer los ajustes de la app y vuelven a los de D3B: restaura una copia o compruébalos.</value>
+  </data>
+  <data name="KeepCaptures" xml:space="preserve">
+    <value>Conservar las últimas 24 h</value>
+  </data>
+  <data name="SettingKeepCaptures" xml:space="preserve">
+    <value>Capturas para conservar</value>
+  </data>
+  <data name="SettingKeepCapturesDetail" xml:space="preserve">
+    <value>Las copia en la carpeta "kept", que D3B nunca vacía. Contienen tu ticket de conexión: no las compartas nunca.</value>
+  </data>
+  <data name="CapturesKept" xml:space="preserve">
+    <value>Capturas conservadas: {0}</value>
+  </data>
+  <data name="CapturesNotKept" xml:space="preserve">
+    <value>No se pudieron conservar las capturas: {0}</value>
+  </data>
 </root>

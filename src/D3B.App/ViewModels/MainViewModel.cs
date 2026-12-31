@@ -6,28 +6,28 @@ using D3B.App.Controls;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.Updates;
-using D3B.App.ViewModels.Archmonsters;
-using D3B.App.ViewModels.Dofus;
 using D3B.App.ViewModels.AppSettings;
+using D3B.App.ViewModels.Archmonsters;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Bottom;
 using D3B.App.ViewModels.Breeding;
 using D3B.App.ViewModels.Characters;
+using D3B.App.ViewModels.Dofus;
 using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
-using D3B.App.ViewModels.Properties;
 using D3B.App.ViewModels.MyProfiles;
 using D3B.App.ViewModels.Prices;
+using D3B.App.ViewModels.Properties;
 using D3B.App.ViewModels.Quests;
-using D3B.App.ViewModels.Smithmagic;
 using D3B.App.ViewModels.Reports;
 using D3B.App.ViewModels.Routes;
-using D3B.App.ViewModels.Zones;
 using D3B.App.ViewModels.Sequences;
+using D3B.App.ViewModels.Smithmagic;
 using D3B.App.ViewModels.Statistics;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
+using D3B.App.ViewModels.Zones;
 using D3B.Bot.Characters;
 using D3B.Bot.Harvesting;
 using D3B.Bot.Pages;
@@ -36,6 +36,7 @@ using D3B.Data;
 using D3B.Data.Releases;
 using D3B.Data.Texts;
 using D3B.Data.World;
+using D3B.Storage.Backups;
 using D3B.Studio.Assets;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -308,7 +309,9 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <param name="preferences">What the app remembers of its own, its language, layout and the host's settings, or <see langword="null"/> to remember nothing.</param>
     /// <param name="updates">The app's updates, or <see langword="null"/> for an app that never updates.</param>
     /// <param name="close">Closes the app, as File's Quit and restarting it to install its update do.</param>
-    public MainViewModel(HostRunner host, Localizer localizer, AppPreferences? preferences = null, AppUpdates? updates = null, Action? close = null)
+    /// <param name="backups">The backups, which the settings show even when the host does not start.</param>
+    /// <param name="restoration">What came of the backup put back before this start, if one was.</param>
+    public MainViewModel(HostRunner host, Localizer localizer, AppPreferences? preferences = null, AppUpdates? updates = null, Action? close = null, BackupStore? backups = null, Restoration? restoration = null)
     {
         _host = host;
         _localizer = localizer;
@@ -358,7 +361,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Bottom.Problems.OpenFolder = folder => OpenFolder?.Invoke(folder);
         Bottom.Problems.ChooseCharacter = key => RunBlock!.Choose(key);
         Updates = new UpdatesViewModel(localizer, updates, Dialogs, () => IsRunning && Bots.HasItems, _close);
-        Settings = new SettingsViewModel(localizer, preferences, UseLanguage, Toasts, Updates)
+        Settings = new SettingsViewModel(localizer, preferences, UseLanguage, Toasts, Updates, new BackupsViewModel(localizer, preferences, Toasts, Dialogs, backups, restoration) { OpenFolder = path => OpenFolder?.Invoke(path) })
         {
             ResetLayout = Layout.Reset,
             Studio = Layout,

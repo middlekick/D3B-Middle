@@ -93,11 +93,21 @@ public sealed class BotContext
         _bot.FellFrom(mapId, cell);
     }
 
+    /// <summary>Counts kamas spent in the auction houses in the bot's run (D731).</summary>
+    /// <param name="kamas">How many.</param>
+    public void Spend(long kamas)
+    {
+        _bot.Activity?.Spend(kamas);
+    }
+
     /// <summary>Gets how many map changes a teleport counts as on a journey: as the running activity says, 1 without one (D167).</summary>
     public int TeleportChanges => _bot.Activity?.Activity.TeleportChanges ?? 1;
 
     /// <summary>Gets whether a journey may teleport to a zaap at all: as the running activity says, yes without one (D436).</summary>
     public bool UsesTeleports => _bot.Activity?.Activity.UsesTeleports ?? true;
+
+    /// <summary>Gets the kamas the bot's run spent in the auction houses since its start, whichever of its steps spent them (D731).</summary>
+    public long Spent => _bot.Activity?.Spent ?? 0;
 
     /// <summary>Gets the rules a journey follows: as the running activity makes them from those given, those given without one (D599).</summary>
     /// <param name="rules">The rules the character's state gives.</param>

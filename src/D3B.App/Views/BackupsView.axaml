@@ -1,0 +1,140 @@
+<UserControl
+    x:Class="D3B.App.Views.BackupsView"
+    x:ClassModifier="internal"
+    x:DataType="s:BackupsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:s="clr-namespace:D3B.App.ViewModels.AppSettings"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Its styles are the settings' tab's, which holds it.  -->
+    <StackPanel Classes="Group" IsVisible="{Binding IsAvailable}">
+        <Grid Classes="GroupTitle">
+            <TextBlock Classes="GroupTitle" Text="{l:Tr GroupBackups}" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Notices}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <TextBlock
+                        Foreground="{DynamicResource WarningColor}"
+                        Margin="12,0,12,8"
+                        Text="{Binding}"
+                        TextWrapping="Wrap" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Classes="SRows">
+            <Border Classes="SRow" IsVisible="{Binding Row.IsShown}">
+                <Panel>
+                    <Border Classes="Rule" />
+                    <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="RowTitle" Text="{Binding LastLine}" TextWrapping="Wrap" />
+                            <TextBlock Classes="RowLine" Text="{Binding Row.Detail}" />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            VerticalAlignment="Center">
+                            <Button Classes="Accent" Command="{Binding MakeCommand}" Content="{l:Tr BackupNow}" />
+                            <Button
+                                AutomationProperties.Name="{l:Tr OpenFolder}"
+                                Classes="Tool"
+                                Command="{Binding OpenCommand}"
+                                ToolTip.Tip="{l:Tr OpenFolder}">
+                                <c:Icon
+                                    Drawing="{StaticResource Nodes.Folder}"
+                                    Height="14"
+                                    Width="14" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+            </Border>
+            <Border Classes="SRow" IsVisible="{Binding IsAsked}">
+                <Panel>
+                    <Border Classes="Rule" />
+                    <Border Classes="Bar" />
+                    <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="RowTitle" Text="{Binding AskedLine}" TextWrapping="Wrap" />
+                        <Button
+                            Classes="Ghost"
+                            Command="{Binding ForgetCommand}"
+                            Content="{l:Tr Cancel}"
+                            Grid.Column="1" />
+                    </Grid>
+                </Panel>
+            </Border>
+            <Border Classes="SRow" IsVisible="{Binding SecondFolderRow.IsShown}">
+                <Panel>
+                    <Border Classes="Rule" />
+                    <Border Classes="Bar" IsVisible="{Binding HasSecondFolder}" />
+                    <Grid Classes="RowBody" ColumnDefinitions="*,1.2*">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="RowTitle" Text="{Binding SecondFolderRow.Label}" />
+                            <TextBlock Classes="RowLine" Text="{Binding SecondFolderRow.Detail}" />
+                        </StackPanel>
+                        <Grid
+                            ColumnDefinitions="*,Auto,Auto"
+                            ColumnSpacing="6"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                            <Border Classes="Path">
+                                <TextBlock Margin="0,0,7,0" Text="{Binding SecondFolder}" ToolTip.Tip="{Binding SecondFolder}" />
+                            </Border>
+                            <Button
+                                AutomationProperties.Name="{l:Tr ChooseFolder}"
+                                Classes="Tool"
+                                Click="OnChooseSecondFolderClick"
+                                Grid.Column="1"
+                                ToolTip.Tip="{l:Tr ChooseFolder}">
+                                <c:Icon
+                                    Drawing="{StaticResource General.Edit}"
+                                    Height="14"
+                                    Width="14" />
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr ResetDefault}"
+                                Classes="Reset"
+                                Classes.Shown="{Binding HasSecondFolder}"
+                                Command="{Binding NoSecondFolderCommand}"
+                                Grid.Column="2"
+                                ToolTip.Tip="{l:Tr ResetDefault}">
+                                <c:Icon
+                                    Drawing="{StaticResource General.Reset}"
+                                    Height="13"
+                                    Tint="{DynamicResource WarningColor}"
+                                    Width="13" />
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Panel>
+            </Border>
+        </StackPanel>
+        <ItemsControl Classes="SRows" IsVisible="{Binding Row.IsShown}" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="s:BackupViewModel">
+                    <Border Classes="SRow">
+                        <Panel>
+                            <Border Classes="Rule" />
+                            <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Classes="RowTitle" Text="{Binding When}" />
+                                    <TextBlock Classes="RowLine" Text="{Binding Detail}" />
+                                </StackPanel>
+                                <Button
+                                    Classes="Ghost"
+                                    Command="{Binding $parent[ItemsControl].((s:BackupsViewModel)DataContext).RestoreCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="{l:Tr BackupRestore}"
+                                    Grid.Column="1" />
+                            </Grid>
+                        </Panel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

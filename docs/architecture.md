@@ -1261,6 +1261,8 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **The database**: SQLite through EF Core, in `%LOCALAPPDATA%\D3B\d3b.db` or `Storage:Path`, its migrations applied
   before the host starts (`StoragePreparation`, an `IHostPreparation`); one that does not open stops the host, which says
   why. Migrations are written by `dotnet-ef`, a local tool, through a design-time context.
+- **Backups** (`Backups/BackupStore`, D732): needs no host, so that the app lists and puts back backups when the database does not open. `BackupPlaces` names what goes in, and nothing else does; `DailyBackup`, a hosted service, makes
+  the day's; `StoragePreparation` checks the database (`BackupStore.TroubleOf`) and backs it up before a migration; `Program` puts back the one asked for before it reads the settings.
 - **Accounts and characters** (`AccountBook`): recorded as the relay sees them (`AccountRecorder`, an observer of the game
   connections), the server's list and the character the client chooses, queued off the relay's loop; forgotten on
   demand, each with its breed and sex from the list, which the studio draws its class's head from (`ListedCharacter`,

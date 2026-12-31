@@ -28,6 +28,29 @@ public sealed class AppPreferencesTests
     }
 
     [Fact]
+    public void AnUnreadableFileGivesTheOneBeforeItsPlaceAndSaysSo()
+    {
+        using var directory = new TemporaryDirectory();
+        var path = directory.Combine("app.json");
+        var first = AppPreferences.Load(path);
+
+        Assert.Equal(PreferencesTrouble.None, first.Trouble);
+        first.RememberLanguage("fr");
+        first.RememberHost(new Dictionary<string, string?> { ["Backups:SecondFolder"] = "D:/kept" });
+        first.RememberLibraryByFolder(true);
+
+        File.WriteAllText(path, "{ \"Langu");
+
+        var next = AppPreferences.Load(path);
+
+        Assert.Equal((PreferencesTrouble.Previous, "fr", "D:/kept"), (next.Trouble, next.Language, next.Host["Backups:SecondFolder"]));
+        Assert.Equal("{ \"Langu", File.ReadAllText(path + ".unreadable"));
+
+        File.WriteAllText(path + ".previous", "");
+        Assert.Equal(PreferencesTrouble.Lost, AppPreferences.Load(path).Trouble);
+    }
+
+    [Fact]
     public void TheCapturesNoticeIsShownUntilThePlayerHasSeenIt()
     {
         using var directory = new TemporaryDirectory();

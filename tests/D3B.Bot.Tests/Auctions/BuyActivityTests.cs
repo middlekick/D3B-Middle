@@ -140,6 +140,28 @@ public sealed class BuyActivityTests
     }
 
     [Fact]
+    public async Task ARepeatedStepSharesTheBudgetOfTheWholeRun()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play);
+
+        // A sequence makes a new activity at each pass of a step it repeats (D731).
+        BuyActivity[] passes = [new(Settings(10, budget: 100), play.Tables), new(Settings(10, budget: 100), play.Tables)];
+        var run = bot.StartActivity(new InTurnActivity(passes));
+
+        await OpenAsync(play, connection, 1);
+        await OffersAsync(play, connection, 2, TestPlay.Ash, 0, 80, 0, 0);
+        await BoughtAsync(play, connection, 3, 10, 80, 9_920, 0, 80, 0, 0);
+        await LeftAsync(play, connection, 4);
+        await OpenAsync(play, connection, 5);
+        await OffersAsync(play, connection, 6, TestPlay.Ash, 0, 80, 0, 0);
+        await LeftAsync(play, connection, 7);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(["{0}: not enough left of the budget"], Warnings(passes[1]));
+    }
+
+    [Fact]
     public async Task APriceThatChangedIsReadAgainAndASecondRefusalLeavesTheItem()
     {
         await using var play = new TestPlay();

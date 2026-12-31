@@ -1458,3 +1458,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D728](decisions/d725-quests-unblocked.md#d728-a-cell-that-drops-the-character-is-remembered-and-a-walk-cut-short-goes-on) A cell that drops the character is remembered, and a walk cut short goes on (2026-12-31)
 - [D729](decisions/d725-quests-unblocked.md#d729-a-quests-objective-is-tried-where-it-is-said-to-be-first) A quest's objective is tried where it is said to be first (2026-12-31)
 - [D730](decisions/d725-quests-unblocked.md#d730-the-stable-names-a-mount-by-its-ride-not-by-its-item) The stable names a mount by its ride, not by its item (2026-12-31)
+
+## What D3B keeps is backed up, and a budget holds for the whole run (D731 to D735)
+
+- [D731](decisions/d731-backups.md#d731-a-purchase-budget-is-the-whole-runs) A purchase budget is the whole run's (2026-12-31)
+- [D732](decisions/d731-backups.md#d732-the-database-the-project-and-the-settings-are-backed-up-as-one-and-put-back-at-a-start) The database, the project and the settings are backed up as one, and put back at a start (2026-12-31)
+- [D733](decisions/d731-backups.md#d733-the-apps-settings-are-written-whole-and-the-ones-before-are-kept) The app's settings are written whole, and the ones before are kept (2026-12-31)
+- [D734](decisions/d731-backups.md#d734-the-player-keeps-captures-from-the-retention) The player keeps captures from the retention (2026-12-31)
+- [D735](decisions/d731-backups.md#d735-a-new-page-is-checked-at-three-sizes-in-three-languages) A new page is checked at three sizes in three languages (2026-12-31)

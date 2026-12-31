@@ -6,6 +6,7 @@ using D3B.Bot.Tests.Runtime;
 using D3B.Bot.Tests.Settings;
 using D3B.Data.Tests;
 using D3B.Storage.Accounts;
+using D3B.Storage.Backups;
 using D3B.Studio.Assets;
 using D3B.Studio.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,7 +51,7 @@ internal sealed class TestStorage : IAsyncDisposable
 
         var services = new ServiceCollection();
 
-        StorageModule.Register(services, Settings);
+        StorageModule.Register(services, Settings, new BackupPlaces { Database = Settings.Path, Studio = _directory.Combine("studio") });
         BehaviorsModule.Register(services, new StudioSettings { Path = _directory.Combine("studio") });
 
         // The recorder sees the game as the bots do, after them.

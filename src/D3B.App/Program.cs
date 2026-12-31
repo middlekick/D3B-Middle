@@ -1,6 +1,7 @@
 using Avalonia;
 using D3B.App.Hosting;
 using D3B.App.Updates;
+using D3B.Storage.Backups;
 using Microsoft.Extensions.Configuration;
 using Velopack;
 
@@ -20,16 +21,27 @@ internal static class Program
 
         // Before the host: it starts with the settings the app changed (D151).
         var preferences = AppPreferences.Load(AppPreferences.DefaultPath);
-        var configuration = new ConfigurationBuilder().AddEnvironmentVariables().AddCommandLine(args).Build();
+        var configuration = Configuration(preferences, args);
+
+        // Before anything is open: the backup the player chose takes the files' place, the app's settings among them (D732).
+        var backups = new BackupStore(BackupPlaces.Read(configuration), TimeProvider.System);
+        var restoration = backups.RestoreAsked();
+
+        if (restoration is not null)
+        {
+            preferences = AppPreferences.Load(AppPreferences.DefaultPath);
+            configuration = Configuration(preferences, args);
+        }
+
         var updates = new AppUpdates(new VelopackUpdateClient(UpdateSettings.SourceIn(configuration)));
-        var host = new HostRunner(args, preferences.Host);
+        var host = new HostRunner(args, Settings(preferences));
 
         host.Start();
         _ = updates.CheckAsync();
 
         try
         {
-            return BuildAvaloniaApp(host, preferences, updates).StartWithClassicDesktopLifetime(args);
+            return BuildAvaloniaApp(() => new App { Host = host, Preferences = preferences, Updates = updates, Backups = backups, Restoration = restoration }).StartWithClassicDesktopLifetime(args);
         }
         finally
         {
@@ -41,9 +53,20 @@ internal static class Program
         }
     }
 
-    private static AppBuilder BuildAvaloniaApp(HostRunner host, AppPreferences preferences, AppUpdates updates)
+    private static Dictionary<string, string?> Settings(AppPreferences preferences)
     {
-        return App.Configure(AppBuilder.Configure(() => new App { Host = host, Preferences = preferences, Updates = updates }))
+        return new Dictionary<string, string?>(preferences.Host, StringComparer.OrdinalIgnoreCase) { [BackupPlaces.PreferencesKey] = preferences.Path };
+    }
+
+    // As the host reads them: the environment and the command line win over the app's settings.
+    private static IConfigurationRoot Configuration(AppPreferences preferences, string[] args)
+    {
+        return new ConfigurationBuilder().AddInMemoryCollection(Settings(preferences)).AddEnvironmentVariables().AddCommandLine(args).Build();
+    }
+
+    private static AppBuilder BuildAvaloniaApp(Func<App> app)
+    {
+        return App.Configure(AppBuilder.Configure(app))
             .UsePlatformDetect()
             .LogToTrace();
     }

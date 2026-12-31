@@ -380,7 +380,7 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - Made on 2026-12-29 (D643 to D650), to see further in game: the monsters' achievements, the wanted notices, the Almanax, the quests by zone, and
   the tab that lists them all.
 - The 33 notices of the boards not visited, crafts, items harvested or bought in the auction houses, dungeons' quests, souls.
-- Asked by the owner of this copy, to study: the treasure hunts.
+- The treasure hunts, asked by the owner of this copy: done (D658 to D661), to see further in game.
 
 ## Outside the steps
 

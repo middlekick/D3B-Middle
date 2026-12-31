@@ -12,7 +12,8 @@ namespace D3B.Bot.Auctions;
 
 /// <summary>Buys items in the auction houses for an activity, at the lowest prices, within what its profile lets it spend (D702).</summary>
 /// <remarks>
-/// It lives as long as the activity: the budget counts from its start to its end, whatever fails and starts again in between. An
+/// It lives as long as the activity, which a step that repeats makes anew at each pass: the budget counts what the whole run spent,
+/// from its start to its end, whatever fails and starts again in between (D731). An
 /// item it could not buy is left alone from then on, with the reason, so that nothing goes to a house twice for nothing.
 /// </remarks>
 public sealed class AuctionBuyer
@@ -172,7 +173,7 @@ public sealed class AuctionBuyer
         {
             var room = RoomFor(context.State, item.ItemId);
 
-            if (AuctionLot.Choose(lots, left, limit, _settings.Budget - Spent, IsDry ? long.MaxValue : context.State.Kamas, room, out var reason) is not { } lot)
+            if (AuctionLot.Choose(lots, left, limit, LeftOf(context), IsDry ? long.MaxValue : context.State.Kamas, room, out var reason) is not { } lot)
             {
                 Leave(context, item with { Amount = left }, reason);
 
@@ -185,7 +186,7 @@ public sealed class AuctionBuyer
 
                 // Never answered, it may have been bought: the budget counts it.
                 if (outcome is AuctionPurchaseOutcome.NoAnswer)
-                    Spent += lot.Price;
+                    Spend(context, lot.Price);
 
                 if (outcome is not AuctionPurchaseOutcome.Bought)
                 {
@@ -208,20 +209,36 @@ public sealed class AuctionBuyer
                     continue;
             }
 
-            Spent += lot.Price;
+            Spend(context, lot.Price);
             left -= lot.Size;
 
             var (quantity, kamas) = _bought.GetValueOrDefault(item.ItemId);
 
             _bought[item.ItemId] = (quantity + lot.Size, kamas + lot.Price);
 
+            var rest = LeftOf(context);
+
             if (IsDry)
                 BuyLog.Would(context.Log, context.State.Key.CharacterId, lot.Size, item.ItemId, lot.Price);
             else
-                BuyLog.Bought(context.Log, context.State.Key.CharacterId, lot.Size, item.ItemId, lot.Price, _settings.Budget - Spent);
+                BuyLog.Bought(context.Log, context.State.Key.CharacterId, lot.Size, item.ItemId, lot.Price, rest);
         }
 
         return true;
+    }
+
+    // What a dry visit would spend is its own; what is spent for good counts against every step of the run.
+    private long LeftOf(BotContext context)
+    {
+        return _settings.Budget - Math.Max(Spent, context.Spent);
+    }
+
+    private void Spend(BotContext context, long kamas)
+    {
+        Spent += kamas;
+
+        if (!IsDry)
+            context.Spend(kamas);
     }
 
     // A house closed meanwhile is no refusal of the item's.

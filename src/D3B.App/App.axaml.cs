@@ -9,6 +9,7 @@ using D3B.App.Localization;
 using D3B.App.Updates;
 using D3B.App.ViewModels;
 using D3B.App.Views;
+using D3B.Storage.Backups;
 
 namespace D3B.App;
 
@@ -26,6 +27,12 @@ internal sealed partial class App : Application
 
     /// <summary>Gets the app's updates, checked as it starts (D173).</summary>
     public AppUpdates? Updates { get; init; }
+
+    /// <summary>Gets the backups, read even when the host does not start (D732).</summary>
+    public BackupStore? Backups { get; init; }
+
+    /// <summary>Gets what came of the backup put back before this start, if one was.</summary>
+    public Restoration? Restoration { get; init; }
 
     /// <summary>Configures what the app draws with, the same with a screen and without one.</summary>
     /// <param name="builder">The app's builder.</param>
@@ -63,7 +70,7 @@ internal sealed partial class App : Application
                 Localizer.Instance.Use(CultureInfo.GetCultureInfo(language));
 
             // Closing the window stops the host, then installs the version downloaded and starts the app again (D173).
-            var main = new MainViewModel(host, Localizer.Instance, Preferences, Updates, () => desktop.Shutdown());
+            var main = new MainViewModel(host, Localizer.Instance, Preferences, Updates, () => desktop.Shutdown(), Backups, Restoration);
 
             main.Refresh();
             desktop.MainWindow = new MainWindow { DataContext = main };

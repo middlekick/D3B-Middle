@@ -1,3 +1,4 @@
+using D3B.Storage.Backups;
 using D3B.Studio.Behaviors;
 using Microsoft.Extensions.Logging;
 
@@ -11,6 +12,12 @@ internal static partial class StorageLog
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Copied the database {Path} to {Copy} before it drops its profiles, presets and runs (D304)")]
     public static partial void CopiedBeforeStudio(ILogger logger, string path, string copy);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Backed the database, the project and the settings up to {Path}: {Bytes} bytes")]
+    public static partial void BackedUp(ILogger logger, string path, long bytes);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The {Kind} backup could not be made or copied: {Failure}")]
+    public static partial void NotBackedUp(ILogger logger, BackupKind kind, string failure);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "What the relay saw of an account could not be recorded")]
     public static partial void RecordFailed(ILogger logger, Exception exception);

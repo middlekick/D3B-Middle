@@ -1,6 +1,7 @@
 using D3B.Bot.Hosting;
 using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
+using D3B.Storage.Backups;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
 using D3B.Storage.Fights;
@@ -22,7 +23,8 @@ namespace D3B.Storage;
 /// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the runs, the characters' variables and the banks last read (D100, D138, D145, D146, D275, D298, D383, D623).</summary>
 /// <remarks>
 /// The migration that drops the profiles, presets and runs (D304) is preceded once by a copy of the database beside it,
-/// <c>d3b.before-studio.db</c>, the owner's choice: nothing it drops is lost for good.
+/// <c>d3b.before-studio.db</c>, the owner's choice: nothing it drops is lost for good. Any migration is preceded by a backup, without
+/// which it does not run, and a database damaged, or changed by a later version, is left as it is (D732).
 /// </remarks>
 internal sealed class StoragePreparation : IHostPreparation
 {
@@ -33,6 +35,7 @@ internal sealed class StoragePreparation : IHostPreparation
     public const string StudioCopy = "d3b.before-studio.db";
 
     private readonly StorageSettings _settings;
+    private readonly BackupStore _backups;
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly AccountBook _accounts;
     private readonly GraphicRecorder _graphics;
@@ -52,9 +55,10 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly QuestRecorder _quests;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
     {
         _settings = settings;
+        _backups = backups;
         _contexts = contexts;
         _accounts = accounts;
         _graphics = graphics;
@@ -81,14 +85,30 @@ internal sealed class StoragePreparation : IHostPreparation
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_settings.Path)!);
 
+            switch (BackupStore.TroubleOf(_settings.Path))
+            {
+                case DatabaseTrouble.Newer:
+                    return $"The database {_settings.Path} was changed by a later version of D3B, which this one would damage: start the latest version. Nothing was changed.";
+                case DatabaseTrouble.Damaged:
+                    return $"The database {_settings.Path} is damaged: restore a backup of {_backups.Places.Folder}. Nothing was changed.";
+            }
+
             var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
             await using (context.ConfigureAwait(false))
             {
-                var pending = await context.Database.GetPendingMigrationsAsync(cancellationToken).ConfigureAwait(false);
+                var pending = (await context.Database.GetPendingMigrationsAsync(cancellationToken).ConfigureAwait(false)).ToList();
 
                 if (File.Exists(_settings.Path) && pending.Any(migration => migration.EndsWith("_" + StudioMigration, StringComparison.Ordinal)))
                     await CopyAsync(cancellationToken).ConfigureAwait(false);
+
+                if (File.Exists(_settings.Path) && pending.Count > 0)
+                {
+                    if (_backups.Make(BackupKind.Version) is not { } backup)
+                        return $"The database {_settings.Path} could not be backed up before this version changes it: {_backups.Failure} Nothing was changed.";
+
+                    StorageLog.BackedUp(_log, backup.Path, backup.Bytes);
+                }
 
                 await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
             }

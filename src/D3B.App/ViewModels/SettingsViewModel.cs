@@ -82,6 +82,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the section Files.</summary>
     public SettingsSectionViewModel Files => Sections[(int)SettingsSection.Files];
 
+    /// <summary>Gets the backups, in the section Files (D732).</summary>
+    public BackupsViewModel Backups { get; }
+
     /// <summary>Gets the section About.</summary>
     public SettingsSectionViewModel About => Sections[(int)SettingsSection.About];
 
@@ -126,6 +129,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets the row of the captures' folder.</summary>
     public SettingsRowViewModel CapturesFolder { get; }
+
+    /// <summary>Gets the row that keeps the latest captures from the retention (D734).</summary>
+    public SettingsRowViewModel KeepCapturesRow { get; }
 
     /// <summary>Gets the row of how many days captures are kept (D409).</summary>
     public SettingsRowViewModel CaptureDaysRow { get; }
@@ -284,7 +290,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     public bool IsBankingShown => BankFullAtRow.IsShown || BankZaapsRow.IsShown;
 
     /// <summary>Gets whether a row of the recorded sessions shows, so that their group's title does (D516).</summary>
-    public bool IsCapturesShown => Captures.IsShown || CaptureDaysRow.IsShown || CaptureMegabytesRow.IsShown || CapturesFolder.IsShown;
+    public bool IsCapturesShown => Captures.IsShown || CaptureDaysRow.IsShown || CaptureMegabytesRow.IsShown || CapturesFolder.IsShown || KeepCapturesRow.IsShown;
 
     /// <summary>Gets whether the bots are kept from taking a zaap to the bank.</summary>
     public bool IsBankZaapsOff => !BankUseZaaps;
@@ -372,7 +378,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <param name="useLanguage">Puts the app in a language, as its title bar does.</param>
     /// <param name="toasts">What the window says in its toasts, such as the delays restored.</param>
     /// <param name="updates">The app's version and its update, or <see langword="null"/> for an app that never updates.</param>
-    public SettingsViewModel(Localizer localizer, AppPreferences? preferences, Action<CultureInfo> useLanguage, Toasts toasts, UpdatesViewModel? updates = null)
+    /// <param name="backups">The backups, or <see langword="null"/> for an app that has none.</param>
+    public SettingsViewModel(Localizer localizer, AppPreferences? preferences, Action<CultureInfo> useLanguage, Toasts toasts, UpdatesViewModel? updates = null, BackupsViewModel? backups = null)
     {
         _localizer = localizer;
         _toasts = toasts;
@@ -421,6 +428,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         FightSpellsRow = new SettingsRowViewModel(localizer, "SettingFightSpellsRow");
         Captures = new SettingsRowViewModel(localizer, "SettingCapturesRow");
         CapturesFolder = new SettingsRowViewModel(localizer, "SettingCapturesFolder", hasDetail: false);
+        KeepCapturesRow = new SettingsRowViewModel(localizer, "SettingKeepCaptures");
         CaptureDaysRow = new SettingsRowViewModel(localizer, "SettingCaptureDaysRow");
         CaptureMegabytesRow = new SettingsRowViewModel(localizer, "SettingCaptureMegabytesRow");
         Language = new SettingsRowViewModel(localizer, "SettingLanguageRow", hasDetail: false);
@@ -454,6 +462,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
             RelayDelay("DelaySelection", timeouts => timeouts.Selection, (timeouts, delay) => timeouts with { Selection = delay }),
         ];
         HasRaisedDelays = AnyRaised();
+        Backups = backups ?? new BackupsViewModel(localizer, preferences, toasts, new Dialogs());
         _labelled = localizer.Culture;
         _remembers = true;
         MarkChanges();
@@ -490,6 +499,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
             AttachBanking(banking);
 
         NameSpells(services);
+        Backups.Refresh(services);
 
         var relay = services?.GetService<RelaySettings>();
 
@@ -583,7 +593,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
+        return [BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -592,6 +602,10 @@ internal sealed partial class SettingsViewModel : ObservableObject
             other.IsSelected = other == section;
 
         Selected = section;
+
+        // The day's backup may have been made since the page was last seen.
+        if (section == Files)
+            Backups?.Reload();
     }
 
     private void Search()
@@ -610,7 +624,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         Bots.IsShown = Delays().Any(delay => delay.IsShown) || IsBankingShown || IsFightsShown;
         Advanced.IsShown = IsCapturesShown || AdvancedToolsRow.IsShown;
         General.IsShown = Language.IsShown || Layout.IsShown;
-        Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown;
+        Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown || Backups.Row.IsShown || Backups.SecondFolderRow.IsShown;
         About.IsShown = Version.IsShown || Licences.IsShown;
         HasNoMatch = !Sections.Any(section => section.IsShown);
 
@@ -1029,6 +1043,19 @@ internal sealed partial class SettingsViewModel : ObservableObject
         // A folder's name may hold a dot, such as "Dofus 3.0": it is opened as it is, never taken for a file.
         if (!string.IsNullOrEmpty(folder))
             OpenFolder?.Invoke(folder);
+    }
+
+    [RelayCommand]
+    private void KeepCaptures()
+    {
+        try
+        {
+            _toasts.Show(new Toast(_localizer.Format("CapturesKept", KeptCaptures.Keep(CapturesPath, DateTimeOffset.UtcNow.AddDays(-1))), Tone.Success));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _toasts.Show(new Toast(_localizer.Format("CapturesNotKept", exception.Message), Tone.Danger));
+        }
     }
 
     [RelayCommand]

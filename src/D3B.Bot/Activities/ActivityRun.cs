@@ -51,6 +51,7 @@ public sealed class ActivityRun
     private RunFights _fights = new();
     private ActivityRestart? _lastRestart;
     private int _restarts;
+    private long _spent;
 
     // The token of the behavior the run waits on now, which the watch of its progress cancels once it sees none (D519).
     private CancellationTokenSource? _attempt;
@@ -106,6 +107,9 @@ public sealed class ActivityRun
 
     /// <summary>Gets how many times the run restarted the activity (D519).</summary>
     public int Restarts => Volatile.Read(ref _restarts);
+
+    /// <summary>Gets the kamas the run spent in the auction houses since its start, every pass of a step that repeats included (D731).</summary>
+    public long Spent => Interlocked.Read(ref _spent);
 
     /// <summary>Gets whether the activity is over.</summary>
     public bool IsOver => _completion.Task.IsCompleted;
@@ -194,6 +198,13 @@ public sealed class ActivityRun
     internal void Start()
     {
         _ = Task.Run(RunAsync);
+    }
+
+    /// <summary>Counts kamas spent in the auction houses, whichever step of the run spent them (D731).</summary>
+    /// <param name="kamas">How many.</param>
+    internal void Spend(long kamas)
+    {
+        Interlocked.Add(ref _spent, kamas);
     }
 
     /// <summary>Counts a fight that ended while the activity ran, on the bot's loop, the one that writes them.</summary>

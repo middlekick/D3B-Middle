@@ -15,6 +15,7 @@ using D3B.Bot.TreasureHunts;
 using D3B.Core.Modules;
 using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
+using D3B.Storage.Backups;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
 using D3B.Storage.Fights;
@@ -59,9 +60,13 @@ namespace D3B.Storage;
 /// </remarks>
 public sealed class StorageModule : IModule
 {
-    internal static void Register(IServiceCollection services, StorageSettings settings)
+    internal static void Register(IServiceCollection services, StorageSettings settings, BackupPlaces? given = null)
     {
+        var places = given ?? new BackupPlaces { Database = settings.Path, Studio = Path.Combine(Path.GetDirectoryName(settings.Path)!, "studio") };
+
         services.AddSingleton(settings);
+        services.AddSingleton(provider => new BackupStore(places, provider.GetService<TimeProvider>() ?? TimeProvider.System));
+        services.AddHostedService(provider => new DailyBackup(provider.GetRequiredService<BackupStore>(), provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<DailyBackup>>()));
         services.AddDbContextFactory<StorageContext>(options => options.UseSqlite(settings.ConnectionString));
         services.AddSingleton<AccountBook>();
         services.TryAddSingleton<CharacterVariables>();
@@ -122,6 +127,6 @@ public sealed class StorageModule : IModule
         bot.AddModule<BotsModule>();
         bot.AddModule<BehaviorsModule>();
 
-        Register(bot.Services, new StorageSettings { Path = Path.GetFullPath(bot.Configuration[StorageSettings.PathKey] ?? StorageSettings.DefaultPath) });
+        Register(bot.Services, new StorageSettings { Path = Path.GetFullPath(bot.Configuration[StorageSettings.PathKey] ?? StorageSettings.DefaultPath) }, BackupPlaces.Read(bot.Configuration));
     }
 }

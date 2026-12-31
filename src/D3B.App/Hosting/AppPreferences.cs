@@ -19,6 +19,9 @@ namespace D3B.App.Hosting;
 /// </remarks>
 internal sealed class AppPreferences
 {
+    private const string PreviousSuffix = ".previous";
+    private const string UnreadableSuffix = ".unreadable";
+
     private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
 
     private readonly SortedDictionary<string, string> _host;
@@ -56,6 +59,9 @@ internal sealed class AppPreferences
     /// <summary>Gets the host's settings the app changed, by their configuration's keys, which it gives the host as it starts.</summary>
     public IReadOnlyDictionary<string, string?> Host => _host.ToDictionary(setting => setting.Key, string? (setting) => setting.Value, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Gets what kept the file from being read as the app started, if anything did.</summary>
+    public PreferencesTrouble Trouble { get; private init; }
+
     private AppPreferences(string path, string? language, StudioLayoutState? layout, IReadOnlyDictionary<string, string>? host, IReadOnlyList<string>? folded = null, bool capturesNoticeSeen = false, bool libraryByFolder = false)
     {
         LibraryByFolder = libraryByFolder;
@@ -80,6 +86,37 @@ internal sealed class AppPreferences
     {
         ArgumentNullException.ThrowIfNull(path);
 
+        if (Read(path) is { } read)
+            return read;
+
+        // Unreadable, the file is kept aside for whoever would repair it, and the one before it serves (D733).
+        var isUnreadable = File.Exists(path);
+
+        if (isUnreadable)
+        {
+            try
+            {
+                File.Copy(path, path + UnreadableSuffix, overwrite: true);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // Still said to be unreadable below.
+            }
+        }
+
+        var before = Read(path + PreviousSuffix);
+
+        return new AppPreferences(path, before?.Language, before?.Layout, before?._host, before?.FoldedAssets, before?.CapturesNoticeSeen is true, before?.LibraryByFolder is true)
+        {
+            Tabs = before?.Tabs,
+            AchievementMonsters = before?.AchievementMonsters,
+            Breeding = before?.Breeding,
+            Trouble = !isUnreadable ? PreferencesTrouble.None : before is null ? PreferencesTrouble.Lost : PreferencesTrouble.Previous,
+        };
+    }
+
+    private static AppPreferences? Read(string path)
+    {
         try
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
@@ -88,7 +125,7 @@ internal sealed class AppPreferences
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            return new AppPreferences(path, null, null, null);
+            return null;
         }
     }
 
@@ -187,7 +224,16 @@ internal sealed class AppPreferences
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding), _json));
+
+            var written = Path + ".tmp";
+
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding), _json));
+
+            // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
+            if (File.Exists(Path))
+                File.Replace(written, Path, Path + PreviousSuffix, ignoreMetadataErrors: true);
+            else
+                File.Move(written, Path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
