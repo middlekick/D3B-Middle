@@ -89,4 +89,16 @@ public sealed class RunRecord
 
     /// <summary>Gets or sets the kamas the fights gave the character while it ran (D505).</summary>
     public long Kamas { get; set; }
+
+    /// <summary>Gets or sets the kamas received beside them while it ran: quests and rewards (D742).</summary>
+    public long Received { get; set; }
+
+    /// <summary>Gets or sets what playing cost while it ran: taxes, travels, what NPCs asked (D742).</summary>
+    public long Costs { get; set; }
+
+    /// <summary>Gets the kamas it brought, its costs taken off; what its loot is worth comes beside.</summary>
+    public long Net => Kamas + Received - Costs;
+
+    /// <summary>Gets or sets who led the group it was played in, itself for the leader; <see langword="null"/> alone (D743).</summary>
+    public long? LeaderId { get; set; }
 }

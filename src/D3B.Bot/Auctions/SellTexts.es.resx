@@ -485,4 +485,7 @@
   <data name="AllowPurchasesOcreHelp" xml:space="preserve">
     <value>Desactivado, no se gasta ningún kama. Activado, el bot compra en el mercadillo las piedras de alma y las llaves de mazmorra que faltan en las bolsas y el banco.</value>
   </data>
+  <data name="BuyDoubtful" xml:space="preserve">
+    <value>{0}: compra cortada antes de su respuesta, compruébala; no se repite</value>
+  </data>
 </root>

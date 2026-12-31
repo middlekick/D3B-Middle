@@ -3,7 +3,7 @@ using D3B.Storage.Runs;
 
 namespace D3B.App.ViewModels.Prices;
 
-/// <summary>What a session is worth: its loot at the prices of its end and the kamas won, against the last one alike (D656, D737).</summary>
+/// <summary>What a session is worth: its loot at the prices of its end and the kamas it brought, its costs taken off, against the last one alike (D656, D737).</summary>
 /// <param name="Kamas">The kamas.</param>
 /// <param name="Duration">How long it lasted.</param>
 /// <param name="Best">The items that brought the most, by item, with what they are worth.</param>
@@ -43,10 +43,10 @@ internal sealed record SessionBalance(long Kamas, TimeSpan Duration, IReadOnlyLi
         var worth = RunWorth.Of(run, prices);
 
         return new SessionBalance(
-            run.Kamas + worth.Of(run.Items),
+            run.Net + worth.Of(run.Items),
             run.StoppedAt - run.StartedAt,
             [.. run.Items.Select(pair => (pair.Key, Worth: pair.Value * worth.Prices.GetValueOrDefault(pair.Key))).Where(pair => pair.Worth > 0).OrderByDescending(pair => pair.Worth).Take(3)],
-            run.Kamas + prices.For(run.ServerId).WorthOf(run.Items),
+            run.Net + prices.For(run.ServerId).WorthOf(run.Items),
             worth.Unpriced(run.Items).Count(),
             worth.Origin,
             run.IsLootUnknown,

@@ -9,9 +9,11 @@ using D3B.App.Tests.Views;
 using D3B.App.ViewModels.Statistics;
 using D3B.App.Views;
 using D3B.Bot.Activities;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Prices;
 using D3B.Data.Tests;
 using D3B.Storage;
+using D3B.Storage.Ledgers;
 using D3B.Storage.Runs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +32,7 @@ public sealed class StatisticsViewModelTests : IDisposable
 
     private readonly TemporaryDirectory _directory = new();
     private readonly PriceBook _prices = new();
+    private readonly List<KeptOperation> _operations = [];
     private bool _isAutumn;
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 10, 26, 9, 0, 0, TimeSpan.Zero));
 
@@ -49,15 +52,15 @@ public sealed class StatisticsViewModelTests : IDisposable
         return new DateTimeOffset(2026, month, day, hour, minute, 0, TimeSpan.FromHours(offset));
     }
 
-    private static RunRecord Run(DateTimeOffset from, double hours, long kamas, long ashes = 0, long character = 1, int? server = Here, Dictionary<int, long>? prices = null, List<RunMark>? marks = null, int won = 1)
+    private static RunRecord Run(DateTimeOffset from, double hours, long kamas, long ashes = 0, long character = 1, int? server = Here, Dictionary<int, long>? prices = null, List<RunMark>? marks = null, int won = 1, string title = "Cloaque", string activity = "Fights")
     {
         return new RunRecord
         {
             AccountId = 1,
             CharacterId = character,
             CharacterName = $"Character {character}",
-            Title = "Cloaque",
-            Activity = "Fights",
+            Title = title,
+            Activity = activity,
             ServerId = server,
             StartedAt = from,
             LastAt = from.AddHours(hours),
@@ -77,10 +80,11 @@ public sealed class StatisticsViewModelTests : IDisposable
         var services = new ServiceCollection();
 
         if (!_isAutumn && _time.GetUtcNow() < Paris(12, 30, 20))
-            _time.SetUtcNow(Paris(12, 30, 20));
+            _time.SetUtcNow(Paris(12, 30, 20).ToUniversalTime());
 
         services.AddDbContextFactory<StorageContext>(options => options.UseSqlite($"Data Source={_directory.Combine("d3b.db")};Pooling=False"));
         services.AddSingleton<RunBook>();
+        services.AddSingleton<OperationBook>();
         services.AddSingleton(_prices);
         services.AddSingleton<TimeProvider>(_time);
 
@@ -90,16 +94,23 @@ public sealed class StatisticsViewModelTests : IDisposable
         {
             await context.Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
             context.Runs.AddRange(runs);
+            context.Operations.AddRange(_operations);
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
         await provider.GetRequiredService<RunBook>().LoadAsync(TestContext.Current.CancellationToken);
+        await provider.GetRequiredService<OperationBook>().LoadAsync(TestContext.Current.CancellationToken);
 
         var page = new StatisticsViewModel(new Localizer(Localizer.French));
 
         page.Refresh(provider);
 
         return page;
+    }
+
+    private void Moved(DateTimeOffset at, KamasNature nature, long amount, long purse, int? run = null, int? item = null, long quantity = 0, long character = 1)
+    {
+        _operations.Add(new KeptOperation { Key = $"{_operations.Count}", At = at, AccountId = 1, CharacterId = character, ServerId = Here, Nature = nature, Amount = amount, Purse = purse, RunId = run, ItemId = item, Quantity = quantity });
     }
 
     private static string[] Tiles(StatisticsViewModel page)
@@ -124,7 +135,7 @@ public sealed class StatisticsViewModelTests : IDisposable
             [
                 "1 200 000 | donnés par les combats",
                 "800 000 | pas encore vendu",
-                "1 000 000 | 250 000 par personnage",
+                "1 000 000 | 2 000 000 en tout, coûts déduits · 250 000 par personnage",
                 "2 h 00 | 8 h 00 cumulées · 4 sessions",
                 "4 | 100 % de victoires · 0 perdus · 0 morts",
             ],
@@ -214,7 +225,7 @@ public sealed class StatisticsViewModelTests : IDisposable
         // Nine hours of fights whose loot went unrecorded.
         var page = await PageAsync(known, Run(Paris(12, 30, 11), 9, 9_000, won: 90));
 
-        Assert.Equal(["10 000 | donnés par les combats", "1 000 | 1 objet sans prix", "2 000 | kamas encaissés et butin", "10 h 00 | 2 sessions"], Tiles(page).Take(4));
+        Assert.Equal(["10 000 | donnés par les combats", "1 000 | 1 objet sans prix", "2 000 | 2 000 en tout, coûts déduits", "10 h 00 | 2 sessions"], Tiles(page).Take(4));
         Assert.Contains("1 session au butin inconnu, écartée des rendements", page.Notes, StringComparison.Ordinal);
         Assert.Equal("2 000 kamas/h", Plain(Assert.Single(page.Profiles).Rate));
         Assert.Equal("butin inconnu, écartée des rendements", page.Runs[0].Note);
@@ -232,12 +243,99 @@ public sealed class StatisticsViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task TheResultCountsWhatCameInAndWentOutAndTheProfitWhatPlayingBrought()
+    {
+        // A purse opened at 1 000 000, and an hour of fights in it.
+        Moved(Paris(12, 30, 9), KamasNature.Opening, 1_000_000, 1_000_000);
+        Moved(Paris(12, 30, 10), KamasNature.Fight, 50_000, 1_050_000, quantity: 12);
+        Moved(Paris(12, 30, 10), KamasNature.Reward, 5_000, 1_055_000);
+        Moved(Paris(12, 30, 10), KamasNature.Travel, -1_000, 1_054_000);
+        Moved(Paris(12, 30, 12), KamasNature.Sale, 200_000, 1_254_000, item: Ash, quantity: 100);
+        Moved(Paris(12, 30, 12), KamasNature.Purchase, -30_000, 1_224_000, item: Ash, quantity: 10);
+        Moved(Paris(12, 30, 12), KamasNature.Storage, -500_000, 724_000);
+        Moved(Paris(12, 30, 13), KamasNature.Unexplained, -4_000, 720_000);
+
+        var run = Run(Paris(12, 30, 10), 1, 50_000, 100);
+
+        (run.Received, run.Costs) = (5_000, 1_000);
+
+        var page = await PageAsync(run);
+
+        // The sale is no gain of the hour, the bank no expense, and what nothing explains is told apart.
+        Assert.Equal("+224 000 | 255 000 encaissés · 31 000 dépensés", Tiles(page)[0]);
+        Assert.Equal("64 000 | 64 000 en tout, coûts déduits", Tiles(page)[2]);
+        Assert.Equal(["+224 000", "255 000", "31 000", "-4 000"], page.Ledger.Tiles.Select(tile => Plain(tile.Value)));
+        Assert.Equal(("1 000 000 → 720 000", "écart -4 000"), Assert.Single(page.Ledger.Purses.Select(purse => (Plain(purse.Detail), Plain(purse.Amount)))));
+        Assert.Contains(page.Ledger.Natures, row => row.Name == "Banque ou coffre" && Plain(row.Detail) == "1 opération · hors du résultat" && !row.IsLoss);
+        Assert.Contains(page.Ledger.Natures, row => row.Name == "Combats" && Plain(row.Detail) == "12 combats" && row.IsGain);
+        Assert.Equal(7, page.Ledger.Operations.Count);
+    }
+
+    [Fact]
+    public async Task APeriodEndsWithItsLastDayAndAFilterKeepsItsRunsAlone()
+    {
+        var yesterday = Run(Paris(12, 29, 22), 4, 4_000);
+        var dungeon = Run(Paris(12, 30, 10), 1, 1_000, 10, character: 2, server: There, title: "Bouftou", activity: "Dungeon");
+
+        Moved(Paris(12, 30, 11), KamasNature.Sale, 700, 700);
+
+        var page = await PageAsync(yesterday, dungeon);
+
+        page.ShowYesterdayCommand.Execute(null);
+
+        // Two of its four hours, up to midnight; the sale is of the day after.
+        Assert.Equal(("2 h 00", true, "Hier"), (page.TimeValue, page.Ledger.IsEmpty, page.FiltersText));
+
+        (page.FirstDay, page.LastDay) = (new DateTime(2026, 12, 29), new DateTime(2026, 12, 30));
+        Assert.True(page.IsChosen);
+        Assert.Equal((2, 2), (page.Runs.Count, page.Days.Count));
+
+        var activity = page.Filters.Single(filter => filter.NameKey == "FilterActivity");
+
+        Assert.Equal(["Tous", "Donjon", "Fights"], activity.Options.Select(option => option.Name));
+        activity.Selected = activity.Options[1];
+        Assert.Equal("Bouftou", Assert.Single(page.Profiles).Name);
+        Assert.Equal("Jours choisis · 1 filtre", page.FiltersText);
+
+        // A sale is of no session: a filter of sessions leaves it out.
+        Assert.True(page.Ledger.IsEmpty);
+
+        page.ClearFiltersCommand.Execute(null);
+        Assert.Equal((false, 2), (page.IsFiltered, page.Runs.Count));
+    }
+
+    [Fact]
+    public async Task TheExportHoldsWhatThePageCountsAndRunsNoFormula()
+    {
+        var run = Run(Paris(12, 30, 10), 1, 1_000, 10, title: "=1+1;\"x\"");
+
+        Moved(Paris(12, 30, 11), KamasNature.Purchase, -700, 300, item: Ash, quantity: 10);
+
+        var page = await PageAsync(run);
+        var (name, content) = page.Export();
+        var lines = Encoding.UTF8.GetString(content).Split("\r\n");
+
+        Assert.Equal("d3b-sessions-20261230-2000.csv", name);
+        Assert.Equal(Encoding.UTF8.GetPreamble(), content[..3]);
+        Assert.Equal($"1;2026-12-30 10:00:00;2026-12-30 11:00:00;60;Character 1;{Here};\"'=1+1;\"\"x\"\"\";Fights;;1;0;0;0;1000;0;1000;2000;0;vu", lines[1]);
+        Assert.Equal(lines[0].Split(';').Length, page.Localizer["StatisticsCsvHeaders"].Split('|').Length);
+
+        page.ShowLedgerCommand.Execute(null);
+        lines = Encoding.UTF8.GetString(page.Export().Content).Split("\r\n");
+
+        Assert.Equal($"2026-12-30 11:00:00;Character 1;{Here};Achats;Ressource {Ash};10;-700;300;vu;", lines[1]);
+    }
+
+    [Fact]
     public async Task ThePageHoldsAtEachSizeAndInEachLanguage()
     {
         var from = Paris(12, 30, 14);
         var known = Run(Paris(12, 29, 22), 4, 12_345_678, 2_000_000);
 
         known.Items[Unpriced] = 3;
+
+        foreach (var (nature, index) in Enum.GetValues<KamasNature>().Select((nature, index) => (nature, index)))
+            Moved(from.AddMinutes(index), nature, (index % 2 is 0 ? 1 : -1) * 123_456_789L, 987_654_321, item: nature is KamasNature.Sale or KamasNature.Purchase ? Ash : null, quantity: 1_000, character: 1 + (index % 4));
 
         var page = await PageAsync([known, Run(from, 5, 9_000, character: 5, server: null, won: 90), .. Enumerable.Range(1, 4).Select(character => Run(from, 2, 11_300_000, 123_000, character, prices: new() { [Ash] = 80 }))]);
 
@@ -259,6 +357,9 @@ public sealed class StatisticsViewModelTests : IDisposable
                     page.Localizer.Use(culture);
                     Localizer.Instance.Use(culture);
                     page.Refresh(null);
+                    page.ShowLedgerCommand.Execute(null);
+                    cut.AddRange(Layouts.Cut(window, view, $"ledger-{culture.TwoLetterISOLanguageName}"));
+                    page.ShowSessionsCommand.Execute(null);
                     cut.AddRange(Layouts.Cut(window, view, $"statistics-{culture.TwoLetterISOLanguageName}"));
                     window.Width = 960;
                     Dispatcher.UIThread.RunJobs();

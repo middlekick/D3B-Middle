@@ -4617,10 +4617,10 @@
     <value>Not open yet</value>
   </data>
   <data name="StatisticsPerHour" xml:space="preserve">
-    <value>Estimated gain an hour</value>
+    <value>Estimated profit an hour</value>
   </data>
   <data name="StatisticsPerHourDetail" xml:space="preserve">
-    <value>kamas received and loot</value>
+    <value>{0} in all, costs taken off</value>
   </data>
   <data name="StatisticsTime" xml:space="preserve">
     <value>Real time</value>
@@ -5846,5 +5846,236 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   </data>
   <data name="StatisticsNoServerOther" xml:space="preserve">
     <value>{0} old sessions of an unknown server</value>
+  </data>
+  <data name="StatisticsLedger" xml:space="preserve">
+    <value>Ledger</value>
+  </data>
+  <data name="StatisticsFilters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="StatisticsFiltersOne" xml:space="preserve">
+    <value>{0} filter</value>
+  </data>
+  <data name="StatisticsFiltersOther" xml:space="preserve">
+    <value>{0} filters</value>
+  </data>
+  <data name="StatisticsYesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="StatisticsDays30" xml:space="preserve">
+    <value>30 days</value>
+  </data>
+  <data name="StatisticsMonth" xml:space="preserve">
+    <value>This month</value>
+  </data>
+  <data name="StatisticsChosen" xml:space="preserve">
+    <value>Chosen days</value>
+  </data>
+  <data name="StatisticsFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="StatisticsTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="StatisticsEverything" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="StatisticsClearFilters" xml:space="preserve">
+    <value>Clear the filters</value>
+  </data>
+  <data name="StatisticsServer" xml:space="preserve">
+    <value>Server {0}</value>
+  </data>
+  <data name="StatisticsTeamOf" xml:space="preserve">
+    <value>{0}'s team</value>
+  </data>
+  <data name="StatisticsFilterServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="StatisticsFilterTeam" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="StatisticsFilterProfile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="StatisticsFilterActivity" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="StatisticsFilterZone" xml:space="preserve">
+    <value>Zone or dungeon</value>
+  </data>
+  <data name="StatisticsFilterJob" xml:space="preserve">
+    <value>Profession</value>
+  </data>
+  <data name="StatisticsFilterResource" xml:space="preserve">
+    <value>Resource</value>
+  </data>
+  <data name="StatisticsActivityFighting" xml:space="preserve">
+    <value>Fights</value>
+  </data>
+  <data name="StatisticsActivityDungeon" xml:space="preserve">
+    <value>Dungeon</value>
+  </data>
+  <data name="StatisticsActivityHarvesting" xml:space="preserve">
+    <value>Harvest</value>
+  </data>
+  <data name="StatisticsActivityCrafting" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="StatisticsActivityQuests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="StatisticsActivityFollow" xml:space="preserve">
+    <value>Follow</value>
+  </data>
+  <data name="StatisticsActivityOcre" xml:space="preserve">
+    <value>Dofus Ocre</value>
+  </data>
+  <data name="StatisticsActivityTreasurehunt" xml:space="preserve">
+    <value>Treasure hunt</value>
+  </data>
+  <data name="StatisticsActivitySellActivity" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="StatisticsActivityBuyActivity" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="StatisticsActivityPriceScanActivity" xml:space="preserve">
+    <value>Price reading</value>
+  </data>
+  <data name="StatisticsExport" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="StatisticsExportWarning" xml:space="preserve">
+    <value>Writes what this page counts in a CSV file, which Excel opens. It holds your characters' names and their kamas: read it before you share it.</value>
+  </data>
+  <data name="StatisticsExportChoose" xml:space="preserve">
+    <value>Choose the file…</value>
+  </data>
+  <data name="StatisticsExported" xml:space="preserve">
+    <value>{0} written</value>
+  </data>
+  <data name="StatisticsCsvHeaders" xml:space="preserve">
+    <value>Session|From|To|Minutes|Character|Server|Profile|Activity|Zone|Fights won|Fights lost|Deaths|Experience|Fight kamas|Other kamas, costs taken off|Estimated loot|Estimated profit|Items without a price|Reliability</value>
+  </data>
+  <data name="LedgerResult" xml:space="preserve">
+    <value>Result in kamas</value>
+  </data>
+  <data name="LedgerResultDetail" xml:space="preserve">
+    <value>received less spent</value>
+  </data>
+  <data name="LedgerResultOf" xml:space="preserve">
+    <value>{0} received · {1} spent</value>
+  </data>
+  <data name="LedgerReceived" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="LedgerReceivedDetail" xml:space="preserve">
+    <value>sales, fights, quests, rewards</value>
+  </data>
+  <data name="LedgerSpent" xml:space="preserve">
+    <value>Spent</value>
+  </data>
+  <data name="LedgerSpentDetail" xml:space="preserve">
+    <value>purchases, taxes, travels</value>
+  </data>
+  <data name="LedgerGap" xml:space="preserve">
+    <value>Not explained</value>
+  </data>
+  <data name="LedgerGapDetail" xml:space="preserve">
+    <value>moved without D3B knowing why</value>
+  </data>
+  <data name="LedgerNatures" xml:space="preserve">
+    <value>Where the kamas come from and go</value>
+  </data>
+  <data name="LedgerPurses" xml:space="preserve">
+    <value>Each purse, checked</value>
+  </data>
+  <data name="LedgerPursesDetail" xml:space="preserve">
+    <value>Start plus every known operation gives the end. What you did without D3B shows as a gap: it is normal.</value>
+  </data>
+  <data name="LedgerPurse" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="LedgerRight" xml:space="preserve">
+    <value>exact</value>
+  </data>
+  <data name="LedgerGapOf" xml:space="preserve">
+    <value>gap {0}</value>
+  </data>
+  <data name="LedgerLatest" xml:space="preserve">
+    <value>Operations</value>
+  </data>
+  <data name="LedgerEmpty" xml:space="preserve">
+    <value>No operation over this period: D3B notes each kama received or spent from now on, whoever plays.</value>
+  </data>
+  <data name="LedgerSince" xml:space="preserve">
+    <value>The ledger begins on {0}: what was spent before is not known</value>
+  </data>
+  <data name="LedgerFightsOne" xml:space="preserve">
+    <value>{0} fight</value>
+  </data>
+  <data name="LedgerFightsOther" xml:space="preserve">
+    <value>{0} fights</value>
+  </data>
+  <data name="LedgerOperationsOne" xml:space="preserve">
+    <value>{0} operation</value>
+  </data>
+  <data name="LedgerOperationsOther" xml:space="preserve">
+    <value>{0} operations</value>
+  </data>
+  <data name="LedgerNotCounted" xml:space="preserve">
+    <value>out of the result</value>
+  </data>
+  <data name="LedgerSeen" xml:space="preserve">
+    <value>seen</value>
+  </data>
+  <data name="LedgerDeduced" xml:space="preserve">
+    <value>deduced</value>
+  </data>
+  <data name="LedgerCsvHeaders" xml:space="preserve">
+    <value>Date|Character|Server|Kind|Item|Quantity|Kamas|Purse after|Reliability|Session</value>
+  </data>
+  <data name="KamasUnexplained" xml:space="preserve">
+    <value>Not explained</value>
+  </data>
+  <data name="KamasOpening" xml:space="preserve">
+    <value>Opening</value>
+  </data>
+  <data name="KamasAway" xml:space="preserve">
+    <value>Done without D3B</value>
+  </data>
+  <data name="KamasFight" xml:space="preserve">
+    <value>Fights</value>
+  </data>
+  <data name="KamasQuest" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="KamasReward" xml:space="preserve">
+    <value>Rewards</value>
+  </data>
+  <data name="KamasSale" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="KamasPurchase" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="KamasSaleTax" xml:space="preserve">
+    <value>Sale taxes</value>
+  </data>
+  <data name="KamasTravel" xml:space="preserve">
+    <value>Travels</value>
+  </data>
+  <data name="KamasNpc" xml:space="preserve">
+    <value>Paid to an NPC</value>
+  </data>
+  <data name="KamasExchange" xml:space="preserve">
+    <value>Exchange with a player</value>
+  </data>
+  <data name="KamasOwnExchange" xml:space="preserve">
+    <value>Between your characters</value>
+  </data>
+  <data name="KamasStorage" xml:space="preserve">
+    <value>Bank or chest</value>
   </data>
 </root>

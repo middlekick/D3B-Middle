@@ -52,6 +52,8 @@ public sealed class ActivityRun
     private ActivityRestart? _lastRestart;
     private int _restarts;
     private long _spent;
+    private long _received;
+    private long _costs;
 
     // The token of the behavior the run waits on now, which the watch of its progress cancels once it sees none (D519).
     private CancellationTokenSource? _attempt;
@@ -110,6 +112,12 @@ public sealed class ActivityRun
 
     /// <summary>Gets the kamas the run spent in the auction houses since its start, every pass of a step that repeats included (D731).</summary>
     public long Spent => Interlocked.Read(ref _spent);
+
+    /// <summary>Gets the kamas received while it ran beside its fights': quests and rewards (D742).</summary>
+    public long Received => Interlocked.Read(ref _received);
+
+    /// <summary>Gets what playing cost while it ran: taxes, travels, what NPCs asked. A purchase is none: what it bought is held (D742).</summary>
+    public long Costs => Interlocked.Read(ref _costs);
 
     /// <summary>Gets whether the activity is over.</summary>
     public bool IsOver => _completion.Task.IsCompleted;
@@ -205,6 +213,13 @@ public sealed class ActivityRun
     internal void Spend(long kamas)
     {
         Interlocked.Add(ref _spent, kamas);
+    }
+
+    /// <summary>Counts kamas the ledger saw move while the activity ran, those of its fights aside (D742).</summary>
+    /// <param name="kamas">How many, negative when spent.</param>
+    internal void Move(long kamas)
+    {
+        Interlocked.Add(ref kamas > 0 ? ref _received : ref _costs, Math.Abs(kamas));
     }
 
     /// <summary>Counts a fight that ended while the activity ran, on the bot's loop, the one that writes them.</summary>

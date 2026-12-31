@@ -5,6 +5,7 @@ using D3B.Storage.Breeding;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
+using D3B.Storage.Ledgers;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Quests;
@@ -49,6 +50,12 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the runs of the activities, for the statistics (D146).</summary>
     public DbSet<RunRecord> Runs => Set<RunRecord>();
+
+    /// <summary>Gets the operations of the characters' kamas (D741).</summary>
+    public DbSet<KeptOperation> Operations => Set<KeptOperation>();
+
+    /// <summary>Gets what the characters' purses held last (D741).</summary>
+    public DbSet<KeptPurse> Purses => Set<KeptPurse>();
 
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
@@ -154,6 +161,20 @@ public sealed class StorageContext : DbContext
             run.Property(record => record.Reasons).HasConversion(reasons => RunJson.Write(reasons), json => RunJson.ReadReasons(json), RunJson.ReasonsComparer).HasDefaultValueSql("'[]'");
             run.Property(record => record.Marks).HasConversion(marks => RunJson.Write(marks), json => RunJson.ReadMarks(json), RunJson.MarksComparer).HasDefaultValueSql("'[]'");
             run.Property(record => record.Prices).HasConversion(prices => RunJson.Write(prices), json => RunJson.ReadItems(json), RunJson.ItemsComparer);
+        });
+
+        modelBuilder.Entity<KeptOperation>(operation =>
+        {
+            operation.ToTable("Operations");
+            operation.HasKey(kept => kept.Id);
+            operation.HasIndex(kept => kept.Key).IsUnique();
+            operation.Ignore(kept => kept.Character);
+        });
+
+        modelBuilder.Entity<KeptPurse>(purse =>
+        {
+            purse.ToTable("Purses");
+            purse.HasKey(kept => new { kept.AccountId, kept.CharacterId });
         });
 
         modelBuilder.Entity<KeptVariable>(variable =>

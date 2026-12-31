@@ -468,8 +468,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         if (worth > 0)
             figures.Add(Figure(GameGlyph.Kamas, "SessionWorth", worth, hours));
 
-        if (worth > 0 && fights.Kamas > 0)
-            figures.Add(Figure(GameGlyph.Kamas, "SessionTotal", fights.Kamas + worth, hours));
+        // What the statistics will say of it: quests and rewards counted in, taxes and travels taken off (D742).
+        if (worth > 0 && fights.Kamas + run.Received - run.Costs is not 0 and var kamas)
+            figures.Add(Figure(GameGlyph.Kamas, "SessionTotal", kamas + worth, hours));
 
         // Read every 250 ms: a list made again would draw its rows again each time.
         if (!figures.SequenceEqual(FightFigures))

@@ -14,6 +14,7 @@ using D3B.Data.Icons;
 using D3B.Data.Texts;
 using D3B.Data.World;
 using D3B.Storage.Accounts;
+using D3B.Storage.Ledgers;
 using D3B.Storage.Runs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -33,18 +34,21 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     // The runs listed: the figures count them all, and nobody reads a year of them.
     private const int MostRuns = 100;
     private const int WeekDays = 7;
+    private const int MonthDays = 30;
     private const double DayHeight = 90;
 
     private static readonly PriceBook _noPrices = new();
 
     private RunBook? _book;
+    private OperationBook? _operations;
+    private List<Part> _parts = [];
     private GameTextFormatter? _says;
     private GameIcons? _icons;
     private AccountBook? _accounts;
     private PriceBook? _prices;
     private int? _priced;
     private TimeProvider _time = TimeProvider.System;
-    private int _version = -1;
+    private (int Runs, int? Operations) _version = (-1, null);
     private CultureInfo? _culture;
     private CharacterKey? _character;
     private bool _changed = true;
@@ -53,6 +57,12 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
+
+    /// <summary>Gets what moved the kamas over the period (D741).</summary>
+    public LedgerViewModel Ledger { get; }
+
+    /// <summary>Gets the filters beside the character and the period (D743).</summary>
+    public IReadOnlyList<StatisticsFilterViewModel> Filters { get; }
 
     /// <summary>Gets every character the runs name, every one first.</summary>
     public ObservableCollection<StatisticsCharacterViewModel> Characters { get; } = [];
@@ -96,8 +106,33 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     /// <summary>Gets the period the page counts the runs of.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsToday), nameof(IsWeek), nameof(IsAll), nameof(ShowsAllRuns))]
+    [NotifyPropertyChangedFor(nameof(IsToday), nameof(IsWeek), nameof(IsAll), nameof(IsYesterday), nameof(IsDays30), nameof(IsMonth), nameof(IsChosen), nameof(ShowsAllRuns))]
     public partial StatisticsPeriod Period { get; private set; } = StatisticsPeriod.Today;
+
+    /// <summary>Gets whether the ledger shows, else the sessions (D741).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession))]
+    public partial bool IsLedger { get; private set; }
+
+    /// <summary>Gets or sets the first day of the days chosen (D743).</summary>
+    [ObservableProperty]
+    public partial DateTime? FirstDay { get; set; }
+
+    /// <summary>Gets or sets the last of them.</summary>
+    [ObservableProperty]
+    public partial DateTime? LastDay { get; set; }
+
+    /// <summary>Gets the filters' button: how many are on, or the period when no other button shows it.</summary>
+    [ObservableProperty]
+    public partial string FiltersText { get; private set; } = "";
+
+    /// <summary>Gets or sets what became of the last export.</summary>
+    [ObservableProperty]
+    public partial string ExportText { get; set; } = "";
+
+    /// <summary>Gets whether a filter is on.</summary>
+    [ObservableProperty]
+    public partial bool IsFiltered { get; private set; }
 
     /// <summary>Gets or sets the character whose runs are counted, or every one.</summary>
     [ObservableProperty]
@@ -133,15 +168,34 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     /// <summary>Gets whether the host keeps runs: its database opened.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession))]
     public partial bool IsAvailable { get; private set; }
 
     /// <summary>Gets whether no run is counted.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAllRuns))]
+    [NotifyPropertyChangedFor(nameof(ShowsAllRuns), nameof(ShowsSessions), nameof(ShowsNoSession))]
     public partial bool IsEmpty { get; private set; } = true;
 
     /// <summary>Gets whether the period has days to compare.</summary>
     public bool HasDays => Days.Count > 0;
+
+    /// <summary>Gets whether the sessions show, the period having some.</summary>
+    public bool ShowsSessions => IsAvailable && !IsLedger && !IsEmpty;
+
+    /// <summary>Gets whether the sessions would show, the period having none.</summary>
+    public bool ShowsNoSession => IsAvailable && !IsLedger && IsEmpty;
+
+    /// <summary>Gets whether the page counts yesterday.</summary>
+    public bool IsYesterday => Period is StatisticsPeriod.Yesterday;
+
+    /// <summary>Gets whether the page counts the last 30 days.</summary>
+    public bool IsDays30 => Period is StatisticsPeriod.Days30;
+
+    /// <summary>Gets whether the page counts the month under way.</summary>
+    public bool IsMonth => Period is StatisticsPeriod.Month;
+
+    /// <summary>Gets whether the page counts the days chosen.</summary>
+    public bool IsChosen => Period is StatisticsPeriod.Chosen;
 
     /// <summary>Gets whether the page counts today's runs.</summary>
     public bool IsToday => Period is StatisticsPeriod.Today;
@@ -164,6 +218,17 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     public StatisticsViewModel(Localizer localizer)
     {
         Localizer = localizer;
+        Ledger = new LedgerViewModel(localizer);
+        Filters =
+        [
+            new StatisticsFilterViewModel("FilterServer", run => run.ServerId is { } server ? [Key(server)] : [], Recount),
+            new StatisticsFilterViewModel("FilterTeam", run => run.LeaderId is { } leader ? [Key(leader)] : [], Recount),
+            new StatisticsFilterViewModel("FilterProfile", run => [TitleOf(run)], Recount),
+            new StatisticsFilterViewModel("FilterActivity", run => [run.Activity], Recount),
+            new StatisticsFilterViewModel("FilterZone", run => run.SubAreaId is { } zone ? [Key(zone)] : [], Recount),
+            new StatisticsFilterViewModel("FilterJob", run => run.Jobs.Select(job => Key(job.JobId)), Recount),
+            new StatisticsFilterViewModel("FilterResource", run => run.Items.Keys.Select(item => Key(item)), Recount),
+        ];
     }
 
     /// <summary>Reads the runs again, in the language chosen.</summary>
@@ -171,10 +236,10 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     public void Refresh(IServiceProvider? services)
     {
         Attach(services);
-        if (_book is null || (!_changed && _book.Version == _version && _prices?.Version == _priced && Localizer.Culture.Equals(_culture)))
+        if (_book is null || (!_changed && (_book.Version, _operations?.Version) == _version && _prices?.Version == _priced && Localizer.Culture.Equals(_culture)))
             return;
 
-        _version = _book.Version;
+        _version = (_book.Version, _operations?.Version);
         _priced = _prices?.Version;
         _culture = Localizer.Culture;
         _changed = false;
@@ -204,6 +269,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         if (services is not null && _book is null)
         {
             _book = services.GetService<RunBook>();
+            _operations = services.GetService<OperationBook>();
             _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
             _says = new GameTextFormatter(Localizer, services.GetService<GameWorld>(), services.GetService<GameTexts>(), services.GetService<GameTables>());
             _icons = GameIcons.Of(services.GetService<GameTables>());
@@ -211,6 +277,21 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             _prices = services.GetService<PriceBook>();
             IsAvailable = _book is not null;
         }
+    }
+
+    private static string Key(long id)
+    {
+        return id.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static int Id(string key)
+    {
+        return int.Parse(key, CultureInfo.InvariantCulture);
+    }
+
+    private static DateOnly? Day(DateTime? day)
+    {
+        return day is { } chosen ? DateOnly.FromDateTime(chosen) : null;
     }
 
     private static string TitleOf(RunRecord run)
@@ -230,14 +311,25 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         var now = _time.GetLocalNow();
         var today = DateOnly.FromDateTime(now.Date);
         var culture = Localizer.Culture;
-        var from = Period switch
+        var (firstDay, lastDay) = Period switch
         {
-            StatisticsPeriod.Today => MidnightOf(today),
-            StatisticsPeriod.Week => MidnightOf(today.AddDays(1 - WeekDays)),
-            _ => DateTimeOffset.MinValue,
+            StatisticsPeriod.Today => (today, today),
+            StatisticsPeriod.Yesterday => (today.AddDays(-1), today.AddDays(-1)),
+            StatisticsPeriod.Week => (today.AddDays(1 - WeekDays), today),
+            StatisticsPeriod.Days30 => (today.AddDays(1 - MonthDays), today),
+            StatisticsPeriod.Month => (new DateOnly(today.Year, today.Month, 1), today),
+            StatisticsPeriod.Chosen => (Day(FirstDay) ?? DateOnly.MinValue, Day(LastDay) ?? today),
+            _ => (DateOnly.MinValue, today),
         };
-        var own = all.Where(run => _character is not { } key || (run.AccountId == key.AccountId && run.CharacterId == key.CharacterId)).ToList();
-        var parts = own.Select(run => RunSlice.Of(run, from, DateTimeOffset.MaxValue)).OfType<RunSlice>().Select(Reckoned).ToList();
+        var from = firstDay == DateOnly.MinValue ? DateTimeOffset.MinValue : MidnightOf(firstDay);
+        var to = lastDay >= today ? DateTimeOffset.MaxValue : MidnightOf(lastDay.AddDays(1));
+        var own = all.Where(run => (_character is not { } key || (run.AccountId == key.AccountId && run.CharacterId == key.CharacterId)) && Filters.All(filter => filter.Keeps(run))).ToList();
+        var parts = own.Select(run => RunSlice.Of(run, from, to)).OfType<RunSlice>().Select(Reckoned).ToList();
+
+        _parts = parts;
+        RebuildLedger(all, own, from, to);
+        RebuildFilters(all);
+
         var time = RunSlice.RealTime(parts.Select(part => part.Slice));
         var hours = time.TotalHours;
         var total = parts.Sum(part => part.Slice.Brought.Items.Values.Sum());
@@ -276,7 +368,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         }
 
         RebuildFights(parts);
-        RebuildOverview(parts, own, today, time);
+        RebuildOverview(parts, own, Period is StatisticsPeriod.Today or StatisticsPeriod.Yesterday ? null : (firstDay, lastDay), from, time);
         Runs.Clear();
         RunCount = parts.Count > MostRuns ? Localizer.Format("StatisticsRunsListed", MostRuns, parts.Count.ToString("N0", culture)) : parts.Count.ToString("N0", culture);
 
@@ -285,7 +377,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     }
 
     // The figures at the top, the days and the profiles: the answers looked for first (D687).
-    private void RebuildOverview(List<Part> parts, List<RunRecord> own, DateOnly today, TimeSpan time)
+    private void RebuildOverview(List<Part> parts, List<RunRecord> own, (DateOnly First, DateOnly Last)? days, DateTimeOffset from, TimeSpan time)
     {
         var culture = Localizer.Culture;
         var (won, lost) = (parts.Sum(part => part.Slice.Brought.Won), parts.Sum(part => part.Slice.Brought.Lost));
@@ -297,17 +389,25 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         var told = parts.Where(part => !part.Slice.Run.IsLootUnknown).ToList();
         var made = told.Sum(part => part.Kamas);
 
+        // Before the ledger, the fights' kamas alone are known: none of a period says what was spent.
+        var opened = _operations?.Operations is { Count: > 0 } kept ? kept[^1].At : (DateTimeOffset?)null;
+        var isTold = !Ledger.IsEmpty;
+        var perCharacter = players > 1 && PerHour(made, RunSlice.AddedTime(told.Select(part => part.Slice))) is { } each ? Localizer.Format("StatisticsPerCharacter", each.ToString("N0", culture)) : "";
+
         Tiles =
         [
-            new StatisticsTileViewModel(Localizer["StatisticsReceived"], parts.Sum(part => part.Slice.Brought.Kamas).ToString("N0", culture), Localizer["StatisticsReceivedDetail"]),
+            isTold
+                ? new StatisticsTileViewModel(Localizer["LedgerResult"], (Ledger.Received - Ledger.Spent).ToString("+#,0;-#,0;0", culture), Localizer.Format("LedgerResultOf", Ledger.Received.ToString("N0", culture), Ledger.Spent.ToString("N0", culture)))
+                : new StatisticsTileViewModel(Localizer["StatisticsReceived"], parts.Sum(part => part.Slice.Brought.Kamas).ToString("N0", culture), Localizer["StatisticsReceivedDetail"]),
             new StatisticsTileViewModel(Localizer["StatisticsLoot"], parts.Sum(part => part.Loot).ToString("N0", culture), unpriced > 0 ? Localizer.Plural("StatisticsUnpriced", unpriced) : Localizer["StatisticsLootDetail"]),
-            new StatisticsTileViewModel(Localizer["StatisticsPerHour"], PerHour(made, RunSlice.RealTime(told.Select(part => part.Slice)))?.ToString("N0", culture) ?? "–", players > 1 && PerHour(made, RunSlice.AddedTime(told.Select(part => part.Slice))) is { } each ? Localizer.Format("StatisticsPerCharacter", each.ToString("N0", culture)) : Localizer["StatisticsPerHourDetail"]),
+            new StatisticsTileViewModel(Localizer["StatisticsPerHour"], PerHour(made, RunSlice.RealTime(told.Select(part => part.Slice)))?.ToString("N0", culture) ?? "–", string.Join(" · ", new[] { Localizer.Format("StatisticsPerHourDetail", made.ToString("N0", culture)), perCharacter }.Where(said => said.Length > 0))),
             new StatisticsTileViewModel(Localizer["StatisticsTime"], TimeValue, added - time >= TimeSpan.FromMinutes(1) ? Localizer.Format("StatisticsAddedTime", DurationText(added), Localizer.Plural("StatisticsSessionCount", parts.Count)) : Localizer.Plural("StatisticsSessionCount", parts.Count)),
             new StatisticsTileViewModel(Localizer["StatisticsFightsWon"], won.ToString("N0", culture), won + lost > 0 ? Localizer.Format("StatisticsFightsDetail", (won / (double)(won + lost)).ToString("P0", culture), lost.ToString("N0", culture), parts.Sum(part => part.Slice.Brought.Deaths).ToString("N0", culture)) : ""),
         ];
 
         Notes = string.Join(" · ", new[]
         {
+            isTold && opened is { } since && since > from && parts.Exists(part => part.Slice.From < since) ? Localizer.Format("LedgerSince", Local(since).ToString("g", culture)) : "",
             Noted("StatisticsLootUnknown", parts.Count - told.Count),
             Noted("StatisticsShared", parts.Count(part => part.Slice.IsEstimated)),
             Noted("StatisticsRebuilt", parts.Count(part => part.Worth.Origin is WorthOrigin.Rebuilt)),
@@ -324,19 +424,21 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         Profiles = [.. profiles.Select(group => new StatisticsProfileViewModel(group.Name, group.Rate > 0 ? Localizer.Format("PricesPerHour", group.Rate.ToString("N0", culture)) : "–", $"{Localizer.Plural("StatisticsSessionCount", group.Parts.Count)} · {DurationText(RunSlice.AddedTime(group.Parts.Select(part => part.Slice)))}{FightsOf(group.Parts.Sum(part => part.Slice.Brought.Won), group.Parts.Sum(part => part.Slice.Brought.Lost))}", Math.Max(0, 100 * group.Rate / best)))];
 
-        if (IsToday || parts.Count is 0)
+        if (days is not { } period || parts.Count is 0)
         {
             Days = [];
 
             return;
         }
 
-        var first = Enumerable.Range(0, IsWeek ? WeekDays : DayCount).Select(back => today.AddDays(-back)).Reverse().ToList();
-        var days = first.ConvertAll(day => own.Select(run => RunSlice.Of(run, MidnightOf(day), MidnightOf(day.AddDays(1)))).OfType<RunSlice>().Select(Reckoned).ToList());
-        var worths = days.ConvertAll(day => day.Sum(part => part.Kamas));
+        // No more bars than the chart holds: the last ones.
+        var count = Math.Min(IsAll ? DayCount : MonthDays + 1, period.Last.DayNumber - period.First.DayNumber + 1);
+        var first = Enumerable.Range(0, count).Select(back => period.Last.AddDays(-back)).Reverse().ToList();
+        var held = first.ConvertAll(day => own.Select(run => RunSlice.Of(run, MidnightOf(day), MidnightOf(day.AddDays(1)))).OfType<RunSlice>().Select(Reckoned).ToList());
+        var worths = held.ConvertAll(day => day.Sum(part => part.Kamas));
         var most = Math.Max(1, worths.Max());
 
-        Days = [.. first.Select((day, index) => new StatisticsDayViewModel(day.ToString(IsWeek ? "ddd d" : "%d", culture), worths[index] > 0 ? Math.Max(2, DayHeight * worths[index] / most) : 0, $"{day.ToString("D", culture)}\n{Localizer.Format("PricesKamas", worths[index].ToString("N0", culture))} · {DurationText(RunSlice.RealTime(days[index].Select(part => part.Slice)))}{(days[index].Exists(part => part.Slice.IsEstimated) ? " · " + Localizer["StatisticsEstimated"] : "")}"))];
+        Days = [.. first.Select((day, index) => new StatisticsDayViewModel(day.ToString(count <= WeekDays ? "ddd d" : "%d", culture), worths[index] > 0 ? Math.Max(2, DayHeight * worths[index] / most) : 0, $"{day.ToString("D", culture)}\n{Localizer.Format("PricesKamas", worths[index].ToString("N0", culture))} · {DurationText(RunSlice.RealTime(held[index].Select(part => part.Slice)))}{(held[index].Exists(part => part.Slice.IsEstimated) ? " · " + Localizer["StatisticsEstimated"] : "")}"))];
 
         string Noted(string key, int count)
         {
@@ -463,7 +565,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         // The kamas, those of an hour, and how they moved since the last session alike (D656); beside, what it would be worth now.
         var balance = SessionBalance.Of(run, all, _prices ?? _noPrices);
-        var hasKamas = balance.Kamas > 0;
+        var hasKamas = balance.Kamas is not 0;
         var hasMoved = !isLive && balance.Origin is WorthOrigin.Kept or WorthOrigin.Rebuilt && Math.Abs(balance.Now - balance.Kamas) * 100 >= balance.Kamas;
 
         var reasons = run.Reasons.Select(reason => _says?.Say(reason.In(culture)) ?? "").Where(said => said.Length > 0).ToList();
@@ -493,24 +595,150 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             : Localizer.Format("ElapsedHours", (int)duration.TotalHours, duration.Minutes);
     }
 
+    // The runs' own filters keep the operations of those runs; the character and the server, every one of theirs.
+    private void RebuildLedger(IReadOnlyList<RunRecord> all, List<RunRecord> own, DateTimeOffset from, DateTimeOffset to)
+    {
+        var names = all.GroupBy(run => new CharacterKey(run.AccountId, run.CharacterId)).ToDictionary(group => group.Key, group => group.First().CharacterName);
+        var server = Filters[0].Key;
+        var runs = Filters.Skip(1).Any(filter => filter.Key is not null) ? own.Select(run => run.Id).ToHashSet() : null;
+
+        Ledger.Show(
+            [.. (_operations?.Operations ?? []).Where(operation => operation.At >= from && operation.At < to
+                && (_character is not { } key || operation.Character == key)
+                && (server is null || Key(operation.ServerId) == server)
+                && (runs is null || (operation.RunId is { } run && runs.Contains(run))))],
+            operation => _accounts?.Find(operation.Character)?.Name ?? names.GetValueOrDefault(operation.Character) ?? Key(operation.CharacterId),
+            item => _says?.Item(item) ?? Key(item),
+            Local);
+    }
+
+    private void RebuildFilters(IReadOnlyList<RunRecord> all)
+    {
+        var on = Filters.Count(filter => filter.Key is not null);
+        var period = Period is StatisticsPeriod.Today or StatisticsPeriod.Week or StatisticsPeriod.All ? null : Localizer[$"Statistics{Period}"];
+
+        IsFiltered = on > 0 || period is not null;
+        FiltersText = string.Join(" · ", new[] { period, on > 0 ? Localizer.Plural("StatisticsFilters", on) : null }.OfType<string>()) is { Length: > 0 } said ? said : Localizer["StatisticsFilters"];
+
+        foreach (var filter in Filters)
+            filter.List(all, Localizer[$"Statistics{filter.NameKey}"], Localizer["StatisticsEverything"], key => NameOf(filter.NameKey, key, all), Localizer.Culture);
+    }
+
+    // A run keeps its activity's name for the logs: one the app has no word for shows as it is.
+    private string ActivityOf(string name)
+    {
+        var said = Localizer[$"StatisticsActivity{name.Replace(" ", "", StringComparison.Ordinal)}"];
+
+        return said.StartsWith('[') ? name : said;
+    }
+
+    private string NameOf(string filter, string key, IReadOnlyList<RunRecord> all)
+    {
+        return filter switch
+        {
+            "FilterServer" => Localizer.Format("StatisticsServer", key),
+            "FilterTeam" => Localizer.Format("StatisticsTeamOf", all.FirstOrDefault(run => Key(run.CharacterId) == key)?.CharacterName ?? key),
+            "FilterActivity" => ActivityOf(key),
+            "FilterZone" => _says?.Name(GameTextValue.SubArea(Id(key))) ?? key,
+            "FilterJob" => _says?.Name(GameTextValue.Job(Id(key))) ?? key,
+            "FilterResource" => _says?.Item(Id(key)) ?? key,
+            _ => key,
+        };
+    }
+
+    /// <summary>Writes what the page counts for a spreadsheet: the operations while the ledger shows, else the sessions (D745).</summary>
+    /// <returns>The file's name and its content.</returns>
+    public (string Name, byte[] Content) Export()
+    {
+        var name = $"d3b-{(IsLedger ? "operations" : "sessions")}-{_time.GetLocalNow():yyyyMMdd-HHmm}.csv";
+
+        return (name, CsvText.Write(IsLedger ? Ledger.Rows() : SessionRows()));
+    }
+
+    private IEnumerable<IReadOnlyList<object?>> SessionRows()
+    {
+        yield return [.. Localizer["StatisticsCsvHeaders"].Split('|')];
+
+        foreach (var (slice, worth, loot) in _parts)
+        {
+            var (run, brought) = (slice.Run, slice.Brought);
+
+            yield return [run.Id, Local(slice.From), Local(slice.To), Math.Round(slice.Duration.TotalMinutes), run.CharacterName, run.ServerId, TitleOf(run), NameOf("FilterActivity", run.Activity, []), run.SubAreaId is { } zone ? NameOf("FilterZone", Key(zone), []) : null, brought.Won, brought.Lost, brought.Deaths, brought.Experience, brought.Kamas, brought.Aside, run.IsLootUnknown ? null : loot, run.IsLootUnknown ? null : loot + brought.Net, worth.Unpriced(brought.Items).Count(), Localizer[slice.IsEstimated ? "StatisticsEstimated" : "LedgerSeen"]];
+        }
+    }
+
+    private void Recount()
+    {
+        _changed = true;
+        Refresh(null);
+    }
+
     private void Select(StatisticsCharacterViewModel character)
     {
         _character = character.Key;
-        _changed = true;
-        Refresh(null);
+        Recount();
     }
 
     private void Show(StatisticsPeriod period)
     {
         Period = period;
-        _changed = true;
-        Refresh(null);
+        Recount();
     }
 
     partial void OnSelectedCharacterChanged(StatisticsCharacterViewModel? value)
     {
         if (!_rebuilding && value is not null && value.Key != _character)
             Select(value);
+    }
+
+    // A day chosen is a period chosen.
+    partial void OnFirstDayChanged(DateTime? value)
+    {
+        Show(StatisticsPeriod.Chosen);
+    }
+
+    partial void OnLastDayChanged(DateTime? value)
+    {
+        Show(StatisticsPeriod.Chosen);
+    }
+
+    [RelayCommand]
+    private void ShowSessions()
+    {
+        IsLedger = false;
+    }
+
+    [RelayCommand]
+    private void ShowLedger()
+    {
+        IsLedger = true;
+    }
+
+    [RelayCommand]
+    private void ShowYesterday()
+    {
+        Show(StatisticsPeriod.Yesterday);
+    }
+
+    [RelayCommand]
+    private void ShowDays30()
+    {
+        Show(StatisticsPeriod.Days30);
+    }
+
+    [RelayCommand]
+    private void ShowMonth()
+    {
+        Show(StatisticsPeriod.Month);
+    }
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        foreach (var filter in Filters)
+            filter.Clear();
+
+        Show(IsFiltered && Period is not (StatisticsPeriod.Today or StatisticsPeriod.Week) ? StatisticsPeriod.All : Period);
     }
 
     [RelayCommand]
@@ -534,6 +762,6 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     // The part of a run the period holds, with its loot's worth.
     private sealed record Part(RunSlice Slice, RunWorth Worth, long Loot)
     {
-        public long Kamas => Slice.Brought.Kamas + Loot;
+        public long Kamas => Slice.Brought.Net + Loot;
     }
 }

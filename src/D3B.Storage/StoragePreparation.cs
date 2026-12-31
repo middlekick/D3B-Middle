@@ -7,6 +7,7 @@ using D3B.Storage.Breeding;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
+using D3B.Storage.Ledgers;
 using D3B.Storage.Npcs;
 using D3B.Storage.Prices;
 using D3B.Storage.Quests;
@@ -44,6 +45,7 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly PlacementRecorder _placements;
     private readonly NpcRecorder _npcs;
     private readonly RunBook _runs;
+    private readonly OperationRecorder _operations;
     private readonly VariableRecorder _variables;
     private readonly BankRecorder _banks;
     private readonly PriceRecorder _prices;
@@ -55,7 +57,7 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly QuestRecorder _quests;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _backups = backups;
@@ -67,6 +69,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _placements = placements;
         _npcs = npcs;
         _runs = runs;
+        _operations = operations;
         _variables = variables;
         _banks = banks;
         _prices = prices;
@@ -134,6 +137,7 @@ internal sealed class StoragePreparation : IHostPreparation
 
             await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _operations.LoadAsync(cancellationToken).ConfigureAwait(false);
             StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, _runs.Runs.Count, variables, banks);
 
             return null;

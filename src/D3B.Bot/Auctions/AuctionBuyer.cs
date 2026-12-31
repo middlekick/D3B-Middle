@@ -30,7 +30,11 @@ public sealed class AuctionBuyer
     private readonly RecoveryLadder _openings = new();
     private readonly SortedDictionary<int, (int Quantity, long Kamas)> _bought = [];
     private readonly SortedDictionary<int, UnboughtReason> _unbought = [];
+    private readonly SortedSet<int> _doubtful = [];
     private int _closings;
+
+    // A lot whose answer never came, the connection cut or the bot stopped meanwhile, with the purse and the bags as they were.
+    private (ItemAmount Lot, long Price, long Kamas, int Held)? _unanswered;
 
     /// <summary>Gets what was spent, the lots of a request never answered included.</summary>
     public long Spent { get; private set; }
@@ -44,7 +48,11 @@ public sealed class AuctionBuyer
         bought.Key));
 
     /// <summary>Gets what could not be bought and why, for the activity's report.</summary>
-    public IEnumerable<GameText> Warnings => _unbought.Select(left => GameText.Of(SellTexts.Text($"Unbought{left.Value}"), GameTextValue.Item(left.Key)));
+    public IEnumerable<GameText> Warnings =>
+    [
+        .. _doubtful.Select(item => GameText.Of(SellTexts.Text("BuyDoubtful"), GameTextValue.Item(item))),
+        .. _unbought.Select(left => GameText.Of(SellTexts.Text($"Unbought{left.Value}"), GameTextValue.Item(left.Key))),
+    ];
 
     /// <summary>Initializes a new instance of the <see cref="AuctionBuyer"/> class.</summary>
     /// <param name="settings">What the profile lets be spent.</param>
@@ -57,6 +65,11 @@ public sealed class AuctionBuyer
         _settings = settings;
         _items = tables.Items;
         _maps = AuctionHouses.MapsOf(tables);
+    }
+
+    private static int HeldOf(CharacterState state, int itemId)
+    {
+        return state.Inventory.Values.Where(stack => stack.ItemId == itemId).Sum(stack => stack.Quantity);
     }
 
     /// <summary>Tells how many of an item were bought.</summary>
@@ -83,6 +96,38 @@ public sealed class AuctionBuyer
         return !_unbought.ContainsKey(itemId) && HouseOf(itemId) is not null;
     }
 
+    /// <summary>Settles a purchase whose answer never came, before what is still wanted is counted: not made, it is wanted again (D744).</summary>
+    /// <param name="context">The step's context.</param>
+    /// <param name="cancellationToken">The step's token.</param>
+    /// <returns>A task that completes once settled.</returns>
+    public async Task SettleAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        if (_unanswered is not { } asked)
+            return;
+
+        // Just connected, the purse and the bags are not told yet: their weight comes after them.
+        await context.WaitUntilAsync(state => state.MaxWeight > 0, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+        _unanswered = null;
+
+        var (itemId, size) = (asked.Lot.ItemId, asked.Lot.Amount);
+
+        if (context.State.Kamas > asked.Kamas - asked.Price && HeldOf(context.State, itemId) <= asked.Held)
+        {
+            Count(itemId, -size, -asked.Price);
+            Spend(context, -asked.Price);
+
+            return;
+        }
+
+        // The bags tell it was made; without them it may not have been, and is not tried again.
+        if (HeldOf(context.State, itemId) < asked.Held + size)
+            _doubtful.Add(itemId);
+
+        BuyLog.Unanswered(context.Log, context.State.Key.CharacterId, size, itemId, asked.Price);
+    }
+
     /// <summary>Goes to the auction house of the first item that may be bought, and buys there all of those given that it sells.</summary>
     /// <param name="context">The step's context, the character free.</param>
     /// <param name="wanted">The items and how many of each are still wanted.</param>
@@ -93,6 +138,8 @@ public sealed class AuctionBuyer
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(wanted);
+
+        await SettleAsync(context, cancellationToken).ConfigureAwait(false);
 
         foreach (var item in wanted.Where(item => HouseOf(item.ItemId) is null))
             Leave(context, item, UnboughtReason.NotTaken);
@@ -182,7 +229,11 @@ public sealed class AuctionBuyer
 
             if (!IsDry)
             {
+                Expect(context, item.ItemId, lot);
+
                 var (outcome, prices) = await context.BuyLotAsync(lot, cancellationToken).ConfigureAwait(false);
+
+                Forget(context, item.ItemId, lot);
 
                 // Never answered, it may have been bought: the budget counts it.
                 if (outcome is AuctionPurchaseOutcome.NoAnswer)
@@ -212,9 +263,7 @@ public sealed class AuctionBuyer
             Spend(context, lot.Price);
             left -= lot.Size;
 
-            var (quantity, kamas) = _bought.GetValueOrDefault(item.ItemId);
-
-            _bought[item.ItemId] = (quantity + lot.Size, kamas + lot.Price);
+            Count(item.ItemId, lot.Size, lot.Price);
 
             var rest = LeftOf(context);
 
@@ -225,6 +274,32 @@ public sealed class AuctionBuyer
         }
 
         return true;
+    }
+
+    // Counted as bought before it is asked for, so that a cut never has it bought twice (D744).
+    private void Expect(BotContext context, int itemId, AuctionLot lot)
+    {
+        _unanswered = (new ItemAmount(itemId, lot.Size), lot.Price, context.State.Kamas, HeldOf(context.State, itemId));
+        Count(itemId, lot.Size, lot.Price);
+        Spend(context, lot.Price);
+    }
+
+    // Answered, whatever the answer: what follows counts it.
+    private void Forget(BotContext context, int itemId, AuctionLot lot)
+    {
+        _unanswered = null;
+        Count(itemId, -lot.Size, -lot.Price);
+        Spend(context, -lot.Price);
+    }
+
+    private void Count(int itemId, int quantity, long price)
+    {
+        var (had, kamas) = _bought.GetValueOrDefault(itemId);
+
+        if (had + quantity is 0)
+            _bought.Remove(itemId);
+        else
+            _bought[itemId] = (had + quantity, kamas + price);
     }
 
     // What a dry visit would spend is its own; what is spent for good counts against every step of the run.

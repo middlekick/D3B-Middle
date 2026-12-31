@@ -229,6 +229,79 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Sightings", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Ledgers.KeptOperation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSeen")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Nature")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("PartnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("Purse")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RunId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("Operations", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Ledgers.KeptPurse", b =>
+                {
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Kamas")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("AccountId", "CharacterId");
+
+                    b.ToTable("Purses", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Npcs.LearnedMapNpc", b =>
                 {
                     b.Property<long>("MapId")
@@ -427,6 +500,9 @@ namespace D3B.Storage.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<long>("Costs")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Deaths")
                         .HasColumnType("INTEGER");
 
@@ -456,6 +532,9 @@ namespace D3B.Storage.Migrations
                     b.Property<DateTimeOffset>("LastAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("LeaderId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Marks")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -476,6 +555,9 @@ namespace D3B.Storage.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
                         .HasDefaultValueSql("'[]'");
+
+                    b.Property<long>("Received")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("ServerId")
                         .HasColumnType("INTEGER");

@@ -1,6 +1,7 @@
 using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Auctions;
+using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Bot.Tests.Movement;
@@ -102,6 +103,44 @@ public sealed class BuyActivityTests
         Assert.Empty(Warnings(activity));
         Assert.Equal([TestPlay.Ash], activity.Report!.Counts.Select(count => count.ItemId));
         Assert.Contains(play.Log.GetSnapshot(), record => record.Message.Contains("bought a lot of 1 of item 303 for 11 kamas, 9900 left to spend", StringComparison.Ordinal));
+    }
+
+    // The connection is cut between the request and its answer. The purse of the next one tells: paid, it is never bought twice.
+    [Theory]
+    [InlineData(9_920, 10, false, 0)]
+    [InlineData(9_920, 0, false, 1)]
+    [InlineData(10_000, 0, true, 0)]
+    public async Task APurchaseCutBeforeItsAnswerIsMadeAgainOnlyIfItWasNot(long kamas, int held, bool buys, int warnings)
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await ByTheHouseAsync(play);
+        var activity = new BuyActivity(Settings(10), play.Tables);
+        var run = bot.StartActivity(activity);
+
+        await OpenAsync(play, connection, 1);
+        await OffersAsync(play, connection, 2, TestPlay.Ash, 0, 80, 0, 0);
+        Assert.IsType<AuctionBuyRequest>(await TestWalks.SentAsync(play, connection, 3));
+        connection.Close();
+        await bot.ProcessedAsync();
+
+        (connection, _) = await ByTheHouseAsync(play, kamas);
+
+        if (held > 0)
+            connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 7, ItemId = TestPlay.Ash, Quantity = held }, Position = InventoryItem.NotWorn } });
+
+        await bot.ProcessedAsync();
+
+        if (buys)
+        {
+            await OpenAsync(play, connection, 1);
+            await OffersAsync(play, connection, 2, TestPlay.Ash, 0, 80, 0, 0);
+            await BoughtAsync(play, connection, 3, 10, 80, 9_920, 0, 80, 0, 0);
+            await LeftAsync(play, connection, 4);
+        }
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(buys ? 1 : 0, connection.Sent.OfType<AuctionBuyRequest>().Count());
+        Assert.Equal(warnings, Warnings(activity).Length);
     }
 
     [Fact]

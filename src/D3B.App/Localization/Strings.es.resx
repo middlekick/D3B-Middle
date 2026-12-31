@@ -4617,10 +4617,10 @@
     <value>Todavía no abiertas</value>
   </data>
   <data name="StatisticsPerHour" xml:space="preserve">
-    <value>Ganancia estimada por hora</value>
+    <value>Beneficio estimado por hora</value>
   </data>
   <data name="StatisticsPerHourDetail" xml:space="preserve">
-    <value>kamas recibidos y botín</value>
+    <value>{0} en total, costes descontados</value>
   </data>
   <data name="StatisticsTime" xml:space="preserve">
     <value>Tiempo real</value>
@@ -5846,5 +5846,236 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   </data>
   <data name="StatisticsNoServerOther" xml:space="preserve">
     <value>{0} sesiones antiguas de servidor desconocido, valor de hoy</value>
+  </data>
+  <data name="StatisticsLedger" xml:space="preserve">
+    <value>Libro de cuentas</value>
+  </data>
+  <data name="StatisticsFilters" xml:space="preserve">
+    <value>Filtros</value>
+  </data>
+  <data name="StatisticsFiltersOne" xml:space="preserve">
+    <value>{0} filtro</value>
+  </data>
+  <data name="StatisticsFiltersOther" xml:space="preserve">
+    <value>{0} filtros</value>
+  </data>
+  <data name="StatisticsYesterday" xml:space="preserve">
+    <value>Ayer</value>
+  </data>
+  <data name="StatisticsDays30" xml:space="preserve">
+    <value>30 días</value>
+  </data>
+  <data name="StatisticsMonth" xml:space="preserve">
+    <value>Este mes</value>
+  </data>
+  <data name="StatisticsChosen" xml:space="preserve">
+    <value>Días elegidos</value>
+  </data>
+  <data name="StatisticsFrom" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="StatisticsTo" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="StatisticsEverything" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="StatisticsClearFilters" xml:space="preserve">
+    <value>Quitar los filtros</value>
+  </data>
+  <data name="StatisticsServer" xml:space="preserve">
+    <value>Servidor {0}</value>
+  </data>
+  <data name="StatisticsTeamOf" xml:space="preserve">
+    <value>Equipo de {0}</value>
+  </data>
+  <data name="StatisticsFilterServer" xml:space="preserve">
+    <value>Servidor</value>
+  </data>
+  <data name="StatisticsFilterTeam" xml:space="preserve">
+    <value>Equipo</value>
+  </data>
+  <data name="StatisticsFilterProfile" xml:space="preserve">
+    <value>Perfil</value>
+  </data>
+  <data name="StatisticsFilterActivity" xml:space="preserve">
+    <value>Actividad</value>
+  </data>
+  <data name="StatisticsFilterZone" xml:space="preserve">
+    <value>Zona o mazmorra</value>
+  </data>
+  <data name="StatisticsFilterJob" xml:space="preserve">
+    <value>Profesión</value>
+  </data>
+  <data name="StatisticsFilterResource" xml:space="preserve">
+    <value>Recurso</value>
+  </data>
+  <data name="StatisticsActivityFighting" xml:space="preserve">
+    <value>Combates</value>
+  </data>
+  <data name="StatisticsActivityDungeon" xml:space="preserve">
+    <value>Mazmorra</value>
+  </data>
+  <data name="StatisticsActivityHarvesting" xml:space="preserve">
+    <value>Recolección</value>
+  </data>
+  <data name="StatisticsActivityCrafting" xml:space="preserve">
+    <value>Fabricación</value>
+  </data>
+  <data name="StatisticsActivityQuests" xml:space="preserve">
+    <value>Misiones</value>
+  </data>
+  <data name="StatisticsActivityFollow" xml:space="preserve">
+    <value>Seguir al líder</value>
+  </data>
+  <data name="StatisticsActivityOcre" xml:space="preserve">
+    <value>Dofus Ocre</value>
+  </data>
+  <data name="StatisticsActivityTreasurehunt" xml:space="preserve">
+    <value>Búsqueda del tesoro</value>
+  </data>
+  <data name="StatisticsActivitySellActivity" xml:space="preserve">
+    <value>Venta</value>
+  </data>
+  <data name="StatisticsActivityBuyActivity" xml:space="preserve">
+    <value>Compra</value>
+  </data>
+  <data name="StatisticsActivityPriceScanActivity" xml:space="preserve">
+    <value>Lectura de precios</value>
+  </data>
+  <data name="StatisticsExport" xml:space="preserve">
+    <value>Exportar</value>
+  </data>
+  <data name="StatisticsExportWarning" xml:space="preserve">
+    <value>Escribe lo que cuenta esta página en un archivo CSV, que Excel abre. Contiene los nombres de tus personajes y sus kamas: revísalo antes de compartirlo.</value>
+  </data>
+  <data name="StatisticsExportChoose" xml:space="preserve">
+    <value>Elegir el archivo…</value>
+  </data>
+  <data name="StatisticsExported" xml:space="preserve">
+    <value>{0} guardado</value>
+  </data>
+  <data name="StatisticsCsvHeaders" xml:space="preserve">
+    <value>Sesión|Inicio|Fin|Minutos|Personaje|Servidor|Perfil|Actividad|Zona|Combates ganados|Combates perdidos|Muertes|Experiencia|Kamas de combates|Otros kamas, costes descontados|Botín estimado|Beneficio estimado|Objetos sin precio|Fiabilidad</value>
+  </data>
+  <data name="LedgerResult" xml:space="preserve">
+    <value>Resultado en kamas</value>
+  </data>
+  <data name="LedgerResultDetail" xml:space="preserve">
+    <value>recibido menos gastado</value>
+  </data>
+  <data name="LedgerResultOf" xml:space="preserve">
+    <value>{0} recibidos · {1} gastados</value>
+  </data>
+  <data name="LedgerReceived" xml:space="preserve">
+    <value>Recibido</value>
+  </data>
+  <data name="LedgerReceivedDetail" xml:space="preserve">
+    <value>ventas, combates, misiones, recompensas</value>
+  </data>
+  <data name="LedgerSpent" xml:space="preserve">
+    <value>Gastado</value>
+  </data>
+  <data name="LedgerSpentDetail" xml:space="preserve">
+    <value>compras, tasas, viajes</value>
+  </data>
+  <data name="LedgerGap" xml:space="preserve">
+    <value>Sin explicar</value>
+  </data>
+  <data name="LedgerGapDetail" xml:space="preserve">
+    <value>se movió sin que D3B sepa por qué</value>
+  </data>
+  <data name="LedgerNatures" xml:space="preserve">
+    <value>De dónde vienen los kamas y adónde van</value>
+  </data>
+  <data name="LedgerPurses" xml:space="preserve">
+    <value>Cuentas de cada personaje</value>
+  </data>
+  <data name="LedgerPursesDetail" xml:space="preserve">
+    <value>El inicio más cada operación conocida da el final. Lo que hiciste sin D3B aparece como diferencia: es normal.</value>
+  </data>
+  <data name="LedgerPurse" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="LedgerRight" xml:space="preserve">
+    <value>cuenta exacta</value>
+  </data>
+  <data name="LedgerGapOf" xml:space="preserve">
+    <value>diferencia {0}</value>
+  </data>
+  <data name="LedgerLatest" xml:space="preserve">
+    <value>Operaciones</value>
+  </data>
+  <data name="LedgerEmpty" xml:space="preserve">
+    <value>Ninguna operación en este periodo: D3B anota desde ahora cada kama recibido o gastado, juegues tú o él.</value>
+  </data>
+  <data name="LedgerSince" xml:space="preserve">
+    <value>El libro de cuentas empieza el {0}: lo gastado antes no se conoce</value>
+  </data>
+  <data name="LedgerFightsOne" xml:space="preserve">
+    <value>{0} combate</value>
+  </data>
+  <data name="LedgerFightsOther" xml:space="preserve">
+    <value>{0} combates</value>
+  </data>
+  <data name="LedgerOperationsOne" xml:space="preserve">
+    <value>{0} operación</value>
+  </data>
+  <data name="LedgerOperationsOther" xml:space="preserve">
+    <value>{0} operaciones</value>
+  </data>
+  <data name="LedgerNotCounted" xml:space="preserve">
+    <value>fuera del resultado</value>
+  </data>
+  <data name="LedgerSeen" xml:space="preserve">
+    <value>visto</value>
+  </data>
+  <data name="LedgerDeduced" xml:space="preserve">
+    <value>deducido</value>
+  </data>
+  <data name="LedgerCsvHeaders" xml:space="preserve">
+    <value>Fecha|Personaje|Servidor|Tipo|Objeto|Cantidad|Kamas|Bolsa después|Fiabilidad|Sesión</value>
+  </data>
+  <data name="KamasUnexplained" xml:space="preserve">
+    <value>Sin explicar</value>
+  </data>
+  <data name="KamasOpening" xml:space="preserve">
+    <value>Apertura del libro</value>
+  </data>
+  <data name="KamasAway" xml:space="preserve">
+    <value>Hecho sin D3B</value>
+  </data>
+  <data name="KamasFight" xml:space="preserve">
+    <value>Combates</value>
+  </data>
+  <data name="KamasQuest" xml:space="preserve">
+    <value>Misiones</value>
+  </data>
+  <data name="KamasReward" xml:space="preserve">
+    <value>Recompensas</value>
+  </data>
+  <data name="KamasSale" xml:space="preserve">
+    <value>Ventas</value>
+  </data>
+  <data name="KamasPurchase" xml:space="preserve">
+    <value>Compras</value>
+  </data>
+  <data name="KamasSaleTax" xml:space="preserve">
+    <value>Tasas de venta</value>
+  </data>
+  <data name="KamasTravel" xml:space="preserve">
+    <value>Viajes</value>
+  </data>
+  <data name="KamasNpc" xml:space="preserve">
+    <value>Pagado a un PNJ</value>
+  </data>
+  <data name="KamasExchange" xml:space="preserve">
+    <value>Intercambio con un jugador</value>
+  </data>
+  <data name="KamasOwnExchange" xml:space="preserve">
+    <value>Entre tus personajes</value>
+  </data>
+  <data name="KamasStorage" xml:space="preserve">
+    <value>Banco o cofre</value>
   </data>
 </root>

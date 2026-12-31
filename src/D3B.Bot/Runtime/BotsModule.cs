@@ -8,6 +8,7 @@ using D3B.Bot.Hosting;
 using D3B.Bot.Inspection;
 using D3B.Bot.Interactives;
 using D3B.Bot.Journal;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Localization;
 using D3B.Bot.Network;
 using D3B.Bot.Npcs;
@@ -91,6 +92,10 @@ public sealed class BotsModule : IModule
         // The average prices, learned from every session, kept by the storage from one run to the next (D654).
         bot.Services.TryAddSingleton<PriceBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new PriceLearner(services.GetRequiredService<PriceBook>(), services.GetRequiredService<TimeProvider>()));
+
+        // Whoever plays, what moves each purse, kept by the storage as the ledger (D741).
+        bot.Services.TryAddSingleton<KamasBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new KamasLearner(services.GetRequiredService<KamasBook>(), key => services.GetRequiredService<Bots>().TryGet(key, out var bot) ? bot : null, services.GetRequiredService<TimeProvider>()));
 
         // Whoever crushes an item, by hand or not, its coefficient and its runes are noted (D718).
         bot.Services.TryAddSingleton<CrushBook>();

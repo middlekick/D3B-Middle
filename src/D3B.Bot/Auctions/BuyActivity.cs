@@ -53,6 +53,7 @@ public sealed class BuyActivity : BotActivity
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false))
             return true;
 
+        await _buyer.SettleAsync(context, cancellationToken).ConfigureAwait(false);
         Publish("BuyGoing");
 
         var goesOn = await _buyer.VisitAsync(context, [.. _settings.Items.Select(item => item with { Amount = item.Amount - _buyer.BoughtOf(item.ItemId) })], _settings.UseZaaps, cancellationToken).ConfigureAwait(false);

@@ -36,7 +36,7 @@ public sealed record RunSlice(RunRecord Run, DateTimeOffset From, DateTimeOffset
             run,
             began >= from ? began : from,
             ended <= to ? ended : to,
-            new RunMark(end.At, end.Kamas - start.Kamas, end.Experience - start.Experience, end.Won - start.Won, end.Lost - start.Lost, end.Deaths - start.Deaths, items),
+            new RunMark(end.At, end.Kamas - start.Kamas, end.Experience - start.Experience, end.Won - start.Won, end.Lost - start.Lost, end.Deaths - start.Deaths, items) { Aside = end.Aside - start.Aside },
             isStartEstimated || isEndEstimated);
     }
 
@@ -74,7 +74,7 @@ public sealed record RunSlice(RunRecord Run, DateTimeOffset From, DateTimeOffset
 
     private static RunMark EndOf(RunRecord run)
     {
-        return new RunMark(run.StoppedAt, run.Kamas, run.Experience, run.FightsWon, run.FightsLost, run.Deaths, run.Items);
+        return new RunMark(run.StoppedAt, run.Kamas, run.Experience, run.FightsWon, run.FightsLost, run.Deaths, run.Items) { Aside = run.Received - run.Costs };
     }
 
     // What the run had brought by a time within it: what was noted then, else what the time between two notes makes of it.
@@ -97,7 +97,8 @@ public sealed record RunSlice(RunRecord Run, DateTimeOffset From, DateTimeOffset
                 (int)Between(before.Won, after.Won),
                 (int)Between(before.Lost, after.Lost),
                 (int)Between(before.Deaths, after.Deaths),
-                after.Items.ToDictionary(pair => pair.Key, pair => Between(before.Items.GetValueOrDefault(pair.Key), pair.Value))),
+                after.Items.ToDictionary(pair => pair.Key, pair => Between(before.Items.GetValueOrDefault(pair.Key), pair.Value)))
+            { Aside = Between(before.Aside, after.Aside) },
             true);
 
         long Between(long from, long to)

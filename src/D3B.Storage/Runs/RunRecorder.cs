@@ -3,6 +3,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Localization;
 using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
+using D3B.Storage.Ledgers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -36,16 +37,18 @@ internal sealed class RunRecorder : BackgroundService
 
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly RunBook _book;
+    private readonly OperationRecorder _operations;
     private readonly IServiceProvider _services;
     private readonly TimeProvider _time;
     private readonly ILogger<RunRecorder> _log;
     private readonly Dictionary<ActivityRun, Tracked> _runs = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<(CharacterKey Character, int Server)> _placed = [];
 
-    public RunRecorder(IDbContextFactory<StorageContext> contexts, RunBook book, IServiceProvider services, TimeProvider time, ILogger<RunRecorder> log)
+    public RunRecorder(IDbContextFactory<StorageContext> contexts, RunBook book, OperationRecorder operations, IServiceProvider services, TimeProvider time, ILogger<RunRecorder> log)
     {
         _contexts = contexts;
         _book = book;
+        _operations = operations;
         _services = services;
         _time = time;
         _log = log;
@@ -53,7 +56,7 @@ internal sealed class RunRecorder : BackgroundService
 
     private static string Signature(RunRecord record)
     {
-        return $"{string.Join(',', record.Items.OrderBy(item => item.Key).Select(item => $"{item.Key}:{item.Value}"))}|{string.Join(',', record.Jobs.Select(job => $"{job.JobId}:{job.Experience}"))}|{record.Banks}|{record.Protectors}|{record.Aggressions}|{record.FightsWon}|{record.FightsLost}|{record.Deaths}|{record.Experience}|{record.Kamas}|{record.Outcome}";
+        return $"{string.Join(',', record.Items.OrderBy(item => item.Key).Select(item => $"{item.Key}:{item.Value}"))}|{string.Join(',', record.Jobs.Select(job => $"{job.JobId}:{job.Experience}"))}|{record.Banks}|{record.Protectors}|{record.Aggressions}|{record.FightsWon}|{record.FightsLost}|{record.Deaths}|{record.Experience}|{record.Kamas}|{record.Received}|{record.Costs}|{record.Outcome}";
     }
 
     // Only the prices of what the run brought: what it was worth can be told again, item by item.
@@ -93,6 +96,8 @@ internal sealed class RunRecorder : BackgroundService
         record.Deaths = fights.Deaths;
         record.Experience = fights.Experience;
         record.Kamas = fights.Kamas;
+        record.Received = run.Received;
+        record.Costs = run.Costs;
 
         if (bot.State.ServerId is not 0 and var server)
             record.ServerId = server;
@@ -100,7 +105,7 @@ internal sealed class RunRecorder : BackgroundService
         record.Prices = PricesOf(record, prices.For(bot.State.ServerId).Prices);
 
         if (!run.IsOver && HourOf(now) > HourOf(record.Marks.Count > 0 ? record.Marks[^1].At : record.StartedAt))
-            record.Marks = [.. record.Marks, new RunMark(now, record.Kamas, record.Experience, record.FightsWon, record.FightsLost, record.Deaths, record.Items)];
+            record.Marks = [.. record.Marks, new RunMark(now, record.Kamas, record.Experience, record.FightsWon, record.FightsLost, record.Deaths, record.Items) { Aside = record.Received - record.Costs }];
 
         var jobs = new List<RunJob>();
 
@@ -165,6 +170,7 @@ internal sealed class RunRecorder : BackgroundService
             var marks = record.Marks.Count;
 
             Fill(record, bot, run, tracked, now, prices);
+            record.LeaderId ??= bots.Groups.MasterOf(bot.Key)?.CharacterId ?? (bots.Groups.FollowersOf(bot.Key).Count > 0 ? bot.Key.CharacterId : null);
 
             // Looked at every few seconds: where it is seen the most is where it farms, the bank and the ways aside.
             if (bot.State.SubAreaId is { } subArea && !run.IsOver)
@@ -188,6 +194,9 @@ internal sealed class RunRecorder : BackgroundService
 
         if (written.Count > 0)
             await _book.LoadAsync(written, cancellationToken).ConfigureAwait(false);
+
+        // Once every run has its row, which an operation names.
+        await _operations.WriteAsync(now, run => _runs.TryGetValue(run, out var tracked) && tracked.Record.Id is not 0 ? tracked.Record.Id : null, cancellationToken).ConfigureAwait(false);
     }
 
     // The runs kept before D736 say no server: the character's, once it is seen again. The averages of their day, while they are

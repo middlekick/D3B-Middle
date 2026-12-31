@@ -485,4 +485,7 @@
   <data name="AllowPurchasesOcreHelp" xml:space="preserve">
     <value>Off, no kama is spent. On, the bot buys in the auction house the soul stones and dungeon keys the bags and the bank lack.</value>
   </data>
+  <data name="BuyDoubtful" xml:space="preserve">
+    <value>{0}: a purchase was cut before its answer: check it, it is not made again</value>
+  </data>
 </root>

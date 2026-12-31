@@ -1474,3 +1474,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D738](decisions/d736-fair-statistics.md#d738-a-run-over-midnight-is-shared-between-its-days) A run over midnight is shared between its days (2026-12-31)
 - [D739](decisions/d736-fair-statistics.md#d739-a-write-reads-the-run-it-wrote-not-the-book) A write reads the run it wrote, not the book (2026-12-31)
 - [D740](decisions/d736-fair-statistics.md#d740-received-estimated-and-time-are-told-apart) Received, estimated and time are told apart (2026-12-31)
+
+## Every kama is counted once, and what nothing explains is said (D741 to D745)
+
+- [D741](decisions/d741-ledger.md#d741-a-ledger-notes-what-moved-each-purse) A ledger notes what moved each purse (2026-12-31)
+- [D742](decisions/d741-ledger.md#d742-the-result-and-the-profit-are-two-figures) The result and the profit are two figures (2026-12-31)
+- [D743](decisions/d741-ledger.md#d743-the-statistics-filters-fold-in-one-menu) The statistics' filters fold in one menu (2026-12-31)
+- [D744](decisions/d741-ledger.md#d744-a-purchase-cut-before-its-answer-is-counted-until-proved-otherwise) A purchase cut before its answer is counted until proved otherwise (2026-12-31)
+- [D745](decisions/d741-ledger.md#d745-the-export-is-a-csv-file) The export is a CSV file (2026-12-31)

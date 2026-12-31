@@ -1305,6 +1305,8 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
+- **The ledger** (D741 to D744): `KamasLearner`, in the bots, turns the messages into `KamasOperation`s held by `KamasBook`; `OperationRecorder` writes them at the end of each `RunRecorder.PollAsync`, `OperationBook` gives them, and the statistics' `LedgerViewModel` adds them up.
+  An operation of a session's cost or reward is also counted in its `ActivityRun`.
 - **What a run tells** (D736 to D740): its server, the prices of its items at its end and what it had brought as each hour began are in its row. `RunSlice` cuts a run by a period and tells real time from added time; `RunWorth`, in the app, is the only place a run's
   loot is priced; `RunBook.LoadAsync(ids)` reads only the runs written.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it

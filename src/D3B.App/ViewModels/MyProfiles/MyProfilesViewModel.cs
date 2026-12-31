@@ -191,7 +191,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
         var players = running.Where(bot => bot.ActivityName == profile.Name).ToList();
         var told = runs.Where(run => !run.IsLootUnknown).ToList();
         var time = TimeSpan.FromTicks(told.Sum(run => (run.StoppedAt - run.StartedAt).Ticks));
-        var kamas = told.Sum(run => run.Kamas + RunWorth.Of(run, _prices).Of(run.Items));
+        var kamas = told.Sum(run => run.Net + RunWorth.Of(run, _prices).Of(run.Items));
         var last = runs.Count > 0 ? runs.Max(run => run.StartedAt).ToOffset(_time.GetLocalNow().Offset) : default;
 
         List<MyProfileFolderViewModel> targets = [.. folders.Where(other => other != folder).Order(StringComparer.CurrentCultureIgnoreCase).Select(other => new MyProfileFolderViewModel(other, new AsyncRelayCommand(() => _library.MoveAsync([profile.Id], other))))];
