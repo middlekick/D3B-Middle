@@ -18,6 +18,7 @@ using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
 using D3B.App.ViewModels.Jobs;
+using D3B.App.ViewModels.Planning;
 using D3B.App.ViewModels.MyProfiles;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Properties;
@@ -70,6 +71,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string MyProfilesTab = "my-profiles";
     private const string SmithmagicTab = "smithmagic";
     private const string JobsTabId = "jobs";
+    private const string PlanningTabId = "planning";
 
     private readonly HostRunner _host;
     private readonly Localizer _localizer;
@@ -185,6 +187,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the professions and their crafts (D786).</summary>
     public JobsViewModel Jobs { get; }
+
+    /// <summary>Gets the plannings, the stop planned and the day's report.</summary>
+    public PlanningViewModel Planning { get; }
 
     /// <summary>Gets the stop planned for every character (D657).</summary>
     public ScheduledStopViewModel ScheduledStop { get; }
@@ -318,6 +323,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsJobsShown { get; private set; }
 
+    /// <summary>Gets whether the plannings are the tab shown.</summary>
+    [ObservableProperty]
+    public partial bool IsPlanningShown { get; private set; }
+
     /// <summary>Gets whether everything is saved: no profile's tab with changes not saved.</summary>
     [ObservableProperty]
     public partial bool IsSaved { get; private set; } = true;
@@ -397,7 +406,8 @@ internal sealed partial class MainViewModel : ObservableObject
         MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key), favorites);
         Smithmagic = new SmithmagicViewModel(localizer, Bots);
         Jobs = new JobsViewModel(localizer, Bots, Profiles, preferences);
-        ScheduledStop = new ScheduledStopViewModel(Bots, localizer);
+        ScheduledStop = new ScheduledStopViewModel(Bots, localizer, preferences: preferences) { Chosen = TargetOfAProfile, Close = _close, Toasts = Toasts };
+        Planning = new PlanningViewModel(localizer, Bots, Sequences, Statistics, ScheduledStop);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
         Bottom.Problems.OpenFolder = folder => OpenFolder?.Invoke(folder);
@@ -595,6 +605,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
         ScheduledStop.Refresh();
 
+        if (Editor.IsShown(PlanningTabId))
+            Planning.Refresh(services);
+
         // Always: the bots' delays the settings show are read once the host runs, whichever tab shows.
         Settings.Refresh(services);
         RefreshPages(services);
@@ -709,6 +722,15 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(PricesTab, () => new EditorTab(PricesTab, () => _localizer["Prices"], "Toolwindows.Profiler", Prices, needsHost: true));
         Prices.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the plannings, the stop planned and the day's report.</summary>
+    [RelayCommand]
+    public void ShowPlanning()
+    {
+        Editor.Open(PlanningTabId, () => new EditorTab(PlanningTabId, () => _localizer["Planning"], "General.History", Planning, needsHost: true));
+        Statistics.RefreshLatest(_host.Services);
+        Planning.Refresh(_host.Services);
     }
 
     /// <summary>Shows the professions' tab (D786).</summary>
@@ -1016,6 +1038,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case PricesTab:
                 ShowPrices();
                 break;
+            case PlanningTabId:
+                ShowPlanning();
+                break;
             case JobsTabId:
                 ShowJobs();
                 break;
@@ -1113,6 +1138,7 @@ internal sealed partial class MainViewModel : ObservableObject
             IsMapShown = Editor.IsShown(WorldTab);
             IsSmithmagicShown = Editor.IsShown(SmithmagicTab);
             IsJobsShown = Editor.IsShown(JobsTabId);
+            IsPlanningShown = Editor.IsShown(PlanningTabId);
         }
 
         if (property is nameof(WorldViewportViewModel.Route))

@@ -41,6 +41,14 @@ internal sealed partial class EventsViewModel : ObservableObject
     /// <summary>Gets whether each kind of event shows a toast.</summary>
     public IReadOnlyList<AlertViewModel> Alerts { get; }
 
+    /// <summary>Gets or sets whether Windows says the alerts too while the app is not in front (D798).</summary>
+    [ObservableProperty]
+    public partial bool SaysInWindows { get; set; }
+
+    /// <summary>Gets or sets whether the characters' names show in them.</summary>
+    [ObservableProperty]
+    public partial bool ShowsNames { get; set; }
+
     /// <summary>Gets the events listed, the latest first.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -119,6 +127,7 @@ internal sealed partial class EventsViewModel : ObservableObject
 
         // An activity that began anew goes on by itself: kept, but said only if the owner asks.
         toasts.Muted.UnionWith((preferences?.MutedAlerts ?? [nameof(EventKind.Restarted)]).Select(name => Enum.TryParse<EventKind>(name, out var kind) ? kind : (EventKind?)null).OfType<EventKind>());
+        (ShowsNames, SaysInWindows) = (preferences?.Notices.ShowsNames is true, preferences?.Notices.IsOn is true);
         Alerts = [.. Enum.GetValues<EventKind>().Select(kind => new AlertViewModel(kind, !toasts.Muted.Contains(kind), KeepAlerts))];
     }
 
@@ -310,6 +319,31 @@ internal sealed partial class EventsViewModel : ObservableObject
     private void Settle(int id)
     {
         _book?.Solve(one => one.Id == id);
+    }
+
+    /// <summary>Gives what Windows says of a toast, if the owner asked for it (D798).</summary>
+    /// <param name="text">What the toast says.</param>
+    /// <param name="names">The characters' names, hidden unless the owner asked for them too: they would show on a locked screen.</param>
+    /// <returns>The words, or <see langword="null"/> for none.</returns>
+    public string? NoticeOf(string text, IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(names);
+
+        if (!SaysInWindows)
+            return null;
+
+        return ShowsNames ? text : names.Where(name => name.Length > 0).OrderByDescending(name => name.Length).Aggregate(text, (said, name) => said.Replace(name, Localizer["NoticeSomeone"], StringComparison.Ordinal));
+    }
+
+    partial void OnSaysInWindowsChanged(bool value)
+    {
+        _preferences?.RememberNotices(new NoticeChoice(SaysInWindows, ShowsNames));
+    }
+
+    partial void OnShowsNamesChanged(bool value)
+    {
+        _preferences?.RememberNotices(new NoticeChoice(SaysInWindows, ShowsNames));
     }
 
     private void KeepAlerts()

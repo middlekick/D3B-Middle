@@ -57,6 +57,21 @@ public static class CoreNodes
             node.Help(Text("RunLongerThanHelp"));
             node.Values.Number(values => values.Minutes, Text("Minutes"), 1, 10_080).Unit(Text("MinutesUnit"));
         });
+        services.AddNode<FightsWon, CountValues>("fights.won", Text("FightsWon"), node =>
+        {
+            node.Help(Text("FightsCountHelp"));
+            node.Values.Number(values => values.Count, Text("Number"), 1, 100_000);
+        });
+        services.AddNode<FightsLost, CountValues>("fights.lost", Text("FightsLost"), node =>
+        {
+            node.Help(Text("FightsCountHelp"));
+            node.Values.Number(values => values.Count, Text("Number"), 1, 100_000);
+        });
+        services.AddNode<KamasSpent, SpentValues>("kamas.spent", Text("KamasSpent"), node =>
+        {
+            node.Help(Text("KamasSpentHelp"));
+            node.Values.Number(values => values.Kamas, Text("Amount"), 1, 1_000_000_000);
+        });
         services.AddNode<FlagIsOn, FlagValues>("flag.on", Text("FlagOn"), node =>
         {
             node.Help(Text("FlagOnHelp"));

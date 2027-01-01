@@ -78,6 +78,7 @@ internal sealed partial class MainWindow : ShadUI.Window
             _main.Layout.PropertyChanged -= OnLayoutChanged;
             _main.Dialogs.PropertyChanged -= OnDialogsChanged;
             _main.Toasts.Shown -= OnToastShown;
+            _main.Toasts.Alerted -= OnAlerted;
             _main.OpenFolder = null;
             _main.RevealFile = null;
             _main.OpenFile = null;
@@ -96,6 +97,7 @@ internal sealed partial class MainWindow : ShadUI.Window
             _main.Layout.PropertyChanged += OnLayoutChanged;
             _main.Dialogs.PropertyChanged += OnDialogsChanged;
             _main.Toasts.Shown += OnToastShown;
+            _main.Toasts.Alerted += OnAlerted;
             _main.OpenFolder = OpenFolder;
             _main.RevealFile = RevealFile;
             _main.OpenFile = OpenFile;
@@ -114,6 +116,15 @@ internal sealed partial class MainWindow : ShadUI.Window
     {
         base.OnOpened(e);
         WindowCorners.Round(this);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+
+        // While the window still has its handle; the next notice would put the icon back, should it stay open.
+        WindowsNotice.Leave(this);
     }
 
     /// <inheritdoc/>
@@ -297,6 +308,12 @@ internal sealed partial class MainWindow : ShadUI.Window
 
         // Every dialog view model has its row: a test holds the table complete, so a missing one fails there and not in a player's hands.
         _kinds.Single(kind => kind.ViewModel == _dialog.GetType()).Show(_dialogManager, _dialog);
+    }
+
+    private void OnAlerted(Toast toast)
+    {
+        if (!IsActive && _main?.Events.NoticeOf(toast.Text, _main.Bots.Items.Select(bot => bot.Name)) is { } notice)
+            WindowsNotice.Say(this, notice);
     }
 
     private void OnToastShown(Toast toast)

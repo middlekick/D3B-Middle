@@ -1,0 +1,81 @@
+<UserControl
+    x:Class="D3B.App.Views.StopPlanView"
+    x:ClassModifier="internal"
+    x:DataType="vm:ScheduledStopViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Studio"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="10">
+        <TextBlock Classes="Bright" Text="{l:Tr StopPlan}" />
+        <TextBlock
+            Classes="Dim"
+            FontSize="11"
+            Text="{l:Tr StopPlanHelp}"
+            TextWrapping="Wrap" />
+        <StackPanel Spacing="10">
+            <StackPanel.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="!IsPlanned" />
+                    <Binding Path="!IsCountingDown" />
+                </MultiBinding>
+            </StackPanel.IsVisible>
+            <ItemsControl ItemsSource="{Binding Choices}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StopChoiceViewModel">
+                        <RadioButton
+                            AutomationProperties.Name="{Binding Name}"
+                            Command="{Binding ChooseCommand}"
+                            GroupName="StopScope"
+                            IsChecked="{Binding IsOn, Mode=OneWay}"
+                            Margin="0,2">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="11"
+                                    Text="{Binding Detail}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </RadioButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <CheckBox Content="{l:Tr StopWait}" IsChecked="{Binding WhenDone}" IsVisible="{Binding CanWait}" />
+            <StackPanel
+                IsVisible="{Binding IsAtHour}"
+                Orientation="Horizontal"
+                Spacing="8">
+                <TextBlock Text="{l:Tr StopIn}" VerticalAlignment="Center" />
+                <NumericUpDown
+                    AutomationProperties.Name="{l:Tr StopIn}"
+                    ClipValueToMinMax="True"
+                    FormatString="0.##"
+                    Increment="0.5"
+                    Maximum="48"
+                    Minimum="0.25"
+                    Value="{Binding Hours}"
+                    Width="130" />
+                <TextBlock Text="{l:Tr StopHours}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button
+                Classes="Primary"
+                Command="{Binding PlanCommand}"
+                Content="{l:Tr StopDoPlan}"
+                HorizontalAlignment="Right" />
+        </StackPanel>
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Button
+            Classes="Outline"
+            Command="{Binding CancelCommand}"
+            Content="{l:Tr StopCancel}"
+            HorizontalAlignment="Right"
+            IsVisible="{Binding IsPlanned}" />
+        <Button
+            Classes="Primary"
+            Command="{Binding KeepComputerOnCommand}"
+            Content="{l:Tr StopKeepOn}"
+            HorizontalAlignment="Right"
+            IsVisible="{Binding IsCountingDown}" />
+    </StackPanel>
+</UserControl>

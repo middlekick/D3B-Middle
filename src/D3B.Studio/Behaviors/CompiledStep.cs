@@ -47,6 +47,12 @@ internal abstract class CompiledStep
         public required ActivityDefinition Definition { get; init; }
 
         public required BoundValues Settings { get; init; }
+
+        /// <summary>Gets how many passes the activity is played (D792).</summary>
+        public StepRepeat Repeat { get; init; } = StepRepeat.Once;
+
+        /// <summary>Gets the condition of an <see cref="RepeatKind.Until"/> repeat, compiled.</summary>
+        public CompiledCondition? Until { get; init; }
     }
 
     public sealed class Branch : CompiledStep

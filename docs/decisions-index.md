@@ -1552,3 +1552,13 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D789](decisions/d786-crafts-at-their-real-cost.md#d789-what-a-craft-was-to-cost-is-compared-with-what-it-did) What a craft was to cost is compared with what it did (2027-01-01)
 - [D790](decisions/d786-crafts-at-their-real-cost.md#d790-the-shopping-list-is-what-the-reservations-lack-what-lies-idle-gets-an-idea) The shopping list is what the reservations lack; what lies idle gets an idea (2027-01-01)
 - [D791](decisions/d786-crafts-at-their-real-cost.md#d791-crushing-counts-the-tax-and-the-price-really-paid) Crushing counts the tax and the price really paid (2027-01-01)
+
+## A planning of profiles (D792 to D798)
+
+- [D792](decisions/d792-a-planning-of-profiles.md#d792-a-list-of-steps-plays-profiles-and-no-second-system-does) A list of steps plays profiles, and no second system does (2027-01-01)
+- [D793](decisions/d792-a-planning-of-profiles.md#d793-a-step-ends-on-its-profile-its-time-or-a-condition-counted-from-its-own-start) A step ends on its profile, its time or a condition counted from its own start (2027-01-01)
+- [D794](decisions/d792-a-planning-of-profiles.md#d794-each-step-says-what-a-failure-does) Each step says what a failure does (2027-01-01)
+- [D795](decisions/d792-a-planning-of-profiles.md#d795-the-place-in-the-list-is-kept-and-the-days-line-is-reckoned) The place in the list is kept, and the day's line is reckoned (2027-01-01)
+- [D796](decisions/d792-a-planning-of-profiles.md#d796-who-stops-is-chosen-a-character-its-party-everyone-the-app-or-the-computer) Who stops is chosen: a character, its party, everyone, the app or the computer (2027-01-01)
+- [D797](decisions/d792-a-planning-of-profiles.md#d797-the-days-report-is-the-statistics-own) The day's report is the statistics' own (2027-01-01)
+- [D798](decisions/d792-a-planning-of-profiles.md#d798-windows-notifications-are-off-and-hide-the-names) Windows' notifications are off, and hide the names (2027-01-01)

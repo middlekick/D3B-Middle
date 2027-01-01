@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
 using D3B.Studio.Behaviors;
@@ -57,6 +58,22 @@ public sealed class CoreNodesTests
         Assert.True(new AmountAtLeast().Holds(View(state), new AmountValues { Amount = 500 }));
         Assert.True(new InPlace(new ServiceCollection().BuildServiceProvider()).Holds(View(state), new PlaceValues { SubAreas = [TestPlay.SubAreaId] }));
         Assert.True(new RunLongerThan().Holds(View(state), new DurationValues { Minutes = 30 }));
+    }
+
+    [Fact]
+    public void TheFightsAndTheSpendingAreCountedFromTheStepAndFromMidnight()
+    {
+        var gate = new SpendingGate(TimeProvider.System);
+        var began = View(State()) with { Won = 4, Lost = 1 };
+        var now = View(State()) with { Won = 10, Lost = 2 };
+
+        gate.Spend(now.State.Key, 1_000);
+
+        Assert.True(new FightsWon().Holds(now, new CountValues { Count = 10 }));
+        Assert.False(new FightsWon().Holds(now.Since(began), new CountValues { Count = 7 }));
+        Assert.True(new FightsLost().Holds(now.Since(began), new CountValues { Count = 1 }));
+        Assert.True(new KamasSpent(gate).Holds(now, new SpentValues { Kamas = 1_000 }));
+        Assert.False(new KamasSpent(gate).Holds(now, new SpentValues { Kamas = 1_001 }));
     }
 
     [Fact]

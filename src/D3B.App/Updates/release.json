@@ -1,25 +1,25 @@
 {
-  "test": 39,
+  "test": 40,
   "news": [
     {
-      "en": "New Professions page: each level, what is left, and the cheapest ways to the next one.",
-      "fr": "Nouvelle page Métiers : chaque niveau, ce qu'il reste, et les voies les moins chères vers le suivant.",
-      "es": "Nueva página Oficios: cada nivel, lo que falta y los caminos más baratos hacia el siguiente."
+      "en": "New Planning page: several profiles one after another, with a longest time and an end for each.",
+      "fr": "Nouvelle page Planning : plusieurs profils à la suite, avec une durée maximale et une fin pour chacun.",
+      "es": "Nueva página Planificación: varios perfiles seguidos, cada uno con una duración máxima y un final."
     },
     {
-      "en": "Craft: the whole tree of ingredients and three strategies side by side, with the real cost.",
-      "fr": "Fabriquer : l'arbre complet des ingrédients et trois façons côte à côte, avec le coût réel.",
-      "es": "Fabricar: el árbol completo de ingredientes y tres formas lado a lado, con el coste real."
+      "en": "A planning that was cut is taken up at the step it was at.",
+      "fr": "Un planning coupé se reprend à l'étape où il en était.",
+      "es": "Una planificación cortada se retoma en el paso donde estaba."
     },
     {
-      "en": "Sell, craft, crush or level up: what each brings to your purse.",
-      "fr": "Vendre, fabriquer, briser ou progresser : ce que chacun rapporte à ta bourse.",
-      "es": "Vender, fabricar, romper o progresar: lo que cada uno da a tu bolsa."
+      "en": "Choose who stops: a character, its party, everyone, D3B or the computer, with a minute to cancel.",
+      "fr": "Choisis qui s'arrête : un personnage, son groupe, tous, D3B ou le PC, avec une minute pour annuler.",
+      "es": "Elige quién se detiene: un personaje, su grupo, todos, D3B o el ordenador, con un minuto para cancelar."
     },
     {
-      "en": "A shopping list from your reservations, and ideas for what lies unused.",
-      "fr": "Une liste de courses d'après tes réservations, et des idées pour les objets inutilisés.",
-      "es": "Una lista de la compra según tus reservas e ideas para los objetos sin usar."
+      "en": "The day's report, and Windows notifications if you want them.",
+      "fr": "Le bilan du jour, et des notifications Windows si tu les veux.",
+      "es": "El balance del día y notificaciones de Windows si las quieres."
     }
   ],
   "known": [
@@ -35,6 +35,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Play a planning of three short profiles in a row, without the computer's shutdown.",
+      "fr": "Joue un planning de trois profils courts à la suite, sans l'arrêt du PC.",
+      "es": "Ejecuta una planificación de tres perfiles cortos seguidos, sin apagar el ordenador."
+    },
     {
       "en": "Craft one cheap item by hand: D3B learns the real experience it gives and compares the cost foreseen with the real one.",
       "fr": "Fabrique un objet bon marché à la main : D3B apprend l'expérience réelle et compare le coût prévu au coût réel.",

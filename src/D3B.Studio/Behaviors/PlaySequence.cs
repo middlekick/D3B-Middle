@@ -48,6 +48,15 @@ internal sealed class PlaySequence : ActionNode<SequenceValues>
             return;
         }
 
+        // A profile is played by the run itself, which its bank, its group and its failures are read from (D792).
+        if (BehaviorSequences.PlaysProfiles(behavior))
+        {
+            Say(context, "SequenceIsPlanning", behavior.Name);
+            context.Stop();
+
+            return;
+        }
+
         if (behavior.States.IsEmpty)
             return;
 
@@ -80,7 +89,7 @@ internal sealed class PlaySequence : ActionNode<SequenceValues>
 
             Evaluation Now()
             {
-                return new Evaluation(new BehaviorView(actor.State, actor.IsConnected, actor.LastEndedFight, actor.LastFightEnd, actor.Time.GetUtcNow(), context.View.Started), context.Variables!);
+                return new Evaluation(BehaviorView.Of(actor, actor.State, context.View.Started), context.Variables!);
             }
 
             while (!visit.IsFinished)

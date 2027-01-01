@@ -57,6 +57,17 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    <Separator />
+                                    <CheckBox Content="{l:Tr NoticesOn}" IsChecked="{Binding SaysInWindows}" />
+                                    <CheckBox
+                                        Content="{l:Tr NoticesNames}"
+                                        IsChecked="{Binding ShowsNames}"
+                                        IsEnabled="{Binding SaysInWindows}" />
+                                    <TextBlock
+                                        Classes="Dim"
+                                        MaxWidth="260"
+                                        Text="{l:Tr NoticesHelp}"
+                                        TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
                         </Flyout>

@@ -49,6 +49,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     private ActivityStatistics? _kept;
     private bool _entered;
     private DateTimeOffset _started;
+    private PlanProgress? _place;
 
     // Only the bot's loop reads and writes it.
     private BehaviorView? _seen;
@@ -128,6 +129,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     /// never restarted, the behavior answering no for every activity, and each idled until the server closed its connection (D519).
     /// </remarks>
     public override bool RestartsAfterFailure => _visit?.Current?.RestartsAfterFailure ?? false;
+
+    /// <inheritdoc/>
+    public override StepFailure? OnStepFailure => _visit?.OnFailure;
 
     /// <inheritdoc/>
     public override BotActivity Played => _visit?.Current?.Played ?? this;
@@ -217,7 +221,11 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
 
         // Played to its end and chosen again: the behavior is done, as StateTree's is, rather than wait on a state nothing changes.
         if (_visit is { IsFinished: true } finished && !finished.CanPlayAgain(Evaluate(bot, bot.State)))
+        {
+            KeepPlace(bot, true);
+
             return false;
+        }
 
         using var cut = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
@@ -235,7 +243,14 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
                 if (visit.IsFinished)
                     visit.Restart();
 
-                await visit.StepAsync(context, () => Evaluate(bot, bot.State), this, () => _halt || _stopping, step => TracePlayed(bot, step), cut.Token).ConfigureAwait(false);
+                try
+                {
+                    await visit.StepAsync(context, () => Evaluate(bot, bot.State), this, () => _halt || _stopping, step => TracePlayed(bot, step), cut.Token).ConfigureAwait(false);
+                }
+                finally
+                {
+                    KeepPlace(bot, false);
+                }
             }
         }
         catch (OperationCanceledException) when (cut.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
@@ -350,7 +365,12 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     /// <inheritdoc/>
     public override string? GiveUpStep()
     {
-        return _visit?.GiveUpStep();
+        var step = _visit?.GiveUpStep();
+
+        if (_bot is { } bot)
+            KeepPlace(bot, false);
+
+        return step;
     }
 
     /// <inheritdoc/>
@@ -445,7 +465,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
 
     private BehaviorView View(BotActor bot, CharacterState state)
     {
-        return new BehaviorView(state, bot.IsConnected, bot.LastEndedFight, bot.LastFightEnd, bot.Time.GetUtcNow(), _started);
+        return BehaviorView.Of(bot, state, _started);
     }
 
     private Evaluation Evaluate(BotActor bot, CharacterState state)
@@ -457,6 +477,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     {
         _entered = true;
         Visit(leaf is null ? null : new StateVisit(leaf, _services));
+        TakeUp(bot);
         _weighed.Clear();
 
         var name = leaf is null ? null : NameOf(leaf);
@@ -468,6 +489,30 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
 
         bot.Journal.Add(new StateEnteredEntry(bot.Time.GetUtcNow(), _name, name));
         Trace(bot, name is null ? TraceKind.Waiting : TraceKind.Entered, TraceOutcome.None);
+    }
+
+    // A planning begins at its first step, or at the one its owner asked to take it up at (D795).
+    private void TakeUp(BotActor bot)
+    {
+        if (!_behavior.IsPlanning || _place is not null || _visit is not { } visit)
+            return;
+
+        var kept = PlanProgress.Of(_characters, bot.Key, _behavior.Id);
+
+        if (kept?.ResumeAt is { } step)
+            visit.Begin(step, kept.Steps);
+
+        _place = new PlanProgress(kept?.ResumeAt is null ? _started : kept.Started, [], false);
+        KeepPlace(bot, false);
+    }
+
+    private void KeepPlace(BotActor bot, bool isOver)
+    {
+        if (_place is not { } place || _visit?.Marks is not { } marks || (place.IsOver == isOver && place.Steps.SequenceEqual(marks)))
+            return;
+
+        _place = place with { Steps = marks, IsOver = isOver };
+        _place.Keep(_characters, bot.Key, _behavior.Id);
     }
 
     private void Visit(StateVisit? next)

@@ -22,10 +22,14 @@ public static class BehaviorSequences
     /// <summary>The id of the node that plays a list of the project as a step of another (D421).</summary>
     public const string Play = "sequence.play";
 
+    /// <summary>The id of the node that plays a profile of the project as a step of a list (D792).</summary>
+    public const string PlayProfile = "profile.play";
+
     /// <summary>Gets the nodes the list editor offers as steps, in the order of its menu: those that need no map to be set up.</summary>
     public static ImmutableArray<string> Offered { get; } =
     [
         RouteActions.Follow,
+        PlayProfile,
         Play,
         RouteActions.Harvest,
         RouteActions.Fight,
@@ -49,6 +53,9 @@ public static class BehaviorSequences
         "area.in",
         "fight.last",
         "run.longerThan",
+        "fights.won",
+        "fights.lost",
+        "kamas.spent",
     ];
 
     /// <summary>Reads a behavior as a list of steps.</summary>
@@ -103,6 +110,16 @@ public static class BehaviorSequences
         return behavior with { Always = [], Rules = [], Variables = [], Parameters = [], States = [state] };
     }
 
+    /// <summary>Tells whether a behavior plays profiles as steps: a planning, which no other list and no planning plays (D792).</summary>
+    /// <param name="behavior">The behavior.</param>
+    /// <returns>Whether it does.</returns>
+    public static bool PlaysProfiles(BehaviorAsset behavior)
+    {
+        ArgumentNullException.ThrowIfNull(behavior);
+
+        return Nodes(behavior.Always).Concat(Nodes(behavior.States)).Any(step => step.Node == PlayProfile);
+    }
+
     /// <summary>Lists the routes a behavior follows, by their ids.</summary>
     /// <param name="behavior">The behavior.</param>
     /// <returns>The routes' ids, each once, in the order they are first followed.</returns>
@@ -117,6 +134,14 @@ public static class BehaviorSequences
     public static IReadOnlyList<string> SequencesOf(BehaviorAsset behavior)
     {
         return Referenced(behavior, Play, nameof(SequenceValues.Sequence));
+    }
+
+    /// <summary>Lists the profiles a behavior plays as steps, by their ids (D792).</summary>
+    /// <param name="behavior">The behavior.</param>
+    /// <returns>The profiles' ids, each once, in the order they are first played.</returns>
+    public static IReadOnlyList<string> ProfilesOf(BehaviorAsset behavior)
+    {
+        return Referenced(behavior, PlayProfile, nameof(ProfileStepValues.Profile));
     }
 
     /// <summary>Tells whether a behavior plays a list, directly or through the lists it plays: such a list would play itself.</summary>

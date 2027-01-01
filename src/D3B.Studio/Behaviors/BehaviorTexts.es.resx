@@ -168,7 +168,7 @@
     <value>En curso desde hace al menos {Minutes} min</value>
   </data>
   <data name="RunLongerThanHelp" xml:space="preserve">
-    <value>Desde que se inició el perfil en el personaje.</value>
+    <value>Desde que se inició el perfil en el personaje. Para un paso de una lista, contado desde el inicio del paso.</value>
   </data>
   <data name="Minutes" xml:space="preserve">
     <value>Minutos</value>
@@ -448,5 +448,65 @@
   </data>
   <data name="RouteZaapNone" xml:space="preserve">
     <value>Ningún zaap ahorra un cambio de mapa hacia el mapa {0}: no se toma ninguno.</value>
+  </data>
+  <data name="ProfileStep" xml:space="preserve">
+    <value>Ejecutar un perfil</value>
+  </data>
+  <data name="ProfilePlay" xml:space="preserve">
+    <value>Ejecutar {Profile} durante {Minutes} min como máximo; si falla: {OnFailure}</value>
+  </data>
+  <data name="ProfilePlayHelp" xml:space="preserve">
+    <value>Ejecuta un perfil del proyecto como un solo paso, con sus propios ajustes, hasta que termine, se agote su tiempo o se cumpla la condición de su repetición. Una mazmorra empezada se termina primero.</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Perfil</value>
+  </data>
+  <data name="ProfileMinutes" xml:space="preserve">
+    <value>Como máximo</value>
+  </data>
+  <data name="ProfileOnFailure" xml:space="preserve">
+    <value>Si falla</value>
+  </data>
+  <data name="ProfileOnFailureRetry" xml:space="preserve">
+    <value>reintentar y luego seguir</value>
+  </data>
+  <data name="ProfileOnFailureSkip" xml:space="preserve">
+    <value>pasar al siguiente</value>
+  </data>
+  <data name="ProfileOnFailureStop" xml:space="preserve">
+    <value>parar todo</value>
+  </data>
+  <data name="ProfileTimeUp" xml:space="preserve">
+    <value>{0}: se agotaron sus {1} minutos, empieza el paso siguiente.</value>
+  </data>
+  <data name="ProfileTooShort" xml:space="preserve">
+    <value>{0} terminó en menos de un minuto: no se repite.</value>
+  </data>
+  <data name="ProfileMissing" xml:space="preserve">
+    <value>El perfil {0} ya no está en el proyecto.</value>
+  </data>
+  <data name="ProfileIsPlanning" xml:space="preserve">
+    <value>{0} ya ejecuta perfiles: una planificación no es un paso de otra.</value>
+  </data>
+  <data name="ProfileProblems" xml:space="preserve">
+    <value>El perfil {0} tiene un problema: ábrelo para ver cuál.</value>
+  </data>
+  <data name="SequenceIsPlanning" xml:space="preserve">
+    <value>{0} ejecuta perfiles: inícialo solo, no como paso de otra lista.</value>
+  </data>
+  <data name="FightsWon" xml:space="preserve">
+    <value>Al menos {Count} combates ganados</value>
+  </data>
+  <data name="FightsLost" xml:space="preserve">
+    <value>Al menos {Count} combates perdidos</value>
+  </data>
+  <data name="FightsCountHelp" xml:space="preserve">
+    <value>Contados desde el inicio del paso, o desde que se inició el perfil.</value>
+  </data>
+  <data name="KamasSpent" xml:space="preserve">
+    <value>Al menos {Kamas} kamas gastados hoy</value>
+  </data>
+  <data name="KamasSpentHelp" xml:space="preserve">
+    <value>Lo que el bot gastó para este personaje desde medianoche, contado como los límites de gasto.</value>
   </data>
 </root>

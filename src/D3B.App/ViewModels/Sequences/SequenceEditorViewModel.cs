@@ -469,11 +469,15 @@ internal sealed partial class SequenceEditorViewModel : ObservableObject, IUndoa
         return first.IsSame(second);
     }
 
-    private static string NameKeyOf(string node)
+    /// <summary>Gives the key of a step's name.</summary>
+    /// <param name="node">The step's node.</param>
+    /// <returns>The key.</returns>
+    internal static string NameKeyOf(string node)
     {
         return node switch
         {
             RouteActions.Follow => "SequenceNameFollow",
+            BehaviorSequences.PlayProfile => "SequenceNameProfile",
             BehaviorSequences.Play => "SequenceNamePlay",
             RouteActions.Harvest => "RouteNameHarvest",
             RouteActions.Fight => "RouteNameFight",

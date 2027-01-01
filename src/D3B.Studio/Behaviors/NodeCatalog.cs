@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using D3B.Bot.Activities;
 using D3B.Bot.Settings;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Studio.Behaviors;
 
@@ -45,11 +46,20 @@ public sealed class NodeCatalog
 
         branch.Values.Flag(values => values.Condition, BehaviorTexts.Text("BranchCondition"));
 
+        var profile = new NodeBuilder<ProfileStepValues>();
+
+        profile.Values.Profile(values => values.Profile, BehaviorTexts.Text("Profile")).Required();
+        profile.Values.Number(values => values.Minutes, BehaviorTexts.Text("ProfileMinutes"), 1, ProfileStepValues.MostMinutes).Unit(BehaviorTexts.Text("MinutesUnit"));
+        profile.Values.Choice(values => values.OnFailure, BehaviorTexts.Text("ProfileOnFailure"), failure => BehaviorTexts.Text($"ProfileOnFailure{failure}"));
+
+        var played = new ActivityDefinition(BehaviorSequences.PlayProfile, BehaviorTexts.Text("ProfileStep"), profile.Values.Build(), (provider, values) => provider.GetRequiredService<ProfileStarter>().AsStep(((ProfileStepValues)values!).Profile));
+
         All =
         [
             new NodeDefinition(Branch, NodeRole.Branch, BehaviorTexts.Text("Branch"), BehaviorTexts.Text("BranchHelp"), null, branch.Values.Build(), false, null),
             new NodeDefinition(SetVariable, NodeRole.SetVariable, BehaviorTexts.Text("SetVariable"), BehaviorTexts.Text("SetVariableHelp"), null, ActivitySettings.None, true, null),
             new NodeDefinition(GetVariable, NodeRole.GetVariable, BehaviorTexts.Text("GetVariable"), BehaviorTexts.Text("GetVariableHelp"), null, ActivitySettings.None, false, null),
+            new NodeDefinition(played.Id, NodeRole.Activity, BehaviorTexts.Text("ProfilePlay"), BehaviorTexts.Text("ProfilePlayHelp"), null, played.Settings, false, null, played),
             .. declared,
             .. activities.All.Select(activity => new NodeDefinition(activity.Id, NodeRole.Activity, activity.Name, BehaviorTexts.Text("ActivityHelp"), null, activity.Settings, false, null, activity)),
         ];

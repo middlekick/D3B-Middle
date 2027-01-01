@@ -101,6 +101,7 @@ internal sealed class BehaviorCompiler
             Rules = rules,
             Variables = [.. _variables.Values],
             HasUrgent = _urgent,
+            IsPlanning = BehaviorSequences.PlaysProfiles(_behavior) && BehaviorSequences.Read(_behavior) is not null,
         };
     }
 
@@ -359,7 +360,7 @@ internal sealed class BehaviorCompiler
                 CompiledStep? step = definition.Role switch
                 {
                     NodeRole.Action => new CompiledStep.Action { Id = id, Node = (IActionNode)_behavior._nodes.CodeOf(definition), Sentence = definition.Sentence, Values = _behavior.Bind(definition, node.Values, Wires(id), at), Repeat = node.Repeat, Until = _behavior.Until(node.Repeat, at) },
-                    NodeRole.Activity => new CompiledStep.Activity { Id = id, Definition = definition.Activity!, Settings = _behavior.Bind(definition, node.Values, Wires(id), at) },
+                    NodeRole.Activity => new CompiledStep.Activity { Id = id, Definition = definition.Activity!, Settings = _behavior.Bind(definition, node.Values, Wires(id), at), Repeat = node.Repeat, Until = _behavior.Until(node.Repeat, at) },
                     NodeRole.Branch => Branch(definition, node, at),
                     NodeRole.SetVariable => SetVariable(node, at),
                     _ => null,

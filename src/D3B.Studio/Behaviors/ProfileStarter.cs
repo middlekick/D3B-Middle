@@ -1,4 +1,6 @@
 using System.Globalization;
+using D3B.Bot.Activities;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Studio.Assets;
@@ -48,6 +50,28 @@ public sealed class ProfileStarter
             return new BehaviorCompilation(null, [new BehaviorProblem(BehaviorProblemKind.BehaviorMissing, profile.Id, $"The behavior {profile.Behavior} is none of the project's.")]);
 
         return BehaviorCompiler.Compile(behavior, profile.Values, _nodes, _services.GetService<GameReferences>());
+    }
+
+    /// <summary>Makes the activity of a profile a planning plays as a step (D792).</summary>
+    /// <param name="profileId">The profile's id.</param>
+    /// <returns>The activity, which the planning steps.</returns>
+    /// <exception cref="ActivityException">The project has no such profile, or it does not hold, or plays profiles itself.</exception>
+    internal BotActivity AsStep(string profileId)
+    {
+        if (_assets.Find<ProfileAsset>(profileId) is not { } profile)
+            throw Refused("ProfileMissing", profileId);
+
+        var name = profile.Title?.In(CultureInfo.CurrentUICulture) ?? profile.Name;
+
+        if (_assets.Find<BehaviorAsset>(profile.Behavior) is { } behavior && BehaviorSequences.PlaysProfiles(behavior))
+            throw Refused("ProfileIsPlanning", name);
+
+        return Compile(profile).Behavior is { } compiled ? new BehaviorActivity(compiled, name, _services, _characters, _shared) : throw Refused("ProfileProblems", name);
+    }
+
+    private static ActivityException Refused(string key, string profile)
+    {
+        return new ActivityException($"{key}: {profile}", GameText.Of(BehaviorTexts.Text(key), GameTextValue.Of(profile))) { IsFinal = true };
     }
 
     /// <summary>Starts a profile on a bot.</summary>

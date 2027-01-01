@@ -552,7 +552,7 @@ internal sealed partial class SettingsEditor : ObservableObject
             (SettingKind.Npc, _) => new NpcFieldViewModel(setting, this),
             (SettingKind.Route, _) => new RouteFieldViewModel(setting, this),
             (SettingKind.Zone, _) => new ZoneFieldViewModel(setting, this),
-            (SettingKind.Sequence, _) => new SequenceFieldViewModel(setting, this),
+            (SettingKind.Sequence or SettingKind.Profile, _) => new SequenceFieldViewModel(setting, this),
             (SettingKind.Character, _) => new CharacterFieldViewModel(setting, this),
             (SettingKind.NpcReply, _) => new NpcRepliesFieldViewModel(setting, this),
             (SettingKind.ItemAmount, _) => new ItemAmountsFieldViewModel(setting, this),

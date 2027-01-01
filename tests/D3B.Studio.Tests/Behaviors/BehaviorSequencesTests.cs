@@ -179,14 +179,14 @@ public sealed class BehaviorSequencesTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task EveryNodeTheListOffersIsAnActionWithAnEditableSentence()
+    public async Task EveryNodeTheListOffersIsPlayedAndHasAnEditableSentence()
     {
         await _behaviors.PreparedAsync();
 
         foreach (var id in BehaviorSequences.Offered)
         {
             Assert.True(_behaviors.Nodes.TryGet(id, out var node), id);
-            Assert.Equal(NodeRole.Action, node.Role);
+            Assert.Equal(id == BehaviorSequences.PlayProfile ? NodeRole.Activity : NodeRole.Action, node.Role);
 
             foreach (var language in new[] { "en", "fr" })
             {

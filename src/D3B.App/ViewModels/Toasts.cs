@@ -22,13 +22,24 @@ internal sealed class Toasts
     /// <summary>Occurs when a toast is to show.</summary>
     public event Action<Toast>? Shown;
 
+    /// <summary>Raised when a toast says what happened to a character, or what is about to, which Windows may say too (D798).</summary>
+    public event Action<Toast>? Alerted;
+
     /// <summary>Says what happened to a character, unless the owner wants no alert of it.</summary>
     /// <param name="kind">What happened.</param>
     /// <param name="toast">What to say.</param>
     public void Show(EventKind kind, Toast toast)
     {
         if (!Muted.Contains(kind))
-            Show(toast);
+            Alert(toast);
+    }
+
+    /// <summary>Shows a toast that Windows may say too, for an owner away from the window.</summary>
+    /// <param name="toast">The toast.</param>
+    public void Alert(Toast toast)
+    {
+        Show(toast);
+        Alerted?.Invoke(toast);
     }
 
     /// <summary>Says a toast.</summary>

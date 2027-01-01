@@ -28,6 +28,6 @@ public sealed record BehaviorAsset : Asset
     public override IReadOnlyList<string> Uses()
     {
         // The routes it follows (D386) and the lists it plays (D421); a whole behavior as a node of another comes with the canvas (D306).
-        return [.. BehaviorSequences.RoutesOf(this), .. BehaviorSequences.SequencesOf(this)];
+        return [.. BehaviorSequences.RoutesOf(this), .. BehaviorSequences.SequencesOf(this), .. BehaviorSequences.ProfilesOf(this)];
     }
 }

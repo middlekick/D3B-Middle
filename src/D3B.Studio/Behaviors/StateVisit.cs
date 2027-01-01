@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using D3B.Bot.Activities;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 
 namespace D3B.Studio.Behaviors;
@@ -18,12 +20,23 @@ namespace D3B.Studio.Behaviors;
 /// </remarks>
 internal sealed class StateVisit : IDisposable
 {
+    // Another pass of an activity that ended sooner would end as soon: the list goes on instead (D792).
+    private static readonly TimeSpan _shortestPass = TimeSpan.FromMinutes(1);
+
+    // A dungeon under way is finished once the step's time is up, for so long at most.
+    private static readonly TimeSpan _longestExit = TimeSpan.FromMinutes(60);
+
     private readonly HashSet<string> _done = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _passes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, BotActivity> _activities = new(StringComparer.Ordinal);
 
     // The steps given up with none of the list played to its end since: one met again there means that nothing goes on (D768).
     private readonly HashSet<string> _givenUp = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, StepMark> _marks = new(StringComparer.Ordinal);
+
+    // What the fights and the clock were as an activity's step began, which its condition is read from (D793).
+    private readonly Dictionary<string, BehaviorView> _from = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ProfileStepValues> _chosen = new(StringComparer.Ordinal);
     private readonly Lock _counting = new();
     private readonly IServiceProvider _services;
     private readonly ImmutableArray<string> _list;
@@ -31,6 +44,9 @@ internal sealed class StateVisit : IDisposable
     private volatile string? _at;
     private ActivityStatistics? _kept;
     private bool _begun;
+    private string? _name;
+    private DateTimeOffset _now;
+    private DateTimeOffset _passBegan;
 
     /// <summary>Gets the leaf.</summary>
     public CompiledState State { get; }
@@ -56,6 +72,12 @@ internal sealed class StateVisit : IDisposable
 
     /// <summary>Gets the step being played, until it returns, for the trace to say which one a cut or a failure ended.</summary>
     public PlayedStep? InFlight { get; private set; }
+
+    /// <summary>Gets what the owner chose for the step being played, should it fail (D794).</summary>
+    public StepFailure? OnFailure => _name is not null && _at is { } at ? _chosen.GetValueOrDefault(at)?.OnFailure : null;
+
+    /// <summary>Gets when each step of the list began and ended; empty when the leaf is no list.</summary>
+    public ImmutableArray<StepMark> Marks => [.. _list.Select(id => _marks.GetValueOrDefault(id) ?? new StepMark(null, null, StepEnd.None))];
 
     /// <summary>Gets the step the leaf is at and how many it has, when it is a plain list of steps that follow one another with no branch: the step last begun, counted from 0 (D419).</summary>
     public (int Step, int Total)? Place => _list.Length > 1 ? (_at is { } at ? Math.Max(0, _list.IndexOf(at)) : 0, _list.Length) : null;
@@ -83,6 +105,13 @@ internal sealed class StateVisit : IDisposable
         return ids.ToImmutable();
     }
 
+    private static void Say(IBehaviorControl control, string key, params object[] values)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+
+        control.Note(string.Format(culture, BehaviorTexts.Resources.GetString(key, culture) ?? key, values));
+    }
+
     /// <summary>Tells whether the leaf's actions are to be played again, once played to their end: the state's repeat, its condition read now (D421).</summary>
     /// <param name="evaluation">The bot as it is now.</param>
     /// <returns><see langword="true"/> when another pass is asked for.</returns>
@@ -101,13 +130,31 @@ internal sealed class StateVisit : IDisposable
     /// <returns>The step's name; <see langword="null"/> when the state is no list, when nothing comes after the step, or when it was given up already with none played to its end since.</returns>
     public string? GiveUpStep()
     {
-        if (_at is not { } at || _current is not { } current || Place is not var (step, total) || (step == total - 1 && State.Repeat.Kind is RepeatKind.Once) || !_givenUp.Add(at))
+        if (_at is not { } at || _name is not { } name)
+            return null;
+
+        _marks[at] = _marks[at] with { Ended = _now, End = StepEnd.GivenUp };
+
+        if (Place is not var (step, total) || (step == total - 1 && State.Repeat.Kind is RepeatKind.Once) || !_givenUp.Add(at))
             return null;
 
         _done.Add(at);
         _current = null;
+        _name = null;
 
-        return current.Name;
+        return name;
+    }
+
+    /// <summary>Passes the steps before one, for a list taken up again (D795).</summary>
+    /// <param name="step">The step to begin at, from 0.</param>
+    /// <param name="marks">What was known of the steps.</param>
+    public void Begin(int step, ImmutableArray<StepMark> marks)
+    {
+        for (var index = 0; index < Math.Min(step, _list.Length); index++)
+        {
+            _done.Add(_list[index]);
+            _marks[_list[index]] = index < marks.Length && marks[index].Ended is not null ? marks[index] : new StepMark(null, null, StepEnd.Before);
+        }
     }
 
     /// <summary>Starts the leaf's actions again, once played to their end, for a state that repeats.</summary>
@@ -120,6 +167,8 @@ internal sealed class StateVisit : IDisposable
 
         _done.Clear();
         _passes.Clear();
+        _marks.Clear();
+        _from.Clear();
         _at = null;
         IsFinished = false;
     }
@@ -155,6 +204,8 @@ internal sealed class StateVisit : IDisposable
         {
             var evaluation = evaluate();
 
+            _now = evaluation.View.Now;
+
             switch (step)
             {
                 case CompiledStep.Branch branch:
@@ -177,9 +228,32 @@ internal sealed class StateVisit : IDisposable
 
                 case CompiledStep.Activity activity:
                     {
-                        if (!_activities.TryGetValue(activity.Id, out var running))
+                        _activities.TryGetValue(activity.Id, out var running);
+
+                        if (_from.TryAdd(activity.Id, evaluation.View))
+                            _marks[activity.Id] = new StepMark(_now, null, StepEnd.None);
+
+                        if (EndOf(activity, evaluation, running, control) is not StepEnd.None and var over)
                         {
-                            running = activity.Definition.Create(_services, activity.Settings.Resolve(evaluation));
+                            Pass(activity.Id, over);
+                            step = activity.Next;
+
+                            continue;
+                        }
+
+                        if (running is null)
+                        {
+                            var settings = activity.Settings.Resolve(evaluation);
+
+                            // Said before it is made: a profile that is gone fails as its step says (D794).
+                            if (settings is ProfileStepValues chosen)
+                                _chosen[activity.Id] = chosen;
+
+                            _current = null;
+                            _at = activity.Id;
+                            _name = activity.Definition.Name.In(CultureInfo.CurrentUICulture);
+                            _passBegan = _now;
+                            running = activity.Definition.Create(_services, settings);
 
                             lock (_counting)
                                 _activities[activity.Id] = running;
@@ -189,6 +263,7 @@ internal sealed class StateVisit : IDisposable
 
                         _current = running;
                         _at = activity.Id;
+                        _name = running.Name;
 
                         // The owner's report from game (D458): the run reads an activity's pods, and its group's, before each step,
                         // through the activity the behavior speaks for; one that starts plays nothing yet, so that the run looks
@@ -196,18 +271,26 @@ internal sealed class StateVisit : IDisposable
                         if (starting)
                             return;
 
-                        InFlight = new PlayedStep(activity.Definition.Name, null, false);
+                        // A profile played as a step is said by its own name.
+                        var said = _chosen.ContainsKey(activity.Id) && _name.Length > 0 ? LocalizedText.Invariant(_name) : activity.Definition.Name;
+
+                        InFlight = new PlayedStep(said, null, false);
 
                         var goesOn = await running.StepAsync(context, cancellationToken).ConfigureAwait(false);
 
+                        InFlight = null;
+                        played(new PlayedStep(said, running.Report?.Doing, !goesOn));
+
                         if (!goesOn)
                         {
-                            _done.Add(activity.Id);
+                            _now = evaluate().View.Now;
                             _givenUp.Clear();
-                        }
 
-                        InFlight = null;
-                        played(new PlayedStep(activity.Definition.Name, running.Report?.Doing, !goesOn));
+                            if (PlaysAgain(activity, control))
+                                Leave(activity.Id);
+                            else
+                                Pass(activity.Id, StepEnd.Done);
+                        }
 
                         return;
                     }
@@ -235,7 +318,9 @@ internal sealed class StateVisit : IDisposable
                         }
 
                         _current = null;
+                        _name = null;
                         _at = action.Id;
+                        _marks.TryAdd(action.Id, new StepMark(_now, null, StepEnd.None));
                         InFlight = new PlayedStep(action.Sentence, null, false);
                         var passes = _passes.GetValueOrDefault(action.Id) + 1;
 
@@ -253,6 +338,9 @@ internal sealed class StateVisit : IDisposable
 
                         if (!again && (reached is null || repeats))
                             _done.Add(action.Id);
+
+                        if (!again)
+                            _marks[action.Id] = _marks[action.Id] with { Ended = evaluate().View.Now, End = StepEnd.Done };
 
                         played(new PlayedStep(action.Sentence, null, !again));
 
@@ -286,6 +374,52 @@ internal sealed class StateVisit : IDisposable
         _current = null;
     }
 
+    // Between two of its steps only, and never within a dungeon it can still finish: a step ends by its condition or its time (D793).
+    private StepEnd EndOf(CompiledStep.Activity activity, Evaluation evaluation, BotActivity? running, IBehaviorControl control)
+    {
+        var from = _from[activity.Id];
+        var spent = _now - from.Now;
+        var longest = _chosen.GetValueOrDefault(activity.Id) is { } chosen ? TimeSpan.FromMinutes(chosen.Minutes) : (TimeSpan?)null;
+        var isOver = activity.Until?.Holds(evaluation with { View = evaluation.View.Since(from) }) is true;
+
+        if ((!isOver && !(spent >= longest)) || (running?.DungeonInside is not null && !(spent >= longest + _longestExit)))
+            return StepEnd.None;
+
+        if (isOver)
+            return StepEnd.Done;
+
+        Say(control, "ProfileTimeUp", running?.Name ?? activity.Definition.Name.In(CultureInfo.CurrentUICulture), (int)longest!.Value.TotalMinutes);
+
+        return StepEnd.TimeUp;
+    }
+
+    private bool PlaysAgain(CompiledStep.Activity activity, IBehaviorControl control)
+    {
+        var passes = _passes[activity.Id] = _passes.GetValueOrDefault(activity.Id) + 1;
+
+        if (activity.Repeat.Kind is RepeatKind.Times)
+            return passes < activity.Repeat.Count;
+
+        if (activity.Repeat.Kind is RepeatKind.Once)
+            return false;
+
+        if (_now - _passBegan >= _shortestPass)
+            return true;
+
+        Say(control, "ProfileTooShort", _activities[activity.Id].Name);
+
+        return false;
+    }
+
+    private void Pass(string id, StepEnd end)
+    {
+        _done.Add(id);
+        _marks[id] = _marks[id] with { Ended = _now, End = end };
+
+        if (_activities.ContainsKey(id))
+            Leave(id);
+    }
+
     private void Leave(string id)
     {
         var activity = _activities[id];
@@ -296,6 +430,9 @@ internal sealed class StateVisit : IDisposable
             _kept = ActivityStatistics.Sum(_kept, activity.Statistics);
             _activities.Remove(id);
         }
+
+        if (ReferenceEquals(_current, activity))
+            _current = null;
 
         (activity as IDisposable)?.Dispose();
     }

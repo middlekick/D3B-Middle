@@ -310,7 +310,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
         var runs = _book.Runs;
 
-        RebuildToday(runs, now);
+        Today = TilesOf(DateOnly.FromDateTime(now.Date));
         LastTitles = [.. runs.Select(TitleOf).Distinct(StringComparer.Ordinal)];
 
         Latest = [.. runs.Take(LatestCount).Select(run => RunOf(run, now, runs))];
@@ -448,21 +448,22 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         return string.Join(", ", jobs.Select(job => Localizer.Format("StatisticsLevelsOf", _says?.Name(GameTextValue.Job(job.JobId)) ?? job.JobId.ToString(Localizer.Culture), job.From, job.To)));
     }
 
-    // Reckoned as the statistics of today are, whatever period and filters their page shows.
-    private void RebuildToday(IReadOnlyList<RunRecord> all, DateTimeOffset now)
+    /// <summary>Gives what a day brought and cost, as the home page says today's (D797).</summary>
+    /// <param name="day">The day.</param>
+    /// <returns>The tiles; none when nothing happened.</returns>
+    public IReadOnlyList<StatisticsTileViewModel> TilesOf(DateOnly day)
     {
+        if (_book is null)
+            return [];
+
         var culture = Localizer.Culture;
-        var from = MidnightOf(DateOnly.FromDateTime(now.Date));
-        var parts = all.Select(run => RunSlice.Of(run, from, DateTimeOffset.MaxValue)).OfType<RunSlice>().Select(Reckoned).ToList();
-        var moved = (_operations?.Operations ?? []).Where(operation => operation.At >= from && LedgerViewModel.Counts(operation.Nature)).ToList();
-        var levels = (_events?.Events ?? []).Count(one => one.Kind is EventKind.LevelUp && one.At >= from);
+        var (from, to) = (MidnightOf(day), MidnightOf(day.AddDays(1)));
+        var parts = _book.Runs.Select(run => RunSlice.Of(run, from, to)).OfType<RunSlice>().Select(Reckoned).ToList();
+        var moved = (_operations?.Operations ?? []).Where(operation => operation.At >= from && operation.At < to && LedgerViewModel.Counts(operation.Nature)).ToList();
+        var levels = (_events?.Events ?? []).Count(one => one.Kind is EventKind.LevelUp && one.At >= from && one.At < to);
 
         if (parts.Count is 0 && moved.Count is 0 && levels is 0)
-        {
-            Today = [];
-
-            return;
-        }
+            return [];
 
         // Before the ledger's first word, the fights' kamas alone are known.
         var received = _operations?.Operations is { Count: > 0 } ? moved.Where(operation => operation.Amount > 0).Sum(operation => operation.Amount) : parts.Sum(part => part.Slice.Brought.Kamas);
@@ -473,7 +474,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         var (won, lost) = (parts.Sum(part => part.Slice.Brought.Won), parts.Sum(part => part.Slice.Brought.Lost));
         var jobs = JobsOf(parts);
 
-        Today =
+        return
         [
             new StatisticsTileViewModel(Localizer["LedgerResult"], (received - spent).ToString("+#,0;-#,0;0", culture), Localizer.Format("LedgerResultOf", received.ToString("N0", culture), spent.ToString("N0", culture))),
             new StatisticsTileViewModel(Localizer["StatisticsLoot"], parts.Sum(part => part.Loot).ToString("N0", culture), Localizer["HomeLootDetail"]),

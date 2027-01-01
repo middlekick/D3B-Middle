@@ -154,6 +154,19 @@ public sealed class SpendingGate
         }
     }
 
+    /// <summary>Tells what a character spent today.</summary>
+    /// <param name="character">The character.</param>
+    /// <returns>How many kamas.</returns>
+    public long TodayOf(CharacterKey character)
+    {
+        lock (_lock)
+        {
+            Turn();
+
+            return _today.GetValueOrDefault(character);
+        }
+    }
+
     /// <summary>Tells what a character's session may still spend.</summary>
     /// <param name="character">The character.</param>
     /// <param name="session">What its session spent already.</param>

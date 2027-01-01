@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 39 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 40 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **Plannings** (D792 to D798): lists of profiles with a longest time, an end and what a failure does, on the day's line; taken up where they were cut; who stops and when; the day's report; Windows' notifications, off by default.
 - **Professions and crafts** (D786 to D791): the levels and the ways to the next, a craft's tree, its three strategies and what else the ingredients could bring, the shopping list, what lies idle, and the real cost of crushing.
 - **Where to play** (D778 to D785): places ranked by what they bring net, with the trust in the figure, up to two aims and a written advice; the time of a session by phase; two sessions compared; charts of a period beside the one before; prices that move and lots that wait.
 - **The dungeons as measured** (D774 to D777): each try kept with its rooms, costs, captures and the cause of its stop; the simple ways; the net or what is missing to tell it; what an activity uses up, and an alert as it runs out.
@@ -124,6 +125,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- Plannings (D792 to D798): checked by tests, not yet played in the game. The shutdown of the computer and Windows' notifications were never triggered for real.
 - Professions and crafts (D786 to D791): the rule of a harvest is measured, that of a craft only on two items. The memory of the crafts begins with test 39. Several recipes in one opening and the crush itself wait for a recording.
 - Where to play (D778 to D785): checked on made-up sessions. The time by phase and the settings begin with test 38, so the corrections and the trust need some hours of play to say anything.
 - The dungeons as measured (D774 to D777): played on the fake server. A boss captured with a stone and its soul sold were never seen in game: the item the filled stone is sold as, and the delay, are to confirm.

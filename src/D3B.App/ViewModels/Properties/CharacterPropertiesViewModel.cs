@@ -414,7 +414,7 @@ internal sealed partial class CharacterPropertiesViewModel : ObservableObject
 
     private void RefreshVariables(CharacterKey key)
     {
-        var values = _variables?.All().Where(variable => variable.Character == key).OrderBy(variable => variable.Name, StringComparer.Ordinal).ToList() ?? [];
+        var values = _variables?.All().Where(variable => variable.Character == key && !PlanProgress.IsKept(variable.Name)).OrderBy(variable => variable.Name, StringComparer.Ordinal).ToList() ?? [];
 
         if (!values.Select(variable => variable.Name).SequenceEqual(Variables.Select(row => row.Name)))
         {

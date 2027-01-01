@@ -467,6 +467,19 @@ public sealed class ActivityRun
             {
                 _reason = note ?? GameText.Of(ActivityTexts.Text("StoppedBy" + cut));
 
+                // A step that a fight ended, a death mostly, is not the whole list's end when the owner said so (D794).
+                if (cut is Interruption.Fight && Activity.OnStepFailure is StepFailure.Retry or StepFailure.Skip && Activity.GiveUpStep() is { } passed)
+                {
+                    var reason = _reason;
+
+                    _reason = null;
+
+                    if (await GoOnWithoutAsync(passed, new ActivityException("A fight ended the step.", reason), 1).ConfigureAwait(false) is { } ended)
+                        return ended;
+
+                    continue;
+                }
+
                 return ActivityOutcome.Stopped;
             }
 
@@ -483,8 +496,14 @@ public sealed class ActivityRun
 
         _restartTimes.RemoveAll(at => now - at >= _hour);
 
-        if (!Activity.RestartsAfterFailure || failure is ActivityException { IsFinal: true })
+        // The owner's choice for the step comes before what its activity does by itself (D794).
+        var choice = Activity.OnStepFailure;
+
+        if (choice is StepFailure.Stop)
             return Fail(failure, notUnloaded);
+
+        if (!(Activity.RestartsAfterFailure || choice is StepFailure.Retry) || choice is StepFailure.Skip || failure is ActivityException { IsFinal: true })
+            return choice is not null && Activity.GiveUpStep() is { } passed ? await GoOnWithoutAsync(passed, failure, 1).ConfigureAwait(false) : Fail(failure, notUnloaded);
 
         // The same failure again and again, with no fight begun and nothing gathered or banked between: what it does is given up,
         // for the next step of its sequence when there is one (D768). A step given up leaves the hour's restarts to the next.
@@ -494,7 +513,8 @@ public sealed class ActivityRun
 
         _sameCause = (failure.Message, fights, weight, times);
 
-        if (isGivenUp && Activity.GiveUpStep() is { } step)
+        // The hour's restarts used up end the step alone when its owner said what to do of it (D794).
+        if ((isGivenUp || (choice is not null && _restartTimes.Count >= restarts.MostPerHour)) && Activity.GiveUpStep() is { } step)
             return await GoOnWithoutAsync(step, failure, times).ConfigureAwait(false);
 
         if (isGivenUp || _restartTimes.Count >= restarts.MostPerHour)

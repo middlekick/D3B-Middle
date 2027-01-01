@@ -54,7 +54,7 @@ public sealed class SequenceRepeatTests : IAsyncDisposable
         Assert.True(repeat.IsOnce);
         Assert.False(repeat.AllowsForever);
         Assert.True(editor.ListRepeat.AllowsForever);
-        Assert.Equal(["Pods at least … %", "Life at least … %", "Level at least …", "… at least level …", "At least … kamas", "At least … of …", "In …", "In the area …", "Last fight …", "Running for at least … min"], repeat.Conditions.Select(choice => choice.Name));
+        Assert.Equal(["Pods at least … %", "Life at least … %", "Level at least …", "… at least level …", "At least … kamas", "At least … of …", "In …", "In the area …", "Last fight …", "Running for at least … min", "At least … fights won", "At least … fights lost", "At least … kamas spent today"], repeat.Conditions.Select(choice => choice.Name));
     }
 
     [Fact]

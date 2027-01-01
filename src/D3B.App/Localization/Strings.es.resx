@@ -2895,7 +2895,7 @@
     <value>El proyecto no tiene otra lista de pasos que ejecutar aquí. Crea una desde el menú + del explorador y luego elígela aquí.</value>
   </data>
   <data name="SequenceClear" xml:space="preserve">
-    <value>Quitar la secuencia</value>
+    <value>Quitar la elección</value>
   </data>
   <data name="SequenceNamePlay" xml:space="preserve">
     <value>Ejecutar una secuencia</value>
@@ -4146,7 +4146,7 @@
     <value>Programar una parada</value>
   </data>
   <data name="StopPlanHelp" xml:space="preserve">
-    <value>Todos los personajes se detienen a la hora elegida, una vez terminado su combate (20 minutos como máximo).</value>
+    <value>Quien se detiene termina antes su combate (20 minutos como máximo).</value>
   </data>
   <data name="StopIn" xml:space="preserve">
     <value>Detener en</value>
@@ -4154,20 +4154,11 @@
   <data name="StopHours" xml:space="preserve">
     <value>horas</value>
   </data>
-  <data name="StopShutDown" xml:space="preserve">
-    <value>Luego apagar el PC</value>
-  </data>
   <data name="StopDoPlan" xml:space="preserve">
     <value>Programar</value>
   </data>
   <data name="StopCancel" xml:space="preserve">
     <value>Anular la parada</value>
-  </data>
-  <data name="StopPlannedAt" xml:space="preserve">
-    <value>Se detiene a las {0}.</value>
-  </data>
-  <data name="StopPlannedShutDown" xml:space="preserve">
-    <value>Se detiene a las {0} y luego apaga el PC.</value>
   </data>
   <data name="StopFinishingFights" xml:space="preserve">
     <value>Terminando los combates en curso…</value>
@@ -7737,5 +7728,200 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   </data>
   <data name="JobsNotKnown" xml:space="preserve">
     <value>desconocido</value>
+  </data>
+  <data name="ProfileStepChoose" xml:space="preserve">
+    <value>elegir un perfil</value>
+  </data>
+  <data name="ProfileStepTitle" xml:space="preserve">
+    <value>Elegir un perfil</value>
+  </data>
+  <data name="ProfileStepNone" xml:space="preserve">
+    <value>El proyecto aún no tiene perfiles para ejecutar aquí.</value>
+  </data>
+  <data name="ProfileStepClear" xml:space="preserve">
+    <value>Quitar el perfil</value>
+  </data>
+  <data name="SequenceNameProfile" xml:space="preserve">
+    <value>Ejecutar un perfil</value>
+  </data>
+  <data name="Planning" xml:space="preserve">
+    <value>Planificación</value>
+  </data>
+  <data name="CommandShowPlanning" xml:space="preserve">
+    <value>Mostrar la planificación</value>
+  </data>
+  <data name="PlanningTabPlan" xml:space="preserve">
+    <value>Planificaciones</value>
+  </data>
+  <data name="PlanningTabStop" xml:space="preserve">
+    <value>¿Quién se detiene?</value>
+  </data>
+  <data name="PlanningTabDay" xml:space="preserve">
+    <value>Balance del día</value>
+  </data>
+  <data name="PlanningNew" xml:space="preserve">
+    <value>Nueva planificación</value>
+  </data>
+  <data name="PlanningNone" xml:space="preserve">
+    <value>Aún no hay planificaciones. Crea una y añade tus perfiles en el orden en que quieres ejecutarlos.</value>
+  </data>
+  <data name="PlanningPlay" xml:space="preserve">
+    <value>Ejecutar desde el principio</value>
+  </data>
+  <data name="PlanningStop" xml:space="preserve">
+    <value>Parar</value>
+  </data>
+  <data name="PlanningEdit" xml:space="preserve">
+    <value>Editar los pasos</value>
+  </data>
+  <data name="PlanningResume" xml:space="preserve">
+    <value>Retomar en el paso {0}</value>
+  </data>
+  <data name="PlanningBeginHere" xml:space="preserve">
+    <value>Empezar aquí</value>
+  </data>
+  <data name="PlanningNoProfile" xml:space="preserve">
+    <value>El paso {0} no tiene perfil: elige uno en el editor de pasos.</value>
+  </data>
+  <data name="PlanningEnds" xml:space="preserve">
+    <value>Debería terminar hacia las {0}, como muy tarde a las {1}.</value>
+  </data>
+  <data name="PlanningEnded" xml:space="preserve">
+    <value>Terminado a las {0}.</value>
+  </data>
+  <data name="PlanStepMost" xml:space="preserve">
+    <value>{0} como máximo</value>
+  </data>
+  <data name="PlanStepTimes" xml:space="preserve">
+    <value>{0} veces</value>
+  </data>
+  <data name="PlanStepUntil" xml:space="preserve">
+    <value>hasta: {0}</value>
+  </data>
+  <data name="PlanStepRetry" xml:space="preserve">
+    <value>si falla: reintentar y luego seguir</value>
+  </data>
+  <data name="PlanStepSkip" xml:space="preserve">
+    <value>si falla: paso siguiente</value>
+  </data>
+  <data name="PlanStepStop" xml:space="preserve">
+    <value>si falla: parar todo</value>
+  </data>
+  <data name="PlanStepPlaying" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="PlanStepNone" xml:space="preserve">
+    <value>Por venir</value>
+  </data>
+  <data name="PlanStepDone" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="PlanStepTimeUp" xml:space="preserve">
+    <value>Tiempo agotado</value>
+  </data>
+  <data name="PlanStepGivenUp" xml:space="preserve">
+    <value>Abandonado</value>
+  </data>
+  <data name="PlanStepBefore" xml:space="preserve">
+    <value>Omitido</value>
+  </data>
+  <data name="PlanningFinished" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="PlanningStuck" xml:space="preserve">
+    <value>Bloqueado</value>
+  </data>
+  <data name="PlanningLeft" xml:space="preserve">
+    <value>Para mañana</value>
+  </data>
+  <data name="PlanningNothingFinished" xml:space="preserve">
+    <value>Nada terminado.</value>
+  </data>
+  <data name="PlanningNothingStuck" xml:space="preserve">
+    <value>Nada bloqueado.</value>
+  </data>
+  <data name="PlanningNothingLeft" xml:space="preserve">
+    <value>Nada pendiente.</value>
+  </data>
+  <data name="PlanningTimes" xml:space="preserve">
+    <value>{0} (× {1})</value>
+  </data>
+  <data name="PlanningStuckOne" xml:space="preserve">
+    <value>{0}: {1}, {2}</value>
+  </data>
+  <data name="PlanningAgain" xml:space="preserve">
+    <value>Volver a iniciar {0} con {1}</value>
+  </data>
+  <data name="PlanningTakeUp" xml:space="preserve">
+    <value>Retomar {0} en el paso {1}</value>
+  </data>
+  <data name="PlanningMore" xml:space="preserve">
+    <value>y {0} más</value>
+  </data>
+  <data name="StopThisCharacter" xml:space="preserve">
+    <value>este personaje</value>
+  </data>
+  <data name="StopTeamOf" xml:space="preserve">
+    <value>{0} y su grupo</value>
+  </data>
+  <data name="StopScopeCharacter" xml:space="preserve">
+    <value>El personaje elegido</value>
+  </data>
+  <data name="StopScopeTeam" xml:space="preserve">
+    <value>El personaje elegido y su grupo</value>
+  </data>
+  <data name="StopScopeEveryone" xml:space="preserve">
+    <value>Todos los personajes</value>
+  </data>
+  <data name="StopScopeApp" xml:space="preserve">
+    <value>D3B</value>
+  </data>
+  <data name="StopScopeComputer" xml:space="preserve">
+    <value>El ordenador</value>
+  </data>
+  <data name="StopDetailCharacter" xml:space="preserve">
+    <value>Los demás siguen.</value>
+  </data>
+  <data name="StopDetailTeam" xml:space="preserve">
+    <value>Los personajes de su grupo en el juego se detienen con él.</value>
+  </data>
+  <data name="StopDetailEveryone" xml:space="preserve">
+    <value>D3B sigue abierto.</value>
+  </data>
+  <data name="StopDetailApp" xml:space="preserve">
+    <value>Todos los personajes se detienen y D3B se cierra: el juego pierde la conexión.</value>
+  </data>
+  <data name="StopDetailComputer" xml:space="preserve">
+    <value>Todos los personajes se detienen y el ordenador se apaga. Tienes un minuto para cancelar.</value>
+  </data>
+  <data name="StopWait" xml:space="preserve">
+    <value>Cuando todos hayan terminado, en lugar de a una hora</value>
+  </data>
+  <data name="StopWhenDone" xml:space="preserve">
+    <value>Cuando todos hayan terminado: {0}.</value>
+  </data>
+  <data name="StopPlannedFor" xml:space="preserve">
+    <value>Parada a las {0}: {1}.</value>
+  </data>
+  <data name="StopCountdown" xml:space="preserve">
+    <value>El ordenador se apaga en un minuto.</value>
+  </data>
+  <data name="StopKeepOn" xml:space="preserve">
+    <value>Cancelar el apagado</value>
+  </data>
+  <data name="NoticesOn" xml:space="preserve">
+    <value>También como notificaciones de Windows</value>
+  </data>
+  <data name="NoticesNames" xml:space="preserve">
+    <value>Con el nombre del personaje</value>
+  </data>
+  <data name="NoticesHelp" xml:space="preserve">
+    <value>Solo cuando D3B no está en primer plano. Sin el nombre, una pantalla bloqueada no revela nada.</value>
+  </data>
+  <data name="NoticeSomeone" xml:space="preserve">
+    <value>Un personaje</value>
+  </data>
+  <data name="PlanningNewName" xml:space="preserve">
+    <value>Mi planificación</value>
   </data>
 </root>

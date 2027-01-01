@@ -239,6 +239,9 @@ public abstract class BotActivity
         return CapturesSouls ? [.. SoulCapture.SuppliesOf(state)] : [];
     }
 
+    /// <summary>Gets what the owner chose for the step being played, should it fail (D794); <see langword="null"/> for what an activity does by itself.</summary>
+    public virtual StepFailure? OnStepFailure => null;
+
     /// <summary>Gives up the step whose activity failed of the same cause again and again, for the one after it (D768).</summary>
     /// <returns>The step's name; <see langword="null"/> when nothing comes after it, or when all that does was given up too: the run ends.</returns>
     /// <remarks>Asked between two steps. Nothing to go on to, by default.</remarks>

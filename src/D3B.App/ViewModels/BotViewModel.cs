@@ -586,8 +586,8 @@ internal sealed partial class BotViewModel : ObservableObject
 
     /// <summary>Plays a profile the project does not hold, made of what a page ticked (D647); <see cref="Error"/> says why it did not start.</summary>
     /// <param name="profile">The profile, never written.</param>
-    /// <param name="definition">The activity it plays.</param>
-    public void Play(ProfileAsset profile, ActivityDefinition definition)
+    /// <param name="definition">The activity it plays; <see langword="null"/> for a list of steps.</param>
+    public void Play(ProfileAsset profile, ActivityDefinition? definition)
     {
         if (IsActivityRunning)
             return;

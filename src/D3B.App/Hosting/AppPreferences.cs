@@ -1,4 +1,5 @@
 using System.Text.Json;
+using D3B.App.ViewModels.Studio;
 
 namespace D3B.App.Hosting;
 
@@ -74,6 +75,12 @@ internal sealed class AppPreferences
     /// <summary>Gets the level wanted for each profession, by character and profession (D786).</summary>
     public IReadOnlyDictionary<string, int> JobGoals { get; private set; } = new Dictionary<string, int>();
 
+    /// <summary>Gets the stop planned at an hour, which a restart does not forget (D796).</summary>
+    public StopPlan? Stop { get; private set; }
+
+    /// <summary>Gets whether Windows says what happens while the app is not in front (D798).</summary>
+    public NoticeChoice Notices { get; private set; } = new();
+
     private AppPreferences(string path, string? language, StudioLayoutState? layout, IReadOnlyDictionary<string, string>? host, IReadOnlyList<string>? folded = null, bool capturesNoticeSeen = false, bool libraryByFolder = false)
     {
         LibraryByFolder = libraryByFolder;
@@ -127,6 +134,8 @@ internal sealed class AppPreferences
             Favorites = before?.Favorites ?? [],
             Market = before?.Market ?? new(),
             JobGoals = before?.JobGoals ?? new Dictionary<string, int>(),
+            Stop = before?.Stop,
+            Notices = before?.Notices ?? new(),
             Trouble = !isUnreadable ? PreferencesTrouble.None : before is null ? PreferencesTrouble.Lost : PreferencesTrouble.Previous,
         };
     }
@@ -137,7 +146,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>() };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new() };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -270,6 +279,28 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Remembers the stop planned.</summary>
+    /// <param name="stop">The stop, or <see langword="null"/> for none.</param>
+    public void RememberStop(StopPlan? stop)
+    {
+        if (Stop == stop)
+            return;
+
+        Stop = stop;
+        Save();
+    }
+
+    /// <summary>Remembers whether Windows says what happens.</summary>
+    /// <param name="notices">The choice.</param>
+    public void RememberNotices(NoticeChoice notices)
+    {
+        if (Notices == notices)
+            return;
+
+        Notices = notices;
+        Save();
+    }
+
     private void Save()
     {
         try
@@ -278,7 +309,7 @@ internal sealed class AppPreferences
 
             var written = Path + ".tmp";
 
-            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null), _json));
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices), _json));
 
             // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
             if (File.Exists(Path))
@@ -292,5 +323,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null);
 }

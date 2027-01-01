@@ -16,7 +16,7 @@ internal sealed partial class SequenceFieldViewModel : SettingFieldViewModel, IP
     public partial string? Value { get; private set; }
 
     /// <summary>Gets what the button says: the list, else that none is picked.</summary>
-    public string Text => Value is { } id ? NameOf(id) : Editor.Localizer["SequenceChoose"];
+    public string Text => Value is { } id ? NameOf(id) : Editor.Localizer[PicksProfiles ? "ProfileStepChoose" : "SequenceChoose"];
 
     /// <summary>Gets whether a list is picked.</summary>
     public bool HasValue => Value is not null;
@@ -25,6 +25,8 @@ internal sealed partial class SequenceFieldViewModel : SettingFieldViewModel, IP
     public bool CanPick => Editor.Dialogs is not null && Editor.Library is not null;
 
     /// <inheritdoc/>
+    private bool PicksProfiles => Definition.Kind is SettingKind.Profile;
+
     ICommand IPickingField.PickCommand => PickCommand;
 
     /// <summary>Initializes a new instance of the <see cref="SequenceFieldViewModel"/> class.</summary>
@@ -58,6 +60,20 @@ internal sealed partial class SequenceFieldViewModel : SettingFieldViewModel, IP
 
         var localizer = Editor.Localizer;
 
+        if (PicksProfiles)
+        {
+            // A profile that plays profiles is a planning, which no step plays (D792).
+            var profiles = library.OfType<ProfileAsset>()
+                .Where(profile => library.Find<BehaviorAsset>(profile.Behavior) is { } behavior && !BehaviorSequences.PlaysProfiles(behavior))
+                .OrderBy(profile => profile.Name, StringComparer.CurrentCultureIgnoreCase)
+                .Select(profile => (profile.Id, profile.Name, library.Find<BehaviorAsset>(profile.Behavior)!.Title?.In(localizer.Culture) ?? library.Find<BehaviorAsset>(profile.Behavior)!.Name, profile.Id == Value))
+                .ToList();
+
+            dialogs.Show(new RoutePickerViewModel(dialogs, localizer["ProfileStepTitle"], localizer["ProfileStepNone"], localizer["ProfileStepClear"], localizer["Cancel"], profiles, Value is not null, Set));
+
+            return;
+        }
+
         // A list that would play itself is not offered: the editor tells which those are.
         var choices = library.OfType<BehaviorAsset>()
             .Where(behavior => !behavior.IsGiven && BehaviorSequences.Read(behavior) is not null && (Editor.SequenceFilter?.Invoke(behavior) ?? true))
@@ -81,7 +97,7 @@ internal sealed partial class SequenceFieldViewModel : SettingFieldViewModel, IP
 
     private string NameOf(string id)
     {
-        return Editor.Library?.Find<BehaviorAsset>(id) is { } behavior ? behavior.Name : Editor.Localizer.Format("RouteGone", id);
+        return (PicksProfiles ? Editor.Library?.Find<ProfileAsset>(id)?.Name : Editor.Library?.Find<BehaviorAsset>(id)?.Name) ?? Editor.Localizer.Format("RouteGone", id);
     }
 
     private void Set(string? sequence)

@@ -57,6 +57,9 @@ public enum SettingKind
     /// <summary>A list of steps of the project, played as a step of another, by its behavior's id, picked among the project's lists and never typed (D421); an empty text when none is picked.</summary>
     Sequence,
 
+    /// <summary>A profile of the project, played as a step of a list, by its id, picked among the project's profiles and never typed (D792); an empty text when none is picked.</summary>
+    Profile,
+
     /// <summary>A character of the accounts page, by its account's id and its own (<see cref="Characters.CharacterKey.ToId"/>), picked among the characters D3B knows and never typed, such as a follower's master (D437); an empty text when none is picked.</summary>
     Character,
 

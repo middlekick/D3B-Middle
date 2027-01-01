@@ -20,6 +20,7 @@
     xmlns:sequences="clr-namespace:D3B.App.ViewModels.Sequences"
     xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
     xmlns:myprofiles="clr-namespace:D3B.App.ViewModels.MyProfiles"
+    xmlns:planning="clr-namespace:D3B.App.ViewModels.Planning"
     xmlns:prices="clr-namespace:D3B.App.ViewModels.Prices"
     xmlns:jobs="clr-namespace:D3B.App.ViewModels.Jobs"
     xmlns:smithmagic="clr-namespace:D3B.App.ViewModels.Smithmagic"
@@ -170,6 +171,10 @@
                         Command="{Binding ShowPricesCommand}"
                         Header="{l:Tr Prices}"
                         IsChecked="{Binding IsPricesShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowPlanningCommand}"
+                        Header="{l:Tr Planning}"
+                        IsChecked="{Binding IsPlanningShown, Mode=OneWay}" />
                     <MenuItem
                         Command="{Binding ShowJobsCommand}"
                         Header="{l:Tr Jobs}"
@@ -360,166 +365,178 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <StackPanel Spacing="2">
-                        <Button
-                            AutomationProperties.Name="{l:Tr Home}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsHomeShown}"
-                            Command="{Binding ShowHomeCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Nodes.Desktop}" />
-                                <TextBlock Text="{l:Tr Home}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr ViewCharacters}"
-                            Classes="Activity"
-                            Classes.On="{Binding Layout.IsCharactersShown}"
-                            Command="{Binding Layout.ShowViewCommand}"
-                            CommandParameter="{x:Static studio:SideView.Characters}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource General.User}" />
-                                <TextBlock Text="{l:Tr ViewCharacters}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr NavigationProfiles}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsMyProfilesShown}"
-                            Command="{Binding ShowProfilesCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Project}" />
-                                <TextBlock Text="{l:Tr NavigationProfiles}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Quests}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsQuestsShown}"
-                            Command="{Binding ShowQuestsCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource General.ListFiles}" />
-                                <TextBlock Text="{l:Tr Quests}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Archmonsters}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsArchmonstersShown}"
-                            Command="{Binding ShowArchmonstersCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Game.Capture}" />
-                                <TextBlock Text="{l:Tr Archmonsters}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Dofus}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsDofusShown}"
-                            Command="{Binding ShowDofusCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Game.Dofus}" />
-                                <TextBlock Text="{l:Tr Dofus}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Breeding}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsBreedingShown}"
-                            Command="{Binding ShowBreedingCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Game.Breeding}" />
-                                <TextBlock Text="{l:Tr Breeding}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Prices}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsPricesShown}"
-                            Command="{Binding ShowPricesCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Nodes.Tag}" />
-                                <TextBlock Text="{l:Tr Prices}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr ActivityStatistics}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsStatisticsShown}"
-                            Command="{Binding ShowStatisticsCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Profiler}" />
-                                <TextBlock Text="{l:Tr ActivityStatistics}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Wealth}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsWealthShown}"
-                            Command="{Binding ShowWealthCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Nodes.DataTables}" />
-                                <TextBlock Text="{l:Tr Wealth}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Jobs}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsJobsShown}"
-                            Command="{Binding ShowJobsCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Hierarchy}" />
-                                <TextBlock Text="{l:Tr Jobs}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr Smithmagic}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsSmithmagicShown}"
-                            Command="{Binding ShowSmithmagicCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Palette}" />
-                                <TextBlock Text="{l:Tr Smithmagic}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr NavigationMap}"
-                            Classes="Activity"
-                            Classes.On="{Binding IsMapShown}"
-                            Command="{Binding ShowWorldCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Web}" />
-                                <TextBlock Text="{l:Tr NavigationMap}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr ViewLibrary}"
-                            Classes="Activity"
-                            Classes.On="{Binding Layout.IsLibraryShown}"
-                            Command="{Binding Layout.ShowViewCommand}"
-                            CommandParameter="{x:Static studio:SideView.Library}"
-                            IsVisible="{Binding Layout.AdvancedTools}">
-                            <ToolTip.Tip>
-                                <c:KeyTip Keys="{l:Tr KeysCtrlSpace}" Text="{l:Tr ViewLibrary}" />
-                            </ToolTip.Tip>
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Nodes.Folder}" />
-                                <TextBlock Text="{l:Tr ViewLibrary}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.Name="{l:Tr NavigationRoutes}"
-                            Classes="Activity"
-                            Classes.On="{Binding Layout.IsWorldShown}"
-                            Command="{Binding Layout.ShowViewCommand}"
-                            CommandParameter="{x:Static studio:SideView.World}"
-                            IsVisible="{Binding Layout.AdvancedTools}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <c:Icon Drawing="{StaticResource Toolwindows.Structure}" />
-                                <TextBlock Text="{l:Tr NavigationRoutes}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="2">
+                            <Button
+                                AutomationProperties.Name="{l:Tr Home}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsHomeShown}"
+                                Command="{Binding ShowHomeCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Nodes.Desktop}" />
+                                    <TextBlock Text="{l:Tr Home}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr ViewCharacters}"
+                                Classes="Activity"
+                                Classes.On="{Binding Layout.IsCharactersShown}"
+                                Command="{Binding Layout.ShowViewCommand}"
+                                CommandParameter="{x:Static studio:SideView.Characters}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource General.User}" />
+                                    <TextBlock Text="{l:Tr ViewCharacters}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr NavigationProfiles}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsMyProfilesShown}"
+                                Command="{Binding ShowProfilesCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Toolwindows.Project}" />
+                                    <TextBlock Text="{l:Tr NavigationProfiles}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Quests}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsQuestsShown}"
+                                Command="{Binding ShowQuestsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource General.ListFiles}" />
+                                    <TextBlock Text="{l:Tr Quests}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Archmonsters}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsArchmonstersShown}"
+                                Command="{Binding ShowArchmonstersCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Game.Capture}" />
+                                    <TextBlock Text="{l:Tr Archmonsters}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Dofus}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsDofusShown}"
+                                Command="{Binding ShowDofusCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Game.Dofus}" />
+                                    <TextBlock Text="{l:Tr Dofus}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Breeding}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsBreedingShown}"
+                                Command="{Binding ShowBreedingCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Game.Breeding}" />
+                                    <TextBlock Text="{l:Tr Breeding}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Prices}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsPricesShown}"
+                                Command="{Binding ShowPricesCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Nodes.Tag}" />
+                                    <TextBlock Text="{l:Tr Prices}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr ActivityStatistics}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsStatisticsShown}"
+                                Command="{Binding ShowStatisticsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Toolwindows.Profiler}" />
+                                    <TextBlock Text="{l:Tr ActivityStatistics}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Wealth}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsWealthShown}"
+                                Command="{Binding ShowWealthCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Nodes.DataTables}" />
+                                    <TextBlock Text="{l:Tr Wealth}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Planning}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsPlanningShown}"
+                                Command="{Binding ShowPlanningCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource General.History}" />
+                                    <TextBlock Text="{l:Tr Planning}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Jobs}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsJobsShown}"
+                                Command="{Binding ShowJobsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Toolwindows.Hierarchy}" />
+                                    <TextBlock Text="{l:Tr Jobs}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Smithmagic}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsSmithmagicShown}"
+                                Command="{Binding ShowSmithmagicCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Toolwindows.Palette}" />
+                                    <TextBlock Text="{l:Tr Smithmagic}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr NavigationMap}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsMapShown}"
+                                Command="{Binding ShowWorldCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Toolwindows.Web}" />
+                                    <TextBlock Text="{l:Tr NavigationMap}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr ViewLibrary}"
+                                Classes="Activity"
+                                Classes.On="{Binding Layout.IsLibraryShown}"
+                                Command="{Binding Layout.ShowViewCommand}"
+                                CommandParameter="{x:Static studio:SideView.Library}"
+                                IsVisible="{Binding Layout.AdvancedTools}">
+                                <ToolTip.Tip>
+                                    <c:KeyTip Keys="{l:Tr KeysCtrlSpace}" Text="{l:Tr ViewLibrary}" />
+                                </ToolTip.Tip>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Nodes.Folder}" />
+                                    <TextBlock Text="{l:Tr ViewLibrary}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr NavigationRoutes}"
+                                Classes="Activity"
+                                Classes.On="{Binding Layout.IsWorldShown}"
+                                Command="{Binding Layout.ShowViewCommand}"
+                                CommandParameter="{x:Static studio:SideView.World}"
+                                IsVisible="{Binding Layout.AdvancedTools}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource Toolwindows.Structure}" />
+                                    <TextBlock Text="{l:Tr NavigationRoutes}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
             <Grid
                 Grid.Column="1"
@@ -590,48 +607,8 @@
                                     <c:Icon Drawing="{StaticResource General.History}" />
                                     <Button.Flyout>
                                         <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedRight">
-                                            <Border Classes="MenuPopup" Padding="12" Width="290">
-                                                <StackPanel Spacing="10">
-                                                    <TextBlock Classes="Bright" Text="{l:Tr StopPlan}" />
-                                                    <TextBlock
-                                                        Classes="Dim"
-                                                        FontSize="11"
-                                                        Text="{l:Tr StopPlanHelp}"
-                                                        TextWrapping="Wrap" />
-                                                    <StackPanel
-                                                        IsVisible="{Binding !ScheduledStop.IsPlanned}"
-                                                        Orientation="Horizontal"
-                                                        Spacing="8">
-                                                        <TextBlock Text="{l:Tr StopIn}" VerticalAlignment="Center" />
-                                                        <NumericUpDown
-                                                            AutomationProperties.Name="{l:Tr StopIn}"
-                                                            ClipValueToMinMax="True"
-                                                            FormatString="0.##"
-                                                            Increment="0.5"
-                                                            Maximum="48"
-                                                            Minimum="0.25"
-                                                            Value="{Binding ScheduledStop.Hours}"
-                                                            Width="124" />
-                                                        <TextBlock Text="{l:Tr StopHours}" VerticalAlignment="Center" />
-                                                    </StackPanel>
-                                                    <CheckBox Content="{l:Tr StopShutDown}" IsChecked="{Binding ScheduledStop.ShutsDown}" />
-                                                    <TextBlock
-                                                        IsVisible="{Binding ScheduledStop.IsPlanned}"
-                                                        Text="{Binding ScheduledStop.Text}"
-                                                        TextWrapping="Wrap" />
-                                                    <Button
-                                                        Classes="Primary"
-                                                        Command="{Binding ScheduledStop.PlanCommand}"
-                                                        Content="{l:Tr StopDoPlan}"
-                                                        HorizontalAlignment="Right"
-                                                        IsVisible="{Binding !ScheduledStop.IsPlanned}" />
-                                                    <Button
-                                                        Classes="Outline"
-                                                        Command="{Binding ScheduledStop.CancelCommand}"
-                                                        Content="{l:Tr StopCancel}"
-                                                        HorizontalAlignment="Right"
-                                                        IsVisible="{Binding ScheduledStop.IsPlanned}" />
-                                                </StackPanel>
+                                            <Border Classes="MenuPopup" Padding="12" Width="320">
+                                                <views:StopPlanView DataContext="{Binding ScheduledStop}" />
                                             </Border>
                                         </Flyout>
                                     </Button.Flyout>
@@ -952,6 +929,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="prices:PricesViewModel">
                                                         <views:PricesView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="planning:PlanningViewModel">
+                                                        <views:PlanningView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="jobs:JobsViewModel">
                                                         <views:JobsView />

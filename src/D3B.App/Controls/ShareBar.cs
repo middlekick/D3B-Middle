@@ -10,6 +10,9 @@ internal sealed class ShareBar : Control
     /// <summary>Defines the <see cref="Value"/> property.</summary>
     public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<ShareBar, double>(nameof(Value));
 
+    /// <summary>Defines the <see cref="From"/> property.</summary>
+    public static readonly StyledProperty<double> FromProperty = AvaloniaProperty.Register<ShareBar, double>(nameof(From));
+
     /// <summary>Defines the <see cref="Fill"/> property.</summary>
     public static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<ShareBar, IBrush?>(nameof(Fill));
 
@@ -27,6 +30,13 @@ internal sealed class ShareBar : Control
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
+    }
+
+    /// <summary>Gets or sets where the share begins, from 0 to 100.</summary>
+    public double From
+    {
+        get => GetValue(FromProperty);
+        set => SetValue(FromProperty, value);
     }
 
     /// <summary>Gets or sets what fills the share.</summary>
@@ -59,7 +69,7 @@ internal sealed class ShareBar : Control
 
     static ShareBar()
     {
-        AffectsRender<ShareBar>(ValueProperty, FillProperty, TrackProperty, MarkProperty, MarkBrushProperty);
+        AffectsRender<ShareBar>(ValueProperty, FromProperty, FillProperty, TrackProperty, MarkProperty, MarkBrushProperty);
         HeightProperty.OverrideDefaultValue<ShareBar>(5);
     }
 
@@ -74,10 +84,11 @@ internal sealed class ShareBar : Control
         if (Track is { } track)
             context.DrawRectangle(track, null, new RoundedRect(area, radius));
 
-        var filled = area.Width * Math.Clamp(Value, 0, 100) / 100;
+        var from = area.Width * Math.Clamp(From, 0, 100) / 100;
+        var filled = (area.Width * Math.Clamp(Value, 0, 100) / 100) - from;
 
         if (Fill is { } fill && filled > 0)
-            context.DrawRectangle(fill, null, new RoundedRect(new Rect(0, 0, Math.Max(filled, area.Height), area.Height), radius));
+            context.DrawRectangle(fill, null, new RoundedRect(new Rect(Math.Min(from, Math.Max(0, area.Width - area.Height)), 0, Math.Max(filled, area.Height), area.Height), radius));
 
         // The mark stands out of the track, as the mockup's: a threshold reads at a glance against the value.
         if (Mark is { } mark && MarkBrush is { } brush)

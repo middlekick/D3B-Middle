@@ -17,6 +17,9 @@ internal sealed class CompiledBehavior
 
     public bool HasUrgent { get; init; }
 
+    /// <summary>Gets whether it is a list that plays profiles, whose place each character keeps (D795).</summary>
+    public bool IsPlanning { get; init; }
+
     /// <summary>Chooses the leaf from the state: the layer Always first, then the stack, the first whose conditions hold, down to a leaf.</summary>
     public CompiledState? Choose(Evaluation evaluation)
     {
