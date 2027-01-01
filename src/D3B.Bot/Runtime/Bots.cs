@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
 using D3B.Bot.Ledgers;
@@ -63,6 +64,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
 
     /// <summary>Gets what each account's bank held when one of the host's bots last left it, whatever it was doing (D623, D627).</summary>
     public BankLedger Ledger { get; init; } = new();
+
+    /// <summary>Gets the tries at the dungeons (D774).</summary>
+    public DungeonPasses Passes { get; init; } = new();
 
     /// <summary>Gets what tells how many of an item may leave (D750): one without rules unless the host gives its own.</summary>
     public StockGuard Guard { get; init; } = new(new StockBook(), _ => 0, TimeProvider.System);
@@ -213,7 +217,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { Tables = _tables, FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Guard = Guard, Spending = Spending, Unusual = Unusual };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { Tables = _tables, FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Passes = Passes, Guard = Guard, Spending = Spending, Unusual = Unusual };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

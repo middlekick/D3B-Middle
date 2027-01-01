@@ -142,6 +142,9 @@ public sealed class PricesViewTests : IAsyncDisposable
             main.Prices.Server = main.Prices.Servers.Single(server => server.Key is "401");
             Assert.Equal("77 kamas", Plain(Assert.Single(main.Prices.Items).Price));
             Assert.NotNull(main.Prices.Items[0].History);
+            main.Prices.ShowDungeonTriesCommand.Execute(null);
+            Assert.True(main.Prices is { ShowsItems: false, ShowsSales: false, ShowsServers: true, IsBrowsing: false });
+            Assert.Contains("Parcours simple", TextsOf<DungeonsView>(window));
             main.Prices.ShowSalesCommand.Execute(null);
             Assert.True(main.Prices is { ShowsItems: false, ShowsServers: true, IsBrowsing: false });
             Assert.Contains("Vendus", TextsOf<SalesView>(window));

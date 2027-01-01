@@ -229,3 +229,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The sales, the prices over time, and the prices out of the ordinary (D754 to D758)](d754-sales.md): 5 decisions, 3 KB.
 - [The home page, the notifications, and what a version says of itself (D759 to D763)](d759-home-events.md): 5 decisions, 2 KB.
 - [Fewer dead ends, better resumptions (D764 to D773)](d764-fewer-dead-ends.md): 10 decisions, 4 KB.
+- [The dungeons as they are measured (D774 to D777)](d774-dungeons-measured.md): 4 decisions, 3 KB.

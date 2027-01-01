@@ -140,4 +140,7 @@
   <data name="StepGivenUp" xml:space="preserve">
     <value>"{0}" given up after {1} failures of the same cause: the next step is played.</value>
   </data>
+  <data name="SupplyLow" xml:space="preserve">
+    <value>{0}: {1} left</value>
+  </data>
 </root>

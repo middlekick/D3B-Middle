@@ -3,6 +3,7 @@ using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Breeding;
 using D3B.Bot.Data;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Fights;
 using D3B.Bot.Hosting;
 using D3B.Bot.Inspection;
@@ -66,6 +67,7 @@ public sealed class BotsModule : IModule
         bot.Services.TryAddSingleton(services => SpendingGate.Read(bot.Configuration, services.GetRequiredService<TimeProvider>()));
         bot.Services.TryAddSingleton(services => new StockGuard(services.GetRequiredService<StockBook>(), item => services.GetRequiredService<GameTables>().Items.TryGetItem(item, out var found) ? found.TypeId : 0, services.GetRequiredService<TimeProvider>()));
         bot.Services.TryAddSingleton<BankLedger>();
+        bot.Services.TryAddSingleton<DungeonPasses>();
         bot.Services.TryAddSingleton(services => new UnusualBook(services.GetRequiredService<TimeProvider>()));
         bot.Services.AddSingleton(services => new Bots(
             services.GetRequiredService<GameMaps>(),
@@ -85,6 +87,7 @@ public sealed class BotsModule : IModule
 
             // One per host, which the storage keeps from one run to the next (D623).
             Ledger = services.GetRequiredService<BankLedger>(),
+            Passes = services.GetRequiredService<DungeonPasses>(),
             Guard = services.GetRequiredService<StockGuard>(),
             Spending = services.GetRequiredService<SpendingGate>(),
             Unusual = services.GetRequiredService<UnusualBook>(),

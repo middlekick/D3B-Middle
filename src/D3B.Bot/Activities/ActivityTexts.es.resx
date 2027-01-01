@@ -140,4 +140,7 @@
   <data name="StepGivenUp" xml:space="preserve">
     <value>«{0}» abandonada tras {1} fallos por la misma causa: se juega el paso siguiente.</value>
   </data>
+  <data name="SupplyLow" xml:space="preserve">
+    <value>{0}: quedan {1}</value>
+  </data>
 </root>

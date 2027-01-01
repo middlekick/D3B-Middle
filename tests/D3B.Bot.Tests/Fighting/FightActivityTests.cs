@@ -103,6 +103,20 @@ public sealed class FightActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public void AFightProfileTellsWhatItUsesUpAndWhatRunsOut()
+    {
+        var state = new CharacterState { Key = TestPlay.Key, Name = "Character" } with
+        {
+            Inventory = new[] { new InventoryItem(1, TestPlay.Bread, 8, InventoryItem.NotWorn), new InventoryItem(2, TestPlay.Loaf, 30, InventoryItem.NotWorn), new InventoryItem(3, 9_686, 1, InventoryItem.FightConsumable) }.ToImmutableSortedDictionary(stack => stack.Uid, stack => stack),
+        };
+
+        // Any food heals: one kind running out is no matter. The one the profile chose is.
+        Assert.Equal([(TestPlay.Bread, 38, false)], Activity(new FightSettings { Heal = true, CaptureSouls = false }).SuppliesOf(state).Select(supply => (supply.ItemId, supply.Count, supply.IsLow)));
+        Assert.Equal([(TestPlay.Bread, 8, true), (9_686, 1, true)], Activity(new FightSettings { Heal = true, Food = [TestPlay.Bread], CaptureSouls = true }).SuppliesOf(state).Select(supply => (supply.ItemId, supply.Count, supply.IsLow)));
+        Assert.Empty(Activity(new FightSettings { Heal = false, CaptureSouls = false }).SuppliesOf(state));
+    }
+
+    [Fact]
     public void AFightProfileThatTakesNoZaapTakesNoneOnAnyOfItsJourneys()
     {
         Assert.True(Activity(new FightSettings()).UsesTeleports);

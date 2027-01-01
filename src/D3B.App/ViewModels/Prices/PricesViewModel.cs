@@ -161,6 +161,11 @@ internal sealed partial class PricesViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowsItems), nameof(ShowsServers), nameof(IsBrowsing))]
     public partial bool ShowsSales { get; private set; }
 
+    /// <summary>Gets whether the dungeons show in place of the items (D774).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsItems), nameof(ShowsServers), nameof(IsBrowsing))]
+    public partial bool ShowsDungeonTries { get; private set; }
+
     /// <summary>Gets whether the sub-areas show, rather than the items.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsItems), nameof(ShowsServers))]
@@ -208,16 +213,19 @@ internal sealed partial class PricesViewModel : ObservableObject
     public ShareViewModel Share { get; }
 
     /// <summary>Gets whether the items show.</summary>
-    public bool ShowsItems => !ShowsZones && !ShowsSales;
+    public bool ShowsItems => !ShowsZones && !ShowsSales && !ShowsDungeonTries;
 
     /// <summary>Gets whether the items or the sub-areas show, which are searched.</summary>
-    public bool IsBrowsing => !ShowsSales;
+    public bool IsBrowsing => !ShowsSales && !ShowsDungeonTries;
 
     /// <summary>Gets whether a server may be chosen: the sub-areas are reckoned on their character's.</summary>
     public bool ShowsServers => !ShowsZones && Servers.Count > 1;
 
     /// <summary>Gets the owner's sales.</summary>
     public SalesViewModel Sales { get; }
+
+    /// <summary>Gets the dungeons as they were tried (D774).</summary>
+    public DungeonsViewModel Dungeons { get; }
 
     /// <summary>Gets whether a character is connected.</summary>
     public bool HasCharacter => Character is not null;
@@ -234,6 +242,7 @@ internal sealed partial class PricesViewModel : ObservableObject
         Localizer = localizer;
         Share = new ShareViewModel(localizer);
         Sales = new SalesViewModel(localizer);
+        Dungeons = new DungeonsViewModel(localizer);
         _bots = bots;
         _profiles = profiles;
     }
@@ -270,6 +279,10 @@ internal sealed partial class PricesViewModel : ObservableObject
         var server = _server ?? _prices.Server;
 
         Sales.Refresh(services, server);
+
+        // Every dungeon's row is made again when a try goes on: only once looked at.
+        if (ShowsDungeonTries)
+            Dungeons.Refresh(services ?? _services, server);
 
         if (_tables is null)
             return;
@@ -718,14 +731,21 @@ internal sealed partial class PricesViewModel : ObservableObject
     [RelayCommand]
     private void ShowTab(bool zones)
     {
-        (ShowsZones, ShowsSales) = (zones, false);
+        (ShowsZones, ShowsSales, ShowsDungeonTries) = (zones, false, false);
         Refresh(null);
     }
 
     [RelayCommand]
     private void ShowSales()
     {
-        (ShowsZones, ShowsSales) = (false, true);
+        (ShowsZones, ShowsSales, ShowsDungeonTries) = (false, true, false);
+        Refresh(null);
+    }
+
+    [RelayCommand]
+    private void ShowDungeonTries()
+    {
+        (ShowsZones, ShowsSales, ShowsDungeonTries) = (false, false, true);
         Refresh(null);
     }
 

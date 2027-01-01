@@ -58,7 +58,7 @@ public sealed record KeptEvent
     public CharacterKey Character => new(AccountId, CharacterId);
 
     /// <summary>Gets whether it is a problem, which waits to be settled.</summary>
-    public bool IsProblem => Kind is EventKind.Failed or EventKind.Full or EventKind.Disconnected or EventKind.ToSettle or EventKind.ToConfirm or EventKind.Cut or EventKind.GivenUp;
+    public bool IsProblem => Kind is EventKind.Failed or EventKind.Full or EventKind.Disconnected or EventKind.ToSettle or EventKind.ToConfirm or EventKind.Cut or EventKind.GivenUp or EventKind.RunningOut;
 
     /// <summary>Gets whether it is a problem not settled yet.</summary>
     public bool IsOpen => IsProblem && SolvedAt is null;

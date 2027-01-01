@@ -291,6 +291,12 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     }
 
     /// <inheritdoc/>
+    public override IReadOnlyList<Supply> SuppliesOf(CharacterState state)
+    {
+        return _visit?.Current?.SuppliesOf(state) ?? [];
+    }
+
+    /// <inheritdoc/>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);

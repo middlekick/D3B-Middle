@@ -81,6 +81,8 @@ internal sealed partial class BotViewModel : ObservableObject
     private ActivityRun? _runningSeen;
     private ActivityRestart? _restartSeen;
     private ActivityGivenUp? _givenUpSeen;
+    private ActivityRun? _suppliedSeen;
+    private HashSet<int> _lowSeen = [];
 
     // What the activity last said it did, which it no longer says once over.
     private GameText? _doingSeen;
@@ -938,6 +940,21 @@ internal sealed partial class BotViewModel : ObservableObject
         return cause is ActivityException { Reason: { } reason } ? _says.Say(reason) : cause?.Message ?? "";
     }
 
+    // Said once as the run brings it there: what was already short as it started was said by the check of the start.
+    private void SayRunningOut(ActivityRun? run, CharacterState state, Toasts toasts)
+    {
+        var low = run is { IsOver: false } ? run.Activity.SuppliesOf(state).Where(supply => supply.IsLow).ToList() : [];
+
+        foreach (var supply in low.Where(supply => run == _suppliedSeen && !_lowSeen.Contains(supply.ItemId)))
+        {
+            if (IsNews(EventKind.RunningOut, supply.Said))
+                toasts.Show(EventKind.RunningOut, new Toast(Name + "\n" + _says.Say(supply.Said), Tone.Warning));
+        }
+
+        _suppliedSeen = run;
+        _lowSeen = [.. low.Select(supply => supply.ItemId)];
+    }
+
     private void Announce(CharacterState state)
     {
         SayDeparture();
@@ -965,6 +982,8 @@ internal sealed partial class BotViewModel : ObservableObject
 
             if (run?.LastGivenUp is { } givenUp && givenUp != _givenUpSeen && IsNews(EventKind.GivenUp, CauseSaid(givenUp.Cause), tries: givenUp.Times - 1))
                 toasts.Show(EventKind.GivenUp, new Toast(_localizer.Format("ToastGivenUp", Name, _says.Say(givenUp.Said)), Tone.Warning, _localizer["ShowJournal"], () => _showJournal?.Invoke(Bot.Key)));
+
+            SayRunningOut(run, state, toasts);
 
             if (state.Level is { } level && _levelSeen is { } before && level > before && IsNews(EventKind.LevelUp, level: level))
                 toasts.Show(EventKind.LevelUp, new Toast(_localizer.Format("ToastLevel", Name, level), Tone.Success));

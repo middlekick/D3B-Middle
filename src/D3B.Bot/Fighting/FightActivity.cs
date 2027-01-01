@@ -40,6 +40,9 @@ namespace D3B.Bot.Fighting;
 /// </remarks>
 public sealed class FightActivity : BotActivity
 {
+    // A heal eats several at once: under this many, the next ones may find none.
+    private const int FewFood = 10;
+
     private const int MinorElixirAlteration = 50;
     private const int MinorUchronicElixir = 20_962;
     private const int MostFailedElixirs = 3;
@@ -358,6 +361,26 @@ public sealed class FightActivity : BotActivity
         Publish(GameText.Of(FightTexts.Text("DoingReturn")));
 
         return true;
+    }
+
+    /// <inheritdoc/>
+    public override IReadOnlyList<Supply> SuppliesOf(CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        // The smallest heal goes first: one kind running out says nothing while another is left.
+        var foods = !_settings.Heal ? [] : state.Inventory.Values
+            .Where(stack => !stack.IsWorn && (_settings.Food.Count > 0 ? _settings.Food.Contains(stack.ItemId) : _tables.Items.TryGetItem(stack.ItemId, out var item) && item.Heals))
+            .ToList();
+        var races = MountRaces;
+        var nets = state.Inventory.Values.Where(stack => races.Count > 0 && MountCapture.Nets.TryGetValue(stack.ItemId, out var net) && (net.Race is not { } race || races.Contains(race)));
+
+        return
+        [
+            .. Food.StackToEat(state, _settings.Food, _tables.Items, _unusable) is { } next && foods.Count > 0 ? [new Supply(next.ItemId, foods.Sum(stack => (long)stack.Quantity), Least: FewFood)] : Array.Empty<Supply>(),
+            .. nets.GroupBy(net => net.ItemId).Select(net => new Supply(net.Key, net.Sum(stack => (long)stack.Quantity))),
+            .. base.SuppliesOf(state),
+        ];
     }
 
     /// <inheritdoc/>

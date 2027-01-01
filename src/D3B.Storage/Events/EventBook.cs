@@ -78,7 +78,7 @@ public sealed class EventBook : IHostedService
         {
             // The activity went well since: what kept it from it is settled, but for the steps it went on without.
             if (happened.Kind is EventKind.Done)
-                Change(one => one.IsOpen && one.Kind is not (EventKind.ToConfirm or EventKind.GivenUp) && one.Character == happened.Character && one.Activity == happened.Activity, one => one with { SolvedAt = now });
+                Change(one => one.IsOpen && one.Kind is not (EventKind.ToConfirm or EventKind.GivenUp or EventKind.RunningOut) && one.Character == happened.Character && one.Activity == happened.Activity, one => one with { SolvedAt = now });
 
             if (Events.FirstOrDefault(one => one.IsLike(happened)) is { } last && now - last.LastAt < Repeat)
             {

@@ -1,6 +1,7 @@
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Breeding;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Fights;
 using D3B.Bot.Harvesting;
 using D3B.Bot.Hosting;
@@ -21,6 +22,7 @@ using D3B.Storage.Archmonsters;
 using D3B.Storage.Backups;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Dungeons;
 using D3B.Storage.Events;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
@@ -104,6 +106,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<CrushBook>();
         services.AddSingleton<CrushRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<CrushRecorder>());
+        services.TryAddSingleton<DungeonPasses>();
+        services.AddSingleton<DungeonPassRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<DungeonPassRecorder>());
         services.TryAddSingleton<ArchmonsterSightings>();
         services.AddSingleton<ArchmonsterRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<ArchmonsterRecorder>());

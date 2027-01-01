@@ -65,6 +65,46 @@ public sealed class CharacterPlayTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task WhatTheActivityUsesUpShowsWithWhatIsLeftAndIsSaidOnceAsItRunsOut()
+    {
+        const int Stone = 9_686;
+
+        var activity = new TestActivity { Captures = true };
+
+        using var host = TestHosts.Of(_play, new ActivityDefinition("patrol", "Patrol", _ => activity));
+        var (connection, bot) = await _play.EnterAsync(300);
+        var main = new MainViewModel(await TestHosts.RunningAsync(host), _localizer);
+
+        connection.Server(new InventoryContentEvent { Objects = { new InventoryObject { Item = new ObjectItem { Uid = 7, ItemId = Stone, Quantity = 4 }, Position = D3B.Bot.Characters.InventoryItem.NotWorn } } });
+        await bot.ProcessedAsync();
+        main.Refresh();
+        main.OpenCharacter(bot.Key);
+        main.Refresh();
+
+        var tab = Assert.IsType<CharacterTabViewModel>(main.Editor.Selected?.Content);
+
+        tab.PlayCommand.Execute(null);
+        await activity.SteppingAsync(bot);
+        main.Refresh();
+        Assert.Equal((false, true), (Assert.Single(tab.Supplies).IsLow, tab.Supplies[0].Text.EndsWith(": 4 left", StringComparison.Ordinal)));
+
+        var said = main.Toasts.Recent.Count;
+
+        foreach (var left in new[] { 2, 1, 1 })
+        {
+            connection.Server(new ObjectQuantityEvent { Object = new ObjectQuantity { Uid = 7, Quantity = left } });
+            await bot.ProcessedAsync();
+            main.Refresh();
+        }
+
+        Assert.True(Assert.Single(tab.Supplies).IsLow);
+        Assert.Contains(": 1 left · about ", tab.Supplies[0].Text, StringComparison.Ordinal);
+        Assert.Equal(said + 1, main.Toasts.Recent.Count);
+        bot.Activity!.Stop();
+        await bot.Activity.Completion;
+    }
+
+    [Fact]
     public async Task TheCharactersTabNamesItsProfileAndOffersTheOthers()
     {
         using var host = TestHosts.Of(_play, new ActivityDefinition("patrol", "Patrol", _ => new TestActivity()));

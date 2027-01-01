@@ -1,30 +1,25 @@
 {
-  "test": 36,
+  "test": 37,
   "news": [
     {
-      "en": "A character left in a dungeon goes out of it by itself, and a journey that finds no way names what is missing.",
-      "fr": "Un personnage resté dans un donjon en sort seul, et un trajet sans chemin nomme ce qui manque.",
-      "es": "Un personaje que se quedó en una mazmorra sale solo, y un trayecto sin camino nombra lo que falta."
+      "en": "A Dungeons tab in Prices and farm: each dungeon's tries, defeats, time, loot, keys, stones and captures.",
+      "fr": "Un onglet Donjons dans Prix et farm : essais, défaites, durée, butin, clés, pierres et captures de chaque donjon.",
+      "es": "Una pestaña Mazmorras en Precios y farm: intentos, derrotas, duración, botín, llaves, piedras y capturas de cada mazmorra."
     },
     {
-      "en": "The same failure three times in a row: the step is given up and the list goes on.",
-      "fr": "Trois fois le même échec : l'étape est abandonnée et l'enchaînement continue.",
-      "es": "Tres veces el mismo fallo: el paso se abandona y la lista continúa."
+      "en": "The net of a try, or « unknown » with what is missing to tell it.",
+      "fr": "Le net par essai, ou « inconnu » avec ce qui manque pour le dire.",
+      "es": "El neto por intento, o «desconocido» con lo que falta para decirlo."
     },
     {
-      "en": "Each error says what was wanted, what was tried and what to do, with a button to resume.",
-      "fr": "Chaque erreur dit ce qui était voulu, ce qui a été essayé et quoi faire, avec un bouton pour reprendre.",
-      "es": "Cada error dice qué se quería, qué se intentó y qué hacer, con un botón para reanudar."
+      "en": "A filter for the simple ways: the dungeons gone through without a detour.",
+      "fr": "Un filtre « Parcours simple » : les donjons traversés sans détour.",
+      "es": "Un filtro «Recorrido simple»: las mazmorras completadas sin desvíos."
     },
     {
-      "en": "The quests' steps you showed D3B can be read again, shown again or forgotten.",
-      "fr": "Les étapes de quêtes que tu as montrées à D3B peuvent être revues, refaites ou supprimées.",
-      "es": "Los pasos de misiones que enseñaste a D3B se pueden revisar, rehacer o borrar."
-    },
-    {
-      "en": "A sandbox opens D3B on made-up characters, beside your data.",
-      "fr": "Un bac à sable ouvre D3B sur des personnages inventés, à côté de tes données.",
-      "es": "Un entorno de pruebas abre D3B con personajes inventados, junto a tus datos."
+      "en": "Food, keys, soul stones and nets: what is left shows on the character, with an alert as it runs out.",
+      "fr": "Nourriture, clés, pierres d'âme et filets : ce qui reste s'affiche sur le personnage, avec une alerte avant d'être à court.",
+      "es": "Comida, llaves, piedras de alma y redes: lo que queda se muestra en el personaje, con una alerta antes de agotarse."
     }
   ],
   "known": [
@@ -40,6 +35,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "The sale of a captured boss was not seen in game yet: its price stays unknown until then.",
+      "fr": "La vente d'un boss capturé n'a pas encore été vue en jeu : son prix reste inconnu d'ici là.",
+      "es": "La venta de un jefe capturado aún no se ha visto en el juego: su precio sigue desconocido hasta entonces."
+    },
     {
       "en": "Leaving a dungeon by the game's own button was not seen in game yet.",
       "fr": "La sortie d'un donjon par le bouton du jeu n'a pas encore été vue en jeu.",

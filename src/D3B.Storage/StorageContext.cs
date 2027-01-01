@@ -3,6 +3,7 @@ using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Dungeons;
 using D3B.Storage.Events;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
@@ -98,6 +99,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets where each archmonster was last seen (D710).</summary>
     public DbSet<KeptArchmonster> Archmonsters => Set<KeptArchmonster>();
+
+    /// <summary>Gets the tries at the dungeons (D774).</summary>
+    public DbSet<KeptDungeonPass> DungeonPasses => Set<KeptDungeonPass>();
 
     /// <summary>Gets the maps the treasure hunts' clues were found on (D660).</summary>
     public DbSet<KeptClue> Clues => Set<KeptClue>();
@@ -229,6 +233,16 @@ public sealed class StorageContext : DbContext
             happened.Property(kept => kept.Id).ValueGeneratedNever();
             happened.Property(kept => kept.Doing).HasConversion(doing => RunJson.Write(doing), json => RunJson.ReadReason(json));
             happened.Property(kept => kept.Reason).HasConversion(reason => RunJson.Write(reason), json => RunJson.ReadReason(json));
+        });
+
+        modelBuilder.Entity<KeptDungeonPass>(pass =>
+        {
+            pass.ToTable("DungeonPasses");
+            pass.Property(kept => kept.Id).ValueGeneratedNever();
+            pass.Property(kept => kept.Items).HasConversion(items => RunJson.Write(items), json => RunJson.ReadItems(json), RunJson.ItemsComparer);
+            pass.Property(kept => kept.Spent).HasConversion(items => RunJson.Write(items), json => RunJson.ReadItems(json), RunJson.ItemsComparer);
+            pass.Property(kept => kept.Souls).HasConversion(items => RunJson.Write(items), json => RunJson.ReadItems(json), RunJson.ItemsComparer);
+            pass.Property(kept => kept.Reason).HasConversion(reason => RunJson.Write(reason), json => RunJson.ReadReason(json));
         });
 
         modelBuilder.Entity<KeptVariable>(variable =>

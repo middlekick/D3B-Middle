@@ -40,6 +40,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     private readonly Action<string> _openProfile;
     private readonly Action<CharacterKey> _showTrace;
     private readonly Dictionary<int, (int Level, long Experience)> _jobsAtStart = [];
+    private readonly Dictionary<int, long> _suppliesAtStart = [];
     private AccountBook? _book;
     private GameTables? _tables;
     private PriceBook? _prices;
@@ -167,6 +168,10 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets the share of the profession's next level reached, from 0 to 100.</summary>
     [ObservableProperty]
     public partial double ProfessionProgress { get; private set; }
+
+    /// <summary>Gets what is left of what the activity uses up (D777).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SupplyViewModel> Supplies { get; private set; } = [];
 
     /// <summary>Gets the session's fights, won and lost, deaths and deposits, a fact each (D505).</summary>
     [ObservableProperty]
@@ -424,6 +429,22 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             Rail = rows;
     }
 
+    private void RefreshSupplies(ActivityRun run, CharacterState state, double hours)
+    {
+        var supplies = run.Activity.SuppliesOf(state).Select(supply =>
+        {
+            // What was bought or looted since hides part of what was used: the most ever held is counted from.
+            var most = _suppliesAtStart[supply.ItemId] = Math.Max(_suppliesAtStart.GetValueOrDefault(supply.ItemId), supply.Count);
+            var used = most - supply.Count;
+            var left = _localizer.Format("SupplyLeft", ItemName(supply.ItemId), supply.Count);
+
+            return new SupplyViewModel(used > 0 && supply.Count > 0 ? left + " · " + _localizer.Format("SupplyLasts", Math.Max(1, supply.Count / (used / hours))) : left, supply.IsLow);
+        }).ToList();
+
+        if (!supplies.SequenceEqual(Supplies))
+            Supplies = supplies;
+    }
+
     private void RefreshSession(BotViewModel bot)
     {
         var run = bot.Bot.Activity;
@@ -433,6 +454,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         {
             _run = run;
             _jobsAtStart.Clear();
+            _suppliesAtStart.Clear();
 
             foreach (var job in state.Jobs.Values)
                 _jobsAtStart[job.JobId] = (job.Level, job.Experience);
@@ -455,6 +477,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         Tiles = [.. items.Select(item => (Id: item, Count: brought.GetValueOrDefault(item))).Select(item => new SessionTileViewModel(_icons?.Item(item.Id), item.Count.ToString("N0", _localizer.Culture), _localizer.Format("SessionTileDetail", ItemName(item.Id), item.Count / hours)))];
         OnPropertyChanged(nameof(HasTiles));
         RefreshProfession(state);
+        RefreshSupplies(run, state, hours);
 
         // What a profile is judged by: the fights' experience and kamas, and what its items are worth at the average prices, by hour (D683).
         var fights = run.Fights;

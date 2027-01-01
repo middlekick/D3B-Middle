@@ -103,6 +103,14 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         return (connection, bot);
     }
 
+    // With the map itself: shown after it, the NPC could be looked for before it is there.
+    private static void ArriveByExitNpc(TestConnection connection, long mapId)
+    {
+        connection.Server(new MapCurrentEvent { MapId = mapId });
+        connection.Client(new MapInformationRequest { MapId = (int)mapId });
+        ShowExitNpc(connection, mapId);
+    }
+
     // The server places a map's NPCs with its information.
     private static void ShowExitNpc(TestConnection connection, long mapId)
     {
@@ -568,8 +576,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Fought(connection, FightOutcome.Won);
 
         // The first map is of the dungeon's sub-area and no room: the map its boss's win leads to, its NPC the exit's.
-        TestWalks.Arrive(connection, TestPlay.MapId, 300);
-        ShowExitNpc(connection, TestPlay.MapId);
+        ArriveByExitNpc(connection, TestPlay.MapId);
 
         Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.MapId, NpcActorId = ExitActorId }, await TestWalks.SentAsync(_play, connection, 3));
         await ExitedAsync(connection, TestPlay.MapId, 4);
@@ -697,8 +704,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         connection.Server(Question(KeeperQuestion, TestPlay.KeyReplyId));
         Assert.IsType<NpcDialogReplyRequest>(await TestWalks.SentAsync(_play, connection, 2));
         connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
-        TestWalks.Arrive(connection, TestPlay.EastMapId, 300);
-        ShowExitNpc(connection, TestPlay.EastMapId);
+        ArriveByExitNpc(connection, TestPlay.EastMapId);
 
         // The room shows no group and holds the exit: the run brought 300 pods, measured as the character leaves (D527).
         Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 3));
@@ -736,8 +742,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         connection.Server(Question(KeeperQuestion, TestPlay.KeyReplyId));
         Assert.IsType<NpcDialogReplyRequest>(await TestWalks.SentAsync(_play, connection, 2));
         connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
-        TestWalks.Arrive(connection, TestPlay.EastMapId, 300);
-        ShowExitNpc(connection, TestPlay.EastMapId);
+        ArriveByExitNpc(connection, TestPlay.EastMapId);
 
         // The run brings 550 pods: at 650, the next would pass the 90 % share, so the character banks first (D527).
         Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 3));
@@ -874,6 +879,77 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Assert.Equal(ActivityOutcome.Failed, await run.Completion);
         Assert.Equal("A fight was lost in the dungeon: it is left for the run.", Said(run));
         Assert.Equal(2, connection.Sent.Count);
+    }
+
+    [Fact]
+    public async Task ATryIsNotedFromTheDoorToTheExitWithWhatItTookAndGave()
+    {
+        var (connection, bot) = await CarryingAsync(TestPlay.InsideMapId, 300, Stack(12, TestPlay.DungeonKeyId, 2), Stack(13, 9_686, 3));
+        var activity = Runs(1, TestPlay.DungeonId);
+
+        Assert.Equal([new Supply(TestPlay.DungeonKeyId, 2)], activity.SuppliesOf(bot.State));
+
+        var run = bot.StartActivity(activity);
+
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId });
+        connection.Server(Question(KeeperQuestion, TestPlay.KeyReplyId, TestPlay.StayReplyId));
+        Assert.IsType<NpcDialogReplyRequest>(await TestWalks.SentAsync(_play, connection, 2));
+        connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
+        TestWalks.Arrive(connection, TestPlay.OtherInsideMapId, 300);
+
+        // The key goes a moment after the first room shows.
+        connection.Server(new ObjectQuantityEvent { Object = new ObjectQuantity { Uid = 12, Quantity = 1 } });
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, TestPlay.LarvaId) } });
+        await TestWalks.WalkedAsync(_play, connection, 3);
+        Assert.IsType<AttackMonsterRequest>(await connection.SentAsync(4));
+        Fought(connection, FightOutcome.Won);
+        TestWalks.Arrive(connection, TestPlay.NorthMapId, 300);
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(-4, 300, TestPlay.LarvaId) } });
+        Assert.IsType<AttackMonsterRequest>(await TestWalks.SentAsync(_play, connection, 5));
+
+        // The boss beaten, its soul taken by one of the stones.
+        connection.Server(new ObjectQuantityEvent { Object = new ObjectQuantity { Uid = 13, Quantity = 2 } });
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 40, ItemId = TestPlay.SoulItemId, Quantity = 1, Effects = { new ObjectEffect { Soul = new ObjectSoul { MonsterId = TestPlay.ArchmonsterId } } } }, Position = InventoryItem.NotWorn } });
+        Fought(connection, FightOutcome.Won);
+        ArriveByExitNpc(connection, TestPlay.OtherInsideMapId);
+        Assert.IsType<NpcActionRequest>(await TestWalks.SentAsync(_play, connection, 6));
+        await ExitedAsync(connection, TestPlay.OtherInsideMapId, 7);
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+
+        var pass = Assert.Single(_play.Bots.Passes.All).Value;
+
+        Assert.Equal((TestPlay.DungeonId, DungeonPassEnd.Done, true, 2, 2, 2, 0), (pass.DungeonId, pass.End, pass.IsWhole, pass.Won, pass.Rooms, pass.Fights, pass.Detours));
+        Assert.Equal([KeyValuePair.Create(TestPlay.DungeonKeyId, 1L), KeyValuePair.Create(9_686, 1L)], pass.Spent.OrderBy(pair => pair.Key));
+        Assert.Equal([KeyValuePair.Create(TestPlay.ArchmonsterId, 1L)], pass.Souls);
+        Assert.True(pass.Lasted > TimeSpan.Zero);
+        Assert.Equal(DungeonRoute.Simple, DungeonPasses.RouteOf([pass]));
+    }
+
+    [Fact]
+    public async Task ATryLostOrCutSaysSoAndOneCutIsGoneOnWith()
+    {
+        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));
+        var run = bot.StartActivity(Activity());
+
+        await TestWalks.WalkedAsync(_play, connection, 1);
+        await connection.SentAsync(2);
+        run.Stop();
+        await run.Completion;
+
+        var cut = Assert.Single(_play.Bots.Passes.All).Value;
+
+        Assert.Equal((DungeonPassEnd.Open, false, null), (cut.End, cut.IsWhole, cut.Lasted));
+
+        run = bot.StartActivity(Activity());
+        Assert.IsType<AttackMonsterRequest>(await TestWalks.SentAsync(_play, connection, 3));
+        Fought(connection, FightOutcome.Lost);
+        await run.Completion;
+
+        var lost = Assert.Single(_play.Bots.Passes.All).Value;
+
+        Assert.Equal((cut.Id, DungeonPassEnd.Lost, 1), (lost.Id, lost.End, lost.Fights));
+        Assert.False(lost.IsLostToBoss);
     }
 
     [Fact]

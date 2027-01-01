@@ -1525,3 +1525,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D771](decisions/d764-fewer-dead-ends.md#d771-what-d3bs-closing-cut-is-said-at-the-next-start) What D3B's closing cut is said at the next start (2027-01-01)
 - [D772](decisions/d764-fewer-dead-ends.md#d772-a-sandbox-beside-the-owners-data) A sandbox beside the owner's data (2027-01-01)
 - [D773](decisions/d764-fewer-dead-ends.md#d773-the-steps-the-owner-showed-can-be-read-shown-again-or-forgotten) The steps the owner showed can be read, shown again or forgotten (2027-01-01)
+
+## The dungeons as they are measured (D774 to D777)
+
+- [D774](decisions/d774-dungeons-measured.md#d774-each-try-at-a-dungeon-is-written-as-it-goes) Each try at a dungeon is written as it goes (2027-01-01)
+- [D775](decisions/d774-dungeons-measured.md#d775-a-simple-way-is-one-that-was-gone-through) A simple way is one that was gone through (2027-01-01)
+- [D776](decisions/d774-dungeons-measured.md#d776-a-dungeons-net-is-told-or-what-is-missing-to-tell-it) A dungeon's net is told, or what is missing to tell it (2027-01-01)
+- [D777](decisions/d774-dungeons-measured.md#d777-what-an-activity-uses-up-is-counted-and-said-as-it-runs-out) What an activity uses up is counted, and said as it runs out (2027-01-01)

@@ -90,6 +90,12 @@
                             Content="{l:Tr PricesZones}" />
                         <Button
                             Classes="Seg"
+                            Classes.On="{Binding ShowsDungeonTries}"
+                            Command="{Binding ShowDungeonTriesCommand}"
+                            Content="{l:Tr PricesOnlyDungeons}"
+                            Name="DungeonsTab" />
+                        <Button
+                            Classes="Seg"
                             Classes.On="{Binding ShowsSales}"
                             Command="{Binding ShowSalesCommand}"
                             Content="{Binding Sales.Title}"
@@ -346,6 +352,9 @@
             </StackPanel>
         </Border>
         <Panel>
+            <Panel IsVisible="{Binding ShowsDungeonTries}">
+                <v:DungeonsView DataContext="{Binding Dungeons}" />
+            </Panel>
             <Panel IsVisible="{Binding ShowsSales}">
                 <v:SalesView DataContext="{Binding Sales}" />
             </Panel>

@@ -1,0 +1,168 @@
+<UserControl
+    x:Class="D3B.App.Views.DungeonsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:DungeonsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Prices"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="TextBlock.Net">
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+        </Style>
+        <Style Selector="TextBlock.Net.Gain, TextBlock.Route.Simple">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Route">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.Route.Stuck, TextBlock.Problem">
+            <Setter Property="Foreground" Value="{DynamicResource WarningColor}" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel Margin="10" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsPlayed}"
+                            Command="{Binding ShowCommand}"
+                            CommandParameter="Played"
+                            Content="{l:Tr DungeonsPlayed}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsSimple}"
+                            Command="{Binding ShowCommand}"
+                            CommandParameter="Simple"
+                            Content="{l:Tr DungeonsSimple}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsEvery}"
+                            Command="{Binding ShowCommand}"
+                            CommandParameter="Every"
+                            Content="{l:Tr DungeonsEvery}" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="Dim" FontSize="12" Text="{l:Tr DungeonsLevels}" VerticalAlignment="Center" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr DungeonsLeastLevel}"
+                        FontSize="12"
+                        FormatString="0"
+                        Maximum="200"
+                        Minimum="1"
+                        ShowButtonSpinner="False"
+                        Value="{Binding LeastLevel}"
+                        Width="58" />
+                    <NumericUpDown
+                        AutomationProperties.Name="{l:Tr DungeonsMostLevel}"
+                        FontSize="12"
+                        FormatString="0"
+                        Maximum="200"
+                        Minimum="1"
+                        ShowButtonSpinner="False"
+                        Value="{Binding MostLevel}"
+                        Width="58" />
+                </StackPanel>
+            </WrapPanel>
+            <TextBlock
+                Classes="Dim"
+                FontSize="11"
+                Text="{l:Tr DungeonsHelp}"
+                TextWrapping="Wrap" />
+            <TextBlock
+                Classes="Dim"
+                IsVisible="{Binding !Rows.Count}"
+                Text="{l:Tr DungeonsNone}"
+                TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DungeonRowViewModel">
+                        <Border Classes="Tile" Margin="0,0,0,8">
+                            <StackPanel Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Classes="Net"
+                                        Classes.Gain="{Binding IsGain}"
+                                        Grid.Column="1"
+                                        Text="{Binding Net}" />
+                                </Grid>
+                                <TextBlock
+                                    Classes="Route"
+                                    Classes.Simple="{Binding IsSimple}"
+                                    Classes.Stuck="{Binding IsStuck}"
+                                    Text="{Binding Route}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="12"
+                                    IsVisible="{Binding Tries, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding Tries}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="12"
+                                    IsVisible="{Binding Balance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding Balance}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="12"
+                                    IsVisible="{Binding Souls, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding Souls}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Problem"
+                                    FontSize="12"
+                                    IsVisible="{Binding Missing, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding Missing}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding ToggleCommand}"
+                                    Content="{l:Tr DungeonsLast}"
+                                    FontSize="12"
+                                    HorizontalAlignment="Left"
+                                    IsVisible="{Binding Last.Count}"
+                                    Padding="10,4" />
+                                <ItemsControl IsVisible="{Binding IsOpen}" ItemsSource="{Binding Last}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DungeonTryViewModel">
+                                            <StackPanel Margin="0,6,0,0">
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Text="{Binding Detail}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Problem"
+                                                    FontSize="11"
+                                                    IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                    Text="{Binding Problem}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

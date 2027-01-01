@@ -6937,4 +6937,205 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="QuestLessonPutBack" xml:space="preserve">
     <value>Deshacer</value>
   </data>
+  <data name="DungeonsPlayed" xml:space="preserve">
+    <value>Probadas</value>
+  </data>
+  <data name="DungeonsSimple" xml:space="preserve">
+    <value>Recorrido simple</value>
+  </data>
+  <data name="DungeonsEvery" xml:space="preserve">
+    <value>Todas</value>
+  </data>
+  <data name="DungeonsLevels" xml:space="preserve">
+    <value>Niveles</value>
+  </data>
+  <data name="DungeonsLeastLevel" xml:space="preserve">
+    <value>Nivel mínimo</value>
+  </data>
+  <data name="DungeonsMostLevel" xml:space="preserve">
+    <value>Nivel máximo</value>
+  </data>
+  <data name="DungeonsHelp" xml:space="preserve">
+    <value>Medido en tus intentos desde el Test 37. Los objetos valen los precios medios de hoy; en grupo solo cuenta el botín del líder.</value>
+  </data>
+  <data name="DungeonsNone" xml:space="preserve">
+    <value>Ninguna mazmorra por ahora. Una mazmorra aparece cuando un personaje la ha probado.</value>
+  </data>
+  <data name="DungeonsNamed" xml:space="preserve">
+    <value>{0} (nivel {1})</value>
+  </data>
+  <data name="DungeonsRouteUnknown" xml:space="preserve">
+    <value>Recorrido desconocido: nunca completado</value>
+  </data>
+  <data name="DungeonsRouteSimple" xml:space="preserve">
+    <value>Recorrido simple: todas las salas se encadenaron</value>
+  </data>
+  <data name="DungeonsRouteDetour" xml:space="preserve">
+    <value>Completada, con trayectos fallidos entre salas</value>
+  </data>
+  <data name="DungeonsRouteStuck" xml:space="preserve">
+    <value>Bloqueada la última vez: puerta, sala o salida no alcanzada</value>
+  </data>
+  <data name="DungeonsNeverTried" xml:space="preserve">
+    <value>Nunca probada</value>
+  </data>
+  <data name="DungeonsTriesOne" xml:space="preserve">
+    <value>{0} intento</value>
+  </data>
+  <data name="DungeonsTriesOther" xml:space="preserve">
+    <value>{0} intentos</value>
+  </data>
+  <data name="DungeonsCountDoneOne" xml:space="preserve">
+    <value>{0} completado</value>
+  </data>
+  <data name="DungeonsCountDoneOther" xml:space="preserve">
+    <value>{0} completados</value>
+  </data>
+  <data name="DungeonsCountLostOne" xml:space="preserve">
+    <value>{0} perdido</value>
+  </data>
+  <data name="DungeonsCountLostOther" xml:space="preserve">
+    <value>{0} perdidos</value>
+  </data>
+  <data name="DungeonsCountRoomsOne" xml:space="preserve">
+    <value>{0} bloqueado dentro</value>
+  </data>
+  <data name="DungeonsCountRoomsOther" xml:space="preserve">
+    <value>{0} bloqueados dentro</value>
+  </data>
+  <data name="DungeonsCountDoorOne" xml:space="preserve">
+    <value>{0} detenido en la puerta</value>
+  </data>
+  <data name="DungeonsCountDoorOther" xml:space="preserve">
+    <value>{0} detenidos en la puerta</value>
+  </data>
+  <data name="DungeonsCountOpenOne" xml:space="preserve">
+    <value>{0} sin terminar</value>
+  </data>
+  <data name="DungeonsCountOpenOther" xml:space="preserve">
+    <value>{0} sin terminar</value>
+  </data>
+  <data name="DungeonsToBossOne" xml:space="preserve">
+    <value>{0} derrota contra el jefe</value>
+  </data>
+  <data name="DungeonsToBossOther" xml:space="preserve">
+    <value>{0} derrotas contra el jefe</value>
+  </data>
+  <data name="DungeonsLasts" xml:space="preserve">
+    <value>{0} de media</value>
+  </data>
+  <data name="DungeonsLoot" xml:space="preserve">
+    <value>botín {0}</value>
+  </data>
+  <data name="DungeonsKeys" xml:space="preserve">
+    <value>llaves {0}</value>
+  </data>
+  <data name="DungeonsStones" xml:space="preserve">
+    <value>piedras de alma {0}</value>
+  </data>
+  <data name="DungeonsUnpricedLootOne" xml:space="preserve">
+    <value>{0} objeto sin precio, no contado</value>
+  </data>
+  <data name="DungeonsUnpricedLootOther" xml:space="preserve">
+    <value>{0} objetos sin precio, no contados</value>
+  </data>
+  <data name="DungeonsCapturesOne" xml:space="preserve">
+    <value>{0} captura</value>
+  </data>
+  <data name="DungeonsCapturesOther" xml:space="preserve">
+    <value>{0} capturas</value>
+  </data>
+  <data name="DungeonsOnSale" xml:space="preserve">
+    <value>{0} en venta, {1} de media</value>
+  </data>
+  <data name="DungeonsNoSale" xml:space="preserve">
+    <value>ninguna piedra llena vista vendida: precio y plazo desconocidos</value>
+  </data>
+  <data name="DungeonsSoulShared" xml:space="preserve">
+    <value>varias mazmorras llenan esta misma piedra: sus ventas no se distinguen</value>
+  </data>
+  <data name="DungeonsSold" xml:space="preserve">
+    <value>vistas vendidas: {0}, a {1} de media, la primera {2} después de la captura</value>
+  </data>
+  <data name="DungeonsNet" xml:space="preserve">
+    <value>{0} neto por intento</value>
+  </data>
+  <data name="DungeonsNetUnknown" xml:space="preserve">
+    <value>Neto desconocido</value>
+  </data>
+  <data name="DungeonsMissingStart" xml:space="preserve">
+    <value>Falta un intento visto desde la puerta</value>
+  </data>
+  <data name="DungeonsMissingPrice" xml:space="preserve">
+    <value>Falta el precio de: {0}</value>
+  </data>
+  <data name="DungeonsMissingSale" xml:space="preserve">
+    <value>Falta el precio de venta de las capturas. Sin ellas: {0} por intento</value>
+  </data>
+  <data name="DungeonsLast" xml:space="preserve">
+    <value>Últimos intentos</value>
+  </data>
+  <data name="DungeonsEndDone" xml:space="preserve">
+    <value>completado</value>
+  </data>
+  <data name="DungeonsEndLost" xml:space="preserve">
+    <value>perdido</value>
+  </data>
+  <data name="DungeonsEndRooms" xml:space="preserve">
+    <value>bloqueado dentro</value>
+  </data>
+  <data name="DungeonsEndDoor" xml:space="preserve">
+    <value>detenido en la puerta</value>
+  </data>
+  <data name="DungeonsEndOpen" xml:space="preserve">
+    <value>sin terminar</value>
+  </data>
+  <data name="DungeonsRooms" xml:space="preserve">
+    <value>{0}/{1} salas</value>
+  </data>
+  <data name="DungeonsAchievementsOne" xml:space="preserve">
+    <value>{0} logro</value>
+  </data>
+  <data name="DungeonsAchievementsOther" xml:space="preserve">
+    <value>{0} logros</value>
+  </data>
+  <data name="DungeonsParty" xml:space="preserve">
+    <value>{0} personajes</value>
+  </data>
+  <data name="DungeonsStopDoor" xml:space="preserve">
+    <value>Puerta: {0}</value>
+  </data>
+  <data name="DungeonsStopRooms" xml:space="preserve">
+    <value>Entre dos salas ({0}): {1}</value>
+  </data>
+  <data name="DungeonsStopBoss" xml:space="preserve">
+    <value>Derrota contra el jefe, sala {0}</value>
+  </data>
+  <data name="DungeonsStopLost" xml:space="preserve">
+    <value>Derrota en la sala {0}</value>
+  </data>
+  <data name="DungeonsStopCapture" xml:space="preserve">
+    <value>Se usó una piedra de alma sin capturar nada</value>
+  </data>
+  <data name="Supplies" xml:space="preserve">
+    <value>Consumibles</value>
+  </data>
+  <data name="SupplyLeft" xml:space="preserve">
+    <value>{0}: quedan {1:N0}</value>
+  </data>
+  <data name="SupplyLasts" xml:space="preserve">
+    <value>unas {0:N0} h a este ritmo</value>
+  </data>
+  <data name="EventRunningOut" xml:space="preserve">
+    <value>Casi agotado</value>
+  </data>
+  <data name="EventAdviceRunningOut" xml:space="preserve">
+    <value>Saca más del banco o compra antes de la próxima salida.</value>
+  </data>
+  <data name="SheetResumeRunningOut" xml:space="preserve">
+    <value>La actividad sigue con lo que queda.</value>
+  </data>
+  <data name="SheetCostRunningOut" xml:space="preserve">
+    <value>Nada por ahora.</value>
+  </data>
 </root>

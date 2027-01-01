@@ -81,6 +81,7 @@ public sealed class DungeonActivity : BotActivity
     private readonly RecoveryLadder _bankings = new();
     private readonly BankingPreferences _banking;
     private readonly Bots? _bots;
+    private readonly DungeonDiary _diary;
     private ActivityReport? _report;
     private GameText? _full;
     private int? _inside;
@@ -184,6 +185,7 @@ public sealed class DungeonActivity : BotActivity
         _tables = tables;
         _banking = banking ?? new BankingPreferences();
         _bots = bots;
+        _diary = new DungeonDiary(tables.Dungeons, bots);
         _report = new ActivityReport { Doing = GameText.Of(DungeonTexts.Text("DoingStart")) };
     }
 
@@ -270,6 +272,7 @@ public sealed class DungeonActivity : BotActivity
                     _won.Clear();
 
                 Inside = inside.Id;
+                _diary.TakeUp(context.Actor, inside);
 
                 return await RoomAsync(context, inside, mapId, cancellationToken).ConfigureAwait(false);
             }
@@ -279,6 +282,7 @@ public sealed class DungeonActivity : BotActivity
             if (DungeonDoors.IsFinal(state, dungeons, inside, context.World.Graph) && (_inside == inside.Id || DungeonDoors.ShowsNpc(state, _tables)))
             {
                 Inside = inside.Id;
+                _diary.TakeUp(context.Actor, inside);
 
                 return await ExitAsync(context, inside, cancellationToken).ConfigureAwait(false);
             }
@@ -323,6 +327,8 @@ public sealed class DungeonActivity : BotActivity
     {
         if (ending is { } end)
         {
+            _diary.Fought(end);
+
             foreach (var (item, quantity) in end.Items)
                 _loot[item] = _loot.GetValueOrDefault(item) + quantity;
 
@@ -335,6 +341,7 @@ public sealed class DungeonActivity : BotActivity
         {
             // Measured: a defeat leaves the character in the room. The dungeon is left for the run (D525), the next journey out of it (D764).
             _lost++;
+            _diary.End(DungeonPassEnd.Lost);
 
             if (_inside is { } dungeon)
                 _beaten.Add(dungeon);
@@ -615,6 +622,30 @@ public sealed class DungeonActivity : BotActivity
         return false;
     }
 
+    /// <inheritdoc/>
+    public override IReadOnlyList<Supply> SuppliesOf(CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        var supplies = new List<Supply>();
+        var hasRing = Carried(state, DungeonCatalog.KeyringItemId) > 0;
+
+        foreach (var listed in _settings.Dungeons)
+        {
+            // The keyring opens its dungeons once a week each, a key or not: only the others use one up.
+            if (!_tables.Dungeons.TryGetDungeon(listed, out var dungeon) || (hasRing && dungeon.IsOnKeyring))
+                continue;
+
+            foreach (var required in _tables.Dungeons.ObjectsOf(dungeon))
+            {
+                if (!supplies.Exists(supply => supply.ItemId == required.ItemId))
+                    supplies.Add(new Supply(required.ItemId, Carried(state, required.ItemId), required.Quantity));
+            }
+        }
+
+        return [.. supplies, .. base.SuppliesOf(state)];
+    }
+
     private bool IsKey(int itemId)
     {
         if (itemId is DungeonCatalog.KeyringItemId)
@@ -653,6 +684,7 @@ public sealed class DungeonActivity : BotActivity
             _weightAtEntry = null;
             _estimateWaived = false;
             _runs++;
+            _diary.End(DungeonPassEnd.Done);
             Inside = null;
             _won.Clear();
             _unanswered = 0;
@@ -666,7 +698,7 @@ public sealed class DungeonActivity : BotActivity
 
         _unanswered = 0;
 
-        throw Failure($"No NPC of the last map of dungeon {dungeon.Id} let the character out.", "FailNoExit");
+        throw Stuck(Failure($"No NPC of the last map of dungeon {dungeon.Id} let the character out.", "FailNoExit"));
     }
 
     private async Task<bool> RoomAsync(BotContext context, Dungeon dungeon, long mapId, CancellationToken cancellationToken)
@@ -680,6 +712,7 @@ public sealed class DungeonActivity : BotActivity
         }
 
         Publish("DoingRooms");
+        _diary.Follow();
 
         if (context.State.MonsterGroups.Count is 0)
             await context.WaitUntilAsync(state => state.MapId != mapId || state.MonsterGroups.Count > 0, _groupDelay, cancellationToken).ConfigureAwait(false);
@@ -737,7 +770,7 @@ public sealed class DungeonActivity : BotActivity
 
         // The last room's groups, the boss's, never attacked: no exit is there to seek, and a restart tries them again (D598).
         if (unattacked && left.Count is 0)
-            throw Failure($"No group of room {mapId} of dungeon {dungeon.Id} could be attacked, {MostUnattacked} times in a row.", "FailNoAttack");
+            throw Stuck(Failure($"No group of room {mapId} of dungeon {dungeon.Id} could be attacked, {MostUnattacked} times in a row.", "FailNoAttack"));
 
         // The room is won and the server did not move the character: the next room is walked to. Groups none of which could be
         // attacked, out of reach or unanswered, leave the room as won, so that the character is not left idle (D525).
@@ -756,8 +789,10 @@ public sealed class DungeonActivity : BotActivity
                 await context.WaitUntilAsync(state => !state.IsBusy, _busyDelay, cancellationToken).ConfigureAwait(false);
                 break;
             default:
+                _diary.Detoured();
+
                 if (++_failedJourneys >= MostFailedJourneys)
-                    throw Failure($"No room of dungeon {dungeon.Id} left to win can be walked to from room {mapId}.", "FailNoRoom");
+                    throw Stuck(Failure($"No room of dungeon {dungeon.Id} left to win can be walked to from room {mapId}.", "FailNoRoom"));
 
                 break;
         }
@@ -767,8 +802,26 @@ public sealed class DungeonActivity : BotActivity
 
     private void Won(long room)
     {
-        if (_won.Add(room))
-            _rooms++;
+        if (!_won.Add(room))
+            return;
+
+        _rooms++;
+        _diary.Won();
+    }
+
+    // What stops the character inside, written before it is thrown.
+    private ActivityException Stuck(ActivityException why)
+    {
+        _diary.End(DungeonPassEnd.Rooms, why.Reason);
+
+        return why;
+    }
+
+    // Leaves a dungeon out until the activity restarts, its door not gone through.
+    private void Shut(BotContext context, Dungeon dungeon, ActivityException why)
+    {
+        _shut[dungeon.Id] = why;
+        _diary.Shut(context.Actor, dungeon, why);
     }
 
     // Before a room's fight the character regenerates to its share of life, a point each interval the server gave (D153).
@@ -811,9 +864,12 @@ public sealed class DungeonActivity : BotActivity
                 if (++_failedJourneys >= MostFailedJourneys)
                 {
                     _failedJourneys = 0;
-                    _shut[dungeon.Id] = failed is TravelOutcome.NoPath
-                        ? ShutWays.Failure(context, [dungeon.EntranceMapId], $"No way leads to the door of dungeon {dungeon.Id}, map {dungeon.EntranceMapId}.", GameText.Of(DungeonTexts.Text("FailNoPath")))
-                        : Failure($"The journey to the door of dungeon {dungeon.Id} failed {MostFailedJourneys} times in a row.", "FailJourney");
+                    Shut(
+                        context,
+                        dungeon,
+                        failed is TravelOutcome.NoPath
+                            ? ShutWays.Failure(context, [dungeon.EntranceMapId], $"No way leads to the door of dungeon {dungeon.Id}, map {dungeon.EntranceMapId}.", GameText.Of(DungeonTexts.Text("FailNoPath")))
+                            : Failure($"The journey to the door of dungeon {dungeon.Id} failed {MostFailedJourneys} times in a row.", "FailJourney"));
                 }
 
                 break;
@@ -824,6 +880,8 @@ public sealed class DungeonActivity : BotActivity
     {
         Publish("DoingEnter");
 
+        var (before, since) = (context.State, context.Time.GetUtcNow());
+
         switch (await DungeonDoors.EnterAsync(context, _tables, dungeon, cancellationToken).ConfigureAwait(false))
         {
             case DoorOutcome.Through:
@@ -832,6 +890,7 @@ public sealed class DungeonActivity : BotActivity
                 _weightAtEntry = context.State.Weight;
                 Inside = dungeon.Id;
                 _won.Clear();
+                _diary.Enter(context.Actor, dungeon, before, since);
                 Publish("DoingRooms");
 
                 return true;
@@ -842,13 +901,13 @@ public sealed class DungeonActivity : BotActivity
                 if (++_unanswered >= MostUnanswered)
                 {
                     _unanswered = 0;
-                    _shut[dungeon.Id] = Failure($"No NPC at the door of dungeon {dungeon.Id} answered, {MostUnanswered} times in a row.", "FailNoKeeper");
+                    Shut(context, dungeon, Failure($"No NPC at the door of dungeon {dungeon.Id} answered, {MostUnanswered} times in a row.", "FailNoKeeper"));
                 }
 
                 return false;
             default:
                 // A keeper may turn away one dungeon of several, its keyring's charge spent: the others are still entered (D524).
-                _shut[dungeon.Id] = Impossible($"No NPC at the door of dungeon {dungeon.Id} let the character in.", GameText.Of(DungeonTexts.Text("FailNoKeeper")));
+                Shut(context, dungeon, Impossible($"No NPC at the door of dungeon {dungeon.Id} let the character in.", GameText.Of(DungeonTexts.Text("FailNoKeeper"))));
 
                 return false;
         }

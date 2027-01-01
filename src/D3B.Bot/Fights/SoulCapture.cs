@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Inventory;
 using D3B.Bot.Runtime;
@@ -27,6 +28,19 @@ public static class SoulCapture
         [9_689] = 190,
         [9_690] = int.MaxValue,
     }.ToFrozenDictionary();
+
+    /// <summary>Lists the empty soul stones a character carries (D777).</summary>
+    /// <param name="state">Its state.</param>
+    /// <returns>Each kind, the smallest first.</returns>
+    public static IEnumerable<Supply> SuppliesOf(CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        return state.Inventory.Values.Where(stack => Stones.ContainsKey(stack.ItemId))
+            .GroupBy(stack => stack.ItemId)
+            .OrderBy(kind => Stones[kind.Key])
+            .Select(kind => new Supply(kind.Key, kind.Sum(stack => (long)stack.Quantity)));
+    }
 
     /// <summary>Gets the smallest stone carried, or worn in the fight consumable slot, that captures a level.</summary>
     /// <param name="inventory">The character's stacks.</param>

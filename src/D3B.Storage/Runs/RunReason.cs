@@ -16,6 +16,10 @@ public sealed record RunReason(IReadOnlyDictionary<string, string> Formats, IRea
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Cause { get; init; }
 
+    /// <summary>Gets the reason as the bot gave it, in whichever language it is read.</summary>
+    [JsonIgnore]
+    public GameText Text => new(LocalizedText.Spoken(Formats), [.. Values]);
+
     /// <summary>Keeps a text.</summary>
     /// <param name="text">The text.</param>
     /// <returns>What to keep of it.</returns>

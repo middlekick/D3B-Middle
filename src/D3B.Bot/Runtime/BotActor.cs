@@ -3,6 +3,7 @@ using System.Threading.Channels;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
+using D3B.Bot.Dungeons;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
 using D3B.Bot.Journal;
@@ -208,6 +209,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
     /// <summary>Gets what each account's bank held when a bot of the host last left it, which this bot's tells as it leaves its own (D627).</summary>
     internal BankLedger Ledger { get; init; } = new();
+
+    /// <summary>Gets the tries at the dungeons, of every character (D774).</summary>
+    internal DungeonPasses Passes { get; init; } = new();
 
     /// <summary>Gets what tells how many of an item may leave (D750).</summary>
     internal StockGuard Guard { get; init; } = new(new StockBook(), _ => 0, TimeProvider.System);

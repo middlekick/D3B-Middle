@@ -38,4 +38,7 @@ public enum EventKind
 
     /// <summary>Its sequence gave a step up after the same failure again and again, and went on (D768).</summary>
     GivenUp = 11,
+
+    /// <summary>Something its activity uses up is running out (D777).</summary>
+    RunningOut = 12,
 }

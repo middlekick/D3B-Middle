@@ -32,6 +32,12 @@ internal sealed class TestActivity : BotActivity
 
     public override ActivityStatistics? Statistics => Brought;
 
+    /// <inheritdoc/>
+    public override bool CapturesSouls => Captures;
+
+    /// <summary>Gets whether it wears soul stones, and so uses them up.</summary>
+    public bool Captures { get; init; }
+
     /// <summary>Gets the number of steps started.</summary>
     public int Started => Volatile.Read(ref _started);
 

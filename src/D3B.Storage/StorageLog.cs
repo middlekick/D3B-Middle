@@ -64,6 +64,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "An item crushed could not be recorded")]
     public static partial void CrushesFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "The tries at the dungeons could not be recorded")]
+    public static partial void DungeonPassesFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "Where the archmonsters were seen could not be recorded")]
     public static partial void ArchmonstersFailed(ILogger logger, Exception exception);
 

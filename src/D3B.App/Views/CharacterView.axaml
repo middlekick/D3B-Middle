@@ -843,6 +843,26 @@
                                         Value="{Binding ProfessionProgress}" />
                                 </StackPanel>
                             </Border>
+                            <StackPanel IsVisible="{Binding Supplies.Count}" Margin="0,8,0,0" Name="Supplies">
+                                <TextBlock Classes="Dim" FontSize="11" Text="{l:Tr Supplies}" />
+                                <ItemsControl ItemsSource="{Binding Supplies}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="ch:SupplyViewModel">
+                                            <TextBlock
+                                                Classes.Low="{Binding IsLow}"
+                                                FontSize="12"
+                                                Text="{Binding Text}"
+                                                TextWrapping="Wrap">
+                                                <TextBlock.Styles>
+                                                    <Style Selector="TextBlock.Low">
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningColor}" />
+                                                    </Style>
+                                                </TextBlock.Styles>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                             <ItemsControl ItemsSource="{Binding Facts}" Margin="0,8,0,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
