@@ -115,6 +115,8 @@ public sealed partial class QuestActivity : BotActivity
     private int _awaited;
     private bool _offered;
     private int _done;
+    private CharacterState? _seen;
+    private (QuestAttempt Attempt, DateTimeOffset Since)? _timed;
 
     /// <inheritdoc/>
     public override string Name => "Quests";
@@ -228,6 +230,8 @@ public sealed partial class QuestActivity : BotActivity
 
         _journal = context.Actor.Journal;
         _time = context.Time;
+        _seen = context.State;
+        Measure(context.State);
 
         while (_requests.TryDequeue(out var request))
             request();
@@ -238,6 +242,8 @@ public sealed partial class QuestActivity : BotActivity
 
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false) || context.State is not { MapId: not null } state)
             return true;
+
+        _book.Hands.Follow(state, _quests, _time.GetUtcNow());
 
         // Those the character had already are not the activity's to wait for.
         if (_before is null && (state.Quests.Count > 0 || state.FinishedQuests.Count > 0))
@@ -319,6 +325,8 @@ public sealed partial class QuestActivity : BotActivity
     /// <inheritdoc/>
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
+        // What cut the step is no part of its time.
+        _timed = null;
         _busy.Reset();
 
         _delve?.OnInterrupted(reason);
@@ -545,6 +553,7 @@ public sealed partial class QuestActivity : BotActivity
 
     private void Await(int questId)
     {
+        _timed = null;
         _awaited = questId;
         Publish(WaitReason(questId));
     }
@@ -652,6 +661,7 @@ public sealed partial class QuestActivity : BotActivity
         if (_attempt is not { } attempt || attempt.QuestId != questId || attempt.ObjectiveId != objectiveId)
         {
             _attempt = attempt = new QuestAttempt(questId, objectiveId);
+            _timed = objectiveId > 0 ? (attempt, _time.GetUtcNow()) : null;
 
             // A dungeon not entered yet was the last objective's.
             if (_delve is { DungeonInside: null })
@@ -1173,6 +1183,42 @@ public sealed partial class QuestActivity : BotActivity
         _attempt = null;
     }
 
+    // A step met since the last one is measured, from the bot's first move for it; what the player took a hand in is not (D812).
+    private void Measure(CharacterState state)
+    {
+        if (_timed is not { } timed || IsActive(state, timed.Attempt.QuestId, timed.Attempt.ObjectiveId))
+            return;
+
+        var progress = _planner.ProgressOf(state, timed.Attempt.ObjectiveId);
+
+        // Between two steps the server shows none for a moment.
+        if (progress is null)
+            return;
+
+        _timed = null;
+
+        if (progress <= 0 || !_quests.TryGetQuest(timed.Attempt.QuestId, out var quest) || ObjectiveOf(quest, timed.Attempt.ObjectiveId) is not { Id: > 0 } objective)
+            return;
+
+        var now = _time.GetUtcNow();
+        var took = now - timed.Since;
+        var prey = QuestPlanner.PreyOf(quest, objective);
+
+        // What is brought was looked for first, which is no step's usual time.
+        if (objective.Kind is QuestObjectiveKind.Bring or QuestObjectiveKind.Show or QuestObjectiveKind.BringSouls)
+            return;
+
+        var (kind, count) = prey <= 0 ? (objective.Kind is QuestObjectiveKind.Craft ? QuestStepKind.Craft : objective.IsTalk ? QuestStepKind.Talk : QuestStepKind.Place, 1)
+            : _planner.LairsOf(prey).Count is 0 && _planner.DungeonOf(prey) is { } id && _tables.Dungeons.TryGetDungeon(id, out var dungeon) ? (QuestStepKind.Room, Math.Max(1, (int)dungeon.RoomCount))
+            : (QuestStepKind.Fight, objective.Kind is QuestObjectiveKind.BeatAtOnce ? 1 : Math.Max(1, objective.Detail));
+
+        // The journey to the monsters is counted apart.
+        if (prey > 0)
+            took -= _book.Times.Of(QuestStepKind.Place).Usual;
+
+        _book.Times.Note(new QuestTime(kind, Math.Max(1, (int)(took.TotalSeconds / count)), now));
+    }
+
     private void SetAside(in Quest quest, string key)
     {
         PutAside(quest.Id, GameText.Of(QuestTexts.Text(key), NameOf(quest)));
@@ -1184,6 +1230,15 @@ public sealed partial class QuestActivity : BotActivity
     {
         _aside[questId] = reason;
         _asideAt.Remove(questId);
+        _timed = null;
+
+        if (_seen is { } state)
+        {
+            var left = state.Quests.TryGetValue(questId, out var progress) ? progress.Objectives : [];
+
+            _book.Hands.Leave(new QuestHand(state.Key, state.Name, questId, left.FirstOrDefault(_shut.ContainsKey, left.FirstOrDefault()), reason, _time.GetUtcNow()));
+        }
+
         Note(reason);
         PublishAgain();
     }

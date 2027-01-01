@@ -1,20 +1,20 @@
 {
-  "test": 43,
+  "test": 44,
   "news": [
     {
-      "en": "Map › Layers: monsters, archmonsters met, quests, achievements, NPCs and shut passages, with a search.",
-      "fr": "Carte › Calques : monstres, archimonstres vus, quêtes, succès, PNJ et passages fermés, avec une recherche.",
-      "es": "Mapa › Capas: monstruos, archimonstruos vistos, misiones, logros, PNJ y pasos cerrados, con búsqueda."
+      "en": "The Dofus page becomes Goals: follow a quest or an achievement too, with its steps as a tree.",
+      "fr": "La page Dofus devient Objectifs : suis aussi une quête ou un succès, avec ses étapes en arbre.",
+      "es": "La página Dofus pasa a ser Objetivos: sigue también una misión o un logro, con sus etapas en árbol."
     },
     {
-      "en": "The zones take a color: kamas, experience, resources, travel or defeats, grey when never played.",
-      "fr": "Les zones se colorent : kamas, expérience, ressources, trajet ou échecs, en gris si jamais jouées.",
-      "es": "Las zonas toman color: kamas, experiencia, recursos, trayecto o derrotas, en gris si nunca se jugaron."
+      "en": "Collections and In common: what is left, the doubles, and what serves several goals at once.",
+      "fr": "Collections et Points communs : ce qui reste, les doubles, et ce qui sert à plusieurs objectifs.",
+      "es": "Colecciones y En común: lo que queda, los repetidos y lo que sirve a varios objetivos."
     },
     {
-      "en": "A route can be reversed, duplicated and compared, and tells how long walking it takes.",
-      "fr": "Un trajet s'inverse, se duplique, se compare, et dit sa durée de marche.",
-      "es": "Una ruta se invierte, se duplica, se compara y dice cuánto dura a pie."
+      "en": "By hand: every step the bot left to you, with what to do, It's done and Go on.",
+      "fr": "À la main : chaque étape laissée par le bot, avec la consigne, « C'est fait » et « Reprendre ».",
+      "es": "A mano: cada etapa que el bot te dejó, con la consigna, «Ya está hecho» y «Reanudar»."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Follow a simple quest in Goals, start it, and do by hand the step the bot leaves.",
+      "fr": "Suis une quête simple dans Objectifs, lance-la, et fais à la main l'étape que le bot laisse.",
+      "es": "Sigue una misión sencilla en Objetivos, lánzala y haz a mano la etapa que deje el bot."
+    },
     {
       "en": "On the map, tick Shut passages and check one in game.",
       "fr": "Sur la carte, coche Passages fermés et vérifie-en un en jeu.",

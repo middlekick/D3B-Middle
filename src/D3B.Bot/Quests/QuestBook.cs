@@ -12,6 +12,12 @@ public sealed class QuestBook
     private ImmutableDictionary<int, WantedNotice> _notices;
     private IReadOnlyList<QuestLesson>? _listed;
 
+    /// <summary>Gets how long the steps took (D812).</summary>
+    public QuestTimes Times { get; } = new();
+
+    /// <summary>Gets the steps left to the player (D811).</summary>
+    public QuestHands Hands { get; } = new();
+
     /// <summary>Gets the notices known, by the quest each starts: those measured, and those learned.</summary>
     public IReadOnlyDictionary<int, WantedNotice> Notices => Volatile.Read(ref _notices);
 

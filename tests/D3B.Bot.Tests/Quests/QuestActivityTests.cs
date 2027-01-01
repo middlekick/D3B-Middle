@@ -227,7 +227,12 @@ public sealed class QuestActivityTests : IAsyncDisposable
         connection.Server(Details(TestPlay.NoticeQuestId, 92, TestPlay.JailObjectiveId));
         await bot.ProcessedAsync();
 
-        var activity = Activity(new QuestSettings { Mode = QuestMode.Wanted });
+        var book = new QuestBook();
+        var measured = new List<QuestTime>();
+
+        book.Times.Measured += measured.Add;
+
+        var activity = new QuestActivity(new QuestSettings { Mode = QuestMode.Wanted, WhenBlocked = QuestBlocking.Next }, _play.World, _play.Tables, book: book);
         var run = bot.StartActivity(activity);
 
         Assert.Equal(_talk, await TestWalks.SentAsync(_play, connection, 1));
@@ -240,6 +245,9 @@ public sealed class QuestActivityTests : IAsyncDisposable
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Empty(activity.Report!.Warnings);
+
+        // What the step took is kept, for the time of those to come (D812).
+        Assert.True(Assert.Single(measured).Seconds > 0);
         Assert.Equal("Quest finished: {0}", Assert.Single(bot.Journal.All().OfType<ActivityNoteEntry>()).Note.Format.In(_english));
     }
 
@@ -476,10 +484,17 @@ public sealed class QuestActivityTests : IAsyncDisposable
         await run.Completion;
 
         // Alone, there is nothing to do but wait for the player, whatever time passes.
-        activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.SoulsQuestId] }, _play.World, _play.Tables);
+        var book = new QuestBook();
+
+        activity = new QuestActivity(new QuestSettings { Quests = [TestPlay.SoulsQuestId] }, _play.World, _play.Tables, book: book);
         run = bot.StartActivity(activity);
 
         await TestWalks.AdvanceUntilAsync(_play.Time, () => activity.Agenda.IsWaiting);
+
+        // The step is noted for the player, whatever becomes of the run (D811).
+        var hand = Assert.Single(book.Hands.All.Values);
+
+        Assert.Equal((TestPlay.SoulsQuestId, TestPlay.SoulsObjectiveId, true), (hand.QuestId, hand.ObjectiveId, hand.IsOpen));
         Assert.Contains("by hand", activity.Report!.Doing.Format.In(_english), StringComparison.Ordinal);
         Assert.Equal((TestPlay.SoulsQuestId, true), (Assert.Single(activity.Agenda.Blocked).QuestId, activity.Agenda.Blocked[0].IsUnderWay));
         Assert.Contains(bot.Journal.All(), entry => entry is ActivityNoteEntry { Note: var text } && text.Format.In(_english).Contains("by hand", StringComparison.Ordinal));
@@ -491,6 +506,8 @@ public sealed class QuestActivityTests : IAsyncDisposable
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Empty(activity.Agenda.Blocked);
+        Assert.False(Assert.Single(book.Hands.All.Values).IsOpen);
+        Assert.False(book.Times.IsMeasured(QuestStepKind.Place));
     }
 
     [Fact]

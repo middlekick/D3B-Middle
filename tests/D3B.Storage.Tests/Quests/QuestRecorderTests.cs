@@ -1,3 +1,5 @@
+using D3B.Bot.Characters;
+using D3B.Bot.Localization;
 using D3B.Bot.Quests;
 using D3B.Data.Tests;
 using D3B.Storage.Quests;
@@ -64,5 +66,34 @@ public sealed class QuestRecorderTests : IDisposable
         await using var next = await new TestStorage(path).StartedAsync();
 
         Assert.Equal([back], next.Services.GetRequiredService<QuestBook>().Lessons);
+    }
+
+    [Fact]
+    public async Task TheStepsLeftToThePlayerAndTheTimesMeasuredAreKnownTheNextTime()
+    {
+        var path = _directory.Combine("d3b.db");
+        var at = new DateTimeOffset(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var hand = new QuestHand(new CharacterKey(7, 80_000), "Meneuse", 900, 9_001, GameText.Of(LocalizedText.Invariant("{0} is not offered"), GameTextValue.Number(3)), at);
+
+        await using (var first = await new TestStorage(path).StartedAsync())
+        {
+            var book = first.Services.GetRequiredService<QuestBook>();
+
+            book.Hands.Leave(hand);
+            book.Hands.Leave(hand with { ObjectiveId = 9_002 });
+            book.Hands.Done(hand.Character, 900, at.AddHours(1), objective => objective is 9_002);
+
+            for (var i = 0; i < QuestTimes.Enough; i++)
+                book.Times.Note(new QuestTime(QuestStepKind.Talk, 30 + i, at));
+
+            await first.Services.GetRequiredService<QuestRecorder>().WrittenAsync();
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+        var known = next.Services.GetRequiredService<QuestBook>();
+
+        Assert.Equal([(9_001, null), (9_002, at.AddHours(1))], known.Hands.All.Values.OrderBy(kept => kept.ObjectiveId).Select(kept => (kept.ObjectiveId, kept.DoneAt)));
+        Assert.Equal(("Meneuse", at, hand.Reason.Values[0]), (known.Hands.All[(hand.Character, 900, 9_001)].Name, known.Hands.All[(hand.Character, 900, 9_001)].At, known.Hands.All[(hand.Character, 900, 9_001)].Reason.Values[0]));
+        Assert.Equal(TimeSpan.FromSeconds(32), known.Times.Of(QuestStepKind.Talk).Usual);
     }
 }

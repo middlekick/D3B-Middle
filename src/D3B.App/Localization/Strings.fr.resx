@@ -5128,13 +5128,13 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
     <value>{0} dans la liste</value>
   </data>
   <data name="Dofus" xml:space="preserve">
-    <value>Dofus</value>
+    <value>Objectifs</value>
   </data>
   <data name="CommandShowDofus" xml:space="preserve">
     <value>Afficher les Dofus</value>
   </data>
   <data name="DofusSearch" xml:space="preserve">
-    <value>Chercher un Dofus ou un effet</value>
+    <value>Chercher un objectif, un Dofus ou un effet</value>
   </data>
   <data name="DofusOnlyMissing" xml:space="preserve">
     <value>Seulement ceux à obtenir</value>
@@ -5261,9 +5261,6 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   </data>
   <data name="DofusSummaryHighOther" xml:space="preserve">
     <value>{0} quêtes dépassent le niveau du personnage : laissées pour plus tard</value>
-  </data>
-  <data name="DofusSummaryTime" xml:space="preserve">
-    <value>Environ {0} de trajets et de combats en tout, récolte non comptée : un calcul, jamais mesuré</value>
   </data>
   <data name="DofusUnderAnHour" xml:space="preserve">
     <value>moins d’une heure</value>
@@ -8370,5 +8367,215 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   </data>
   <data name="RouteWalk" xml:space="preserve">
     <value>Environ {0} de marche ({1} changements de carte), sans les actions</value>
+  </data>
+  <data name="DofusTabSheets" xml:space="preserve">
+    <value>Fiches</value>
+  </data>
+  <data name="DofusTabCollections" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="DofusTabCommon" xml:space="preserve">
+    <value>Points communs</value>
+  </data>
+  <data name="DofusTabByHand" xml:space="preserve">
+    <value>À la main</value>
+  </data>
+  <data name="DofusTabByHandCount" xml:space="preserve">
+    <value>À la main ({0})</value>
+  </data>
+  <data name="DofusTree" xml:space="preserve">
+    <value>En arbre</value>
+  </data>
+  <data name="DofusTreeTip" xml:space="preserve">
+    <value>Coché, chaque quête est sous celle qui l’attend. Décoché, elles se suivent dans l’ordre à faire.</value>
+  </data>
+  <data name="DofusFold" xml:space="preserve">
+    <value>Montrer ou cacher ce qui vient avant</value>
+  </data>
+  <data name="DofusFollow" xml:space="preserve">
+    <value>Suivre</value>
+  </data>
+  <data name="DofusUnfollow" xml:space="preserve">
+    <value>Ne plus suivre</value>
+  </data>
+  <data name="DofusFollowTip" xml:space="preserve">
+    <value>Un objectif suivi reste en haut de la liste, et ce qu’il partage avec les autres s’affiche dans « Points communs ».</value>
+  </data>
+  <data name="DofusGoalQuest" xml:space="preserve">
+    <value>Quête suivie</value>
+  </data>
+  <data name="DofusGoalAchievement" xml:space="preserve">
+    <value>Succès suivi</value>
+  </data>
+  <data name="DofusGoalReward" xml:space="preserve">
+    <value>Sa récompense n’est pas dans les données lues : la fenêtre du jeu la montre.</value>
+  </data>
+  <data name="DofusFactsByHandOne" xml:space="preserve">
+    <value>{0} étape à la main</value>
+  </data>
+  <data name="DofusFactsByHandOther" xml:space="preserve">
+    <value>{0} étapes à la main</value>
+  </data>
+  <data name="DofusFactsDungeonsOne" xml:space="preserve">
+    <value>{0} donjon</value>
+  </data>
+  <data name="DofusFactsDungeonsOther" xml:space="preserve">
+    <value>{0} donjons</value>
+  </data>
+  <data name="DofusTimeBetween" xml:space="preserve">
+    <value>environ {0}, entre {1} et {2}</value>
+  </data>
+  <data name="DofusTimeFragile" xml:space="preserve">
+    <value>(estimation)</value>
+  </data>
+  <data name="DofusSummaryTimeMeasured" xml:space="preserve">
+    <value>Trajets, combats et ressources : {0}, d’après les étapes que le bot a déjà jouées</value>
+  </data>
+  <data name="DofusSummaryTimeRound" xml:space="preserve">
+    <value>Trajets, combats et ressources : {0}. Chiffres ronds tant que le bot n’a pas joué assez d’étapes</value>
+  </data>
+  <data name="DofusSummaryUntimedOne" xml:space="preserve">
+    <value>{0} objet manquant ne se récolte pas et ne tombe pas : son temps n’est pas compté</value>
+  </data>
+  <data name="DofusSummaryUntimedOther" xml:space="preserve">
+    <value>{0} objets manquants ne se récoltent pas et ne tombent pas : leur temps n’est pas compté</value>
+  </data>
+  <data name="DofusSummaryHuntOne" xml:space="preserve">
+    <value>{0} monstre à battre, avec un challenge réussi</value>
+  </data>
+  <data name="DofusSummaryHuntOther" xml:space="preserve">
+    <value>{0} monstres à battre, avec un challenge réussi</value>
+  </data>
+  <data name="DofusHintItem" xml:space="preserve">
+    <value>À faire : obtenir {0}</value>
+  </data>
+  <data name="DofusHintEvent" xml:space="preserve">
+    <value>À faire en jeu : le bot n’a pas de données sur cette étape</value>
+  </data>
+  <data name="DofusHintMonster" xml:space="preserve">
+    <value>À chercher en jeu : aucun lieu connu</value>
+  </data>
+  <data name="DofusHintOpensOne" xml:space="preserve">
+    <value>ouvre {0} autre étape</value>
+  </data>
+  <data name="DofusHintOpensOther" xml:space="preserve">
+    <value>ouvre {0} autres étapes</value>
+  </data>
+  <data name="QuestHintAfter" xml:space="preserve">
+    <value>Après « {0} »</value>
+  </data>
+  <data name="QuestHintDo" xml:space="preserve">
+    <value>À faire : {0}</value>
+  </data>
+  <data name="QuestHintTake" xml:space="preserve">
+    <value>À faire : prendre cette quête en jeu</value>
+  </data>
+  <data name="QuestsFollow" xml:space="preserve">
+    <value>Suivre dans Objectifs</value>
+  </data>
+  <data name="DofusCollectionDofus" xml:space="preserve">
+    <value>Dofus</value>
+  </data>
+  <data name="DofusCollectionSouls" xml:space="preserve">
+    <value>Âmes pour le Dofus Ocre</value>
+  </data>
+  <data name="DofusCollectionMounts" xml:space="preserve">
+    <value>Montures</value>
+  </data>
+  <data name="DofusCollectionMonsters" xml:space="preserve">
+    <value>Succès des monstres</value>
+  </data>
+  <data name="DofusCollectionQuests" xml:space="preserve">
+    <value>Succès des quêtes</value>
+  </data>
+  <data name="DofusCollectionDoubles" xml:space="preserve">
+    <value>{0} en double : {1}</value>
+  </data>
+  <data name="DofusCollectionQuestsLeftOne" xml:space="preserve">
+    <value>{0} quête à faire</value>
+  </data>
+  <data name="DofusCollectionQuestsLeftOther" xml:space="preserve">
+    <value>{0} quêtes à faire</value>
+  </data>
+  <data name="DofusCollectionTime" xml:space="preserve">
+    <value>Temps restant : {0}</value>
+  </data>
+  <data name="DofusCollectionCost" xml:space="preserve">
+    <value>Ressources à acheter : environ {0} kamas</value>
+  </data>
+  <data name="DofusCollectionSoulsHeld" xml:space="preserve">
+    <value>{0} données, {1} en main, {2} manquantes</value>
+  </data>
+  <data name="DofusCollectionSoulsDoublesOne" xml:space="preserve">
+    <value>{0} âme en double</value>
+  </data>
+  <data name="DofusCollectionSoulsDoublesOther" xml:space="preserve">
+    <value>{0} âmes en double</value>
+  </data>
+  <data name="DofusCollectionGive" xml:space="preserve">
+    <value>À donner à {0} : {1} ({2})</value>
+  </data>
+  <data name="DofusCollectionTake" xml:space="preserve">
+    <value>À reprendre à {0} : {1} ({2})</value>
+  </data>
+  <data name="DofusCollectionSoulsTime" xml:space="preserve">
+    <value>Temps et coût inconnus : aucune capture mesurée pour l’instant</value>
+  </data>
+  <data name="DofusCollectionMountsDoublesOne" xml:space="preserve">
+    <value>{0} d’une espèce déjà possédée</value>
+  </data>
+  <data name="DofusCollectionMountsDoublesOther" xml:space="preserve">
+    <value>{0} d’une espèce déjà possédée</value>
+  </data>
+  <data name="DofusCollectionFragile" xml:space="preserve">
+    <value>estimation</value>
+  </data>
+  <data name="DofusCollectionFragileTip" xml:space="preserve">
+    <value>Trop peu d’étapes ont été mesurées : le temps repose sur des chiffres ronds.</value>
+  </data>
+  <data name="DofusCommonFollowed" xml:space="preserve">
+    <value>Ce que tes {0} objectifs suivis ont en commun, le plus utile d’abord</value>
+  </data>
+  <data name="DofusCommonAll" xml:space="preserve">
+    <value>Ce que les {0} Dofus à obtenir ont en commun. Suis au moins deux objectifs pour ne comparer qu’eux</value>
+  </data>
+  <data name="DofusCommonNone" xml:space="preserve">
+    <value>Ces objectifs n’ont rien en commun.</value>
+  </data>
+  <data name="DofusCommonQuest" xml:space="preserve">
+    <value>Quête</value>
+  </data>
+  <data name="DofusCommonDungeon" xml:space="preserve">
+    <value>Donjon</value>
+  </data>
+  <data name="DofusCommonItem" xml:space="preserve">
+    <value>Ressource : {0} / {1}</value>
+  </data>
+  <data name="DofusCommonGoalsOne" xml:space="preserve">
+    <value>{0} objectif</value>
+  </data>
+  <data name="DofusCommonGoalsOther" xml:space="preserve">
+    <value>{0} objectifs</value>
+  </data>
+  <data name="DofusHandsNone" xml:space="preserve">
+    <value>Aucune étape ne t’attend. Quand une quête arrête le bot, l’étape à faire s’affiche ici.</value>
+  </data>
+  <data name="DofusHandSince" xml:space="preserve">
+    <value>{0} · attend depuis le {1}</value>
+  </data>
+  <data name="DofusHandDone" xml:space="preserve">
+    <value>{0} · faite le {1}</value>
+  </data>
+  <data name="DofusHandFinish" xml:space="preserve">
+    <value>C’est fait</value>
+  </data>
+  <data name="DofusHandResume" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="DofusHandResumeTip" xml:space="preserve">
+    <value>Le bot reprend cette quête là où elle en est</value>
+  </data>
+  <data name="DofusHandOffline" xml:space="preserve">
+    <value>{0} n’est pas en jeu</value>
   </data>
 </root>

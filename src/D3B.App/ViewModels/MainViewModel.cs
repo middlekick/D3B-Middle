@@ -409,7 +409,12 @@ internal sealed partial class MainViewModel : ObservableObject
         Release = new ReleaseViewModel(localizer, ReleaseNotes.Current);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts);
-        Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts);
+        Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts, preferences);
+        Quests.Follows = source =>
+        {
+            ShowDofus();
+            Dofus.Follow(source);
+        };
         Breeding = new BreedingViewModel(localizer, Bots, Profiles, preferences);
         Prices = new PricesViewModel(localizer, Bots, Profiles, preferences);
         MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key), favorites);

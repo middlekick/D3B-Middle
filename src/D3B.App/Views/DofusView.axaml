@@ -12,10 +12,46 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
         <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+        <Style Selector="Border#Goals, Border#Takes">
+            <Setter Property="Width" Value="320" />
+        </Style>
+        <ContainerQuery Name="Sheets" Query="max-width:1000">
+            <Style Selector="Border#Goals, Border#Takes">
+                <Setter Property="Width" Value="220" />
+            </Style>
+        </ContainerQuery>
     </UserControl.Styles>
     <DockPanel>
         <Border Classes="Toolbar" DockPanel.Dock="Top">
             <WrapPanel IsEnabled="{Binding IsAvailable}" ItemSpacing="8" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsSheets}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:GoalsTab.Sheets}"
+                            Content="{l:Tr DofusTabSheets}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsCollections}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:GoalsTab.Collections}"
+                            Content="{l:Tr DofusTabCollections}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsCommon}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:GoalsTab.Common}"
+                            Content="{l:Tr DofusTabCommon}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsByHand}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:GoalsTab.ByHand}"
+                            Content="{Binding HandsText}" />
+                    </StackPanel>
+                </Border>
                 <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock
@@ -55,6 +91,7 @@
                 <TextBox
                     AutomationProperties.Name="{l:Tr DofusSearch}"
                     Classes="Find"
+                    IsVisible="{Binding IsSheets}"
                     PlaceholderText="{l:Tr DofusSearch}"
                     Text="{Binding Query}"
                     Width="230" />
@@ -62,13 +99,15 @@
                     Classes="Filter"
                     Content="{l:Tr DofusOnlyMissing}"
                     IsChecked="{Binding OnlyMissing}"
-                    IsEnabled="{Binding HasCharacter}" />
+                    IsEnabled="{Binding HasCharacter}"
+                    IsVisible="{Binding IsSheets}" />
             </WrapPanel>
         </Border>
         <Border
             BorderBrush="{DynamicResource BorderColor}"
             BorderThickness="0,1,0,0"
             DockPanel.Dock="Bottom"
+            IsVisible="{Binding IsSheets}"
             Padding="12,8">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel VerticalAlignment="Center">
@@ -178,187 +217,397 @@
             IsVisible="{Binding !HasCharacter}">
             <TextBlock Text="{l:Tr DofusNobody}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </Border>
-        <Grid ColumnDefinitions="320,*">
-            <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
-                <ScrollViewer>
-                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DofusRowViewModel">
-                                <Button
-                                    AutomationProperties.Name="{Binding Name}"
-                                    Classes="Zone"
-                                    Classes.On="{Binding IsSelected}"
-                                    Command="{Binding SelectCommand}"
-                                    Height="54"
-                                    Margin="0,1">
-                                    <Grid ColumnDefinitions="36,*" ColumnSpacing="10" VerticalAlignment="Center">
+        <Panel>
+            <ScrollViewer IsVisible="{Binding IsCollections}">
+                <ItemsControl ItemsSource="{Binding Collections}" Margin="12">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="10" LineSpacing="10" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CollectionViewModel">
+                            <Border
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="14,12"
+                                Width="380">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <TextBlock Classes="Bright" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <Border
+                                            Classes="Badge Warn"
+                                            Grid.Column="1"
+                                            IsVisible="{Binding IsFragile}"
+                                            ToolTip.Tip="{l:Tr DofusCollectionFragileTip}">
+                                            <TextBlock Text="{l:Tr DofusCollectionFragile}" />
+                                        </Border>
+                                        <TextBlock Classes="Aside" Grid.Column="2" Text="{Binding Standing}" />
+                                    </Grid>
+                                    <c:ShareBar
+                                        Fill="{DynamicResource PlayingColor}"
+                                        Height="3"
+                                        Track="{DynamicResource VeilColor}"
+                                        Value="{Binding Share}" />
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="sys:String">
+                                                <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <DockPanel IsVisible="{Binding IsCommon}">
+                <TextBlock
+                    Classes="Dim"
+                    DockPanel.Dock="Top"
+                    Margin="16,12,16,6"
+                    Text="{Binding CrossingsText}"
+                    TextWrapping="Wrap" />
+                <Panel>
+                    <TextBlock Classes="Empty" IsVisible="{Binding !Crossings.Count}" Text="{l:Tr DofusCommonNone}" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Crossings}" Margin="16,0,16,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CrossingViewModel">
+                                    <Grid ColumnDefinitions="28,*,Auto" ColumnSpacing="10" Margin="0,5">
                                         <Image
-                                            Height="36"
+                                            Height="26"
                                             RenderOptions.BitmapInterpolationMode="HighQuality"
                                             Source="{Binding Icon}"
-                                            Width="36" />
-                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock
-                                                    Classes="Aside"
-                                                    Classes.Done="{Binding IsDone}"
-                                                    Grid.Column="1"
-                                                    Text="{Binding Standing}" />
-                                            </Grid>
-                                            <TextBlock Classes="Aside" Text="{Binding EffectText}" TextTrimming="CharacterEllipsis" />
-                                            <c:ShareBar
-                                                Fill="{DynamicResource PlayingColor}"
-                                                Height="3"
-                                                Track="{DynamicResource VeilColor}"
-                                                Value="{Binding Share}" />
+                                            Width="26" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Text="{Binding Goals}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Goals}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock HorizontalAlignment="Right" Text="{Binding Count}" />
+                                            <TextBlock Classes="Aside" HorizontalAlignment="Right" Text="{Binding Kind}" />
                                         </StackPanel>
                                     </Grid>
-                                </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+            <Panel IsVisible="{Binding IsByHand}">
+                <TextBlock
+                    Classes="Empty"
+                    IsVisible="{Binding !HasHands}"
+                    Text="{l:Tr DofusHandsNone}"
+                    TextWrapping="Wrap" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Hands}" Margin="16,8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:QuestHandViewModel">
+                                <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,0,1" Padding="0,10">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock
+                                                Classes.Bright="{Binding IsOpen}"
+                                                Classes.Dim="{Binding !IsOpen}"
+                                                Text="{Binding Quest}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock Classes.Dim="{Binding !IsOpen}" Text="{Binding Todo}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                IsVisible="{Binding IsOpen}"
+                                                Text="{Binding Reason}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock Classes="Aside" Text="{Binding When}" />
+                                        </StackPanel>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            IsVisible="{Binding IsOpen}"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+                                            <Button Classes="Outline" Command="{Binding DoneCommand}" Content="{l:Tr DofusHandFinish}" />
+                                            <Button
+                                                Classes="Primary"
+                                                Command="{Binding ResumeCommand}"
+                                                Content="{l:Tr DofusHandResume}"
+                                                IsEnabled="{Binding CanResume}"
+                                                ToolTip.ShowOnDisabled="True"
+                                                ToolTip.Tip="{Binding ResumeTip}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
-            </Border>
-            <DockPanel Grid.Column="1" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Border
-                    BorderBrush="{DynamicResource BorderColor}"
-                    BorderThickness="0,0,0,1"
-                    DockPanel.Dock="Top"
-                    Padding="16,12">
-                    <Grid ColumnDefinitions="56,*" ColumnSpacing="14">
-                        <Image
-                            Height="56"
-                            RenderOptions.BitmapInterpolationMode="HighQuality"
-                            Source="{Binding Selected.Icon}"
-                            VerticalAlignment="Top"
-                            Width="56" />
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Classes="Bright" FontSize="16" Text="{Binding Selected.Name}" />
-                                <TextBlock Classes="Aside" Text="{Binding Selected.LevelText}" />
-                                <TextBlock
-                                    Classes="Aside"
-                                    Classes.Done="{Binding Selected.IsDone}"
-                                    Text="{Binding Selected.Standing}" />
-                            </StackPanel>
-                            <TextBlock Classes="Dim" Text="{Binding Selected.Origin}" TextWrapping="Wrap" />
-                            <ItemsControl ItemsSource="{Binding Selected.Effects}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="sys:String">
-                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-                <Grid ColumnDefinitions="*,320">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Margin="16,12,16,6" Spacing="2">
-                            <TextBlock Classes="Bright" Text="{l:Tr DofusStepsTitle}" />
-                            <TextBlock Classes="Dim" Text="{Binding StepsText}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <ScrollViewer>
-                            <ItemsControl ItemsSource="{Binding Steps}" Margin="16,0,16,12">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <VirtualizingStackPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="q:QuestPartViewModel">
-                                        <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="8" Margin="0,3">
+            </Panel>
+            <Grid
+                ColumnDefinitions="Auto,*"
+                Container.Name="Sheets"
+                Container.Sizing="Width"
+                IsVisible="{Binding IsSheets}">
+                <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0" Name="Goals">
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DofusRowViewModel">
+                                    <Button
+                                        AutomationProperties.Name="{Binding Name}"
+                                        Classes="Zone"
+                                        Classes.On="{Binding IsSelected}"
+                                        Command="{Binding SelectCommand}"
+                                        Height="54"
+                                        Margin="0,1">
+                                        <Grid ColumnDefinitions="36,*" ColumnSpacing="10" VerticalAlignment="Center">
+                                            <Image
+                                                Height="36"
+                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                Source="{Binding Icon}"
+                                                Width="36" />
                                             <c:Icon
-                                                Classes="Small"
-                                                Drawing="{StaticResource Status.Success}"
-                                                IsVisible="{Binding IsDone}"
-                                                VerticalAlignment="Center" />
-                                            <c:Icon
-                                                Classes="Small"
-                                                Drawing="{StaticResource General.ChevronRight}"
-                                                IsVisible="{Binding IsCurrent}"
-                                                VerticalAlignment="Center" />
-                                            <TextBlock
-                                                Classes.Bright="{Binding IsCurrent}"
-                                                Classes.Dim="{Binding IsDone}"
-                                                Grid.Column="1"
-                                                Text="{Binding Name}"
-                                                TextWrapping="Wrap" />
-                                            <TextBlock Classes="Aside" Grid.Column="2" Text="{Binding AutomationText}" />
+                                                Drawing="{StaticResource Game.Goal}"
+                                                Height="22"
+                                                IsVisible="{Binding IsGoal}"
+                                                Width="22" />
+                                            <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        Classes.Done="{Binding IsDone}"
+                                                        Grid.Column="1"
+                                                        Text="{Binding Standing}" />
+                                                </Grid>
+                                                <TextBlock Classes="Aside" Text="{Binding EffectText}" TextTrimming="CharacterEllipsis" />
+                                                <c:ShareBar
+                                                    Fill="{DynamicResource PlayingColor}"
+                                                    Height="3"
+                                                    Track="{DynamicResource VeilColor}"
+                                                    Value="{Binding Share}" />
+                                            </StackPanel>
                                         </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </DockPanel>
-                    <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="1,0,0,0" Grid.Column="1">
-                        <ScrollViewer>
-                            <StackPanel Margin="14,12" Spacing="14">
-                                <StackPanel IsVisible="{Binding HasAsks}" Spacing="4">
-                                    <TextBlock Classes="Bright" Text="{l:Tr DofusAsks}" />
-                                    <ItemsControl ItemsSource="{Binding Asks}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:DofusAskViewModel">
-                                                <Grid ColumnDefinitions="16,*" ColumnSpacing="8" Margin="0,2">
-                                                    <c:Icon
-                                                        Classes="Small"
-                                                        Drawing="{StaticResource Status.Success}"
-                                                        IsVisible="{Binding IsMet}"
-                                                        VerticalAlignment="Top" />
-                                                    <c:Icon
-                                                        Classes="Small"
-                                                        Drawing="{StaticResource Status.Warning}"
-                                                        IsVisible="{Binding IsLacking}"
-                                                        VerticalAlignment="Top" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+                <DockPanel Grid.Column="1" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Border
+                        BorderBrush="{DynamicResource BorderColor}"
+                        BorderThickness="0,0,0,1"
+                        DockPanel.Dock="Top"
+                        Padding="16,12">
+                        <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="14">
+                            <c:Icon
+                                Drawing="{StaticResource Game.Goal}"
+                                Height="36"
+                                IsVisible="{Binding Selected.IsGoal}"
+                                VerticalAlignment="Top"
+                                Width="36" />
+                            <Panel Grid.Column="2" VerticalAlignment="Top">
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding ToggleFollowCommand}"
+                                    Content="{l:Tr DofusFollow}"
+                                    IsVisible="{Binding !Selected.IsFollowed}"
+                                    ToolTip.Tip="{l:Tr DofusFollowTip}" />
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding ToggleFollowCommand}"
+                                    Content="{l:Tr DofusUnfollow}"
+                                    IsVisible="{Binding Selected.IsFollowed}"
+                                    ToolTip.Tip="{l:Tr DofusFollowTip}" />
+                            </Panel>
+                            <Image
+                                Height="56"
+                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                Source="{Binding Selected.Icon}"
+                                VerticalAlignment="Top"
+                                Width="56" />
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Classes="Bright" FontSize="16" Text="{Binding Selected.Name}" />
+                                    <TextBlock Classes="Aside" Text="{Binding Selected.LevelText}" />
+                                    <TextBlock
+                                        Classes="Aside"
+                                        Classes.Done="{Binding Selected.IsDone}"
+                                        Text="{Binding Selected.Standing}" />
                                 </StackPanel>
-                                <StackPanel Spacing="4">
-                                    <TextBlock Classes="Bright" Text="{l:Tr DofusNeeds}" />
-                                    <TextBlock Classes="Dim" Text="{Binding NeedsText}" TextWrapping="Wrap" />
-                                    <ItemsControl ItemsSource="{Binding Needs}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="q:QuestNeedViewModel">
-                                                <Grid
-                                                    ColumnDefinitions="28,*,Auto"
-                                                    ColumnSpacing="8"
-                                                    Margin="0,4"
-                                                    ToolTip.Tip="{Binding Quests}">
-                                                    <Image
-                                                        Height="26"
-                                                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                                                        Source="{Binding Icon}"
-                                                        Width="26" />
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Classes="Aside" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
-                                                    </StackPanel>
-                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                        <TextBlock
-                                                            Classes="Aside"
-                                                            Classes.Done="{Binding IsHeld}"
-                                                            HorizontalAlignment="Right"
-                                                            Text="{Binding Count}" />
-                                                        <TextBlock
-                                                            Classes="Aside"
-                                                            HorizontalAlignment="Right"
-                                                            IsVisible="{Binding !IsHeld}"
-                                                            Text="{Binding Cost}" />
-                                                    </StackPanel>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
+                                <TextBlock Classes="Dim" Text="{Binding Selected.Origin}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    IsVisible="{Binding FactsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding FactsText}"
+                                    TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding Selected.Effects}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="sys:String">
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                        </ScrollViewer>
+                        </Grid>
                     </Border>
-                </Grid>
-            </DockPanel>
-        </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <DockPanel>
+                            <Grid ColumnDefinitions="*,Auto" DockPanel.Dock="Top" Margin="16,12,16,6">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="Bright" Text="{l:Tr DofusStepsTitle}" />
+                                    <TextBlock Classes="Dim" Text="{Binding StepsText}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <CheckBox
+                                    Classes="Filter"
+                                    Content="{l:Tr DofusTree}"
+                                    Grid.Column="1"
+                                    IsChecked="{Binding IsTree}"
+                                    ToolTip.Tip="{l:Tr DofusTreeTip}"
+                                    VerticalAlignment="Top" />
+                            </Grid>
+                            <ScrollViewer>
+                                <ItemsControl ItemsSource="{Binding Steps}" Margin="16,0,16,12">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DofusStepViewModel">
+                                            <Grid
+                                                ColumnDefinitions="20,16,*"
+                                                ColumnSpacing="6"
+                                                Margin="{Binding Indent}">
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr DofusFold}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding ToggleCommand}"
+                                                    IsVisible="{Binding CanFold}"
+                                                    ToolTip.Tip="{l:Tr DofusFold}"
+                                                    VerticalAlignment="Top">
+                                                    <Panel>
+                                                        <c:Icon Drawing="{StaticResource General.ChevronDown}" IsVisible="{Binding IsOpen}" />
+                                                        <c:Icon Drawing="{StaticResource General.ChevronRight}" IsVisible="{Binding !IsOpen}" />
+                                                    </Panel>
+                                                </Button>
+                                                <c:Icon
+                                                    Classes="Small"
+                                                    Drawing="{StaticResource Status.Success}"
+                                                    Grid.Column="1"
+                                                    IsVisible="{Binding IsDone}"
+                                                    Margin="0,2,0,0"
+                                                    VerticalAlignment="Top" />
+                                                <c:Icon
+                                                    Classes="Small"
+                                                    Drawing="{StaticResource Status.Info}"
+                                                    Grid.Column="1"
+                                                    IsVisible="{Binding IsCurrent}"
+                                                    Margin="0,2,0,0"
+                                                    VerticalAlignment="Top" />
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock
+                                                        Classes.Bright="{Binding IsCurrent}"
+                                                        Classes.Dim="{Binding IsDone}"
+                                                        Text="{Binding Name}"
+                                                        TextWrapping="Wrap" />
+                                                    <TextBlock Classes="Aside" Text="{Binding AutomationText}" TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        FontSize="12"
+                                                        IsVisible="{Binding HasHint}"
+                                                        Text="{Binding Hint}"
+                                                        TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                        <Border
+                            BorderBrush="{DynamicResource BorderColor}"
+                            BorderThickness="1,0,0,0"
+                            Grid.Column="1"
+                            Name="Takes">
+                            <ScrollViewer>
+                                <StackPanel Margin="14,12" Spacing="14">
+                                    <StackPanel IsVisible="{Binding HasAsks}" Spacing="4">
+                                        <TextBlock Classes="Bright" Text="{l:Tr DofusAsks}" />
+                                        <ItemsControl ItemsSource="{Binding Asks}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:DofusAskViewModel">
+                                                    <Grid ColumnDefinitions="16,*" ColumnSpacing="8" Margin="0,2">
+                                                        <c:Icon
+                                                            Classes="Small"
+                                                            Drawing="{StaticResource Status.Success}"
+                                                            IsVisible="{Binding IsMet}"
+                                                            VerticalAlignment="Top" />
+                                                        <c:Icon
+                                                            Classes="Small"
+                                                            Drawing="{StaticResource Status.Warning}"
+                                                            IsVisible="{Binding IsLacking}"
+                                                            VerticalAlignment="Top" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="Bright" Text="{l:Tr DofusNeeds}" />
+                                        <TextBlock Classes="Dim" Text="{Binding NeedsText}" TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding Needs}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="q:QuestNeedViewModel">
+                                                    <Grid
+                                                        ColumnDefinitions="28,*,Auto"
+                                                        ColumnSpacing="8"
+                                                        Margin="0,4"
+                                                        ToolTip.Tip="{Binding Quests}">
+                                                        <Image
+                                                            Height="26"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Icon}"
+                                                            Width="26" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Classes="Aside" Text="{Binding Where}" TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                            <TextBlock
+                                                                Classes="Aside"
+                                                                Classes.Done="{Binding IsHeld}"
+                                                                HorizontalAlignment="Right"
+                                                                Text="{Binding Count}" />
+                                                            <TextBlock
+                                                                Classes="Aside"
+                                                                HorizontalAlignment="Right"
+                                                                IsVisible="{Binding !IsHeld}"
+                                                                Text="{Binding Cost}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Panel>
     </DockPanel>
 </UserControl>

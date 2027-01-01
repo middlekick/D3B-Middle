@@ -726,6 +726,38 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Prices", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Quests.KeptHand", b =>
+                {
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QuestId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ObjectiveId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AccountId", "CharacterId", "QuestId", "ObjectiveId");
+
+                    b.ToTable("QuestHands", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Quests.KeptLesson", b =>
                 {
                     b.Property<int>("ObjectiveId")
@@ -763,6 +795,26 @@ namespace D3B.Storage.Migrations
                     b.HasKey("QuestId");
 
                     b.ToTable("WantedNotices", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Quests.KeptQuestTime", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuestTimes", (string)null);
                 });
 
             modelBuilder.Entity("D3B.Storage.Runs.RunRecord", b =>

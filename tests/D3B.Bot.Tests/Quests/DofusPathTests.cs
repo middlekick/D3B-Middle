@@ -102,6 +102,86 @@ public sealed class DofusPathTests
     }
 
     [Fact]
+    public async Task AStepHangsUnderTheFirstThatWaitsForItAndTellsHowManyItOpens()
+    {
+        await using var play = TestPlay.WithAnOpenSubArea();
+
+        var path = PathOf(play, null);
+
+        Assert.Equal([TestPlay.NextQuestId, 0, 0, 0, 0, 0], path.Steps.Select(step => step.ForId));
+        Assert.Equal(TestPlay.ZoneQuestId, path.Before(TestPlay.NextQuestId)!.QuestId);
+        Assert.Null(path.Before(TestPlay.ZoneQuestId));
+        Assert.Equal((1, 0), (path.CountBehind(TestPlay.ZoneQuestId), path.CountBehind(TestPlay.NextQuestId)));
+    }
+
+    [Fact]
+    public async Task QuestsThatWaitForEachOtherAreWalkedOnce()
+    {
+        await using var play = TestPlay.WithAnOpenSubArea();
+        var planner = new QuestPlanner(play.Tables.Quests, play.World.Atlas, null, play.Tables.Dungeons);
+
+        var path = DofusPath.Of(play.Tables, planner, new DofusSource(0, 0, TestPlay.LoopQuestId, 0), null, _now);
+
+        Assert.Equal([(TestPlay.LoopBackQuestId, TestPlay.LoopQuestId), (TestPlay.LoopQuestId, 0)], path.Steps.Select(step => (step.QuestId, step.ForId)));
+        Assert.Equal(1, path.CountBehind(TestPlay.LoopQuestId));
+    }
+
+    [Fact]
+    public async Task AMonstersAchievementHasItsMonstersForSteps()
+    {
+        await using var play = TestPlay.WithAnOpenSubArea();
+        var planner = new QuestPlanner(play.Tables.Quests, play.World.Atlas, null, play.Tables.Dungeons);
+        var achievement = play.Tables.Achievements.Achievements.ToArray()[0];
+        var monsters = play.Tables.Achievements.ObjectivesOf(achievement).ToArray().Where(objective => objective.MonsterId > 0).Select(objective => objective.MonsterId);
+
+        var path = DofusPath.Of(play.Tables, planner, new DofusSource(0, achievement.Id, 0, 0), null, _now);
+
+        Assert.NotEmpty(path.Steps);
+        Assert.Equal(monsters, path.Steps.Select(step => step.MonsterId));
+        Assert.Empty(path.QuestsLeft);
+        Assert.True(path.Time > TimeSpan.Zero);
+        Assert.Equal(1, DofusPath.Of(play.Tables, planner, new DofusSource(0, achievement.Id, 0, 0), Character() with { FinishedAchievements = [achievement.Id] }, _now).DoneCount / path.Steps.Count);
+    }
+
+    [Fact]
+    public async Task WhatTwoGoalsShareIsSaidOnceAndTheirItemsAddUp()
+    {
+        await using var play = TestPlay.WithAnOpenSubArea();
+        var planner = new QuestPlanner(play.Tables.Quests, play.World.Atlas, null, play.Tables.Dungeons);
+        DofusSource[] goals = [new(0, 0, TestPlay.NextQuestId, 0), new(0, 0, TestPlay.ZoneQuestId, 0), new(0, 0, TestPlay.OfferingQuestId, 0)];
+
+        var crossings = QuestCrossing.Of(play.Tables, planner, [.. goals.Select(goal => DofusPath.Of(play.Tables, planner, goal, null, _now))], null);
+
+        Assert.Equal([(QuestCrossingKind.Item, TestPlay.Ash, 8), (QuestCrossingKind.Quest, TestPlay.ZoneQuestId, 1)], crossings.Select(crossing => (crossing.Kind, crossing.Id, crossing.Count)));
+        Assert.Equal(3, crossings[0].Goals.Length);
+        Assert.Equal((0, 1), (crossings[1].Goals[0], crossings[1].Goals[1]));
+
+        // As one way, the quest both take is walked once.
+        Assert.Equal([TestPlay.ZoneQuestId, TestPlay.NextQuestId, TestPlay.OfferingQuestId], DofusPath.Of(play.Tables, planner, goals, null, _now).QuestsLeft);
+    }
+
+    [Fact]
+    public async Task ItsTimeIsARoundFigureUntilEnoughStepsAreMeasured()
+    {
+        await using var play = TestPlay.WithAnOpenSubArea();
+        var planner = new QuestPlanner(play.Tables.Quests, play.World.Atlas, null, play.Tables.Dungeons);
+        var times = new QuestTimes();
+        var goal = new DofusSource(0, 0, TestPlay.FreeQuestId, 0);
+
+        var round = DofusPath.Of(play.Tables, planner, goal, null, _now, times);
+
+        Assert.False(round.IsTimeMeasured);
+        Assert.Equal((TimeSpan.FromSeconds(45), TimeSpan.FromSeconds(90), TimeSpan.FromMinutes(3)), (round.Span.Least, round.Span.Usual, round.Span.Most));
+
+        times.Remember(Enumerable.Range(1, 5).Select(tens => new QuestTime(QuestStepKind.Talk, 10 * tens, _now)));
+
+        var measured = DofusPath.Of(play.Tables, planner, goal, null, _now, times);
+
+        Assert.True(measured.IsTimeMeasured);
+        Assert.Equal((TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(40)), (measured.Span.Least, measured.Span.Usual, measured.Span.Most));
+    }
+
+    [Fact]
     public async Task ADofusWithoutASourceHasNoWay()
     {
         await using var play = TestPlay.WithAnOpenSubArea();

@@ -52,6 +52,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
     private QuestBook? _book;
     private GameWorld? _world;
     private GameTextFormatter? _says;
+    private QuestWords? _words;
     private PriceBook? _prices;
     private BankLedger? _banks;
     private ItemOrigins? _origins;
@@ -230,6 +231,9 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
     private IReadOnlyList<QuestRowViewModel> All => _rows.GetValueOrDefault(Tab) ?? [];
 
+    /// <summary>Gets or sets what shows a quest or an achievement as a goal to follow (D810).</summary>
+    public Action<DofusSource>? Follows { get; set; }
+
     /// <summary>Initializes a new instance of the <see cref="QuestsViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
     /// <param name="bots">The characters.</param>
@@ -266,6 +270,9 @@ internal sealed partial class QuestsViewModel : ObservableObject
             _icons = GameIcons.Of(_tables);
 
             if (_tables is not null)
+                _words = new QuestWords(Localizer, _tables, _texts, _world);
+
+            if (_tables is not null)
                 _origins = new ItemOrigins(Localizer, _tables, _texts, _world, services.GetService<D3B.Data.Maps.GameMaps>() is null ? null : services.GetService<FarmEstimator>());
 
             if (_tables is not null && _world is not null)
@@ -291,7 +298,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
             Read(_tables, _planner);
         }
 
-        Lessons.Refresh(_book!, _tables.Quests, _says!, QuestName, objective => StepName(objective), NpcName, _services!.GetService<TimeProvider>() ?? TimeProvider.System);
+        Lessons.Refresh(_book!, _tables.Quests, _says!, _words!.Quest, objective => _words!.Step(objective), _words!.Npc, _services!.GetService<TimeProvider>() ?? TimeProvider.System);
         ReadCharacters();
 
         var state = Character?.Bot.State;
@@ -391,54 +398,12 @@ internal sealed partial class QuestsViewModel : ObservableObject
         return achievements.Categories.ToArray().Select(category => (category.Id, Name(category.NameId, category.Id)));
     }
 
-    private string SubAreaName(int subAreaId)
-    {
-        return _world!.Atlas.TryGetSubArea(subAreaId, out var subArea) ? Name(subArea.NameId, subAreaId) : $"#{subAreaId}";
-    }
-
     // A militia may hang one on each floor of its house: several maps share a position, and are numbered.
     private Dictionary<long, string> BoardNames(IEnumerable<long> maps)
     {
-        return maps.GroupBy(map => _world!.Atlas.TryGetPosition(map, out var position) ? $"{SubAreaName(position.SubAreaId)} [{position.X},{position.Y}]" : $"#{map}")
+        return maps.GroupBy(map => _world!.Atlas.TryGetPosition(map, out var position) ? $"{_words!.SubArea(position.SubAreaId)} [{position.X},{position.Y}]" : $"#{map}")
             .SelectMany(same => same.Order().Select((map, index) => (Map: map, Name: same.Count() > 1 ? $"{same.Key} · {index + 1}" : same.Key)))
             .ToDictionary(board => board.Map, board => board.Name);
-    }
-
-    private string QuestName(int id)
-    {
-        return _tables!.Quests.TryGetQuest(id, out var quest) ? Name(quest.NameId, id) : $"#{id}";
-    }
-
-    private string MonsterName(int id)
-    {
-        return _tables!.Monsters.TryGetMonster(id, out var monster) ? Name(monster.NameId, id) : $"#{id}";
-    }
-
-    private string ItemName(int id)
-    {
-        return _tables!.Items.TryGetItem(id, out var item) ? Name(item.NameId, id) : $"#{id}";
-    }
-
-    private string NpcName(int id)
-    {
-        return _tables!.Npcs.TryGetNpc(id, out var npc) ? Name(npc.NameId, id) : $"#{id}";
-    }
-
-    // An objective in the player's words: the game's own when it is a text, a sentence of its kind else.
-    private string StepName(in QuestObjective objective)
-    {
-        return objective.Kind switch
-        {
-            QuestObjectiveKind.Free or QuestObjectiveKind.DiscoverMap => Name(objective.Target, objective.Id),
-            QuestObjectiveKind.See or QuestObjectiveKind.Return => Localizer.Format($"QuestStep{objective.Kind}", NpcName(objective.Target)),
-            QuestObjectiveKind.Show or QuestObjectiveKind.Bring => Localizer.Format($"QuestStep{objective.Kind}", NpcName(objective.Target), objective.Count, ItemName(objective.Detail)),
-            QuestObjectiveKind.BringSouls => Localizer.Format("QuestStepBringSouls", NpcName(objective.Target), Math.Max(1, objective.Count), MonsterName(objective.Detail)),
-            QuestObjectiveKind.Escort => Localizer["QuestStepEscort"],
-            QuestObjectiveKind.DiscoverSubArea => Localizer.Format("QuestStepDiscoverSubArea", SubAreaName(objective.Target)),
-            QuestObjectiveKind.Beat or QuestObjectiveKind.BeatAtOnce or QuestObjectiveKind.BeatOnMap => Localizer.Format("QuestStepBeat", Math.Max(1, objective.Detail), MonsterName(objective.Target)),
-            QuestObjectiveKind.Craft => Localizer.Format("QuestStepCraft", ItemName(objective.Target)),
-            _ => Localizer["QuestStepOther"],
-        };
     }
 
     private string StepName(int questId, int objectiveId)
@@ -450,7 +415,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         if (objectiveId is 0 && Character is { } character && character.Bot.State.Quests.TryGetValue(questId, out var progress))
             objectiveId = progress.Objectives.FirstOrDefault();
 
-        return Array.Find(_tables.Quests.ObjectivesOf(quest).ToArray(), objective => objective.Id == objectiveId) is { Id: > 0 } objective ? StepName(objective) : "";
+        return Array.Find(_tables.Quests.ObjectivesOf(quest).ToArray(), objective => objective.Id == objectiveId) is { Id: > 0 } objective ? _words!.Step(objective) : "";
     }
 
     // Read when the row opens: over a thousand quests have several steps each.
@@ -466,7 +431,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         {
             var progress = state is null ? null : _planner!.ProgressOf(state, objective.Id);
             var automation = _planner!.AutomationOf(quest, objective);
-            var step = new QuestPartViewModel([], StepName(objective), automation, Localizer[automation is QuestAutomation.Partial && QuestPlanner.PreyOf(quest, objective) is 0 && _planner.NeedsGuide(quest) ? "QuestLeadGuide" : $"QuestLead{automation}"]);
+            var step = new QuestPartViewModel([], _words!.Step(objective), automation, Localizer[automation is QuestAutomation.Partial && QuestPlanner.PreyOf(quest, objective) is 0 && _planner.NeedsGuide(quest) ? "QuestLeadGuide" : $"QuestLead{automation}"]);
 
             step.IsDone = row.IsDone || progress > 0;
             step.IsCurrent = progress is 0;
@@ -482,14 +447,15 @@ internal sealed partial class QuestsViewModel : ObservableObject
         var automation = notice is null ? QuestAutomation.Manual : planner.AutomationOf(quest);
         var level = tables.Monsters.TryGetMonster(quest.WantedMonsterId, out var monster) && tables.Monsters.GradesOf(monster) is [var grade, ..] ? grade.Level : 0;
         var lairs = planner.LairsOf(quest.WantedMonsterId);
-        var zones = string.Join(", ", lairs.Take(MostZones).Select(SubAreaName)) + (lairs.Count > MostZones ? "…" : "");
+        var zones = string.Join(", ", lairs.Take(MostZones).Select(_words!.SubArea)) + (lairs.Count > MostZones ? "…" : "");
 
         return new QuestRowViewModel(quest.Id, board, Name(quest.NameId, quest.Id), quest.Level, automation, ReadPicked, Steps)
         {
+            Follows = row => Follows?.Invoke(new DofusSource(0, 0, row.Id, 0)),
             LevelText = Localizer.Format("QuestsLevel", quest.Level),
             AutomationText = Localizer[notice is null ? "QuestsBoardToOpen" : $"QuestLead{automation}"],
             AutomationTip = Localizer[notice is null ? "QuestsBoardToOpenTip" : "QuestsTipNotice"],
-            Detail = string.Join(" · ", new[] { quest.WantedMonsterId > 0 ? Localizer.Format("QuestsPrey", MonsterName(quest.WantedMonsterId), level) : "", zones, notice is null ? "" : names[notice.MapId] }.Where(part => part.Length > 0)),
+            Detail = string.Join(" · ", new[] { quest.WantedMonsterId > 0 ? Localizer.Format("QuestsPrey", _words!.Monster(quest.WantedMonsterId), level) : "", zones, notice is null ? "" : names[notice.MapId] }.Where(part => part.Length > 0)),
             IsOffered = notice is not null,
         };
     }
@@ -501,6 +467,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
         return new QuestRowViewModel(id, categoryId, Name(nameId, id), level, automation, ReadPicked, isQuest && parts.Count is 0 ? Steps : null)
         {
+            Follows = row => Follows?.Invoke(isQuest && parts.Count is 0 ? new DofusSource(0, 0, row.Id, 0) : new DofusSource(0, row.Id, 0, 0)),
             LevelText = Localizer.Format("QuestsLevel", level),
             AutomationText = Localizer[needsGuide ? "QuestLeadGuide" : (isQuest ? "QuestLead" : "QuestAutomation") + automation],
             AutomationTip = Localizer[isAlmanax ? "QuestsAlmanaxTip" : needsGuide ? "QuestLeadTipGuide" : (isQuest ? "QuestLeadTip" : "QuestsTip") + automation],
@@ -634,7 +601,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
     private void ReadRun()
     {
-        Run.Refresh(Character is { IsActivityRunning: true } character ? character.Bot.Activity?.Activity.Played as QuestActivity : null, _says!, QuestName, StepName, ItemName);
+        Run.Refresh(Character is { IsActivityRunning: true } character ? character.Bot.Activity?.Activity.Played as QuestActivity : null, _says!, _words!.Quest, StepName, _words!.Item);
     }
 
     // What stands before a quest not begun: the quests to finish first, or what keeps it closed (D648).
@@ -645,8 +612,8 @@ internal sealed partial class QuestsViewModel : ObservableObject
         {
             { Access: QuestAccess.Open } => null,
             { Access: QuestAccess.Unsure } => Localizer["QuestsNoteUnsure"],
-            { Access: QuestAccess.Waiting } => Localizer.Format("QuestsNoteFirst", string.Join(" → ", gate.First.Select(QuestName))),
-            { BlockedBy: > 0 } => Localizer.Format("QuestsNoteBlocked", QuestName(gate.BlockedBy)),
+            { Access: QuestAccess.Waiting } => Localizer.Format("QuestsNoteFirst", string.Join(" → ", gate.First.Select(_words!.Quest))),
+            { BlockedBy: > 0 } => Localizer.Format("QuestsNoteBlocked", _words!.Quest(gate.BlockedBy)),
             { Unmet: { Code: "PL", Value: { } level } } => Localizer.Format("QuestsNoteLevel", level + 1),
             { Unmet.Code: "PG" } => Localizer["QuestsNoteClass"],
             { Unmet.Code: "PZ" } => Localizer["QuestsNoteSubscription"],
@@ -775,19 +742,19 @@ internal sealed partial class QuestsViewModel : ObservableObject
             needs.Add(new QuestNeedViewModel
             {
                 Icon = _icons?.Item(need.ItemId),
-                Name = ItemName(need.ItemId),
+                Name = _words!.Item(need.ItemId),
                 Count = $"{(need.Count - missing).ToString("N0", _culture)} / {need.Count.ToString("N0", _culture)}",
                 Missing = missing,
                 Where = _origins.Of(need.ItemId).Text,
                 Cost = cost > 0 ? Localizer.Format("PricesKamas", cost.ToString("N0", _culture)) : "",
-                Quests = string.Join("\n", need.Quests.Select(QuestName)),
+                Quests = string.Join("\n", need.Quests.Select(_words!.Quest)),
             });
         }
 
         var lacking = needs.Count(need => !need.IsHeld);
 
         Needs = [.. needs.OrderBy(need => need.IsHeld)];
-        Before = [.. first.Select(QuestName)];
+        Before = [.. first.Select(_words!.Quest)];
         Closed = [.. ticked.Where(row => row.Standing is QuestStanding.Closed).Select(row => row.HasNote ? $"{row.Name} · {row.Note}" : row.Name)];
         NeedsText = needs.Count is 0 ? Localizer["QuestsNeedsNone"]
             : lacking is 0 ? Localizer["QuestsNeedsHeld"]

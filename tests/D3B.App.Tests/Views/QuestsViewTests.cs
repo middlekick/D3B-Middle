@@ -45,7 +45,7 @@ public sealed class QuestsViewTests : IAsyncDisposable
             localizer.Use(Localizer.French);
 
             var main = new MainViewModel(runner, localizer);
-            var window = new MainWindow { DataContext = main, Width = 1440, Height = 900 };
+            var window = new MainWindow { DataContext = main, Width = 1440, Height = 1000 };
             var shown = new Dictionary<QuestTab, List<string>>();
 
             main.Refresh();

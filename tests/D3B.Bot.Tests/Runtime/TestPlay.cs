@@ -209,6 +209,12 @@ internal sealed class TestPlay : IAsyncDisposable
 
     /// <summary>A quest to find ashes at the inside maps' coordinates, "Trouver de la cendre", which the larva drops (D729).</summary>
     public const int SeekQuestId = 915;
+
+    /// <summary>A quest that waits for <see cref="LoopBackQuestId"/>, which waits for it.</summary>
+    public const int LoopQuestId = 916;
+
+    /// <summary>The other quest of the loop.</summary>
+    public const int LoopBackQuestId = 917;
     public const int SeekObjectiveId = 9_150;
 
     /// <summary>The soul two guardians beaten together share.</summary>
@@ -633,6 +639,8 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = NearQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 16, ObjectiveCount = 2, FirstStart = 11, StartCount = 1 },
                 new() { Id = AskingQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 18, ObjectiveCount = 1, FirstStart = 12, StartCount = 1 },
                 new() { Id = SeekQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 19, ObjectiveCount = 1, FirstStart = 13, StartCount = 1 },
+                new() { Id = LoopQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 20, ObjectiveCount = 1, FirstStart = 14, StartCount = 1 },
+                new() { Id = LoopBackQuestId, NameId = 54_030, CategoryId = GuidedZoneId, Level = 9, FirstObjective = 21, ObjectiveCount = 1, FirstStart = 15, StartCount = 1 },
             },
             new QuestObjective[]
             {
@@ -656,9 +664,11 @@ internal sealed class TestPlay : IAsyncDisposable
                 new() { Id = 9_131, StepId = 105, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = 9_140, StepId = 106, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
                 new() { Id = SeekObjectiveId, StepId = 108, Kind = QuestObjectiveKind.Free, Target = 54_043, X = 4, Y = -18 },
+                new() { Id = 9_160, StepId = 109, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
+                new() { Id = 9_170, StepId = 110, Kind = QuestObjectiveKind.See, Target = WayNpcId, MapId = InsideMapId, X = nowhere, Y = nowhere },
             },
-            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 14).ToArray(),
-            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", $"PL>12&PJ>a,19&Ps=1&PO={LostDofusItemId}", "PL>5" },
+            Enumerable.Repeat(new QuestStart(InsideMapId, WayNpcId), 16).ToArray(),
+            new[] { "PL>5&Qf!" + NoticeQuestId, "PL>5", "Ad=3", "", "Qf=" + ZoneQuestId, "PL>5&Qa=" + NextQuestId, "Qf=" + SoulsQuestId, "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", "PL>5", $"PL>12&PJ>a,19&Ps=1&PO={LostDofusItemId}", "PL>5", "Qf=" + LoopBackQuestId, "Qf=" + LoopQuestId },
             new QuestCategory[] { new(QuestCategory.Wanted, 54_020), new(QuestZoneId, 54_021), new(ChainZoneId, 54_023), new(GuidedZoneId, 54_033), new(QuestCategory.Almanax, 54_022) });
     }
 

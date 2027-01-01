@@ -251,16 +251,20 @@
             BorderThickness="0,1,0,0"
             DockPanel.Dock="Bottom"
             Padding="12,8">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Classes="Bright" Text="{Binding PickedText}" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <StackPanel MaxWidth="300" VerticalAlignment="Center">
+                    <TextBlock Classes="Bright" Text="{Binding PickedText}" TextWrapping="Wrap" />
                     <TextBlock
                         Classes="Dim"
                         FontSize="11"
                         Text="{Binding PlayTip}"
                         TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <WrapPanel
+                    Grid.Column="1"
+                    HorizontalAlignment="Right"
+                    ItemSpacing="8"
+                    LineSpacing="6">
                     <CheckBox
                         Classes="Filter"
                         Content="{l:Tr QuestsPrepares}"
@@ -297,7 +301,7 @@
                         Classes="Primary"
                         Command="{Binding PlayCommand}"
                         Content="{l:Tr QuestsPlay}" />
-                </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
         <Border
@@ -536,7 +540,7 @@
                                     Classes.Done="{Binding IsDone}"
                                     Classes.Picked="{Binding IsPicked}">
                                     <StackPanel>
-                                        <Grid ColumnDefinitions="24,*,56,136,112,28" ColumnSpacing="8">
+                                        <Grid ColumnDefinitions="24,*,56,136,112,28,28" ColumnSpacing="8">
                                             <CheckBox
                                                 AutomationProperties.Name="{Binding Name}"
                                                 IsChecked="{Binding IsPicked}"
@@ -593,10 +597,18 @@
                                                 Grid.Column="4"
                                                 Text="{Binding StandingText}" />
                                             <Button
+                                                AutomationProperties.Name="{l:Tr QuestsFollow}"
+                                                Classes="Tool"
+                                                Command="{Binding FollowCommand}"
+                                                Grid.Column="5"
+                                                ToolTip.Tip="{l:Tr QuestsFollow}">
+                                                <c:Icon Drawing="{StaticResource Game.Goal}" />
+                                            </Button>
+                                            <Button
                                                 AutomationProperties.Name="{l:Tr QuestsParts}"
                                                 Classes="Tool"
                                                 Command="{Binding ToggleCommand}"
-                                                Grid.Column="5"
+                                                Grid.Column="6"
                                                 IsVisible="{Binding CanOpen}"
                                                 ToolTip.Tip="{l:Tr QuestsShowParts}">
                                                 <c:Icon Drawing="{StaticResource General.ChevronDown}" />

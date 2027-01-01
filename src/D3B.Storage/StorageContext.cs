@@ -119,6 +119,12 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets where the wanted notices learned hang (D665).</summary>
     public DbSet<KeptNotice> Notices => Set<KeptNotice>();
 
+    /// <summary>Gets the quests' steps left to the player (D811).</summary>
+    public DbSet<KeptHand> QuestHands => Set<KeptHand>();
+
+    /// <summary>Gets how long the quests' steps took (D812).</summary>
+    public DbSet<KeptQuestTime> QuestTimes => Set<KeptQuestTime>();
+
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
     public StorageContext(DbContextOptions<StorageContext> options)
@@ -332,6 +338,13 @@ public sealed class StorageContext : DbContext
             lesson.Property(kept => kept.ObjectiveId).ValueGeneratedNever();
         });
 
+        modelBuilder.Entity<KeptHand>(hand =>
+        {
+            hand.ToTable("QuestHands");
+            hand.HasKey(kept => new { kept.AccountId, kept.CharacterId, kept.QuestId, kept.ObjectiveId });
+            hand.Property(kept => kept.Reason).HasConversion(reason => RunJson.Write(reason), json => RunJson.ReadReason(json));
+        });
+        modelBuilder.Entity<KeptQuestTime>().ToTable("QuestTimes");
         modelBuilder.Entity<KeptNotice>(notice =>
         {
             notice.ToTable("WantedNotices");

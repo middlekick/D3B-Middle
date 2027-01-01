@@ -28,6 +28,9 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     /// <summary>Gets how much of it the bot does.</summary>
     public QuestAutomation Automation { get; }
 
+    /// <summary>Gets what shows it as a goal to follow.</summary>
+    public Action<QuestRowViewModel>? Follows { get; init; }
+
     /// <summary>Gets how much of it the bot does, in words.</summary>
     public required string AutomationText { get; init; }
 
@@ -162,6 +165,12 @@ internal sealed partial class QuestRowViewModel : ObservableObject
     private void Pick()
     {
         IsPicked = CanPick && !IsPicked;
+    }
+
+    [RelayCommand]
+    private void Follow()
+    {
+        Follows?.Invoke(this);
     }
 
     [RelayCommand]

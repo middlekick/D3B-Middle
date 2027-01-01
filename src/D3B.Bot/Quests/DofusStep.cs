@@ -15,6 +15,12 @@ public sealed record DofusStep(int QuestId, int NameId, QuestAutomation Automati
     /// <summary>Gets whether the character has it under way.</summary>
     public bool IsUnderWay { get; init; }
 
+    /// <summary>Gets the quest that waits for it, the first that asked; 0 when the goal itself does (D810).</summary>
+    public int ForId { get; init; }
+
+    /// <summary>Gets the monster to beat, for a step that asks for one; else 0 (D810).</summary>
+    public int MonsterId { get; init; }
+
     /// <summary>Gets the item to hold, for a step that asks for one; else 0.</summary>
     public int ItemId { get; init; }
 }

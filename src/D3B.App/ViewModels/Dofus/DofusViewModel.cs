@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
+using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
@@ -12,6 +13,9 @@ using D3B.App.ViewModels.Smithmagic;
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
+using D3B.Bot.Breeding;
+using D3B.Bot.Fighting;
+using D3B.Bot.Fights;
 using D3B.Bot.Prices;
 using D3B.Bot.Quests;
 using D3B.Data;
@@ -24,7 +28,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Dofus;
 
-/// <summary>The Dofus' tab (D716): every Dofus, what it gives and how it is obtained, the quests on its way for the character shown, what they take, and the run that does them.</summary>
+/// <summary>
+/// The goals' tab (D716, D810): every Dofus and every quest or achievement followed, each on the same sheet, with the quests on its
+/// way for the character shown, what they take and the run that does them; the collections, what the goals share, and the steps left
+/// to the player.
+/// </summary>
 internal sealed partial class DofusViewModel : ObservableObject
 {
     // What the game's data give no source: said from the guide's page, in the app's own words (D715).
@@ -36,6 +44,8 @@ internal sealed partial class DofusViewModel : ObservableObject
     private readonly BotsViewModel _bots;
     private readonly ProfilesViewModel _profiles;
     private readonly Toasts _toasts;
+    private readonly AppPreferences? _preferences;
+    private readonly HashSet<int> _toggled = [];
     private IServiceProvider? _services;
     private GameTables? _tables;
     private GameTexts? _texts;
@@ -45,6 +55,9 @@ internal sealed partial class DofusViewModel : ObservableObject
     private GameIcons? _icons;
     private ItemOrigins? _origins;
     private SmithmagicNames? _names;
+    private FarmEstimator? _estimator;
+    private QuestBook? _book;
+    private QuestWords? _words;
     private CultureInfo? _culture;
     private CharacterKey? _chosen;
     private IReadOnlyList<DofusRowViewModel> _all = [];
@@ -81,7 +94,15 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     /// <summary>Gets the quests of the Dofus shown, in the order to do them.</summary>
     [ObservableProperty]
-    public partial IReadOnlyList<QuestPartViewModel> Steps { get; private set; } = [];
+    public partial IReadOnlyList<DofusStepViewModel> Steps { get; private set; } = [];
+
+    /// <summary>Gets or sets whether the steps hang under the one that waits for them, rather than follow one another.</summary>
+    [ObservableProperty]
+    public partial bool IsTree { get; set; } = true;
+
+    /// <summary>Gets what the goal takes on a line: the steps by hand, the dungeons, the time and the cost.</summary>
+    [ObservableProperty]
+    public partial string FactsText { get; private set; } = "";
 
     /// <summary>Gets how many steps are done, and how many quests come from before.</summary>
     [ObservableProperty]
@@ -143,6 +164,23 @@ internal sealed partial class DofusViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsAvailable { get; private set; }
 
+    /// <summary>Gets what shows.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSheets), nameof(IsCollections), nameof(IsCommon), nameof(IsByHand))]
+    public partial GoalsTab Tab { get; private set; }
+
+    /// <summary>Gets whether the sheets show.</summary>
+    public bool IsSheets => Tab is GoalsTab.Sheets;
+
+    /// <summary>Gets whether the collections show.</summary>
+    public bool IsCollections => Tab is GoalsTab.Collections;
+
+    /// <summary>Gets whether what the goals share shows.</summary>
+    public bool IsCommon => Tab is GoalsTab.Common;
+
+    /// <summary>Gets whether the steps left to the player show.</summary>
+    public bool IsByHand => Tab is GoalsTab.ByHand;
+
     /// <summary>Gets whether a character's way shows.</summary>
     public bool HasCharacter => Character is not null;
 
@@ -157,8 +195,11 @@ internal sealed partial class DofusViewModel : ObservableObject
     /// <param name="bots">The characters.</param>
     /// <param name="profiles">The profiles, one of which may be made of a Dofus.</param>
     /// <param name="toasts">Says what was started.</param>
-    public DofusViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles, Toasts toasts)
+    /// <param name="preferences">What the app remembers, or <see langword="null"/> to remember nothing.</param>
+    public DofusViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles, Toasts toasts, AppPreferences? preferences = null)
     {
+        _preferences = preferences;
+        _followed = [.. preferences?.Goals ?? []];
         Localizer = localizer;
         _bots = bots;
         _profiles = profiles;
@@ -189,9 +230,14 @@ internal sealed partial class DofusViewModel : ObservableObject
 
             if (_tables is not null && services.GetService<GameWorld>() is { } world)
             {
-                _origins = new ItemOrigins(Localizer, _tables, _texts, world, services.GetService<D3B.Data.Maps.GameMaps>() is null ? null : services.GetService<FarmEstimator>());
+                _estimator = services.GetService<D3B.Data.Maps.GameMaps>() is null ? null : services.GetService<FarmEstimator>();
+                _origins = new ItemOrigins(Localizer, _tables, _texts, world, _estimator);
+                _words = new QuestWords(Localizer, _tables, _texts, world);
+                _book = services.GetService<QuestBook>() ?? new QuestBook();
+                _harvest = services.GetService<SoulHarvest>();
+                _stables = services.GetService<BreedingBook>();
                 _names = new SmithmagicNames(Localizer, _tables, _texts);
-                _planner = services.GetService<QuestPlanner>() ?? new QuestPlanner(_tables.Quests, world.Atlas, services.GetService<QuestBook>(), _tables.Dungeons);
+                _planner = services.GetService<QuestPlanner>() ?? new QuestPlanner(_tables.Quests, world.Atlas, _book, _tables.Dungeons);
                 IsAvailable = true;
             }
         }
@@ -225,6 +271,8 @@ internal sealed partial class DofusViewModel : ObservableObject
         }
 
         ReadPlay();
+        ReadHands();
+        ReadTab();
     }
 
     private string Name(int nameId, int id)
@@ -234,7 +282,7 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     private void Read()
     {
-        var selected = Selected?.Source.ItemId;
+        var selected = Selected?.Key;
         var rows = new List<(DofusRowViewModel Row, int Level)>();
 
         foreach (var source in _tables!.Dofus.Sources.Span)
@@ -250,8 +298,17 @@ internal sealed partial class DofusViewModel : ObservableObject
             }, level));
         }
 
-        _all = [.. rows.OrderByDescending(row => row.Row.Source.IsKnown).ThenBy(row => row.Level).ThenBy(row => row.Row.Name, StringComparer.Create(Localizer.Culture, true)).Select(row => row.Row)];
-        Selected = _all.FirstOrDefault(row => row.Source.ItemId == selected) ?? (_all is [var first, ..] ? first : null);
+        foreach (var key in _followed)
+        {
+            if (GoalOf(key) is { } goal)
+                rows.Add((goal, 0));
+        }
+
+        foreach (var (row, _) in rows)
+            row.IsFollowed = _followed.Contains(row.Key);
+
+        _all = [.. rows.OrderByDescending(row => row.Row.IsFollowed).ThenByDescending(row => row.Row.Source.IsKnown).ThenBy(row => row.Level).ThenBy(row => row.Row.Name, StringComparer.Create(Localizer.Culture, true)).Select(row => row.Row)];
+        Selected = _all.FirstOrDefault(row => row.Key == selected) ?? (_all is [var first, ..] ? first : null);
     }
 
     private List<string> EffectsOf(in DofusSource source)
@@ -345,7 +402,7 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     private DofusPath PathOf(DofusRowViewModel row)
     {
-        return DofusPath.Of(_tables!, _planner!, row.Source, Known(Character?.Bot.State), DateTimeOffset.UtcNow);
+        return DofusPath.Of(_tables!, _planner!, row.Source, Known(Character?.Bot.State), DateTimeOffset.UtcNow, _book!.Times);
     }
 
     private void Stand()
@@ -375,7 +432,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         foreach (var row in _all.Where(row => held.GetValueOrDefault(row.Source.ItemId) > 0))
             row.Say(Localizer["DofusHeld"], 1, true);
 
-        CountText = HasCharacter ? Localizer.Format("DofusCount", _all.Count(row => row.IsDone), _all.Count) : Localizer.Plural("DofusCountNobody", _all.Count);
+        CountText = HasCharacter ? Localizer.Format("DofusCount", _all.Count(row => row.IsDone && !row.IsGoal), _all.Count(row => !row.IsGoal)) : Localizer.Plural("DofusCountNobody", _all.Count(row => !row.IsGoal));
     }
 
     private void Show()
@@ -400,6 +457,9 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     private void Show(DofusRowViewModel chosen)
     {
+        if (chosen != Selected)
+            _toggled.Clear();
+
         Selected = chosen;
         Show();
         ReadSelected();
@@ -418,15 +478,35 @@ internal sealed partial class DofusViewModel : ObservableObject
         ReadSteps(path);
         ReadAsks(path);
 
-        var unpriced = ReadNeeds(path, state);
+        var lacks = ReadNeeds(path, state);
+        var span = path.Span + lacks.Gathering;
         var isOcre = row.Source.QuestId is SoulHarvest.QuestId;
 
         // The Ocre's quest is the archmonsters' run, which has its own tab: no other quest brings its souls.
         var played = path.QuestsLeft.Where(id => _tables!.Quests.TryGetQuest(id, out var quest) && (isOcre || _planner!.AutomationOf(quest) is not QuestAutomation.Manual)).ToList();
         var high = state?.Level is { } level ? played.Count(id => _tables!.Quests.TryGetQuest(id, out var quest) && quest.Level > level) : 0;
 
-        HasWay = played.Count > 0;
-        Manual = [.. path.Steps.Where(step => step is { IsDone: false, Automation: QuestAutomation.Manual } && !(isOcre && step.QuestId > 0)).Select(StepName)];
+        var hunted = path.Steps.Count(step => step is { IsDone: false, MonsterId: > 0, Automation: not QuestAutomation.Manual });
+        var byHand = path.Steps.Where(step => step is { IsDone: false, Automation: QuestAutomation.Manual } && !(isOcre && step.QuestId > 0)).ToList();
+
+        HasWay = played.Count > 0 || hunted > 0;
+        Manual = [.. byHand.Select(step => HintOf(path, step, state) is { Length: > 0 } hint ? $"{StepName(step)} : {hint}" : StepName(step))];
+
+        var facts = new List<string>();
+
+        if (byHand.Count > 0)
+            facts.Add(Localizer.Plural("DofusFactsByHand", byHand.Count));
+
+        if (path.Dungeons.Count > 0)
+            facts.Add(Localizer.Plural("DofusFactsDungeons", path.Dungeons.Count));
+
+        if (!isOcre && span.Usual > TimeSpan.Zero)
+            facts.Add(TimeText(path, span));
+
+        if (lacks.Cost > 0)
+            facts.Add(Localizer.Format("QuestsNeedsCost", lacks.Cost.ToString("N0", _culture)));
+
+        FactsText = string.Join(" · ", facts);
 
         var summary = new List<string>();
 
@@ -438,14 +518,25 @@ internal sealed partial class DofusViewModel : ObservableObject
         if (high > 0)
             summary.Add(Localizer.Plural("DofusSummaryHigh", high));
 
-        if (!isOcre && played.Count > 0)
-            summary.Add(Localizer.Format("DofusSummaryTime", Hours(path.Time)));
+        if (hunted > 0)
+            summary.Add(Localizer.Plural("DofusSummaryHunt", hunted));
+
+        if (!isOcre && HasWay)
+            summary.Add(Localizer.Format(path.IsTimeMeasured ? "DofusSummaryTimeMeasured" : "DofusSummaryTimeRound", TimeText(path, span)));
+
+        if (!isOcre && lacks.Untimed > 0)
+            summary.Add(Localizer.Plural("DofusSummaryUntimed", lacks.Untimed));
 
         if (!isOcre && played.Count > 0)
-            summary.Add(NeedsText + (unpriced > 0 ? " · " + Localizer.Plural("DofusSummaryUnpriced", unpriced) : ""));
+            summary.Add(NeedsText + (lacks.Unpriced > 0 ? " · " + Localizer.Plural("DofusSummaryUnpriced", lacks.Unpriced) : ""));
 
         summary.Add(Localizer["DofusSummaryReward"]);
         Summary = summary;
+    }
+
+    private string TimeText(DofusPath path, QuestSpan span)
+    {
+        return Hours(span.Least) == Hours(span.Most) ? Hours(span.Usual) : Localizer.Format("DofusTimeBetween", Hours(span.Usual), Hours(span.Least), Hours(span.Most)) + (path.IsTimeMeasured ? "" : " " + Localizer["DofusTimeFragile"]);
     }
 
     private string Hours(TimeSpan time)
@@ -460,30 +551,118 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     private void ReadSteps(DofusPath path)
     {
-        var steps = new List<QuestPartViewModel>();
+        var state = Known(Character?.Bot.State);
+        var held = path.Steps.ToLookup(step => path.Steps.Any(other => other.QuestId > 0 && other.QuestId == step.ForId) ? step.ForId : 0);
+        var steps = new List<DofusStepViewModel>();
 
-        foreach (var step in path.Steps)
+        void Add(DofusStep step, int depth)
         {
-            var said = new List<string>();
+            var canFold = IsTree && step.QuestId > 0 && held.Contains(step.QuestId);
 
-            if (_tables!.Quests.TryGetQuest(step.QuestId, out var quest))
-                said.Add(Localizer.Format("QuestsLevel", quest.Level));
+            // What is done is folded, and the way left is open, until told otherwise.
+            var isOpen = canFold && !step.IsDone != _toggled.Contains(step.QuestId);
 
-            if (!step.IsAsked)
-                said.Add(Localizer["DofusBefore"]);
+            steps.Add(StepOf(path, step, state, depth, canFold, isOpen));
 
-            if (!step.IsDone)
-                said.Add(Localizer[step.QuestId is SoulHarvest.QuestId ? "DofusLeadSouls" : step.QuestId is 0 ? "DofusLeadByHand" : step.Automation is QuestAutomation.Partial && _planner!.NeedsGuide(quest) ? "QuestLeadGuide" : $"QuestLead{step.Automation}"]);
+            if (!isOpen)
+                return;
 
-            steps.Add(new QuestPartViewModel([step.QuestId], StepName(step), step.Automation, string.Join(" · ", said)) { IsDone = step.IsDone, IsCurrent = step.IsUnderWay });
+            foreach (var before in held[step.QuestId])
+                Add(before, depth + 1);
         }
+
+        foreach (var step in IsTree ? held[0] : path.Steps)
+            Add(step, 0);
 
         Steps = steps;
 
-        var before = path.Steps.Count(step => !step.IsAsked);
+        var asked = path.Steps.Count(step => !step.IsAsked);
 
-        StepsText = steps.Count is 0 ? Localizer["DofusNoSteps"]
-            : Localizer.Format("DofusSteps", path.DoneCount, steps.Count) + (before > 0 ? " · " + Localizer.Plural("DofusStepsBefore", before) : "");
+        StepsText = path.Steps.Count is 0 ? Localizer["DofusNoSteps"]
+            : Localizer.Format("DofusSteps", path.DoneCount, path.Steps.Count) + (asked > 0 ? " · " + Localizer.Plural("DofusStepsBefore", asked) : "");
+    }
+
+    private DofusStepViewModel StepOf(DofusPath path, DofusStep step, CharacterState? state, int depth, bool canFold, bool isOpen)
+    {
+        var said = new List<string>();
+
+        if (_tables!.Quests.TryGetQuest(step.QuestId, out var quest))
+            said.Add(Localizer.Format("QuestsLevel", quest.Level));
+
+        if (!step.IsAsked)
+            said.Add(Localizer["DofusBefore"]);
+
+        if (!step.IsDone)
+        {
+            said.Add(Localizer[step.QuestId is SoulHarvest.QuestId ? "DofusLeadSouls"
+                : step.MonsterId > 0 ? $"QuestAutomation{step.Automation}"
+                : step.QuestId is 0 ? "DofusLeadByHand"
+                : step.Automation is QuestAutomation.Partial && _planner!.NeedsGuide(quest) ? "QuestLeadGuide"
+                : $"QuestLead{step.Automation}"]);
+        }
+
+        var hint = HintOf(path, step, state);
+
+        if (!step.IsDone && step.QuestId > 0 && path.CountBehind(step.QuestId) is > 0 and var behind)
+            hint += (hint.Length > 0 ? " · " : "") + Localizer.Plural("DofusHintOpens", behind);
+
+        return new DofusStepViewModel(() => Fold(step.QuestId))
+        {
+            Quests = [step.QuestId],
+            Name = StepName(step),
+            Automation = step.Automation,
+            AutomationText = string.Join(" · ", said),
+            Hint = hint,
+            IsDone = step.IsDone,
+            IsCurrent = step.IsUnderWay,
+            Depth = depth,
+            CanFold = canFold,
+            IsOpen = isOpen,
+        };
+    }
+
+    // What the player does for a step, or what it waits for; nothing for what the bot goes and does.
+    private string HintOf(DofusPath path, DofusStep step, CharacterState? state)
+    {
+        if (step.IsDone)
+            return "";
+
+        if (step.QuestId is 0)
+        {
+            return step.ItemId > 0 ? Localizer.Format("DofusHintItem", _names!.Item(step.ItemId))
+                : step.MonsterId is 0 ? Localizer["DofusHintEvent"]
+                : step.Automation is QuestAutomation.Manual ? Localizer["DofusHintMonster"]
+                : "";
+        }
+
+        if (path.Before(step.QuestId) is { } before)
+            return Localizer.Format("QuestHintAfter", StepName(before));
+
+        if (!_tables!.Quests.TryGetQuest(step.QuestId, out var quest))
+            return "";
+
+        if (state is not null && quest.Level > state.Level)
+            return Localizer.Format("QuestsNoteLevel", quest.Level);
+
+        if (step.Automation is not QuestAutomation.Manual || step.QuestId is SoulHarvest.QuestId)
+            return "";
+
+        foreach (var objective in _tables.Quests.ObjectivesOf(quest))
+        {
+            if (_planner!.AutomationOf(quest, objective) is QuestAutomation.Manual && !(state is not null && _planner.ProgressOf(state, objective.Id) > 0))
+                return Localizer.Format("QuestHintDo", _words!.Step(objective));
+        }
+
+        return Localizer["QuestHintTake"];
+    }
+
+    private void Fold(int questId)
+    {
+        if (!_toggled.Add(questId))
+            _toggled.Remove(questId);
+
+        if (_path is { } path)
+            ReadSteps(path);
     }
 
     private void ReadAsks(DofusPath path)
@@ -524,41 +703,57 @@ internal sealed partial class DofusViewModel : ObservableObject
         return _tables!.Quests.TryGetQuest(id, out var quest) ? Name(quest.NameId, id) : $"#{id}";
     }
 
-    // Gets how many of those lacking have no known price.
-    private int ReadNeeds(DofusPath path, CharacterState? state)
+    private DofusLacks ReadNeeds(DofusPath path, CharacterState? state)
     {
-        var held = Held(false);
-        var needs = new List<QuestNeedViewModel>();
-        var unpriced = 0;
-        long total = 0;
-
-        foreach (var need in QuestNeeds.Of(_tables!, _planner!, path.QuestsLeft, state))
+        var lacks = LacksOf(path.QuestsLeft, state);
+        var needs = lacks.Needs.Select(need => new QuestNeedViewModel
         {
-            var missing = Math.Max(0, need.Count - held.GetValueOrDefault(need.ItemId));
-            var cost = missing * PricesHere().GetValueOrDefault(need.ItemId);
-
-            total += cost;
-            unpriced += missing > 0 && cost is 0 ? 1 : 0;
-            needs.Add(new QuestNeedViewModel
-            {
-                Icon = _icons?.Item(need.ItemId),
-                Name = _names!.Item(need.ItemId),
-                Count = $"{(need.Count - missing).ToString("N0", _culture)} / {need.Count.ToString("N0", _culture)}",
-                Missing = missing,
-                Where = _origins!.Of(need.ItemId).Text,
-                Cost = cost > 0 ? Localizer.Format("PricesKamas", cost.ToString("N0", _culture)) : "",
-                Quests = string.Join("\n", need.Quests.Select(QuestName)),
-            });
-        }
-
+            Icon = _icons?.Item(need.Need.ItemId),
+            Name = _names!.Item(need.Need.ItemId),
+            Count = $"{(need.Need.Count - need.Missing).ToString("N0", _culture)} / {need.Need.Count.ToString("N0", _culture)}",
+            Missing = need.Missing,
+            Where = _origins!.Of(need.Need.ItemId).Text,
+            Cost = need.Cost > 0 ? Localizer.Format("PricesKamas", need.Cost.ToString("N0", _culture)) : "",
+            Quests = string.Join("\n", need.Need.Quests.Select(QuestName)),
+        }).ToList();
         var lacking = needs.Count(need => !need.IsHeld);
 
         Needs = [.. needs.OrderBy(need => need.IsHeld)];
         NeedsText = needs.Count is 0 ? Localizer["QuestsNeedsNone"]
             : lacking is 0 ? Localizer["QuestsNeedsHeld"]
-            : Localizer.Plural("QuestsNeedsLacking", lacking) + (total > 0 ? " · " + Localizer.Format("QuestsNeedsCost", total.ToString("N0", _culture)) : "");
+            : Localizer.Plural("QuestsNeedsLacking", lacking) + (lacks.Cost > 0 ? " · " + Localizer.Format("QuestsNeedsCost", lacks.Cost.ToString("N0", _culture)) : "");
 
-        return unpriced;
+        return lacks;
+    }
+
+    // What quests take that is not held: what it costs, and how long to get it oneself.
+    private DofusLacks LacksOf(IEnumerable<int> quests, CharacterState? state)
+    {
+        var held = Held(false);
+        var prices = PricesHere();
+        var needs = new List<(QuestNeed Need, long Missing, long Cost)>();
+        var (unpriced, untimed) = (0, 0);
+        var gathering = default(QuestSpan);
+
+        foreach (var need in QuestNeeds.Of(_tables!, _planner!, quests, state))
+        {
+            var missing = Math.Max(0, need.Count - held.GetValueOrDefault(need.ItemId));
+            var cost = missing * prices.GetValueOrDefault(need.ItemId);
+
+            needs.Add((need, missing, cost));
+
+            if (missing is 0)
+                continue;
+
+            unpriced += cost is 0 ? 1 : 0;
+
+            if (GatherTime.Of(_tables!, _estimator, need.ItemId, missing, _book!.Times) is { } time)
+                gathering += time;
+            else
+                untimed++;
+        }
+
+        return new DofusLacks(needs, needs.Sum(need => need.Cost), unpriced, gathering, untimed);
     }
 
     private void ReadPlay()
@@ -574,6 +769,12 @@ internal sealed partial class DofusViewModel : ObservableObject
         Show();
     }
 
+    partial void OnIsTreeChanged(bool value)
+    {
+        if (_path is { } path)
+            ReadSteps(path);
+    }
+
     partial void OnOnlyMissingChanged(bool value)
     {
         Show();
@@ -585,10 +786,20 @@ internal sealed partial class DofusViewModel : ObservableObject
         if (Selected!.Source.QuestId is SoulHarvest.QuestId)
             return (OcreModule.ActivityId, new OcreSettings { Souls = OcreSouls.Both });
 
+        // A monsters' achievement is the fights' own, as the quests' tab plays it.
+        if (_path!.Steps.Any(step => step.MonsterId > 0))
+        {
+            var fights = new FightSettings { Mode = FightMode.Achievements, Achievements = [Selected.Source.AchievementId], Challenges = ChallengePlay.Hard };
+
+            fights.MostMonsters = _preferences?.AchievementMonsters ?? fights.MostMonsters;
+
+            return (FightingModule.ActivityId, fights);
+        }
+
         return (QuestsModule.ActivityId, new QuestSettings
         {
             Mode = QuestMode.Chosen,
-            Quests = _path!.QuestsLeft,
+            Quests = _path.QuestsLeft,
             WhenBlocked = QuestBlocking.Next,
             AllowPurchases = AllowsPurchases,
             Budget = (int)(Budget ?? 0),
@@ -609,13 +820,18 @@ internal sealed partial class DofusViewModel : ObservableObject
 
         var (activityId, settings) = Chosen();
 
+        Play(character, row.Name, activityId, settings);
+        ReadPlay();
+    }
+
+    // As the quests' tab: the given behavior with what is chosen as its values, a profile that is never written.
+    private void Play(BotViewModel character, string name, string activityId, object settings)
+    {
         if (_profiles.Activities.FirstOrDefault(choice => choice.Definition?.Id == activityId) is not { Definition: { } definition } || _profiles.BehaviorOf(definition) is not { } behavior)
             return;
 
-        // As the quests' tab: the given behavior with what is chosen as its values, a profile that is never written.
-        character.Play(new ProfileAsset { Id = AssetLibrary.NewId(), Name = row.Name, Behavior = behavior.Id, Values = ProfileForms.ValuesOf(behavior, definition.Settings.Write(settings)) }, definition);
-        _toasts.Show(character.Error is { } error ? new Toast(error, Tone.Danger) : new Toast(Localizer.Format("QuestsStarted", character.Name, row.Name), Tone.Success));
-        ReadPlay();
+        character.Play(new ProfileAsset { Id = AssetLibrary.NewId(), Name = name, Behavior = behavior.Id, Values = ProfileForms.ValuesOf(behavior, definition.Settings.Write(settings)) }, definition);
+        _toasts.Show(character.Error is { } error ? new Toast(error, Tone.Danger) : new Toast(Localizer.Format("QuestsStarted", character.Name, name), Tone.Success));
     }
 
     [RelayCommand(CanExecute = nameof(HasWay))]

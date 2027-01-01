@@ -87,6 +87,9 @@ internal sealed class AppPreferences
     /// <summary>Gets what the map shows (D806).</summary>
     public MapChoice Map { get; private set; } = new();
 
+    /// <summary>Gets the goals followed: <c>quest:</c>, <c>achievement:</c> or <c>dofus:</c> and the id (D810).</summary>
+    public IReadOnlyList<string> Goals { get; private set; } = [];
+
     private AppPreferences(string path, string? language, StudioLayoutState? layout, IReadOnlyDictionary<string, string>? host, IReadOnlyList<string>? folded = null, bool capturesNoticeSeen = false, bool libraryByFolder = false)
     {
         LibraryByFolder = libraryByFolder;
@@ -144,6 +147,7 @@ internal sealed class AppPreferences
             Notices = before?.Notices ?? new(),
             Teams = before?.Teams ?? [],
             Map = before?.Map ?? new(),
+            Goals = before?.Goals ?? [],
             Trouble = !isUnreadable ? PreferencesTrouble.None : before is null ? PreferencesTrouble.Lost : PreferencesTrouble.Previous,
         };
     }
@@ -154,7 +158,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new(), Teams = stored?.Teams ?? [], Map = stored?.Map ?? new() };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new(), Teams = stored?.Teams ?? [], Map = stored?.Map ?? new(), Goals = stored?.Goals ?? [] };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -225,6 +229,14 @@ internal sealed class AppPreferences
             return;
 
         Map = map;
+        Save();
+    }
+
+    /// <summary>Remembers the goals followed (D810).</summary>
+    /// <param name="goals">Them, in order.</param>
+    public void RememberGoals(IEnumerable<string> goals)
+    {
+        Goals = [.. goals];
         Save();
     }
 
@@ -336,7 +348,7 @@ internal sealed class AppPreferences
 
             var written = Path + ".tmp";
 
-            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices, Teams.Count > 0 ? Teams : null, Map.IsSame(new MapChoice()) ? null : Map), _json));
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices, Teams.Count > 0 ? Teams : null, Map.IsSame(new MapChoice()) ? null : Map, Goals.Count > 0 ? Goals : null), _json));
 
             // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
             if (File.Exists(Path))
@@ -350,5 +362,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null, IReadOnlyList<TeamChoice>? Teams = null, MapChoice? Map = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null, IReadOnlyList<TeamChoice>? Teams = null, MapChoice? Map = null, IReadOnlyList<string>? Goals = null);
 }

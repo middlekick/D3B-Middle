@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Threading.Channels;
+using D3B.Bot.Characters;
 using D3B.Bot.Quests;
+using D3B.Storage.Runs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -28,6 +30,8 @@ internal sealed class QuestRecorder : BackgroundService
         _book.LessonLearned += OnLesson;
         _book.LessonForgotten += OnForgotten;
         _book.NoticeLearned += OnNotice;
+        _book.Hands.Changed += OnHand;
+        _book.Times.Measured += OnTime;
     }
 
     // The replies, then each act of a step shown (D705), as map:npc:element:item:replies: one written before has none.
@@ -75,6 +79,11 @@ internal sealed class QuestRecorder : BackgroundService
 
             foreach (var notice in await context.Notices.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false))
                 _book.Remember(new WantedNotice(notice.MapId, notice.ElementId, notice.QuestId));
+
+            _book.Hands.Remember((await context.QuestHands.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false))
+                .Where(hand => hand.Reason is not null)
+                .Select(hand => new QuestHand(new CharacterKey(hand.AccountId, hand.CharacterId), hand.Name, hand.QuestId, hand.ObjectiveId, hand.Reason!.Text, hand.At) { DoneAt = hand.DoneAt }));
+            _book.Times.Remember((await context.QuestTimes.AsNoTracking().OrderBy(time => time.Id).ToListAsync(cancellationToken).ConfigureAwait(false)).Select(time => new QuestTime(time.Kind, time.Seconds, time.At)));
         }
     }
 
@@ -94,6 +103,8 @@ internal sealed class QuestRecorder : BackgroundService
         _book.LessonLearned -= OnLesson;
         _book.LessonForgotten -= OnForgotten;
         _book.NoticeLearned -= OnNotice;
+        _book.Hands.Changed -= OnHand;
+        _book.Times.Measured -= OnTime;
         base.Dispose();
     }
 
@@ -131,6 +142,16 @@ internal sealed class QuestRecorder : BackgroundService
         _queue.Writer.TryWrite((new KeptNotice { QuestId = notice.QuestId, MapId = notice.MapId, ElementId = notice.ElementId }, null));
     }
 
+    private void OnHand(QuestHand hand)
+    {
+        _queue.Writer.TryWrite((new KeptHand { AccountId = hand.Character.AccountId, CharacterId = hand.Character.CharacterId, QuestId = hand.QuestId, ObjectiveId = hand.ObjectiveId, Name = hand.Name, Reason = RunReason.Of(hand.Reason), At = hand.At, DoneAt = hand.DoneAt }, null));
+    }
+
+    private void OnTime(QuestTime time)
+    {
+        _queue.Writer.TryWrite((new KeptQuestTime { Kind = time.Kind, Seconds = time.Seconds, At = time.At }, null));
+    }
+
     // The last way seen replaces the one before.
     private async Task WriteAsync(object kept, CancellationToken cancellationToken)
     {
@@ -149,6 +170,7 @@ internal sealed class QuestRecorder : BackgroundService
             {
                 KeptLesson lesson => await context.Lessons.AnyAsync(known => known.ObjectiveId == lesson.ObjectiveId, cancellationToken).ConfigureAwait(false),
                 KeptNotice notice => await context.Notices.AnyAsync(known => known.QuestId == notice.QuestId, cancellationToken).ConfigureAwait(false),
+                KeptHand hand => await context.QuestHands.AnyAsync(known => known.AccountId == hand.AccountId && known.CharacterId == hand.CharacterId && known.QuestId == hand.QuestId && known.ObjectiveId == hand.ObjectiveId, cancellationToken).ConfigureAwait(false),
                 _ => false,
             };
 

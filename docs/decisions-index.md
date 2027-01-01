@@ -1582,3 +1582,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D807](decisions/d806-map.md#d807-a-zones-color-is-the-zones-pages-own-figure-and-grey-where-nobody-played) A zone's color is the zones' page's own figure, and grey where nobody played (2027-01-01)
 - [D808](decisions/d806-map.md#d808-a-route-is-turned-round-only-when-each-of-its-steps-works-the-other-way) A route is turned round only when each of its steps works the other way (2027-01-01)
 - [D809](decisions/d806-map.md#d809-a-passage-shut-to-a-character-is-shown-where-it-stands-with-its-reason) A passage shut to a character is shown where it stands, with its reason (2027-01-01)
+
+## Goals: one sheet for a quest, an achievement or a Dofus (D810 to D813)
+
+- [D810](decisions/d810-goals.md#d810-a-quest-or-an-achievement-is-a-goal-like-a-dofus-on-the-same-sheet) A quest or an achievement is a goal like a Dofus, on the same sheet (2027-01-01)
+- [D811](decisions/d810-goals.md#d811-a-step-left-to-the-player-is-kept-until-the-server-or-the-player-says-it-is-done) A step left to the player is kept until the server, or the player, says it is done (2027-01-01)
+- [D812](decisions/d810-goals.md#d812-a-goals-time-is-drawn-from-the-bots-own-steps-and-said-as-an-estimate-until-there-are-enough) A goal's time is drawn from the bot's own steps, and said as an estimate until there are enough (2027-01-01)
+- [D813](decisions/d810-goals.md#d813-collections-and-common-points-are-read-from-the-goals-own-ways) Collections and common points are read from the goals' own ways (2027-01-01)

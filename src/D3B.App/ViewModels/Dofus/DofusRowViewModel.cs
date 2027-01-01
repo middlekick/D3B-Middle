@@ -25,11 +25,21 @@ internal sealed partial class DofusRowViewModel : ObservableObject
     /// <summary>Gets what it gives: its characteristics, then what it does in a fight.</summary>
     public IReadOnlyList<string> Effects { get; init; } = [];
 
-    /// <summary>Gets what it gives, on a line.</summary>
-    public string EffectText => string.Join(" · ", Effects).ReplaceLineEndings(" ");
+    /// <summary>Gets what it gives, on a line; what it is, for a quest or an achievement.</summary>
+    public string EffectText => IsGoal ? Origin : string.Join(" · ", Effects).ReplaceLineEndings(" ");
 
     /// <summary>Gets how it is obtained.</summary>
     public string Origin { get; init; } = "";
+
+    /// <summary>Gets what it is called among the goals followed (D810).</summary>
+    public string Key => Source.ItemId > 0 ? $"dofus:{Source.ItemId}" : Source.QuestId > 0 ? $"quest:{Source.QuestId}" : $"achievement:{Source.AchievementId}";
+
+    /// <summary>Gets whether it is a quest or an achievement followed, which has no picture.</summary>
+    public bool IsGoal => Source.ItemId is 0;
+
+    /// <summary>Gets whether it is followed.</summary>
+    [ObservableProperty]
+    public partial bool IsFollowed { get; set; }
 
     /// <summary>Gets whether it shows on the right.</summary>
     [ObservableProperty]

@@ -1021,6 +1021,8 @@ bottom panel and the Details hidden until needed.
     door, NPC, else). The backdrop reads the project, the editors open (their changes not saved included) and the characters
     (`WorldCharacterSnapshot`, from the bots); an eye closed in the Outliner leaves its route, zone or character off the map.
     Its layer follows the selection: a route in another world shows that world.
+  - **Goals** (D810 to D813): `DofusViewModel` shows a `DofusPath` for a Dofus, a quest or an achievement alike; `QuestCrossing` tells what
+    several share; `QuestBook` holds `QuestHands`, the steps left to the player, and `QuestTimes`, which `QuestRecorder` keeps.
   - **Layers and color** (D806, D807, D809): `WorldLayersViewModel` composes the marks of monsters, archmonsters, quests, achievements, NPCs and
     shut passages, drawn as hints; `WorldShadesViewModel` colors the sub-areas by the rows of `PricesViewModel`; `MapChoice`, in the app's
     preferences, keeps what is shown.
