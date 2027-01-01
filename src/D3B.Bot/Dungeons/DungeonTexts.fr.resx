@@ -180,7 +180,7 @@
     <value>Vie avant le combat d'une salle</value>
   </data>
   <data name="LifeShareHelp" xml:space="preserve">
-    <value>Le perso régénère jusqu'à cette part de sa vie avant d'attaquer le groupe d'une salle.</value>
+    <value>Le perso régénère jusqu'à cette part de sa vie avant d'attaquer le groupe d'une salle. Exemple : avec 80 %, un perso à 3 000 points de vie attend d'en avoir 2 400.</value>
   </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Prendre les zaaps</value>

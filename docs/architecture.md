@@ -1343,6 +1343,8 @@ Lua scripts went (D116, D119). Mods come in blueprint style at step 7 (D117), wi
 designed in session 7a with no code (D293 to D311); Q13 is settled. Built in session 7b (D312 to D318), in `D3B.Bot`, then
 moved to `D3B.Studio` (D393), with no new interface:
 
+- **Comfort** (D819, D820): `StudioLayout` holds the scale, the density and the full screen, `MainWindow` lays its template at that scale; `TableLayout` (`Controls/Tables`) a table's columns; `KeptFilters` a page's choices.
+- **Versions and bundles** (D821, D822), in `AssetLibrary.Sharing.cs`: the versions beside the project's folder, and the `.d3b.zip` of several assets.
 - **The project** (`D3B.Studio.Assets`, D314): `AssetLibrary` reads the folder of `Studio:Path`, `%LOCALAPPDATA%\D3B\studio`
   by default, before the host starts (`AssetPreparation`), each file `<name>.<kind>.json` an asset (`AssetFiles`): its id,
   kind, format 1 and client build, its name the file's; behaviors and profiles hold what they are made of, the other kinds

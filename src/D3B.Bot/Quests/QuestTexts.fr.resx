@@ -96,7 +96,7 @@
     <value>Niveaux au-dessus du perso</value>
   </data>
   <data name="LevelsAboveHelp" xml:space="preserve">
-    <value>0 : aucune quête au-dessus du niveau du perso. Les avis s'ouvrent environ 20 niveaux avant celui de leur monstre.</value>
+    <value>0 : aucune quête au-dessus du niveau du perso. Les avis s'ouvrent environ 20 niveaux avant celui de leur monstre. Exemple : avec 10, un perso de niveau 50 prend les quêtes jusqu'au niveau 60.</value>
   </data>
   <data name="UseBank" xml:space="preserve">
     <value>Prendre les objets en banque</value>

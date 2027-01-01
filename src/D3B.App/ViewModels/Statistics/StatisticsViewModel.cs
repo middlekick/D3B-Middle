@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.App.Controls.Tables;
+using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Characters;
 using D3B.App.ViewModels.Prices;
@@ -265,10 +267,25 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     /// <summary>Gets whether the empty statistics offer every run, the period holding none (D543).</summary>
     public bool ShowsAllRuns => IsEmpty && !IsAll;
 
+    /// <summary>Gets the columns of what was brought back (D819).</summary>
+    public TableLayout Columns { get; }
+
     /// <summary>Initializes a new instance of the <see cref="StatisticsViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
-    public StatisticsViewModel(Localizer localizer)
+    /// <param name="preferences">What the app remembers, or <see langword="null"/> to remember nothing.</param>
+    public StatisticsViewModel(Localizer localizer, AppPreferences? preferences = null)
     {
+        Columns = new TableLayout(
+            "Statistics",
+            preferences,
+            new TableColumn("Icon", "", 22),
+            new TableColumn("Name", "ColumnItem", 1) { Stretches = true },
+            new TableColumn("Share", "ColumnShare", 50) { Sorts = false },
+            new TableColumn("Worth", "ColumnWorth", 125),
+            new TableColumn("Count", "ColumnCount", 66),
+            new TableColumn("Rate", "ColumnRate", 56),
+            new TableColumn("Menu", "", 20) { HoldsMenu = true })
+        { Sorted = () => Rebuild(_book?.Runs ?? []) };
         Localizer = localizer;
         Ledger = new LedgerViewModel(localizer);
         Defeats = new DefeatsViewModel(localizer);
@@ -426,7 +443,12 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         var most = counts.Count > 0 ? counts.Max(brought => brought.Count) : 0;
         var dearest = counts.Count > 0 ? counts[0].Worth : 0;
 
-        foreach (var (item, count, worth) in counts)
+        foreach (var (item, count, worth) in Columns.Order(counts, (brought, column) => column switch
+        {
+            "Name" => _says?.Item(brought.Item) ?? "",
+            "Worth" => brought.Worth,
+            _ => brought.Count,
+        }))
         {
             var rate = hours >= 1.0 / 60 ? Localizer.Format("StatisticsRate", Math.Round(count / hours).ToString("N0", culture)) : null;
 

@@ -2124,7 +2124,7 @@
     <value>Bank when pods reach</value>
   </data>
   <data name="SettingBankFullAtRowDetail" xml:space="preserve">
-    <value>The share of its pods at which a bot goes to the bank. A profile that asks for its own banking rules keeps its own. Default 90 %.</value>
+    <value>The share of its pods at which a bot goes to the bank. A profile that asks for its own banking rules keeps its own. Default 90 %. Example: with 90 %, a character of 2,000 pods leaves at 1,800.</value>
   </data>
   <data name="SettingBankZaapsRow" xml:space="preserve">
     <value>Take a zaap to the bank</value>
@@ -3312,7 +3312,7 @@
     <value>Keep captures for</value>
   </data>
   <data name="SettingCaptureDaysRowDetail" xml:space="preserve">
-    <value>Older captures are deleted when the host starts. 0 keeps them whatever their age.</value>
+    <value>Older captures are deleted when the host starts. 0 keeps them whatever their age. Example: with 7, those of more than a week go.</value>
   </data>
   <data name="SettingCaptureMegabytesRow" xml:space="preserve">
     <value>Captures' size limit</value>
@@ -6202,19 +6202,19 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
     <value>Most kamas a day</value>
   </data>
   <data name="SettingSpendingPerDayDetail" xml:space="preserve">
-    <value>Purchases of every bot together, on every server. At 0, nothing is bought. Zaaps and sale taxes are not counted.</value>
+    <value>Purchases of every bot together, on every server. At 0, nothing is bought. Zaaps and sale taxes are not counted. Example: with 200,000, once the bots have bought for that much between them, none buys any more that day.</value>
   </data>
   <data name="SettingSpendingPerSession" xml:space="preserve">
     <value>Most kamas a session</value>
   </data>
   <data name="SettingSpendingPerSessionDetail" xml:space="preserve">
-    <value>What one start of a profile may buy. The profile's own budget still holds: the lower of the two wins. At 0, nothing is bought.</value>
+    <value>What one start of a profile may buy. The profile's own budget still holds: the lower of the two wins. At 0, nothing is bought. Example: with 100,000 here and 50,000 in the profile, it buys for 50,000 at most.</value>
   </data>
   <data name="SettingSpendingPerCharacter" xml:space="preserve">
     <value>Most kamas a day for one character</value>
   </data>
   <data name="SettingSpendingPerCharacterDetail" xml:space="preserve">
-    <value>At 0, only the day's limit counts.</value>
+    <value>At 0, only the day's limit counts. Example: with 50,000, a character stops buying there, even if the day's limit is not reached.</value>
   </data>
   <data name="KamasUnit" xml:space="preserve">
     <value>kamas</value>
@@ -6742,7 +6742,7 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
     <value>Give up after the same failure</value>
   </data>
   <data name="SettingGiveUpAfterRowDetail" xml:space="preserve">
-    <value>How many times in a row, with no fight and nothing gathered between. A sequence then plays its next step; an activity alone stops.</value>
+    <value>How many times in a row, with no fight and nothing gathered between. A sequence then plays its next step; an activity alone stops. Example: with 5, a path blocked five times in a row ends the activity.</value>
   </data>
   <data name="SessionInactiveTurns" xml:space="preserve">
     <value>Turns lost to inactivity {0:N0} ({1:N0} saved)</value>
@@ -8685,5 +8685,134 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   </data>
   <data name="CrushCurveFlat" xml:space="preserve">
     <value>steady</value>
+  </data>
+  <data name="SettingTextSize" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="SettingTextSizeDetail" xml:space="preserve">
+    <value>Everything grows together, menus and maps included. The window needs more room as the texts grow.</value>
+  </data>
+  <data name="TextUsual" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="TextLarge" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="TextLargest" xml:space="preserve">
+    <value>Very large</value>
+  </data>
+  <data name="SettingDensity" xml:space="preserve">
+    <value>Density of the lists</value>
+  </data>
+  <data name="SettingDensityDetail" xml:space="preserve">
+    <value>Compact shows more rows at once.</value>
+  </data>
+  <data name="DensityRoomy" xml:space="preserve">
+    <value>Comfortable</value>
+  </data>
+  <data name="DensityTight" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>Previous page</value>
+  </data>
+  <data name="GoForward" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="FullPage" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="FullPageLeave" xml:space="preserve">
+    <value>F11 leaves the full screen.</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>Columns shown</value>
+  </data>
+  <data name="TableReset" xml:space="preserve">
+    <value>Put the columns back</value>
+  </data>
+  <data name="ColumnMonster" xml:space="preserve">
+    <value>Monster</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColumnLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="ColumnStage" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="ColumnStanding" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="ColumnHow" xml:space="preserve">
+    <value>Done by</value>
+  </data>
+  <data name="ColumnItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="ColumnWhere" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="ColumnCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="ColumnPrice" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ColumnShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="ColumnWorth" xml:space="preserve">
+    <value>Worth</value>
+  </data>
+  <data name="ColumnCount" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="ColumnRate" xml:space="preserve">
+    <value>Per hour</value>
+  </data>
+  <data name="SearchScopeItems" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="SearchScopeQuests" xml:space="preserve">
+    <value>Quests</value>
+  </data>
+  <data name="SearchScopeMonsters" xml:space="preserve">
+    <value>Monsters</value>
+  </data>
+  <data name="SearchScopeDungeons" xml:space="preserve">
+    <value>Dungeons</value>
+  </data>
+  <data name="SearchScopeDofus" xml:space="preserve">
+    <value>Dofus</value>
+  </data>
+  <data name="MyProfilesShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="MyProfilesExport" xml:space="preserve">
+    <value>Export the profiles shown</value>
+  </data>
+  <data name="MyProfilesImport" xml:space="preserve">
+    <value>Import a file</value>
+  </data>
+  <data name="MyProfilesExportTip" xml:space="preserve">
+    <value>One file with the profiles and the routes or zones they use. Your characters' names are taken out of it.</value>
+  </data>
+  <data name="MyProfilesVersions" xml:space="preserve">
+    <value>Go back to the version of</value>
+  </data>
+  <data name="AssetsFileName" xml:space="preserve">
+    <value>D3B profiles</value>
+  </data>
+  <data name="AssetsExportedOne" xml:space="preserve">
+    <value>{0} file exported</value>
+  </data>
+  <data name="AssetsExportedOther" xml:space="preserve">
+    <value>{0} files exported in one</value>
   </data>
 </root>

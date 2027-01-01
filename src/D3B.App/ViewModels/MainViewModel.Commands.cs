@@ -2,6 +2,8 @@ using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
 using D3B.Bot.Characters;
+using D3B.Bot.Prices;
+using D3B.Data;
 using D3B.Data.Texts;
 using D3B.Data.World;
 using D3B.Studio.Assets;
@@ -26,6 +28,9 @@ internal sealed partial class MainViewModel
 
         foreach (var line in Characters.Offline)
             yield return new SearchItem(SearchScope.Characters, "character:" + line.Key, line.Name, _localizer["Disconnected"], null, line.Initials, "", () => ChooseAndOpen(line.Key)) { Picture = line.Head, Color = line.PortraitColor };
+
+        foreach (var held in GameFound())
+            yield return held;
 
         foreach (var map in MapsFound())
             yield return map;
@@ -74,6 +79,9 @@ internal sealed partial class MainViewModel
         yield return Command("CommandShowPlanning", "", ShowPlanning);
         yield return Command("CommandShowJobs", "", ShowJobs);
         yield return Command("CommandShowSmithmagic", "", ShowSmithmagic);
+        yield return Command("GoBack", "Alt ←", () => Editor.GoBackCommand.Execute(null));
+        yield return Command("GoForward", "Alt →", () => Editor.GoForwardCommand.Execute(null));
+        yield return Command("FullPage", "F11", Layout.ToggleFullPage);
         yield return Command("CommandToggleSide", "Ctrl B", () => Layout.Toggle(StudioPanel.Side));
         yield return Command("CommandToggleDetails", "Ctrl Alt B", () => Layout.Toggle(StudioPanel.Details));
         yield return Command("CommandToggleAdvancedTools", "", Layout.ToggleAdvancedTools);
@@ -121,6 +129,95 @@ internal sealed partial class MainViewModel
 
         foreach (var line in Characters.Offline)
             yield return Command("CommandForgetCharacter", line.Key, (line.Name, line.Initials, line.Head, line.PortraitColor), () => _characterAccounts.AskForget(line.Key));
+    }
+
+    // What the game holds, by its name in the language spoken: built once, and again as a price is learned (D820).
+    private List<SearchItem> GameFound()
+    {
+        if (_host.Services is not { } services || services.GetService<GameTables>() is not { } tables || services.GetService<GameTexts>() is not { } texts)
+            return [];
+
+        var prices = services.GetService<PriceBook>();
+        var said = (_localizer.Culture, prices?.Version);
+
+        if (said != _heldSaid)
+        {
+            _heldSaid = said;
+            _held = [.. GameItems(tables, texts, services.GetService<GameWorld>(), prices)];
+        }
+
+        return _held;
+    }
+
+    private IEnumerable<SearchItem> GameItems(GameTables tables, GameTexts texts, GameWorld? world, PriceBook? prices)
+    {
+        string? Name(int nameId)
+        {
+            return texts.TryGet(_localizer.GameLanguage, nameId, out var name) && name.Length > 0 ? name : null;
+        }
+
+        string Level(int level)
+        {
+            return _localizer.Format("QuestsLevel", level);
+        }
+
+        // An item without a price would open an empty list.
+        foreach (var id in prices?.Prices.Keys ?? [])
+        {
+            if (tables.Items.TryGetItem(id, out var item) && Name(item.NameId) is { } name)
+                yield return new SearchItem(SearchScope.Items, $"item:{id}", name, Level(item.Level), "Game.Prices", "", "", () => SeekPrice(name, false));
+        }
+
+        foreach (var quest in tables.Quests.Quests.ToArray())
+        {
+            if (Name(quest.NameId) is { } name)
+                yield return new SearchItem(SearchScope.Quests, $"quest:{quest.Id}", name, Level(quest.Level), "Game.Quest", "", "", () => SeekQuest(name));
+        }
+
+        // Those the map knows a zone of; the others live in a dungeon or nowhere.
+        var placed = world is null ? [] : world.Atlas.SubAreas.ToArray().SelectMany(subArea => world.Atlas.MonstersOf(subArea).ToArray()).ToHashSet();
+
+        foreach (var id in placed)
+        {
+            if (tables.Monsters.TryGetMonster(id, out var monster) && Name(monster.NameId) is { } name)
+                yield return new SearchItem(SearchScope.Monsters, $"monster:{id}", name, tables.Monsters.GradesOf(monster) is [var grade, ..] ? Level(grade.Level) : "", "Game.Fight", "", "", () => SeekMonster(id, name));
+        }
+
+        foreach (var dungeon in tables.Dungeons.Dungeons.ToArray())
+        {
+            if (Name(dungeon.NameId) is { } name)
+                yield return new SearchItem(SearchScope.Dungeons, $"dungeon:{dungeon.Id}", name, Level(dungeon.OptimalLevel), "Game.Dungeon", "", "", () => SeekPrice(name, true));
+        }
+
+        foreach (var itemId in tables.Dofus.Sources.ToArray().Select(source => source.ItemId).Distinct())
+        {
+            if (tables.Items.TryGetItem(itemId, out var item) && Name(item.NameId) is { } name)
+                yield return new SearchItem(SearchScope.Dofus, $"dofus:{itemId}", name, Level(item.Level), "Game.Dofus", "", "", () => SeekDofus(itemId));
+        }
+    }
+
+    private void SeekPrice(string name, bool isPlace)
+    {
+        ShowPrices();
+        Prices.Seek(name, isPlace);
+    }
+
+    private void SeekQuest(string name)
+    {
+        ShowQuests();
+        Quests.Seek(name);
+    }
+
+    private void SeekMonster(int monsterId, string name)
+    {
+        ShowWorld();
+        World.Seek(monsterId, name);
+    }
+
+    private void SeekDofus(int itemId)
+    {
+        ShowDofus();
+        Dofus.Open(itemId);
     }
 
     private IEnumerable<SearchItem> MapsFound()

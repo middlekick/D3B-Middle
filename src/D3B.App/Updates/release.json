@@ -1,20 +1,20 @@
 {
-  "test": 45,
+  "test": 46,
   "news": [
     {
-      "en": "Smithmagic: type the value wanted for each line, star those to do first, add an over or an exo.",
-      "fr": "Forgemagie : tape la valeur voulue pour chaque ligne, mets une étoile aux premières, ajoute un over ou un exo.",
-      "es": "Forjamagia: escribe el valor deseado de cada línea, marca las primeras con una estrella, añade un over o un exo."
+      "en": "Settings, General: three text sizes and compact lists. F11 for full screen.",
+      "fr": "Paramètres, Général : trois tailles de texte et des listes compactes. F11 pour le plein écran.",
+      "es": "Ajustes, General: tres tamaños de texto y listas compactas. F11 para la pantalla completa."
     },
     {
-      "en": "Every rune you put is noted with its cost, and a budget per item warns you before you go over.",
-      "fr": "Chaque rune posée est notée avec son coût, et un budget par objet te prévient avant de dépasser.",
-      "es": "Cada runa puesta se anota con su coste, y un presupuesto por objeto te avisa antes de superarlo."
+      "en": "The search finds items, quests, monsters, dungeons and Dofus, even without accents.",
+      "fr": "La recherche trouve aussi les objets, quêtes, monstres, donjons et Dofus, même sans accents.",
+      "es": "La búsqueda encuentra también objetos, misiones, monstruos, mazmorras y Dofus, incluso sin acentos."
     },
     {
-      "en": "Crushing: the coefficient's curve, a filter by profession and the best return.",
-      "fr": "Brisage : la courbe du coefficient, un filtre par métier et le meilleur rendement.",
-      "es": "Machacado: la curva del coeficiente, un filtro por oficio y el mejor rendimiento."
+      "en": "My profiles: share several at once, and go back to an earlier version.",
+      "fr": "Mes profils : partage plusieurs profils d'un coup, et reviens à une version d'avant.",
+      "es": "Mis perfiles: comparte varios a la vez y vuelve a una versión anterior."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Try the large text in Settings, General, then open your usual pages.",
+      "fr": "Essaie le texte en grand dans Paramètres, Général, puis ouvre tes pages habituelles.",
+      "es": "Prueba el texto grande en Ajustes, General, y abre tus páginas habituales."
+    },
     {
       "en": "Put ten cheap runes by hand on an item, with D3B open, then look at Smithmagic, part 4.",
       "fr": "Pose dix runes bon marché à la main sur un objet, D3B ouvert, puis regarde Forgemagie, partie 4.",

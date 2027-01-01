@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -61,6 +62,9 @@ internal sealed partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+
+        // The menus, the lists and the tips are as large as the window they come from (D819).
+        Popup.ChildProperty.Changed.AddClassHandler<Popup>((popup, _) => popup.InheritsTransform = true);
     }
 
     /// <inheritdoc/>

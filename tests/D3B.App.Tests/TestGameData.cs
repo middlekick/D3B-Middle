@@ -75,6 +75,8 @@ internal sealed class TestGameData : IDisposable
         (620, "Sacrieur", "Sacrier", "Sacrógrito"),
         (621, "Berserk", "Berserk", "Berserk"),
         (622, "Punition", "Punishment", "Castigo"),
+        (53_010, "Dofus d'Épreuve", "Trial Dofus", "Dofus de prueba"),
+        (54_005, "Une épée pour deux", "One Sword for Two", "Una espada para dos"),
     ];
 
     private static readonly int[] _hintPictures = [311, 410, 422];

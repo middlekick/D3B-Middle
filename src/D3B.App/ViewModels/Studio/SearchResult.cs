@@ -36,8 +36,8 @@ internal sealed partial class SearchResult : ObservableObject
         Item = item;
         Index = index;
 
-        var at = query.Length > 0 ? item.Title.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) : -1;
+        var at = query.Length > 0 ? SearchViewModel.Names(item.Title, query) : -1;
 
-        (Before, Match, After) = at < 0 ? (item.Title, "", "") : (item.Title[..at], item.Title.Substring(at, query.Length), item.Title[(at + query.Length)..]);
+        (Before, Match, After) = at < 0 || at + query.Length > item.Title.Length ? (item.Title, "", "") : (item.Title[..at], item.Title.Substring(at, query.Length), item.Title[(at + query.Length)..]);
     }
 }

@@ -75,7 +75,7 @@
     <Color x:Key="ClearColor">#00FFFFFF</Color>
     <Color x:Key="PressColor">#1FFFFFFF</Color>
     <Color x:Key="BrightColor">#FFFFFF</Color>
-    <Color x:Key="DimColor">#6E7681</Color>
+    <Color x:Key="DimColor">#8D96A0</Color>
     <Color x:Key="ErrorTextColor">#F48771</Color>
     <Color x:Key="WarningTextColor">#F0C674</Color>
     <Color x:Key="AccentColor">#0078D4</Color>

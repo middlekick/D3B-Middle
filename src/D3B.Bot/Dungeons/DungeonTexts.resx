@@ -180,7 +180,7 @@
     <value>Life before a room's fight</value>
   </data>
   <data name="LifeShareHelp" xml:space="preserve">
-    <value>The character regenerates to this share of its life before it attacks a room's group.</value>
+    <value>The character regenerates to this share of its life before it attacks a room's group. Example: with 80 %, a character of 3,000 life points waits for 2,400.</value>
   </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Take the zaaps</value>

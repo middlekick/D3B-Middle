@@ -1,14 +1,18 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using D3B.App.Controls;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Reports;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Settings;
+using D3B.App.ViewModels.Studio;
 using ShadUI;
 
 namespace D3B.App.Views;
@@ -18,6 +22,9 @@ internal sealed partial class MainWindow : ShadUI.Window
 {
     // The gap between two docks, which their edges sit in.
     private const double Gap = 5;
+
+    private const double LeastWidth = 960;
+    private const double LeastHeight = 600;
 
     private static readonly DialogKind[] _kinds =
     [
@@ -41,6 +48,8 @@ internal sealed partial class MainWindow : ShadUI.Window
     private bool? _detailsShown;
     private bool? _bottomShown;
     private readonly Dictionary<Control, int> _slides = [];
+    private LayoutTransformControl? _scaled;
+    private WindowState _before;
 
     /// <summary>Gets the view models the window shows as dialogs.</summary>
     internal static IReadOnlyList<Type> DialogViewModels => [.. _kinds.Select(kind => kind.ViewModel)];
@@ -57,15 +66,45 @@ internal sealed partial class MainWindow : ShadUI.Window
         ToastHost.Manager = _toastManager;
 
         LeftSplitter.DragStarted += (_, _) => _dragStart = _main?.Layout.LeftWidth ?? 0;
-        LeftSplitter.DragDelta += (_, e) => _main?.Layout.ResizeLeft(_dragStart + e.Vector.X, Bounds.Width);
+        LeftSplitter.DragDelta += (_, e) => _main?.Layout.ResizeLeft(_dragStart + e.Vector.X, Bounds.Width / _main.Layout.Scale);
         RightSplitter.DragStarted += (_, _) => _dragStart = _main?.Layout.RightWidth ?? 0;
-        RightSplitter.DragDelta += (_, e) => _main?.Layout.ResizeRight(_dragStart - e.Vector.X, Bounds.Width);
+        RightSplitter.DragDelta += (_, e) => _main?.Layout.ResizeRight(_dragStart - e.Vector.X, Bounds.Width / _main.Layout.Scale);
         BottomSplitter.DragStarted += (_, _) => _dragStart = _main?.Layout.BottomHeight ?? 0;
         BottomSplitter.DragDelta += (_, e) => _main?.Layout.ResizeBottom(_dragStart - e.Vector.Y, Docks.Bounds.Height - Gap);
 
         foreach (var splitter in new[] { LeftSplitter, RightSplitter, BottomSplitter })
             splitter.DragCompleted += (_, _) => _main?.Layout.Remember();
 
+        // The mouse's own buttons go back and forward, as a browser's.
+        AddHandler(PointerPressedEvent, OnSideButton, RoutingStrategies.Tunnel);
+    }
+
+    /// <inheritdoc/>
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+
+        // The whole window grows with its texts, title bar, dialogs and notices included: every size written in the views keeps its
+        // proportions, and nothing that fits at the app's own size is cut at another (D819).
+        if (VisualChildren is not [Control root])
+            return;
+
+        VisualChildren.Clear();
+        ((ISetLogicalParent)root).SetParent(null);
+        _scaled = new LayoutTransformControl { Child = root };
+        ((ISetLogicalParent)_scaled).SetParent(this);
+        VisualChildren.Add(_scaled);
+        ApplyDisplay();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        // Left by the system's own way out of the whole screen.
+        if (change.Property == WindowStateProperty && WindowState is not WindowState.FullScreen && _main?.Layout.IsFullPage is true)
+            _main.Layout.ToggleFullPage();
     }
 
     /// <inheritdoc/>
@@ -107,6 +146,7 @@ internal sealed partial class MainWindow : ShadUI.Window
             _main.Assets.PickImport = PickImportAsync;
             _main.Prices.Share.PickExport = PickExportAsync;
             _main.Prices.Share.PickImport = PickImportAsync;
+            ApplyDisplay();
             ApplyLayout();
         }
     }
@@ -134,9 +174,65 @@ internal sealed partial class MainWindow : ShadUI.Window
         _dialogManager.Dispose();
     }
 
+    private void OnSideButton(object? sender, PointerPressedEventArgs e)
+    {
+        var command = e.GetCurrentPoint(this).Properties.PointerUpdateKind switch
+        {
+            PointerUpdateKind.XButton1Pressed => _main?.Editor.GoBackCommand,
+            PointerUpdateKind.XButton2Pressed => _main?.Editor.GoForwardCommand,
+            _ => null,
+        };
+
+        if (command?.CanExecute(null) is true)
+        {
+            command.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     private void OnLayoutChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(StudioLayout.Scale) or nameof(StudioLayout.IsTight))
+            ApplyDisplay();
+
+        if (e.PropertyName is nameof(StudioLayout.IsFullPage))
+            ApplyFullPage();
+
         ApplyLayout();
+    }
+
+    private void ApplyDisplay()
+    {
+        if (_main?.Layout is not { } layout)
+            return;
+
+        Classes.Set("Tight", layout.IsTight);
+
+        if (_scaled is { } scaled)
+            scaled.LayoutTransform = layout.Scale is 1 ? null : new ScaleTransform(layout.Scale, layout.Scale);
+
+        // What fits in 960 by 600 needs as many more pixels as the texts are larger, and never more than the screen has.
+        var screen = Screens.ScreenFromWindow(this);
+
+        MinWidth = Math.Min(LeastWidth * layout.Scale, screen?.WorkingArea.Width / screen?.Scaling ?? double.MaxValue);
+        MinHeight = Math.Min(LeastHeight * layout.Scale, screen?.WorkingArea.Height / screen?.Scaling ?? double.MaxValue);
+    }
+
+    private void ApplyFullPage()
+    {
+        if (_main?.Layout.IsFullPage is true)
+        {
+            _before = WindowState;
+            WindowState = WindowState.FullScreen;
+            IsTitleBarVisible = false;
+
+            return;
+        }
+
+        IsTitleBarVisible = true;
+
+        if (WindowState is WindowState.FullScreen)
+            WindowState = _before;
     }
 
     private void ApplyLayout()
@@ -144,17 +240,19 @@ internal sealed partial class MainWindow : ShadUI.Window
         if (_main?.Layout is not { } layout)
             return;
 
+        var (side, details, bottom) = layout.IsFullPage ? default : (layout.IsSideOpen, layout.IsDetailsOpen, layout.IsBottomOpen);
+
         // A closed panel's row or column takes no room, and its gap goes with it: its neighbour takes the room. Shown or hidden,
         // a part slides as next's (D545); dragged, it follows the pointer.
         var columns = Docks.ColumnDefinitions;
         var rows = Docks.RowDefinitions;
 
-        columns[1].Width = new GridLength(layout.IsSideOpen ? Gap : 0);
-        columns[3].Width = new GridLength(layout.IsDetailsOpen ? Gap : 0);
-        rows[1].Height = new GridLength(layout.IsBottomOpen ? Gap : 0);
-        Place(SideDock, ref _sideShown, layout.IsSideOpen, layout.LeftWidth, columns[0].Width.Value, size => columns[0].Width = new GridLength(size), DockEdge.Left);
-        Place(DetailsDock, ref _detailsShown, layout.IsDetailsOpen, layout.RightWidth, columns[4].Width.Value, size => columns[4].Width = new GridLength(size), DockEdge.Right);
-        Place(BottomDock, ref _bottomShown, layout.IsBottomOpen, layout.BottomHeight, rows[2].Height.Value, size => rows[2].Height = new GridLength(size), DockEdge.Bottom);
+        columns[1].Width = new GridLength(side ? Gap : 0);
+        columns[3].Width = new GridLength(details ? Gap : 0);
+        rows[1].Height = new GridLength(bottom ? Gap : 0);
+        Place(SideDock, ref _sideShown, side, layout.LeftWidth, columns[0].Width.Value, size => columns[0].Width = new GridLength(size), DockEdge.Left);
+        Place(DetailsDock, ref _detailsShown, details, layout.RightWidth, columns[4].Width.Value, size => columns[4].Width = new GridLength(size), DockEdge.Right);
+        Place(BottomDock, ref _bottomShown, bottom, layout.BottomHeight, rows[2].Height.Value, size => rows[2].Height = new GridLength(size), DockEdge.Bottom);
     }
 
     // A part shown or hidden since the last layout slides to its size or to nothing, its content showing until it is closed; else it
@@ -270,7 +368,7 @@ internal sealed partial class MainWindow : ShadUI.Window
 
     private async Task<string?> PickExportAsync(string name)
     {
-        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = ".json" });
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = Path.GetExtension(name) });
 
         return file?.TryGetLocalPath();
     }
@@ -280,7 +378,7 @@ internal sealed partial class MainWindow : ShadUI.Window
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = true,
-            FileTypeFilter = [new FilePickerFileType("D3B") { Patterns = ["*.json"] }],
+            FileTypeFilter = [new FilePickerFileType("D3B") { Patterns = ["*.json", "*.zip"] }],
         });
 
         return [.. files.Select(file => file.TryGetLocalPath()).OfType<string>()];

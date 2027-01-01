@@ -92,7 +92,7 @@ public sealed class CommandPaletteTests : IAsyncDisposable
 
         main.Search.Open();
 
-        Assert.Equal(["All", "Library", "Characters", "Maps", "Commands", "Settings"], main.Search.Chips.Select(chip => chip.Name));
+        Assert.Equal(["All", "Library", "Characters", "Items", "Quests", "Monsters", "Dungeons", "Dofus", "Maps", "Commands", "Settings"], main.Search.Chips.Select(chip => chip.Name));
     }
 
     [Fact]

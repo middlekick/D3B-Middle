@@ -57,6 +57,9 @@
         <KeyBinding Command="{Binding RedoCommand}" Gesture="Ctrl+Y" />
         <KeyBinding Command="{Binding RedoCommand}" Gesture="Ctrl+Shift+Z" />
         <KeyBinding Command="{Binding ShowShortcutsCommand}" Gesture="Ctrl+OemQuestion" />
+        <KeyBinding Command="{Binding Editor.GoBackCommand}" Gesture="Alt+Left" />
+        <KeyBinding Command="{Binding Editor.GoForwardCommand}" Gesture="Alt+Right" />
+        <KeyBinding Command="{Binding Layout.ToggleFullPageCommand}" Gesture="F11" />
         <KeyBinding Command="{Binding RunBlock.PlayOrPauseCommand}" Gesture="F5" />
         <KeyBinding Command="{Binding RunBlock.PauseCommand}" Gesture="F6" />
         <KeyBinding Command="{Binding RunBlock.StopCommand}" Gesture="Shift+F5" />
@@ -226,6 +229,11 @@
                         Header="{l:Tr PanelDetails}"
                         IsChecked="{Binding Layout.IsDetailsOpen, Mode=OneWay}"
                         Tag="Ctrl Alt B" />
+                    <MenuItem
+                        Command="{Binding Layout.ToggleFullPageCommand}"
+                        Header="{l:Tr FullPage}"
+                        IsChecked="{Binding Layout.IsFullPage, Mode=OneWay}"
+                        Tag="F11" />
                     <Separator />
                     <MenuItem
                         Command="{Binding Layout.ToggleAdvancedToolsCommand}"
@@ -326,7 +334,7 @@
     </shadui:Window.Hosts>
 
     <Panel>
-        <Grid RowDefinitions="Auto,*,24">
+        <Grid RowDefinitions="Auto,*,Auto">
             <Border
                 Background="{DynamicResource WarningColor20}"
                 IsVisible="{Binding IsSandbox}"
@@ -342,6 +350,7 @@
             <Grid ColumnDefinitions="Auto,*" Grid.Row="1">
                 <!--  The navigation: every page by its name, the technical ones once the advanced mode is on (D675).  -->
                 <DockPanel
+                    IsVisible="{Binding !Layout.IsFullPage}"
                     Margin="4,0,5,0"
                     Name="ActivityBar"
                     Width="164">
@@ -815,6 +824,40 @@
                                         <TextBlock Text="{l:Tr ReleaseTrialMark}" />
                                     </Border>
                                 </Button>
+                                <!--  The tab shown before, and the page on the whole screen (D820, D819).  -->
+                                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button
+                                        AutomationProperties.Name="{l:Tr GoBack}"
+                                        Classes="Tool Small"
+                                        Command="{Binding Editor.GoBackCommand}"
+                                        Name="BackButton">
+                                        <ToolTip.Tip>
+                                            <c:KeyTip Keys="Alt ←" Text="{l:Tr GoBack}" />
+                                        </ToolTip.Tip>
+                                        <c:Icon Drawing="{StaticResource General.ChevronRight}" RenderTransform="scaleX(-1)" />
+                                    </Button>
+                                    <Button
+                                        AutomationProperties.Name="{l:Tr GoForward}"
+                                        Classes="Tool Small"
+                                        Command="{Binding Editor.GoForwardCommand}">
+                                        <ToolTip.Tip>
+                                            <c:KeyTip Keys="Alt →" Text="{l:Tr GoForward}" />
+                                        </ToolTip.Tip>
+                                        <c:Icon Drawing="{StaticResource General.ChevronRight}" />
+                                    </Button>
+                                </StackPanel>
+                                <Button
+                                    AutomationProperties.Name="{l:Tr FullPage}"
+                                    Classes="Tool Small"
+                                    Classes.Lit="{Binding Layout.IsFullPage}"
+                                    Command="{Binding Layout.ToggleFullPageCommand}"
+                                    DockPanel.Dock="Right"
+                                    VerticalAlignment="Center">
+                                    <ToolTip.Tip>
+                                        <c:KeyTip Keys="F11" Text="{l:Tr FullPage}" />
+                                    </ToolTip.Tip>
+                                    <c:Icon Drawing="{StaticResource Nodes.Desktop}" />
+                                </Button>
                                 <ItemsControl ItemsSource="{Binding Editor.Items}" VerticalAlignment="Bottom">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -1142,6 +1185,8 @@
             <Grid
                 ColumnDefinitions="Auto,*,Auto"
                 Grid.Row="2"
+                Height="24"
+                IsVisible="{Binding !Layout.IsFullPage}"
                 Margin="6,0"
                 Name="StatusBar">
                 <StackPanel

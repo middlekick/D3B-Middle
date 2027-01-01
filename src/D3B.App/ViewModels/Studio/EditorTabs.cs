@@ -7,6 +7,12 @@ namespace D3B.App.ViewModels.Studio;
 /// <summary>The editor's tabs: each opened once, chosen when opened again, closed by its ×, its neighbour then shown (D320, D321).</summary>
 internal sealed partial class EditorTabs : ObservableObject
 {
+    private const int MostVisited = 50;
+
+    // The tabs shown one after the other, and where Back and Forward are among them.
+    private readonly List<string> _visited = [];
+    private int _at = -1;
+
     /// <summary>Gets the tabs, in the order they were opened.</summary>
     public ObservableCollection<EditorTab> Items { get; } = [];
 
@@ -66,6 +72,70 @@ internal sealed partial class EditorTabs : ObservableObject
             item.IsSelected = item == tab;
 
         Selected = tab;
+
+        if (tab is not null && _visited.ElementAtOrDefault(_at) != tab.Key)
+        {
+            _visited.RemoveRange(_at + 1, _visited.Count - _at - 1);
+            _visited.Add(tab.Key);
+
+            if (_visited.Count > MostVisited)
+                _visited.RemoveAt(0);
+
+            _at = _visited.Count - 1;
+        }
+
+        Visited();
+    }
+
+    /// <summary>Shows the tab shown before this one, if it is still open (D820).</summary>
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    public void GoBack()
+    {
+        GoTo(Next(-1));
+    }
+
+    /// <summary>Shows again the tab Back left (D820).</summary>
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    public void GoForward()
+    {
+        GoTo(Next(1));
+    }
+
+    private bool CanGoBack()
+    {
+        return Next(-1) is not null;
+    }
+
+    private bool CanGoForward()
+    {
+        return Next(1) is not null;
+    }
+
+    // The nearest one that way still open and not the one shown: a tab closed since is passed over.
+    private int? Next(int way)
+    {
+        for (var at = _at + way; at >= 0 && at < _visited.Count; at += way)
+        {
+            if (_visited[at] != Selected?.Key && Items.Any(item => item.Key == _visited[at]))
+                return at;
+        }
+
+        return null;
+    }
+
+    private void GoTo(int? at)
+    {
+        if (at is not { } there)
+            return;
+
+        _at = there;
+        Select(Items.First(item => item.Key == _visited[there]));
+    }
+
+    private void Visited()
+    {
+        GoBackCommand.NotifyCanExecuteChanged();
+        GoForwardCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Closes a tab by its ×, unless what it shows keeps it to ask first.</summary>

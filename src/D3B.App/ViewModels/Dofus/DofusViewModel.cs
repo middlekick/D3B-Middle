@@ -10,10 +10,11 @@ using D3B.App.Localization;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
 using D3B.App.ViewModels.Smithmagic;
+using D3B.App.ViewModels.Studio;
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
-using D3B.Bot.Characters;
 using D3B.Bot.Breeding;
+using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Prices;
@@ -204,6 +205,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         _bots = bots;
         _profiles = profiles;
         _toasts = toasts;
+        KeptFilters.Attach(this, preferences, "Dofus", nameof(OnlyMissing));
     }
 
     [GeneratedRegex(@"\{\{[^{}]*?::(.*?)\}\}")]

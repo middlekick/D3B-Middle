@@ -99,7 +99,7 @@
     <value>Least price, of the average price</value>
   </data>
   <data name="LeastPriceHelp" xml:space="preserve">
-    <value>Each lot is sold at the lowest price shown for its size. Below this share of the game's average price, it stays in the bags: somebody may have posted an absurd price.</value>
+    <value>Each lot is sold at the lowest price shown for its size. Below this share of the game's average price, it stays in the bags: somebody may have posted an absurd price. Example: with 50 %, an item of an average price of 1,000 kamas is not sold under 500.</value>
   </data>
   <data name="SmallestLot" xml:space="preserve">
     <value>Smallest lot</value>
@@ -117,7 +117,7 @@
     <value>1,000</value>
   </data>
   <data name="SmallestLotHelp" xml:space="preserve">
-    <value>The largest lots go first, then smaller ones down to this size. A house takes a limited number of lots: 10 keeps single objects from filling it.</value>
+    <value>The largest lots go first, then smaller ones down to this size. A house takes a limited number of lots: 10 keeps single objects from filling it. Example: with 10, 234 ash woods go in 2 lots of 100 and 3 lots of 10; 4 stay.</value>
   </data>
   <data name="SectionOptions" xml:space="preserve">
     <value>Options</value>
@@ -192,13 +192,13 @@
     <value>Least value of a lot, in kamas</value>
   </data>
   <data name="LeastLotValueHelp" xml:space="preserve">
-    <value>The dearest lots are always sold first. A lot under this value is not put on sale: the places in the auction house are limited. 0 for no limit.</value>
+    <value>The dearest lots are always sold first. A lot under this value is not put on sale: the places in the auction house are limited. 0 for no limit. Example: with 5,000, a lot of 10 worth 300 kamas stays in the bags.</value>
   </data>
   <data name="MostLots" xml:space="preserve">
     <value>Most lots of one item</value>
   </data>
   <data name="MostLotsHelp" xml:space="preserve">
-    <value>How many lots of a same item one sale puts at most, so that it does not fill the auction house or sink its price. 0 for no limit.</value>
+    <value>How many lots of a same item one sale puts at most, so that it does not fill the auction house or sink its price. 0 for no limit. Example: with 3, 500 ash woods go in 3 lots of 100; the rest waits for the next sale.</value>
   </data>
   <data name="DoingBank" xml:space="preserve">
     <value>Takes the dearest lots out of the bank: {0} lots on sale so far for {1} kamas</value>
@@ -273,7 +273,7 @@
     <value>Best roll sold</value>
   </data>
   <data name="MostQualityHelp" xml:space="preserve">
-    <value>An equipment goes on sale at the lowest price shown, which is that of a poor roll. One rolled better than this share of its perfect roll stays in the bags. Check with a dry run first: every equipment not worn may be sold.</value>
+    <value>An equipment goes on sale at the lowest price shown, which is that of a poor roll. One rolled better than this share of its perfect roll stays in the bags. Check with a dry run first: every equipment not worn may be sold. Example: with 60 %, a ring at 80 % of its perfect roll stays in the bags.</value>
   </data>
   <data name="ScanName" xml:space="preserve">
     <value>Read the auction houses’ prices</value>
@@ -426,13 +426,13 @@
     <value>Highest price, in % of the average price</value>
   </data>
   <data name="MostShareHelp" xml:space="preserve">
-    <value>For one object. An item without an average price is only bought if you give it a price below.</value>
+    <value>For one object. An item without an average price is only bought if you give it a price below. Example: with 90 %, an item of an average price of 1,000 kamas is bought at 900 at most.</value>
   </data>
   <data name="MostPrices" xml:space="preserve">
     <value>Highest price of an item, in kamas</value>
   </data>
   <data name="MostPricesHelp" xml:space="preserve">
-    <value>For one object of the item, in place of the share of the average price.</value>
+    <value>For one object of the item, in place of the share of the average price. Example: with 1,200, ten of them cost 12,000 kamas at most.</value>
   </data>
   <data name="BuyGoing" xml:space="preserve">
     <value>Buying in the auction house: {0} of {1} kamas spent</value>

@@ -1597,3 +1597,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D816](decisions/d814-runes-put.md#d816-a-budget-by-item-warns-before-it-is-gone-over) A budget by item warns before it is gone over (2027-01-01)
 - [D817](decisions/d814-runes-put.md#d817-the-pool-is-not-shown-until-a-rune-put-in-game-has-told-it) The pool is not shown until a rune put in game has told it (2027-01-01)
 - [D818](decisions/d814-runes-put.md#d818-a-coefficient-older-than-a-week-is-shown-and-no-longer-counted-on) A coefficient older than a week is shown, and no longer counted on (2027-01-01)
+
+## Comfort: text sizes, tables, search, and profiles shared (D819 to D823)
+
+- [D819](decisions/d819-comfort.md#d819-the-whole-window-grows-with-the-texts-menus-and-dialogs-too) The whole window grows with the texts, menus and dialogs too (2027-01-01)
+- [D820](decisions/d819-comfort.md#d820-back-goes-to-the-tab-before-and-the-filters-are-kept) Back goes to the tab before, and the filters are kept (2027-01-01)
+- [D821](decisions/d819-comfort.md#d821-a-profile-keeps-its-last-versions-outside-its-folder) A profile keeps its last versions, outside its folder (2027-01-01)
+- [D822](decisions/d819-comfort.md#d822-profiles-are-given-in-one-file-without-a-characters-name) Profiles are given in one file, without a character's name (2027-01-01)
+- [D823](decisions/d819-comfort.md#d823-a-hard-setting-says-an-example) A hard setting says an example (2027-01-01)

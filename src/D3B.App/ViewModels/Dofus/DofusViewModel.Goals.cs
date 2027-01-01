@@ -61,6 +61,19 @@ internal sealed partial class DofusViewModel
             Show(row);
     }
 
+    /// <summary>Opens a Dofus' sheet: what the search bar does (D820).</summary>
+    /// <param name="itemId">The Dofus.</param>
+    public void Open(int itemId)
+    {
+        ShowTab(GoalsTab.Sheets);
+
+        if (_all.FirstOrDefault(row => row.Source.ItemId == itemId) is { } row)
+        {
+            (OnlyMissing, Query) = (false, "");
+            Show(row);
+        }
+    }
+
     private static long Surplus(SoulStanding standing, long count)
     {
         return standing is SoulStanding.Given ? count : Math.Max(0, count - 1);

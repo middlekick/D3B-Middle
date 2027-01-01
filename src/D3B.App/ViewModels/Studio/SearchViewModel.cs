@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
@@ -176,6 +177,15 @@ internal sealed partial class SearchViewModel : ObservableObject
         result.Item.Run();
     }
 
+    /// <summary>Finds words in a title, its accents and capitals apart: « epee » finds « Épée ».</summary>
+    /// <param name="title">The title.</param>
+    /// <param name="text">The words.</param>
+    /// <returns>Where they are, or -1.</returns>
+    internal static int Names(string title, string text)
+    {
+        return CultureInfo.CurrentCulture.CompareInfo.IndexOf(title, text, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);
+    }
+
     private static (SearchScope? Scope, string Text) Prefixed(string query)
     {
         var text = query.TrimStart();
@@ -224,14 +234,19 @@ internal sealed partial class SearchViewModel : ObservableObject
             if (scope is SearchScope.All && text.Length == 0 && kind is SearchScope.Commands or SearchScope.Settings)
                 continue;
 
-            // The maps are thousands: they wait for a letter, whatever the scope.
-            if (text.Length == 0 && kind is SearchScope.Maps)
+            // The maps and what the game holds are thousands: they wait for a letter, whatever the scope.
+            if (text.Length == 0 && kind is SearchScope.Maps or SearchScope.Items or SearchScope.Quests or SearchScope.Monsters or SearchScope.Dungeons or SearchScope.Dofus)
                 continue;
 
-            var found = items.Where(item => item.Scope == kind && (text.Length == 0 || item.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase))).ToList();
+            var found = items.Where(item => item.Scope == kind && (text.Length == 0 || Names(item.Title, text) >= 0)).ToList();
 
+            // What begins with the words typed comes before what only holds them.
+            if (text.Length > 0)
+                found = [.. found.OrderBy(item => Names(item.Title, text) is not 0)];
+
+            // The palette is the list of every command, the characters' last: none is cut.
             if (found.Count > 0)
-                groups.Add((NameOf(kind), found.Take(scope is SearchScope.All ? FewEverywhere : ManyInScope).ToList(), found.Count));
+                groups.Add((NameOf(kind), found.Take(scope is SearchScope.All ? FewEverywhere : kind is SearchScope.Commands ? found.Count : ManyInScope).ToList(), found.Count));
         }
 
         var index = 0;

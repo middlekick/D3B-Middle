@@ -1,5 +1,7 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -21,8 +23,9 @@ internal static class Layouts
 
         foreach (var (width, height) in _sizes)
         {
-            window.Width = width;
-            window.Height = height;
+            // Larger texts ask for a larger window: it is never narrower than it lets itself be (D819).
+            window.Width = Math.Max(width, window.MinWidth);
+            window.Height = Math.Max(height, window.MinHeight);
             Dispatcher.UIThread.RunJobs();
             Drawings.Draw(window, $"{name}-{width}x{height}");
 
@@ -31,11 +34,23 @@ internal static class Layouts
                 var left = button.TranslatePoint(default, window)!.Value.X;
                 var texts = button.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).ToList();
 
-                if (left < 0 || left + button.Bounds.Width > window.ClientSize.Width + 0.5 || texts.Any(text => text.TextLayout.TextLines.Any(line => line.HasCollapsed) || text.TextLayout.Width > text.Bounds.Width + 0.5))
+                if (left < 0 || button.TranslatePoint(new Point(button.Bounds.Width, 0), window)!.Value.X > window.ClientSize.Width + 0.5 || texts.Any(text => text.TextLayout.TextLines.Any(line => line.HasCollapsed) || text.TextLayout.Width > text.Bounds.Width + 0.5))
                     cut.Add($"{width}x{height}: {string.Join(' ', texts.Select(text => text.Text))}");
             }
         }
 
+        cut.AddRange(Nameless(page));
+
         return cut;
+    }
+
+    // What a screen reader would call « button »: a control said neither by its own name nor by a text in it (D819).
+    private static IEnumerable<string> Nameless(Visual page)
+    {
+        return page.GetVisualDescendants().OfType<Control>()
+            .Where(control => control is Button or TextBox or ComboBox or NumericUpDown or CalendarDatePicker && control.IsEffectivelyVisible && control.TemplatedParent is not (NumericUpDown or ComboBox or CalendarDatePicker or TextBox or Slider or ScrollViewer or ScrollBar or ButtonSpinner or Window))
+            .Where(control => string.IsNullOrWhiteSpace(ControlAutomationPeer.CreatePeerForElement(control).GetName()) && !control.GetVisualDescendants().OfType<TextBlock>().Any(text => text.Text is { Length: > 0 }))
+            .Select(control => $"nameless {control.GetType().Name} {control.Name} {string.Join('.', control.Classes)} in {control.FindAncestorOfType<UserControl>()?.GetType().Name}")
+            .Distinct();
     }
 }

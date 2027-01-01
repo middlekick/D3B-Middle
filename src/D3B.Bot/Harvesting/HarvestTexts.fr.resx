@@ -456,7 +456,7 @@
     <value>cartes</value>
   </data>
   <data name="ZaapSavingHelp" xml:space="preserve">
-    <value>Sur chaque trajet de la tournée, celui vers la banque compris. 1 prend un zaap dès qu'il évite une carte.</value>
+    <value>Sur chaque trajet de la tournée, celui vers la banque compris. 1 prend un zaap dès qu'il évite une carte. Exemple : avec 5, il ne paie un zaap que s'il évite au moins 5 cartes.</value>
   </data>
   <data name="PlaceOne" xml:space="preserve">
     <value>{1}, {0} carte</value>

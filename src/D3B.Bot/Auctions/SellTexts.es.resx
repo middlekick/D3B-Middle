@@ -99,7 +99,7 @@
     <value>Precio mínimo, sobre el precio medio</value>
   </data>
   <data name="LeastPriceHelp" xml:space="preserve">
-    <value>Cada lote se vende al precio más bajo mostrado para su tamaño. Por debajo de esta parte del precio medio del juego, se queda en las bolsas: alguien puede haber puesto un precio absurdo.</value>
+    <value>Cada lote se vende al precio más bajo mostrado para su tamaño. Por debajo de esta parte del precio medio del juego, se queda en las bolsas: alguien puede haber puesto un precio absurdo. Ejemplo: con 50 %, un objeto de precio medio 1 000 kamas no se vende por debajo de 500.</value>
   </data>
   <data name="SmallestLot" xml:space="preserve">
     <value>Lote más pequeño</value>
@@ -117,7 +117,7 @@
     <value>1000</value>
   </data>
   <data name="SmallestLotHelp" xml:space="preserve">
-    <value>Los lotes más grandes van primero, luego los más pequeños hasta este tamaño. El número de lotes en venta es limitado: elegir 10 evita que los objetos sueltos llenen el mercadillo.</value>
+    <value>Los lotes más grandes van primero, luego los más pequeños hasta este tamaño. El número de lotes en venta es limitado: elegir 10 evita que los objetos sueltos llenen el mercadillo. Ejemplo: con 10, 234 maderas de fresno salen en 2 lotes de 100 y 3 lotes de 10; quedan 4.</value>
   </data>
   <data name="SectionOptions" xml:space="preserve">
     <value>Opciones</value>
@@ -192,13 +192,13 @@
     <value>Valor mínimo de un lote, en kamas</value>
   </data>
   <data name="LeastLotValueHelp" xml:space="preserve">
-    <value>Los lotes más caros siempre se venden primero. Un lote por debajo de este valor no se pone a la venta: las plazas del mercadillo son limitadas. 0 para no limitar nada.</value>
+    <value>Los lotes más caros siempre se venden primero. Un lote por debajo de este valor no se pone a la venta: las plazas del mercadillo son limitadas. 0 para no limitar nada. Ejemplo: con 5 000, un lote de 10 que vale 300 kamas se queda en las bolsas.</value>
   </data>
   <data name="MostLots" xml:space="preserve">
     <value>Lotes máximos por objeto</value>
   </data>
   <data name="MostLotsHelp" xml:space="preserve">
-    <value>Cuántos lotes del mismo objeto pone como máximo una venta, para no llenar el mercadillo ni hundir su precio. 0 para no limitar nada.</value>
+    <value>Cuántos lotes del mismo objeto pone como máximo una venta, para no llenar el mercadillo ni hundir su precio. 0 para no limitar nada. Ejemplo: con 3, 500 maderas de fresno salen en 3 lotes de 100; el resto espera la próxima venta.</value>
   </data>
   <data name="DoingBank" xml:space="preserve">
     <value>Saca los lotes más caros del banco: {0} lotes ya a la venta por {1} kamas</value>
@@ -273,7 +273,7 @@
     <value>Mejores características vendidas</value>
   </data>
   <data name="MostQualityHelp" xml:space="preserve">
-    <value>Un equipamiento se pone al precio más bajo mostrado, el de unas malas características. Si supera esta parte de sus características perfectas, se queda en las bolsas. Haz antes una simulación: todo equipamiento no equipado puede venderse.</value>
+    <value>Un equipamiento se pone al precio más bajo mostrado, el de unas malas características. Si supera esta parte de sus características perfectas, se queda en las bolsas. Haz antes una simulación: todo equipamiento no equipado puede venderse. Ejemplo: con 60 %, un anillo al 80 % de su tirada perfecta se queda en las bolsas.</value>
   </data>
   <data name="ScanName" xml:space="preserve">
     <value>Análisis de precios de los mercadillos</value>
@@ -426,13 +426,13 @@
     <value>Precio máximo, en % del precio medio</value>
   </data>
   <data name="MostShareHelp" xml:space="preserve">
-    <value>Por un objeto. Un objeto sin precio medio solo se compra si le das un precio abajo.</value>
+    <value>Por un objeto. Un objeto sin precio medio solo se compra si le das un precio abajo. Ejemplo: con 90 %, un objeto de precio medio 1 000 kamas se compra a 900 como máximo.</value>
   </data>
   <data name="MostPrices" xml:space="preserve">
     <value>Precio máximo por objeto, en kamas</value>
   </data>
   <data name="MostPricesHelp" xml:space="preserve">
-    <value>Por una unidad de ese objeto, en lugar de la parte del precio medio.</value>
+    <value>Por una unidad de ese objeto, en lugar de la parte del precio medio. Ejemplo: con 1 200, diez de estos objetos cuestan 12 000 kamas como máximo.</value>
   </data>
   <data name="BuyGoing" xml:space="preserve">
     <value>Compra en el mercadillo: {0} kamas gastados de {1}</value>

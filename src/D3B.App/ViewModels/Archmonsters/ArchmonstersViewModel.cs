@@ -3,8 +3,11 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
+using D3B.App.Controls.Tables;
+using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Quests;
+using D3B.App.ViewModels.Studio;
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
@@ -27,6 +30,7 @@ internal sealed partial class ArchmonstersViewModel : ObservableObject
     private readonly BotsViewModel _bots;
     private readonly ProfilesViewModel _profiles;
     private readonly Toasts _toasts;
+    private readonly AppPreferences? _preferences;
     private readonly Dictionary<int, ArchmonsterSighting?> _seen = [];
     private IServiceProvider? _services;
     private GameTables? _tables;
@@ -123,6 +127,9 @@ internal sealed partial class ArchmonstersViewModel : ObservableObject
     /// <summary>Gets whether a character's souls show.</summary>
     public bool HasCharacter => Character is not null;
 
+    /// <summary>Gets the list's columns (D819).</summary>
+    public TableLayout Columns { get; }
+
     /// <summary>Gets whether the archmonsters are listed.</summary>
     public bool IsArchmonsters => !IsGuardians;
 
@@ -137,13 +144,27 @@ internal sealed partial class ArchmonstersViewModel : ObservableObject
     /// <param name="bots">The characters.</param>
     /// <param name="profiles">The profiles, one of which may be made of what is chosen.</param>
     /// <param name="toasts">Says what was started.</param>
-    public ArchmonstersViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles, Toasts toasts)
+    /// <param name="preferences">What the app remembers, or <see langword="null"/> to remember nothing.</param>
+    public ArchmonstersViewModel(Localizer localizer, BotsViewModel bots, ProfilesViewModel profiles, Toasts toasts, AppPreferences? preferences = null)
     {
         Localizer = localizer;
         _bots = bots;
         _profiles = profiles;
         _toasts = toasts;
+        _preferences = preferences;
         Bands = [new QuestBandViewModel(0, int.MaxValue, Keep) { IsSelected = true }, .. Enumerable.Range(0, LastLevel / BandWidth).Select(band => new QuestBandViewModel((band * BandWidth) + 1, (band + 1) * BandWidth, Keep))];
+        Columns = new TableLayout(
+            "Archmonsters",
+            preferences,
+            new TableColumn("Pick", "", 24),
+            new TableColumn("Name", "ColumnMonster", 1) { Stretches = true },
+            new TableColumn("Level", "ColumnLevel", 92),
+            new TableColumn("Stage", "ColumnStage", 72),
+            new TableColumn("Standing", "ColumnStanding", 104),
+            new TableColumn("Seek", "", 84) { HoldsMenu = true })
+        { Sorted = Show };
+        KeptFilters.ChooseBand(Bands, preferences, "Archmonsters");
+        KeptFilters.Attach(this, preferences, "Archmonsters", nameof(OnlyMissing), nameof(OnlyCurrent), nameof(Copies), nameof(Duplicates), nameof(UsesBank));
     }
 
     /// <summary>Reads the characters, what the one shown holds, and where the archmonsters were seen, in the language chosen.</summary>
@@ -322,11 +343,17 @@ internal sealed partial class ArchmonstersViewModel : ObservableObject
 
         IReadOnlyList<ArchmonsterRowViewModel> shown =
         [
-            .. listed.Where(row => (stage is null || row.Target.Stage == stage)
+            .. Columns.Order(listed.Where(row => (stage is null || row.Target.Stage == stage)
                 && row.Target.MostLevel >= band.From && row.Target.LeastLevel <= band.To
                 && !(OnlyMissing && !row.IsMissing)
                 && !(OnlyCurrent && row.Target.Stage != current)
-                && (query.Length is 0 || IsNamed(row.Name) || IsNamed(row.Origin) || IsNamed(row.Where) || row.Target.SubAreas.Any(zone => IsNamed(SubAreaName(zone))))),
+                && (query.Length is 0 || IsNamed(row.Name) || IsNamed(row.Origin) || IsNamed(row.Where) || row.Target.SubAreas.Any(zone => IsNamed(SubAreaName(zone))))), (row, column) => column switch
+            {
+                "Name" => row.Name,
+                "Level" => row.Target.LeastLevel,
+                "Stage" => row.Target.Stage is 0 ? null : row.Target.Stage,
+                _ => row.Standing,
+            }),
         ];
 
         // The same rows stay as they are: drawn anew under the mouse, a box would lose its click.
@@ -349,6 +376,7 @@ internal sealed partial class ArchmonstersViewModel : ObservableObject
         foreach (var band in Bands)
             band.IsSelected = band == chosen;
 
+        KeptFilters.KeepBand(Bands, _preferences, "Archmonsters");
         Show();
     }
 

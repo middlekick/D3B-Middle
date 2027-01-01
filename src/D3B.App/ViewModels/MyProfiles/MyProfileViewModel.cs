@@ -66,6 +66,12 @@ internal sealed record MyProfileViewModel
     /// <summary>Gets whether it may go to another folder.</summary>
     public bool HasFolders => Folders.Count > 0;
 
+    /// <summary>Gets what the profile was before each saving, by its date, and what gives it back (D821).</summary>
+    public IReadOnlyList<MyProfileFolderViewModel> Versions { get; init; } = [];
+
+    /// <summary>Gets whether it was saved more than once.</summary>
+    public bool HasVersions => Versions.Count > 0;
+
     /// <summary>Gets whether it was given with D3B, to copy rather than to change.</summary>
     public bool IsGiven => Profile.IsGiven;
 }

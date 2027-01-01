@@ -96,7 +96,7 @@
     <value>Niveles por encima del personaje</value>
   </data>
   <data name="LevelsAboveHelp" xml:space="preserve">
-    <value>0: ninguna misión por encima del nivel del personaje. Los avisos se abren unos 20 niveles antes que el de su monstruo.</value>
+    <value>0: ninguna misión por encima del nivel del personaje. Los avisos se abren unos 20 niveles antes que el de su monstruo. Ejemplo: con 10, un personaje de nivel 50 toma misiones hasta el nivel 60.</value>
   </data>
   <data name="UseBank" xml:space="preserve">
     <value>Sacar los objetos del banco</value>

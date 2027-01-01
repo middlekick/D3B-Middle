@@ -5,6 +5,7 @@ using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
+using D3B.App.ViewModels.Studio;
 using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Crafting;
@@ -228,6 +229,8 @@ internal sealed partial class JobsViewModel : ObservableObject
 
         foreach (var (key, level) in preferences?.JobGoals ?? new Dictionary<string, int>())
             _goals[key] = level;
+
+        KeptFilters.Attach(this, preferences, "Jobs", nameof(OnlyMine));
     }
 
     /// <summary>Reads the page again, once anything it rests on changed.</summary>

@@ -163,6 +163,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the row of the docks' layout.</summary>
     public SettingsRowViewModel Layout { get; }
 
+    /// <summary>Gets the texts' size's row (D819).</summary>
+    public SettingsRowViewModel TextSize { get; }
+
+    /// <summary>Gets the density's row (D819).</summary>
+    public SettingsRowViewModel Density { get; }
+
     /// <summary>Gets the row of the advanced tools (D513).</summary>
     public SettingsRowViewModel AdvancedToolsRow { get; }
 
@@ -461,6 +467,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
         CaptureDaysRow = new SettingsRowViewModel(localizer, "SettingCaptureDaysRow");
         CaptureMegabytesRow = new SettingsRowViewModel(localizer, "SettingCaptureMegabytesRow");
         Language = new SettingsRowViewModel(localizer, "SettingLanguageRow", hasDetail: false);
+        TextSize = new SettingsRowViewModel(localizer, "SettingTextSize");
+        Density = new SettingsRowViewModel(localizer, "SettingDensity");
         Layout = new SettingsRowViewModel(localizer, "SettingLayout");
         AdvancedToolsRow = new SettingsRowViewModel(localizer, "SettingAdvancedTools");
         Project = new SettingsRowViewModel(localizer, "SettingProject");
@@ -624,7 +632,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [.. Spending.Rows, GiveUpAfterRow, BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
+        return [.. Spending.Rows, GiveUpAfterRow, BankFullAtRow, BankZaapsRow, FightSpectatorsRow, FightReadyAtOnceRow, FightPlacementRow, FightSpellsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, KeepCapturesRow, Language, TextSize, Density, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Backups.Row, Backups.SecondFolderRow, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -655,7 +663,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCapturesShown));
         Bots.IsShown = Delays().Any(delay => delay.IsShown) || Spending.IsShown || GiveUpAfterRow.IsShown || IsBankingShown || IsFightsShown;
         Advanced.IsShown = IsCapturesShown || AdvancedToolsRow.IsShown;
-        General.IsShown = Language.IsShown || Layout.IsShown;
+        General.IsShown = Language.IsShown || TextSize.IsShown || Density.IsShown || Layout.IsShown;
         Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown || Backups.Row.IsShown || Backups.SecondFolderRow.IsShown;
         About.IsShown = Version.IsShown || Licences.IsShown;
         HasNoMatch = !Sections.Any(section => section.IsShown);

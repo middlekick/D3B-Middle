@@ -2124,7 +2124,7 @@
     <value>Ir al banco cuando los pods lleguen a</value>
   </data>
   <data name="SettingBankFullAtRowDetail" xml:space="preserve">
-    <value>La parte de sus pods a la que un bot va al banco. Un perfil que pide sus propias reglas de banco conserva las suyas. Por defecto 90 %.</value>
+    <value>La parte de sus pods a la que un bot va al banco. Un perfil que pide sus propias reglas de banco conserva las suyas. Por defecto 90 %. Ejemplo: con 90 %, un personaje de 2 000 pods sale a los 1 800.</value>
   </data>
   <data name="SettingBankZaapsRow" xml:space="preserve">
     <value>Tomar un zaap para ir al banco</value>
@@ -3312,7 +3312,7 @@
     <value>Conservar las capturas</value>
   </data>
   <data name="SettingCaptureDaysRowDetail" xml:space="preserve">
-    <value>Las capturas más antiguas se eliminan al iniciarse el host. 0 las conserva sea cual sea su antigüedad.</value>
+    <value>Las capturas más antiguas se eliminan al iniciarse el host. 0 las conserva sea cual sea su antigüedad. Ejemplo: con 7, se van las de más de una semana.</value>
   </data>
   <data name="SettingCaptureMegabytesRow" xml:space="preserve">
     <value>Tamaño máximo de las capturas</value>
@@ -6202,19 +6202,19 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
     <value>Kamas al día, como máximo</value>
   </data>
   <data name="SettingSpendingPerDayDetail" xml:space="preserve">
-    <value>Las compras de todos los bots juntos, en todos los servidores. Con 0, no se compra nada. Los zaaps y las tasas de venta no cuentan.</value>
+    <value>Las compras de todos los bots juntos, en todos los servidores. Con 0, no se compra nada. Los zaaps y las tasas de venta no cuentan. Ejemplo: con 200 000, cuando los bots hayan comprado por esa cantidad entre todos, ninguno compra más ese día.</value>
   </data>
   <data name="SettingSpendingPerSession" xml:space="preserve">
     <value>Kamas por sesión, como máximo</value>
   </data>
   <data name="SettingSpendingPerSessionDetail" xml:space="preserve">
-    <value>Lo que un inicio de perfil puede comprar. El presupuesto del perfil sigue contando: gana el menor de los dos. Con 0, no se compra nada.</value>
+    <value>Lo que un inicio de perfil puede comprar. El presupuesto del perfil sigue contando: gana el menor de los dos. Con 0, no se compra nada. Ejemplo: con 100 000 aquí y 50 000 en el perfil, compra por 50 000 como máximo.</value>
   </data>
   <data name="SettingSpendingPerCharacter" xml:space="preserve">
     <value>Kamas al día para un personaje, como máximo</value>
   </data>
   <data name="SettingSpendingPerCharacterDetail" xml:space="preserve">
-    <value>Con 0, solo cuenta el límite del día.</value>
+    <value>Con 0, solo cuenta el límite del día. Ejemplo: con 50 000, un personaje deja de comprar en esa cantidad, aunque no se haya alcanzado el límite del día.</value>
   </data>
   <data name="KamasUnit" xml:space="preserve">
     <value>kamas</value>
@@ -6742,7 +6742,7 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
     <value>Abandonar tras el mismo fallo</value>
   </data>
   <data name="SettingGiveUpAfterRowDetail" xml:space="preserve">
-    <value>Número de veces seguidas, sin combate ni recolección entre medias. Una secuencia pasa entonces al paso siguiente; una actividad sola se detiene.</value>
+    <value>Número de veces seguidas, sin combate ni recolección entre medias. Una secuencia pasa entonces al paso siguiente; una actividad sola se detiene. Ejemplo: con 5, un trayecto bloqueado cinco veces seguidas detiene la actividad.</value>
   </data>
   <data name="SessionInactiveTurns" xml:space="preserve">
     <value>Turnos perdidos por inactividad {0:N0} ({1:N0} salvados)</value>
@@ -8685,5 +8685,134 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   </data>
   <data name="CrushCurveFlat" xml:space="preserve">
     <value>estable</value>
+  </data>
+  <data name="SettingTextSize" xml:space="preserve">
+    <value>Tamaño del texto</value>
+  </data>
+  <data name="SettingTextSizeDetail" xml:space="preserve">
+    <value>Todo crece a la vez, menús y mapas incluidos. La ventana necesita más espacio cuando el texto es más grande.</value>
+  </data>
+  <data name="TextUsual" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="TextLarge" xml:space="preserve">
+    <value>Grande</value>
+  </data>
+  <data name="TextLargest" xml:space="preserve">
+    <value>Muy grande</value>
+  </data>
+  <data name="SettingDensity" xml:space="preserve">
+    <value>Densidad de las listas</value>
+  </data>
+  <data name="SettingDensityDetail" xml:space="preserve">
+    <value>Compacta muestra más filas a la vez.</value>
+  </data>
+  <data name="DensityRoomy" xml:space="preserve">
+    <value>Cómoda</value>
+  </data>
+  <data name="DensityTight" xml:space="preserve">
+    <value>Compacta</value>
+  </data>
+  <data name="GoBack" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="GoForward" xml:space="preserve">
+    <value>Página siguiente</value>
+  </data>
+  <data name="FullPage" xml:space="preserve">
+    <value>Pantalla completa</value>
+  </data>
+  <data name="FullPageLeave" xml:space="preserve">
+    <value>F11 sale de la pantalla completa.</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>Columnas visibles</value>
+  </data>
+  <data name="TableReset" xml:space="preserve">
+    <value>Restablecer las columnas</value>
+  </data>
+  <data name="ColumnMonster" xml:space="preserve">
+    <value>Monstruo</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="ColumnLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="ColumnStage" xml:space="preserve">
+    <value>Etapa</value>
+  </data>
+  <data name="ColumnStanding" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="ColumnHow" xml:space="preserve">
+    <value>Hecha por</value>
+  </data>
+  <data name="ColumnItem" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="ColumnWhere" xml:space="preserve">
+    <value>Dónde</value>
+  </data>
+  <data name="ColumnCraft" xml:space="preserve">
+    <value>Fabricación</value>
+  </data>
+  <data name="ColumnPrice" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="ColumnChange" xml:space="preserve">
+    <value>Cambio</value>
+  </data>
+  <data name="ColumnShare" xml:space="preserve">
+    <value>Parte</value>
+  </data>
+  <data name="ColumnWorth" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="ColumnCount" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="ColumnRate" xml:space="preserve">
+    <value>Por hora</value>
+  </data>
+  <data name="SearchScopeItems" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="SearchScopeQuests" xml:space="preserve">
+    <value>Misiones</value>
+  </data>
+  <data name="SearchScopeMonsters" xml:space="preserve">
+    <value>Monstruos</value>
+  </data>
+  <data name="SearchScopeDungeons" xml:space="preserve">
+    <value>Mazmorras</value>
+  </data>
+  <data name="SearchScopeDofus" xml:space="preserve">
+    <value>Dofus</value>
+  </data>
+  <data name="MyProfilesShare" xml:space="preserve">
+    <value>Compartir</value>
+  </data>
+  <data name="MyProfilesExport" xml:space="preserve">
+    <value>Exportar los perfiles mostrados</value>
+  </data>
+  <data name="MyProfilesImport" xml:space="preserve">
+    <value>Importar un archivo</value>
+  </data>
+  <data name="MyProfilesExportTip" xml:space="preserve">
+    <value>Un solo archivo con los perfiles y las rutas o zonas que usan. Se quitan los nombres de tus personajes.</value>
+  </data>
+  <data name="MyProfilesVersions" xml:space="preserve">
+    <value>Volver a la versión del</value>
+  </data>
+  <data name="AssetsFileName" xml:space="preserve">
+    <value>Perfiles D3B</value>
+  </data>
+  <data name="AssetsExportedOne" xml:space="preserve">
+    <value>{0} archivo exportado</value>
+  </data>
+  <data name="AssetsExportedOther" xml:space="preserve">
+    <value>{0} archivos exportados en uno solo</value>
   </data>
 </root>

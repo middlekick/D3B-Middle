@@ -102,6 +102,41 @@ internal sealed partial class WorldLayersViewModel : ObservableObject
         Layers = [.. Enum.GetValues<WorldLayerKind>().Select(kind => new WorldLayerViewModel(kind, OnTicked) { Name = localizer[$"WorldLayer{kind}"] })];
     }
 
+    /// <summary>Gets a world a monster lives in, the one shown first.</summary>
+    /// <param name="monsterId">The monster.</param>
+    /// <returns>The world, or <see langword="null"/> when none is known.</returns>
+    public int? WorldOf(int monsterId)
+    {
+        if (_atlas is not { } atlas || _index is not { } index)
+            return null;
+
+        var zones = atlas.SubAreas.ToArray().Where(subArea => atlas.MonstersOf(subArea).Contains(monsterId)).Select(subArea => subArea.Id).ToHashSet();
+
+        if (zones.Any(_squares.ContainsKey))
+            return _world;
+
+        foreach (var position in atlas.Positions.Span)
+        {
+            if (zones.Contains(position.SubAreaId) && index.TryPlace(position.MapId, out var world, out _, out _))
+                return world;
+        }
+
+        return null;
+    }
+
+    /// <summary>Shows the monsters of a name, in place of the layers ticked when there is no room for one more.</summary>
+    /// <param name="name">The name.</param>
+    public void Seek(string name)
+    {
+        var monsters = Layers.First(layer => layer.Kind is WorldLayerKind.Monsters);
+
+        if (!monsters.IsOn && IsFull)
+            Tick([nameof(WorldLayerKind.Monsters)]);
+
+        monsters.IsOn = true;
+        Query = name;
+    }
+
     private static List<(int SubArea, long? MapId, GameText Reason)> Closed(BotActor bot, IReadOnlyList<(int SubArea, HashSet<long> Maps)> places, DateTimeOffset now)
     {
         var rules = ShutWays.RulesOf(bot.State, now);

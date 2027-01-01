@@ -8,6 +8,7 @@
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:local="clr-namespace:D3B.App.Views"
     xmlns:vm="clr-namespace:D3B.App.ViewModels.Statistics"
+    xmlns:t="clr-namespace:D3B.App.Controls.Tables"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <DataTemplate x:DataType="vm:ComparisonRowViewModel" x:Key="ComparisonRow">
@@ -443,6 +444,7 @@
                                         Text="{Binding Summary}"
                                         TextTrimming="CharacterEllipsis" />
                                 </Grid>
+                                <t:TableHeader IsVisible="{Binding Resources.Count}" Table="{Binding Columns}" />
                                 <ItemsControl ItemsSource="{Binding Resources}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -451,7 +453,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:StatisticsResourceViewModel">
-                                            <Grid ColumnDefinitions="22,*,50,125,66,56" ColumnSpacing="8">
+                                            <t:TableRow Table="{Binding $parent[ItemsControl].((vm:StatisticsViewModel)DataContext).Columns}">
                                                 <Border Classes="Kind Large Item">
                                                     <Image
                                                         IsVisible="{Binding HasIcon}"
@@ -483,7 +485,7 @@
                                                     Classes="Rate"
                                                     Grid.Column="5"
                                                     Text="{Binding Rate}" />
-                                            </Grid>
+                                            </t:TableRow>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

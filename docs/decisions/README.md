@@ -238,3 +238,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The map's layers, its zones' color, and the routes' tools (D806 to D809)](d806-map.md): 4 decisions, 3 KB.
 - [Goals: one sheet for a quest, an achievement or a Dofus (D810 to D813)](d810-goals.md): 4 decisions, 3 KB.
 - [Runes put: goals by line, their real cost, and the coefficients (D814 to D818)](d814-runes-put.md): 5 decisions, 3 KB.
+- [Comfort: text sizes, tables, search, and profiles shared (D819 to D823)](d819-comfort.md): 5 decisions, 3 KB.

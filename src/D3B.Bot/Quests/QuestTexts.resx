@@ -96,7 +96,7 @@
     <value>Levels above the character</value>
   </data>
   <data name="LevelsAboveHelp" xml:space="preserve">
-    <value>0: no quest above the character's level. The notices open about 20 levels before their monster's.</value>
+    <value>0: no quest above the character's level. The notices open about 20 levels before their monster's. Example: with 10, a character of level 50 takes quests up to level 60.</value>
   </data>
   <data name="UseBank" xml:space="preserve">
     <value>Take the items from the bank</value>

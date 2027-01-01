@@ -84,6 +84,8 @@ internal sealed partial class MainViewModel : ObservableObject
     private bool _pagesRead;
     private IUndoable? _followed;
     private List<SearchItem> _maps = [];
+    private List<SearchItem> _held = [];
+    private (CultureInfo Culture, int? Prices) _heldSaid;
     private string? _detailed;
     private bool _tabsRestored;
     private System.Globalization.CultureInfo? _mapsCulture;
@@ -396,6 +398,7 @@ internal sealed partial class MainViewModel : ObservableObject
             OpenAssetId = () => Editor.Selected?.Content switch { ProfileViewModel { IsNew: false } open => open.Id, WorldViewportViewModel => Selection.Kind is WorldSelectionKind.Route or WorldSelectionKind.Zone ? Selection.AssetId : null, SequenceEditorViewModel sequence => sequence.Id, _ => null },
             FoldsChanged = folded => _preferences?.RememberFoldedAssets(folded),
             CopyText = text => CopyText?.Invoke(text),
+            CharacterNames = () => [.. Characters.Online.Select(bot => bot.Name), .. Characters.Offline.Select(line => line.Name)],
             Choose = ChooseAsset,
             Open = OpenAsset,
             ShowUsages = ShowUsages,
@@ -403,12 +406,12 @@ internal sealed partial class MainViewModel : ObservableObject
             IsUnsaved = id => Profiles.Find(id)?.IsDirty == true || Routes.Find(id)?.IsDirty == true || Zones.Find(id)?.IsDirty == true || Sequences.Find(id)?.IsDirty == true,
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
-        Statistics = new StatisticsViewModel(localizer);
+        Statistics = new StatisticsViewModel(localizer, preferences);
         Wealth = new WealthViewModel(localizer) { ProfileNames = () => Profiles.Items.Select(profile => profile.Name) };
         Events = new EventsViewModel(localizer, Toasts, preferences) { PageRequested = ShowEvents, JournalRequested = ShowJournalOf, PricesRequested = ShowPrices, ProfileOpener = OpenerOf };
         Release = new ReleaseViewModel(localizer, ReleaseNotes.Current);
         Quests = new QuestsViewModel(localizer, Bots, Profiles, Toasts, preferences);
-        Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts);
+        Archmonsters = new ArchmonstersViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Dofus = new DofusViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Quests.Follows = source =>
         {
@@ -474,6 +477,10 @@ internal sealed partial class MainViewModel : ObservableObject
         Selection.Changed += OnSelectionChanged;
         Layout.PropertyChanged += (_, e) =>
         {
+            // Said once the window has nothing left that tells the way back.
+            if (e.PropertyName is nameof(StudioLayout.IsFullPage) && Layout.IsFullPage)
+                Toasts.Show(new Toast(_localizer["FullPageLeave"], Tone.Info));
+
             if (e.PropertyName is nameof(StudioLayout.View))
                 Outliner.Scope = ScopeOf(Layout.View);
         };
@@ -504,6 +511,8 @@ internal sealed partial class MainViewModel : ObservableObject
         yield return ("SettingDelays", SettingsSection.Bots);
         yield return ("SettingCaptures", SettingsSection.Advanced);
         yield return ("SettingLanguage", SettingsSection.General);
+        yield return ("SettingTextSize", SettingsSection.General);
+        yield return ("SettingDensity", SettingsSection.General);
         yield return ("SettingFiles", SettingsSection.Files);
         yield return ("SettingUpdate", SettingsSection.About);
     }

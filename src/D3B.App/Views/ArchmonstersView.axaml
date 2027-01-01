@@ -8,6 +8,7 @@
     xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
     xmlns:vm="clr-namespace:D3B.App.ViewModels.Archmonsters"
+    xmlns:t="clr-namespace:D3B.App.Controls.Tables"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
         <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
@@ -267,72 +268,81 @@
                     Classes="Empty"
                     IsVisible="{Binding IsEmpty}"
                     Text="{l:Tr ArchmonstersEmpty}" />
-                <ScrollViewer>
-                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <VirtualizingStackPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ArchmonsterRowViewModel">
-                                <Border Classes="QuestRow" Classes.Done="{Binding IsDone}" Classes.Picked="{Binding IsPicked}">
-                                    <Grid ColumnDefinitions="24,*,92,72,104,84" ColumnSpacing="8">
-                                        <CheckBox
-                                            AutomationProperties.Name="{Binding Name}"
-                                            IsChecked="{Binding IsPicked}"
-                                            IsVisible="{Binding CanPick}"
-                                            VerticalAlignment="Center" />
-                                        <Button
-                                            AutomationProperties.Name="{Binding Name}"
-                                            Classes="Tick"
-                                            Command="{Binding PickCommand}"
-                                            Grid.Column="1">
-                                            <StackPanel VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <TextBlock Classes="QuestName" Text="{Binding Name}" />
-                                                    <TextBlock Classes="Aside" Text="{Binding Origin}" />
+                <DockPanel>
+                    <t:TableHeader
+                        DockPanel.Dock="Top"
+                        IsVisible="{Binding !IsEmpty}"
+                        Margin="16,8,16,0"
+                        Table="{Binding Columns}" />
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ArchmonsterRowViewModel">
+                                    <Border Classes="QuestRow" Classes.Done="{Binding IsDone}" Classes.Picked="{Binding IsPicked}">
+                                        <t:TableRow Table="{Binding $parent[ItemsControl].((vm:ArchmonstersViewModel)DataContext).Columns}">
+                                            <CheckBox
+                                                AutomationProperties.Name="{Binding Name}"
+                                                IsChecked="{Binding IsPicked}"
+                                                IsVisible="{Binding CanPick}"
+                                                VerticalAlignment="Center" />
+                                            <Button
+                                                AutomationProperties.Name="{Binding Name}"
+                                                Classes="Tick"
+                                                Command="{Binding PickCommand}"
+                                                Grid.Column="1">
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <WrapPanel ItemSpacing="8">
+                                                        <TextBlock Classes="QuestName" Text="{Binding Name}" />
+                                                        <TextBlock Classes="Aside" Text="{Binding Origin}" />
+                                                    </WrapPanel>
+                                                    <TextBlock
+                                                        Classes="Aside"
+                                                        MaxLines="2"
+                                                        Text="{Binding Where}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        TextWrapping="Wrap"
+                                                        ToolTip.Tip="{Binding Where}" />
+                                                    <TextBlock
+                                                        Classes="Aside Done"
+                                                        IsVisible="{Binding WasSeen}"
+                                                        Text="{Binding SeenText}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        ToolTip.Tip="{Binding SeenText}" />
                                                 </StackPanel>
-                                                <TextBlock
-                                                    Classes="Aside"
-                                                    Text="{Binding Where}"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    ToolTip.Tip="{Binding Where}" />
-                                                <TextBlock
-                                                    Classes="Aside Done"
-                                                    IsVisible="{Binding WasSeen}"
-                                                    Text="{Binding SeenText}"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    ToolTip.Tip="{Binding SeenText}" />
-                                            </StackPanel>
-                                        </Button>
-                                        <TextBlock Classes="Aside" Grid.Column="2" Text="{Binding LevelText}" />
-                                        <TextBlock Classes="Aside" Grid.Column="3" Text="{Binding StageText}" />
-                                        <Border
-                                            Classes="Badge"
-                                            Classes.Good="{Binding IsHeld}"
-                                            Classes.Warn="{Binding IsMissing}"
-                                            Grid.Column="4"
-                                            HorizontalAlignment="Left"
-                                            IsVisible="{Binding StandingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                            <TextBlock Text="{Binding StandingText}" />
-                                        </Border>
-                                        <Button
-                                            Classes="Link"
-                                            Command="{Binding SeekCommand}"
-                                            Grid.Column="5"
-                                            HorizontalAlignment="Right"
-                                            IsEnabled="{Binding $parent[ItemsControl].((vm:ArchmonstersViewModel)DataContext).IsReady}"
-                                            IsVisible="{Binding CanSeek}"
-                                            ToolTip.Tip="{l:Tr ArchmonstersSeekTip}">
-                                            <TextBlock Text="{l:Tr ArchmonstersSeek}" />
-                                        </Button>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                                            </Button>
+                                            <TextBlock Classes="Aside" Grid.Column="2" Text="{Binding LevelText}" />
+                                            <TextBlock Classes="Aside" Grid.Column="3" Text="{Binding StageText}" />
+                                            <Border
+                                                Classes="Badge"
+                                                Classes.Good="{Binding IsHeld}"
+                                                Classes.Warn="{Binding IsMissing}"
+                                                Grid.Column="4"
+                                                HorizontalAlignment="Left"
+                                                IsVisible="{Binding StandingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                <TextBlock Text="{Binding StandingText}" />
+                                            </Border>
+                                            <Button
+                                                Classes="Link"
+                                                Command="{Binding SeekCommand}"
+                                                Grid.Column="5"
+                                                HorizontalAlignment="Right"
+                                                IsEnabled="{Binding $parent[ItemsControl].((vm:ArchmonstersViewModel)DataContext).IsReady}"
+                                                IsVisible="{Binding CanSeek}"
+                                                ToolTip.Tip="{l:Tr ArchmonstersSeekTip}">
+                                                <TextBlock Text="{l:Tr ArchmonstersSeek}" />
+                                            </Button>
+                                        </t:TableRow>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
             </Panel>
         </Grid>
     </DockPanel>

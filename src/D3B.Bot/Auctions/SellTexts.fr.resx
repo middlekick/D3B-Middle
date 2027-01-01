@@ -99,7 +99,7 @@
     <value>Prix minimum, en part du prix moyen</value>
   </data>
   <data name="LeastPriceHelp" xml:space="preserve">
-    <value>Chaque lot est vendu au prix le plus bas affiché pour sa taille. Sous cette part du prix moyen du jeu, il reste dans les sacs : quelqu’un a peut-être mis un prix absurde.</value>
+    <value>Chaque lot est vendu au prix le plus bas affiché pour sa taille. Sous cette part du prix moyen du jeu, il reste dans les sacs : quelqu’un a peut-être mis un prix absurde. Exemple : avec 50 %, un objet à 1 000 kamas de prix moyen n’est pas vendu sous 500.</value>
   </data>
   <data name="SmallestLot" xml:space="preserve">
     <value>Plus petit lot</value>
@@ -117,7 +117,7 @@
     <value>1 000</value>
   </data>
   <data name="SmallestLotHelp" xml:space="preserve">
-    <value>Les plus gros lots partent d’abord, puis de plus petits jusqu’à cette taille. Le nombre de lots en vente est limité : choisir 10 évite que les objets à l’unité remplissent l’hôtel de vente.</value>
+    <value>Les plus gros lots partent d’abord, puis de plus petits jusqu’à cette taille. Le nombre de lots en vente est limité : choisir 10 évite que les objets à l’unité remplissent l’hôtel de vente. Exemple : avec 10, 234 bois de frêne partent en 2 lots de 100 et 3 lots de 10 ; 4 restent.</value>
   </data>
   <data name="SectionOptions" xml:space="preserve">
     <value>Options</value>
@@ -192,13 +192,13 @@
     <value>Valeur minimale d’un lot, en kamas</value>
   </data>
   <data name="LeastLotValueHelp" xml:space="preserve">
-    <value>Les lots les plus chers partent toujours en premier. Un lot sous cette valeur n’est pas mis en vente : les places à l’hôtel de vente sont limitées. 0 pour ne rien limiter.</value>
+    <value>Les lots les plus chers partent toujours en premier. Un lot sous cette valeur n’est pas mis en vente : les places à l’hôtel de vente sont limitées. 0 pour ne rien limiter. Exemple : avec 5 000, un lot de 10 qui vaut 300 kamas reste dans les sacs.</value>
   </data>
   <data name="MostLots" xml:space="preserve">
     <value>Lots maximum par objet</value>
   </data>
   <data name="MostLotsHelp" xml:space="preserve">
-    <value>Combien de lots du même objet une vente met au plus, pour ne pas remplir l’hôtel de vente ni faire tomber son prix. 0 pour ne rien limiter.</value>
+    <value>Combien de lots du même objet une vente met au plus, pour ne pas remplir l’hôtel de vente ni faire tomber son prix. 0 pour ne rien limiter. Exemple : avec 3, 500 bois de frêne partent en 3 lots de 100 ; le reste attend la vente suivante.</value>
   </data>
   <data name="DoingBank" xml:space="preserve">
     <value>Prend les lots les plus chers en banque : {0} lots déjà en vente pour {1} kamas</value>
@@ -273,7 +273,7 @@
     <value>Jet maximum vendu</value>
   </data>
   <data name="MostQualityHelp" xml:space="preserve">
-    <value>Un équipement part au prix le plus bas affiché, celui d’un mauvais jet. S’il dépasse cette part de son jet parfait, il reste dans les sacs. Fais d’abord une simulation : tout équipement qui n’est pas porté peut être vendu.</value>
+    <value>Un équipement part au prix le plus bas affiché, celui d’un mauvais jet. S’il dépasse cette part de son jet parfait, il reste dans les sacs. Fais d’abord une simulation : tout équipement qui n’est pas porté peut être vendu. Exemple : avec 60 %, un anneau à 80 % de son jet parfait reste dans les sacs.</value>
   </data>
   <data name="ScanName" xml:space="preserve">
     <value>Analyse des prix en hôtel de vente</value>
@@ -426,13 +426,13 @@
     <value>Prix maximum, en % du prix moyen</value>
   </data>
   <data name="MostShareHelp" xml:space="preserve">
-    <value>Pour un objet. Un objet sans prix moyen n’est acheté que si tu lui donnes un prix ci-dessous.</value>
+    <value>Pour un objet. Un objet sans prix moyen n’est acheté que si tu lui donnes un prix ci-dessous. Exemple : avec 90 %, un objet à 1 000 kamas de prix moyen est acheté à 900 au plus.</value>
   </data>
   <data name="MostPrices" xml:space="preserve">
     <value>Prix maximum par objet, en kamas</value>
   </data>
   <data name="MostPricesHelp" xml:space="preserve">
-    <value>Pour une unité de cet objet, à la place de la part du prix moyen.</value>
+    <value>Pour une unité de cet objet, à la place de la part du prix moyen. Exemple : avec 1 200, dix de ces objets coûtent 12 000 kamas au plus.</value>
   </data>
   <data name="BuyGoing" xml:space="preserve">
     <value>Achète en hôtel de vente : {0} kamas dépensés sur {1}</value>

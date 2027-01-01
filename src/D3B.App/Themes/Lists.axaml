@@ -46,6 +46,10 @@
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Background" Value="Transparent" />
     </Style>
+    <Style Selector=":is(Window).Tight Border.QuestRow">
+        <Setter Property="Padding" Value="8,1" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
     <Style Selector="Border.QuestRow:pointerover">
         <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
     </Style>
@@ -57,5 +61,36 @@
     </Style>
     <Style Selector="Border.QuestRow.Done TextBlock.QuestName">
         <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+    </Style>
+    <!--  A table's titles (D819).  -->
+    <Style Selector="Button.TableTitle">
+        <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="2,0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.TableTitle:pointerover">
+        <Setter Property="Background" Value="{DynamicResource HoverColor}" />
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}" />
+    </Style>
+    <Style Selector="Thumb.TableEdge">
+        <Setter Property="Width" Value="7" />
+        <Setter Property="Cursor" Value="SizeWestEast" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <Border
+                        Background="{DynamicResource BorderColor}"
+                        HorizontalAlignment="Center"
+                        Margin="0,5"
+                        Width="1" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
     </Style>
 </Styles>

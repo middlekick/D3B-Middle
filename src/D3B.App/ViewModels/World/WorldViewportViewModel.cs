@@ -360,6 +360,17 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         Compose();
     }
 
+    /// <summary>Shows where a monster lives, in the world that holds it: what the search bar opens (D820).</summary>
+    /// <param name="monsterId">The monster.</param>
+    /// <param name="name">Its name.</param>
+    public void Seek(int monsterId, string name)
+    {
+        if (Layers.WorldOf(monsterId) is { } world)
+            UseLayer(world);
+
+        Layers.Seek(name);
+    }
+
     /// <summary>Chooses a tool of the toolbar, as its button does.</summary>
     /// <param name="tool">The tool.</param>
     [RelayCommand]

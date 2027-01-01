@@ -4,10 +4,12 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.App.Controls.Tables;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Quests;
 using D3B.App.ViewModels.Statistics;
+using D3B.App.ViewModels.Studio;
 using D3B.Bot.Auctions;
 using D3B.Bot.Characters;
 using D3B.Bot.Dungeons;
@@ -39,6 +41,7 @@ internal sealed partial class PricesViewModel : ObservableObject
 
     private readonly BotsViewModel _bots;
     private readonly ProfilesViewModel _profiles;
+    private readonly AppPreferences? _preferences;
     private readonly List<Known> _known = [];
 
     private IServiceProvider? _services;
@@ -259,6 +262,9 @@ internal sealed partial class PricesViewModel : ObservableObject
     /// <summary>Gets whether a character is connected.</summary>
     public bool HasCharacter => Character is not null;
 
+    /// <summary>Gets the items' columns (D819).</summary>
+    public TableLayout Columns { get; }
+
     /// <summary>Gets the reckoning under way, for the tests to wait on.</summary>
     internal Task Reckoning { get; private set; } = Task.CompletedTask;
 
@@ -275,6 +281,32 @@ internal sealed partial class PricesViewModel : ObservableObject
         Dungeons = new DungeonsViewModel(localizer);
         _bots = bots;
         _profiles = profiles;
+        _preferences = preferences;
+        Columns = new TableLayout(
+            "Prices",
+            preferences,
+            new TableColumn("Icon", "", 36),
+            new TableColumn("Name", "ColumnItem", 1.1) { Stretches = true },
+            new TableColumn("Where", "ColumnWhere", 1.3) { Stretches = true },
+            new TableColumn("Craft", "ColumnCraft", 1.1) { Stretches = true },
+            new TableColumn("Price", "ColumnPrice", 140),
+            new TableColumn("Change", "ColumnChange", 64),
+            new TableColumn("History", "", 28) { HoldsMenu = true })
+        { Sorted = ShowItems };
+        KeptFilters.Attach(this, preferences, "Prices", nameof(OnlyMeasured), nameof(ShowsSeasonal), nameof(LeastLevel), nameof(MostLevel));
+    }
+
+    /// <summary>Shows what has a name, whatever the filters hid: what the search bar opens (D820).</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="isPlace">Whether it is a place, or an item.</param>
+    public void Seek(string name, bool isPlace)
+    {
+        (Source, Type, OnlyMeasured, ShowsSeasonal) = (Sources is [var every, ..] ? every : null, null, false, isPlace || ShowsSeasonal);
+        (LeastLevel, MostLevel) = (1, HighestLevel);
+        (ShowsOpen, ShowsDungeons) = (true, true);
+        ShowCategory(PriceChoiceViewModel.Everything);
+        Query = name;
+        ShowTab(isPlace);
     }
 
     /// <summary>Reads what changed since: the prices, the sessions, the characters.</summary>
@@ -409,8 +441,8 @@ internal sealed partial class PricesViewModel : ObservableObject
 
         try
         {
-            var source = Source?.Id;
-            var sort = Sort?.Id;
+            var source = Source?.Id ?? Kept(nameof(Source));
+            var sort = Sort?.Id ?? Kept(nameof(Sort));
 
             Sources = [new PriceChoiceViewModel(PriceChoiceViewModel.Everything, Localizer["PricesEverySource"]), .. Enum.GetValues<ItemSource>().Where(value => value is not ItemSource.Other).Select(value => new PriceChoiceViewModel((int)value, Localizer[$"PricesSource{value}"]))];
             Source = Sources.FirstOrDefault(choice => choice.Id == source) ?? Sources[0];
@@ -477,6 +509,15 @@ internal sealed partial class PricesViewModel : ObservableObject
             PriceSort.Gain => found.Where(item => item.Cost is { } cost && item.Price <= cost * MostGain).OrderByDescending(item => item.Price - item.Cost),
             _ => found.OrderByDescending(item => item.Price),
         };
+
+        sorted = Columns.Order(sorted, (item, column) => column switch
+        {
+            "Name" => item.Name,
+            "Where" => item.Where.Length is 0 ? null : item.Where,
+            "Craft" => item.Price - item.Cost,
+            "Price" => item.Price,
+            _ => item.Change,
+        });
 
         Items =
         [
@@ -872,13 +913,27 @@ internal sealed partial class PricesViewModel : ObservableObject
         ShowItems();
     }
 
+    // A choice read from the client's data, kept by its number (D820).
+    private int? Kept(string filter)
+    {
+        return int.TryParse(_preferences?.Filters.GetValueOrDefault($"Prices.{filter}"), CultureInfo.InvariantCulture, out var id) ? id : null;
+    }
+
+    private void Keep(string filter, PriceChoiceViewModel? choice, int first)
+    {
+        if (!_filling)
+            _preferences?.RememberFilter($"Prices.{filter}", choice?.Id is { } id && id != first ? id.ToString(CultureInfo.InvariantCulture) : null);
+    }
+
     partial void OnSourceChanged(PriceChoiceViewModel? value)
     {
+        Keep(nameof(Source), value, PriceChoiceViewModel.Everything);
         ShowItems();
     }
 
     partial void OnSortChanged(PriceChoiceViewModel? value)
     {
+        Keep(nameof(Sort), value, 0);
         ShowItems();
     }
 

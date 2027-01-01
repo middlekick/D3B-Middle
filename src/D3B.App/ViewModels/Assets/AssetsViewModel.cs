@@ -113,6 +113,9 @@ internal sealed partial class AssetsViewModel : ObservableObject
     /// <summary>Gets or sets what asks for assets' files to import.</summary>
     public Func<Task<IReadOnlyList<string>>>? PickImport { get; set; }
 
+    /// <summary>Gets or sets what gives the names of the characters known, which no file given away tells.</summary>
+    public Func<IReadOnlyCollection<string>> CharacterNames { get; set; } = () => [];
+
     /// <summary>Gets or sets what tells whether an asset's tab has changes not saved.</summary>
     public Func<string, bool>? IsUnsaved { get; set; }
 
@@ -634,7 +637,18 @@ internal sealed partial class AssetsViewModel : ObservableObject
         if (row.Id is not { } id || row.AssetKind is not { } kind || PickExport is null || await PickExport(row.Name + AssetFiles.ExtensionOf(kind)).ConfigureAwait(true) is not { } file)
             return;
 
-        await _writer.ExportAsync(id, row.Name, file).ConfigureAwait(true);
+        await _writer.ExportAsync(id, row.Name, file, CharacterNames()).ConfigureAwait(true);
+    }
+
+    /// <summary>Writes several assets, and those they use, in one file the user picks.</summary>
+    /// <param name="ids">The assets' ids.</param>
+    /// <returns>A task that completes once written.</returns>
+    public async Task ExportAsync(IReadOnlyCollection<string> ids)
+    {
+        if (PickExport is null || await PickExport(_localizer["AssetsFileName"] + AssetLibrary.BundleExtension).ConfigureAwait(true) is not { } file)
+            return;
+
+        await _writer.ExportAsync(ids, file, CharacterNames()).ConfigureAwait(true);
     }
 
     /// <summary>Shows an asset's file, or a folder, in the system's file manager; nothing chosen, the project's own folder.</summary>

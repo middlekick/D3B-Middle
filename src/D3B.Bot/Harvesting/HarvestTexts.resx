@@ -456,7 +456,7 @@
     <value>maps</value>
   </data>
   <data name="ZaapSavingHelp" xml:space="preserve">
-    <value>On every journey of the tour, the bank's included. 1 takes a zaap as soon as it saves a map.</value>
+    <value>On every journey of the tour, the bank's included. 1 takes a zaap as soon as it saves a map. Example: with 5, it pays for a zaap only if it saves at least 5 maps.</value>
   </data>
   <data name="PlaceOne" xml:space="preserve">
     <value>{1}, {0} map</value>

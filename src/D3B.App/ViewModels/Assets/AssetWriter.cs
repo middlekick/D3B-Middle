@@ -130,11 +130,27 @@ internal sealed class AssetWriter
     /// <param name="id">The asset's id.</param>
     /// <param name="name">The name its row shows.</param>
     /// <param name="file">The file to write.</param>
+    /// <param name="hidden">The characters' names, which it does not tell.</param>
     /// <returns>A task that completes once written.</returns>
-    public async Task ExportAsync(string id, string name, string file)
+    public async Task ExportAsync(string id, string name, string file, IReadOnlyCollection<string> hidden)
     {
-        await WriteAsync(assets => assets.ExportAsync(id, file, CancellationToken.None)).ConfigureAwait(true);
+        await WriteAsync(assets => assets.ExportAsync(id, file, CancellationToken.None, hidden)).ConfigureAwait(true);
         _toasts.Show(new Toast(_localizer.Format("AssetExported", name), Tone.Success));
+    }
+
+    /// <summary>Writes several assets, and those they use, in one file.</summary>
+    /// <param name="ids">The assets' ids.</param>
+    /// <param name="file">The file.</param>
+    /// <param name="hidden">The characters' names, which it does not tell.</param>
+    /// <returns>A task that completes once written, or refused.</returns>
+    public async Task ExportAsync(IReadOnlyCollection<string> ids, string file, IReadOnlyCollection<string> hidden)
+    {
+        int? count = null;
+
+        await WriteAsync(async assets => count = await assets.ExportAsync(ids, file, hidden, CancellationToken.None).ConfigureAwait(true)).ConfigureAwait(true);
+
+        if (count is { } written)
+            _toasts.Show(new Toast(_localizer.Plural("AssetsExported", written), Tone.Success));
     }
 
     /// <summary>Imports assets' files into a folder, and says so.</summary>
@@ -146,7 +162,9 @@ internal sealed class AssetWriter
         var imported = new List<Asset>();
 
         foreach (var file in files)
-            await WriteAsync(async assets => imported.Add(await assets.ImportAsync(file, folder, CancellationToken.None).ConfigureAwait(true))).ConfigureAwait(true);
+            await WriteAsync(async assets => imported.AddRange(file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                ? await assets.ImportBundleAsync(file, folder, CancellationToken.None).ConfigureAwait(true)
+                : [await assets.ImportAsync(file, folder, CancellationToken.None).ConfigureAwait(true)])).ConfigureAwait(true);
 
         if (imported.Count > 0)
             _toasts.Show(new Toast(imported.Count == 1 ? _localizer.Format("AssetImported", imported[0].Name) : _localizer.Plural("AssetsImported", imported.Count), Tone.Success));

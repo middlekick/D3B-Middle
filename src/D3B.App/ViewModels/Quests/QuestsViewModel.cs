@@ -4,9 +4,11 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
+using D3B.App.Controls.Tables;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Prices;
+using D3B.App.ViewModels.Studio;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
@@ -196,6 +198,9 @@ internal sealed partial class QuestsViewModel : ObservableObject
     /// <summary>Gets whether a character's quests show.</summary>
     public bool HasCharacter => Character is not null;
 
+    /// <summary>Gets the list's columns (D819).</summary>
+    public TableLayout Columns { get; }
+
     /// <summary>Gets whether some of the ticked quests ask for others first.</summary>
     public bool HasBefore => Before.Count > 0;
 
@@ -251,6 +256,19 @@ internal sealed partial class QuestsViewModel : ObservableObject
         MostMonsters = preferences?.AchievementMonsters ?? new FightSettings().MostMonsters;
         _preferences = preferences;
         Bands = [new QuestBandViewModel(0, int.MaxValue, Keep) { IsSelected = true }, .. Enumerable.Range(0, LastLevel / BandWidth).Select(band => new QuestBandViewModel((band * BandWidth) + 1, (band + 1) * BandWidth, Keep))];
+        Columns = new TableLayout(
+            "Quests",
+            preferences,
+            new TableColumn("Pick", "", 24),
+            new TableColumn("Name", "ColumnName", 1) { Stretches = true },
+            new TableColumn("Level", "ColumnLevel", 56),
+            new TableColumn("Automation", "ColumnHow", 136),
+            new TableColumn("Standing", "ColumnStanding", 112),
+            new TableColumn("Follow", "", 28),
+            new TableColumn("Parts", "", 28) { HoldsMenu = true })
+        { Sorted = Show };
+        KeptFilters.ChooseBand(Bands, preferences, "Quests");
+        KeptFilters.Attach(this, preferences, "Quests", nameof(HidesDone), nameof(OnlyAutomatic), nameof(OnlyOpen), nameof(Waits), nameof(UsesGuide), nameof(TakesTogether), nameof(HuntMinutes));
     }
 
     /// <summary>Reads the characters and what the one shown finished, in the language chosen.</summary>
@@ -317,6 +335,20 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
         ReadPlay();
         ReadRun();
+    }
+
+    /// <summary>Shows a quest, whatever the filters hid: what the search bar opens (D820).</summary>
+    /// <param name="name">Its name.</param>
+    public void Seek(string name)
+    {
+        var tab = _rows.GetValueOrDefault(QuestTab.Wanted)?.Any(row => row.Name == name) is true ? QuestTab.Wanted : QuestTab.Quests;
+
+        (HidesDone, OnlyAutomatic, OnlyOpen, Query) = (false, false, false, name);
+        ShowTab(tab);
+        Keep(Bands[0]);
+
+        if (Groups is [var every, ..])
+            List(every);
     }
 
     private static QuestAutomation Together(IReadOnlyCollection<QuestAutomation> parts)
@@ -649,12 +681,18 @@ internal sealed partial class QuestsViewModel : ObservableObject
 
         IReadOnlyList<QuestRowViewModel> shown =
         [
-            .. rows.Where(row => (category is null || row.CategoryId == category)
+            .. Columns.Order(rows.Where(row => (category is null || row.CategoryId == category)
                 && !(HidesDone && row.IsDone)
                 && !(OnlyAutomatic && !row.IsAutomatic)
                 && !(OnlyOpen && (row.IsBarred || row.IsDone))
                 && (query.Length is 0 || IsNamed(row.Name) || row.Parts.Any(part => IsNamed(part.Name)) || (row.Detail is { } detail && IsNamed(detail))))
-                .OrderBy(Rank),
+                .OrderBy(Rank), (row, column) => column switch
+                {
+                    "Name" => row.Name,
+                    "Level" => row.Level,
+                    "Automation" => row.AutomationText,
+                    _ => row.Standing,
+                }),
         ];
 
         // The same rows stay as they are: drawn anew under the mouse, a box would lose its click.
@@ -825,6 +863,7 @@ internal sealed partial class QuestsViewModel : ObservableObject
         foreach (var band in Bands)
             band.IsSelected = band == chosen;
 
+        KeptFilters.KeepBand(Bands, _preferences, "Quests");
         Show();
     }
 

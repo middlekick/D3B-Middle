@@ -90,11 +90,51 @@ internal sealed partial class StudioLayout : ObservableObject
     /// <summary>Gets whether every edge and part is as by default.</summary>
     public bool IsDefault => ToState() is null;
 
+    /// <summary>The app's own size of text (D819).</summary>
+    public const double UsualScale = 1;
+
+    /// <summary>The larger one.</summary>
+    public const double LargeScale = 1.15;
+
+    /// <summary>The largest.</summary>
+    public const double LargestScale = 1.3;
+
+    /// <summary>The sizes the texts may have.</summary>
+    public static IReadOnlyList<double> Scales { get; } = [UsualScale, LargeScale, LargestScale];
+
+    /// <summary>Gets how large the texts are, 1 for the app's own.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsUsual), nameof(IsLarge), nameof(IsLargest))]
+    public partial double Scale { get; private set; } = 1;
+
+    /// <summary>Gets whether the rows are closer to each other.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRoomy))]
+    public partial bool IsTight { get; private set; }
+
+    /// <summary>Gets whether the page shown takes the whole screen; not kept from one run to the next.</summary>
+    [ObservableProperty]
+    public partial bool IsFullPage { get; private set; }
+
+    /// <summary>Gets whether the texts are the app's own size.</summary>
+    public bool IsUsual => Scale is UsualScale;
+
+    /// <summary>Gets whether they are larger.</summary>
+    public bool IsLarge => Scale is LargeScale;
+
+    /// <summary>Gets whether they are the largest.</summary>
+    public bool IsLargest => Scale is LargestScale;
+
+    /// <summary>Gets whether the rows keep their room.</summary>
+    public bool IsRoomy => !IsTight;
+
     /// <summary>Initializes a new instance of the <see cref="StudioLayout"/> class, as the app was left.</summary>
     /// <param name="preferences">What the app remembers, or <see langword="null"/> to start from the default and remember nothing.</param>
     public StudioLayout(AppPreferences? preferences = null)
     {
         _preferences = preferences;
+        Scale = Scales.Contains(preferences?.Display.Scale ?? 1) ? preferences?.Display.Scale ?? 1 : 1;
+        IsTight = preferences?.Display.IsTight is true;
 
         if (preferences?.Layout is { } state)
             Apply(state);
@@ -231,6 +271,31 @@ internal sealed partial class StudioLayout : ObservableObject
     public void Close(StudioPanel panel)
     {
         Show(panel, false);
+    }
+
+    /// <summary>Gives the texts another size.</summary>
+    /// <param name="scale">One of <see cref="Scales"/>.</param>
+    [RelayCommand]
+    public void UseScale(double scale)
+    {
+        Scale = scale;
+        _preferences?.RememberDisplay(new DisplayChoice(Scale, IsTight));
+    }
+
+    /// <summary>Brings the rows closer, or gives them their room back.</summary>
+    /// <param name="tight">Whether closer.</param>
+    [RelayCommand]
+    public void UseTight(bool tight)
+    {
+        IsTight = tight;
+        _preferences?.RememberDisplay(new DisplayChoice(Scale, IsTight));
+    }
+
+    /// <summary>Gives the page shown the whole screen, or gives the window back: F11.</summary>
+    [RelayCommand]
+    public void ToggleFullPage()
+    {
+        IsFullPage = !IsFullPage;
     }
 
     private void Apply(StudioLayoutState state)

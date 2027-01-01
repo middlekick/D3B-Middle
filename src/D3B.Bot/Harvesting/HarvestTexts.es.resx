@@ -456,7 +456,7 @@
     <value>mapas</value>
   </data>
   <data name="ZaapSavingHelp" xml:space="preserve">
-    <value>En cada trayecto de la ronda, incluido el del banco. 1 toma un zaap en cuanto ahorra un mapa.</value>
+    <value>En cada trayecto de la ronda, incluido el del banco. 1 toma un zaap en cuanto ahorra un mapa. Ejemplo: con 5, solo paga un zaap si ahorra al menos 5 mapas.</value>
   </data>
   <data name="PlaceOne" xml:space="preserve">
     <value>{1}, {0} mapa</value>

@@ -19,7 +19,7 @@ namespace D3B.Studio.Assets;
 /// written in it, so that a host that writes nothing leaves no folder behind.
 /// </para>
 /// </remarks>
-public sealed class AssetLibrary : IDisposable
+public sealed partial class AssetLibrary : IDisposable
 {
     /// <summary>The greatest length of an asset's name.</summary>
     public const int NameLength = 60;
@@ -240,6 +240,9 @@ public sealed class AssetLibrary : IDisposable
             var file = Path.Combine(Folder, path);
 
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+
+            if (previous?.Path is { } before)
+                KeepVersion(asset.Id, Path.Combine(Folder, before), AssetFiles.Write(saved));
 
             // Written beside it, then moved over it, so that a crash never leaves half a file.
             var temporary = file + ".tmp";
@@ -484,15 +487,16 @@ public sealed class AssetLibrary : IDisposable
     /// <param name="id">The asset's id.</param>
     /// <param name="file">Where to write it.</param>
     /// <param name="cancellationToken">Stops the write.</param>
+    /// <param name="hidden">The characters' names, which the file does not tell.</param>
     /// <returns>A task that completes once written.</returns>
     /// <exception cref="InvalidOperationException">No asset has the id.</exception>
-    public async Task ExportAsync(string id, string file, CancellationToken cancellationToken)
+    public async Task ExportAsync(string id, string file, CancellationToken cancellationToken, IReadOnlyCollection<string>? hidden = null)
     {
         ArgumentNullException.ThrowIfNull(file);
 
         var asset = Find(id) ?? throw new InvalidOperationException($"No asset has the id {id}.");
 
-        await File.WriteAllTextAsync(file, AssetFiles.Write(asset), cancellationToken).ConfigureAwait(false);
+        await File.WriteAllTextAsync(file, Unnamed(AssetFiles.Write(asset), NamesOf(hidden ?? []), [.. Assets.Select(other => other.Id)]), cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Gets the path of an asset's file on the disk, for the system's file manager.</summary>

@@ -111,7 +111,7 @@
                 <ItemsControl ItemsSource="{Binding Chips}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" Spacing="4" />
+                            <WrapPanel ItemSpacing="4" LineSpacing="4" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>

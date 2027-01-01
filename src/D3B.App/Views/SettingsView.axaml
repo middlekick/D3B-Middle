@@ -9,6 +9,7 @@
     xmlns:st="clr-namespace:D3B.App.ViewModels.Settings"
     xmlns:v="clr-namespace:D3B.App.Views"
     xmlns:vm="clr-namespace:D3B.App.ViewModels"
+    xmlns:studio="clr-namespace:D3B.App.ViewModels.Studio"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
         <Style Selector="Border.Nav">
@@ -71,6 +72,9 @@
         <Style Selector="Border.SRow:pointerover">
             <Setter Property="Background" Value="{DynamicResource SoftLineColor}" />
         </Style>
+        <Style Selector=":is(Window).Tight Border.SRow">
+            <Setter Property="MinHeight" Value="38" />
+        </Style>
         <Style Selector="Border.Rule">
             <Setter Property="Height" Value="1" />
             <Setter Property="Background" Value="{DynamicResource BorderColor}" />
@@ -89,6 +93,9 @@
         <Style Selector="Grid.RowBody">
             <Setter Property="Margin" Value="12,8" />
             <Setter Property="ColumnSpacing" Value="24" />
+        </Style>
+        <Style Selector=":is(Window).Tight Grid.RowBody">
+            <Setter Property="Margin" Value="12,3" />
         </Style>
         <Style Selector="TextBlock.RowTitle">
             <Setter Property="FontWeight" Value="Medium" />
@@ -1214,6 +1221,66 @@
                                                     Classes.Selected="{Binding IsSpanish}"
                                                     Command="{Binding UseSpanishCommand}"
                                                     Content="Español" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Panel>
+                            </Border>
+                            <Border Classes="SRow" IsVisible="{Binding TextSize.IsShown}">
+                                <Panel>
+                                    <Border Classes="Rule" />
+                                    <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Classes="RowTitle" Text="{Binding TextSize.Label}" />
+                                            <TextBlock Classes="RowLine" Text="{Binding TextSize.Detail}" />
+                                        </StackPanel>
+                                        <Border Classes="Segmented" Grid.Column="1" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding Studio.IsUsual}"
+                                                    Command="{Binding Studio.UseScaleCommand}"
+                                                    CommandParameter="{x:Static studio:StudioLayout.UsualScale}"
+                                                    Content="{l:Tr TextUsual}" />
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding Studio.IsLarge}"
+                                                    Command="{Binding Studio.UseScaleCommand}"
+                                                    CommandParameter="{x:Static studio:StudioLayout.LargeScale}"
+                                                    Content="{l:Tr TextLarge}" />
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding Studio.IsLargest}"
+                                                    Command="{Binding Studio.UseScaleCommand}"
+                                                    CommandParameter="{x:Static studio:StudioLayout.LargestScale}"
+                                                    Content="{l:Tr TextLargest}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Panel>
+                            </Border>
+                            <Border Classes="SRow" IsVisible="{Binding Density.IsShown}">
+                                <Panel>
+                                    <Border Classes="Rule" />
+                                    <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Classes="RowTitle" Text="{Binding Density.Label}" />
+                                            <TextBlock Classes="RowLine" Text="{Binding Density.Detail}" />
+                                        </StackPanel>
+                                        <Border Classes="Segmented" Grid.Column="1" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding Studio.IsRoomy}"
+                                                    Command="{Binding Studio.UseTightCommand}"
+                                                    CommandParameter="{x:False}"
+                                                    Content="{l:Tr DensityRoomy}" />
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding Studio.IsTight}"
+                                                    Command="{Binding Studio.UseTightCommand}"
+                                                    CommandParameter="{x:True}"
+                                                    Content="{l:Tr DensityTight}" />
                                             </StackPanel>
                                         </Border>
                                     </Grid>

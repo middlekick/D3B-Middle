@@ -216,6 +216,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
             Running = players.Count > 0 ? Localizer.Format("MyProfilesRunning", string.Join(", ", players.Select(bot => bot.Name))) : "",
             Review = profile.Review ?? "",
             Folders = profile.IsGiven ? [] : targets,
+            Versions = profile.IsGiven || _profiles.Assets is not { } assets ? [] : [.. assets.VersionsOf(profile.Id).Select(version => new MyProfileFolderViewModel(version.At.ToLocalTime().ToString("g", culture), new AsyncRelayCommand(() => WriteAsync(() => assets.RestoreAsync(profile.Id, version, CancellationToken.None)))))],
             Start = new RelayCommand(() => _profiles.Target()?.Start(profile.Id), () => Character is { IsActivityRunning: false } && !profile.NeedsReview),
             Stop = new RelayCommand(() =>
             {
@@ -239,7 +240,7 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
         {
             await write().ConfigureAwait(true);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or AssetFormatException)
         {
             _profiles.Toasts.Show(new Toast(Localizer.Format("SaveFailed", exception.GetBaseException().Message), Tone.Danger));
         }
@@ -276,6 +277,20 @@ internal sealed partial class MyProfilesViewModel : ObservableObject
 
         OnPropertyChanged(nameof(IsByFolder));
         OnPropertyChanged(nameof(IsByActivity));
+        Refresh(null);
+    }
+
+    // Those the page shows: what is typed in its search chooses what is given.
+    [RelayCommand]
+    private Task ExportAsync()
+    {
+        return _library.ExportAsync([.. Groups.SelectMany(group => group.Cards).Where(card => !card.IsGiven).Select(card => card.Profile.Id).Distinct()]);
+    }
+
+    [RelayCommand]
+    private async Task ImportAsync()
+    {
+        await _library.ImportAsync().ConfigureAwait(true);
         Refresh(null);
     }
 
