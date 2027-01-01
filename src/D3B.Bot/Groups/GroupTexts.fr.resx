@@ -158,4 +158,7 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>Dans les combats que l'IA joue, le suiveur se place le plus loin possible des monstres, se met prêt et passe chacun de ses tours sans agir ; l'IA de son maître ne compte pas sur lui.</value>
   </data>
+  <data name="FailMissing" xml:space="preserve">
+    <value>{0} est absent depuis cinq minutes : l'équipe s'arrête, comme demandé.</value>
+  </data>
 </root>

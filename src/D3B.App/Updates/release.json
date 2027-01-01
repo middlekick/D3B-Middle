@@ -1,25 +1,25 @@
 {
-  "test": 40,
+  "test": 41,
   "news": [
     {
-      "en": "New Planning page: several profiles one after another, with a longest time and an end for each.",
-      "fr": "Nouvelle page Planning : plusieurs profils à la suite, avec une durée maximale et une fin pour chacun.",
-      "es": "Nueva página Planificación: varios perfiles seguidos, cada uno con una duración máxima y un final."
+      "en": "New Teams page: a leader, its followers and a profile, launched, paused and stopped together.",
+      "fr": "Nouvelle page Équipes : un chef, ses suiveurs et un profil, lancés, mis en pause et arrêtés ensemble.",
+      "es": "Nueva página Equipos: un líder, sus seguidores y un perfil, lanzados, pausados y detenidos juntos."
     },
     {
-      "en": "A planning that was cut is taken up at the step it was at.",
-      "fr": "Un planning coupé se reprend à l'étape où il en était.",
-      "es": "Una planificación cortada se retoma en el paso donde estaba."
+      "en": "Before leaving: life, bags, keys, stones and food of each member.",
+      "fr": "Avant de partir : vie, sacs, clefs, pierres et nourriture de chacun.",
+      "es": "Antes de salir: vida, bolsas, llaves, piedras y comida de cada uno."
     },
     {
-      "en": "Choose who stops: a character, its party, everyone, D3B or the computer, with a minute to cancel.",
-      "fr": "Choisis qui s'arrête : un personnage, son groupe, tous, D3B ou le PC, avec une minute pour annuler.",
-      "es": "Elige quién se detiene: un personaje, su grupo, todos, D3B o el ordenador, con un minuto para cancelar."
+      "en": "Who holds the team back, why and since when, and what to do without a member.",
+      "fr": "Qui bloque l'équipe, pourquoi et depuis quand, et que faire sans un membre.",
+      "es": "Quién retiene al equipo, por qué y desde cuándo, y qué hacer sin un miembro."
     },
     {
-      "en": "The day's report, and Windows notifications if you want them.",
-      "fr": "Le bilan du jour, et des notifications Windows si tu les veux.",
-      "es": "El balance del día y notificaciones de Windows si las quieres."
+      "en": "The results of each composition, past sessions included.",
+      "fr": "Les résultats de chaque composition, anciennes sessions comprises.",
+      "es": "Los resultados de cada composición, incluidas las sesiones pasadas."
     }
   ],
   "known": [
@@ -35,6 +35,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Play two hours with a team, and see who it waits for.",
+      "fr": "Joue deux heures en équipe, et regarde qui elle attend.",
+      "es": "Juega dos horas en equipo y mira a quién espera."
+    },
     {
       "en": "Play a planning of three short profiles in a row, without the computer's shutdown.",
       "fr": "Joue un planning de trois profils courts à la suite, sans l'arrêt du PC.",

@@ -29,6 +29,7 @@ using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Sequences;
 using D3B.App.ViewModels.Smithmagic;
 using D3B.App.ViewModels.Statistics;
+using D3B.App.ViewModels.Teams;
 using D3B.App.ViewModels.Stocks;
 using D3B.App.ViewModels.Studio;
 using D3B.App.ViewModels.World;
@@ -72,6 +73,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string SmithmagicTab = "smithmagic";
     private const string JobsTabId = "jobs";
     private const string PlanningTabId = "planning";
+    private const string TeamsTabId = "teams";
 
     private readonly HostRunner _host;
     private readonly Localizer _localizer;
@@ -190,6 +192,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the plannings, the stop planned and the day's report.</summary>
     public PlanningViewModel Planning { get; }
+
+    /// <summary>Gets the teams.</summary>
+    public TeamsViewModel Teams { get; }
 
     /// <summary>Gets the stop planned for every character (D657).</summary>
     public ScheduledStopViewModel ScheduledStop { get; }
@@ -327,6 +332,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsPlanningShown { get; private set; }
 
+    /// <summary>Gets whether the teams are the tab shown.</summary>
+    [ObservableProperty]
+    public partial bool IsTeamsShown { get; private set; }
+
     /// <summary>Gets whether everything is saved: no profile's tab with changes not saved.</summary>
     [ObservableProperty]
     public partial bool IsSaved { get; private set; } = true;
@@ -407,6 +416,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Smithmagic = new SmithmagicViewModel(localizer, Bots);
         Jobs = new JobsViewModel(localizer, Bots, Profiles, preferences);
         ScheduledStop = new ScheduledStopViewModel(Bots, localizer, preferences: preferences) { Chosen = TargetOfAProfile, Close = _close, Toasts = Toasts };
+        Teams = new TeamsViewModel(localizer, Bots, Profiles, Toasts, preferences);
         Planning = new PlanningViewModel(localizer, Bots, Sequences, Statistics, ScheduledStop);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
@@ -608,6 +618,9 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(PlanningTabId))
             Planning.Refresh(services);
 
+        if (Editor.IsShown(TeamsTabId))
+            Teams.Refresh(services);
+
         // Always: the bots' delays the settings show are read once the host runs, whichever tab shows.
         Settings.Refresh(services);
         RefreshPages(services);
@@ -722,6 +735,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(PricesTab, () => new EditorTab(PricesTab, () => _localizer["Prices"], "Toolwindows.Profiler", Prices, needsHost: true));
         Prices.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the teams.</summary>
+    [RelayCommand]
+    public void ShowTeams()
+    {
+        Editor.Open(TeamsTabId, () => new EditorTab(TeamsTabId, () => _localizer["Teams"], "General.Groups", Teams, needsHost: true));
+        Teams.Refresh(_host.Services);
     }
 
     /// <summary>Shows the plannings, the stop planned and the day's report.</summary>
@@ -1038,6 +1059,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case PricesTab:
                 ShowPrices();
                 break;
+            case TeamsTabId:
+                ShowTeams();
+                break;
             case PlanningTabId:
                 ShowPlanning();
                 break;
@@ -1139,6 +1163,7 @@ internal sealed partial class MainViewModel : ObservableObject
             IsSmithmagicShown = Editor.IsShown(SmithmagicTab);
             IsJobsShown = Editor.IsShown(JobsTabId);
             IsPlanningShown = Editor.IsShown(PlanningTabId);
+            IsTeamsShown = Editor.IsShown(TeamsTabId);
         }
 
         if (property is nameof(WorldViewportViewModel.Route))

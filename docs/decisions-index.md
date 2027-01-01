@@ -1562,3 +1562,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D796](decisions/d792-a-planning-of-profiles.md#d796-who-stops-is-chosen-a-character-its-party-everyone-the-app-or-the-computer) Who stops is chosen: a character, its party, everyone, the app or the computer (2027-01-01)
 - [D797](decisions/d792-a-planning-of-profiles.md#d797-the-days-report-is-the-statistics-own) The day's report is the statistics' own (2027-01-01)
 - [D798](decisions/d792-a-planning-of-profiles.md#d798-windows-notifications-are-off-and-hide-the-names) Windows' notifications are off, and hide the names (2027-01-01)
+
+## Teams (D799 to D802)
+
+- [D799](decisions/d799-teams.md#d799-a-team-is-a-leader-its-followers-and-one-profile-kept-with-the-apps-choices) A team is a leader, its followers and one profile, kept with the app's choices (2027-01-01)
+- [D800](decisions/d799-teams.md#d800-every-member-is-looked-at-before-the-team-leaves) Every member is looked at before the team leaves (2027-01-01)
+- [D801](decisions/d799-teams.md#d801-a-missing-member-has-one-rule-and-the-wait-says-who-why-and-since-when) A missing member has one rule, and the wait says who, why and since when (2027-01-01)
+- [D802](decisions/d799-teams.md#d802-a-compositions-results-are-its-leaders-sessions-with-what-each-follower-brought-meanwhile) A composition's results are its leader's sessions with what each follower brought meanwhile (2027-01-01)

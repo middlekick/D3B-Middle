@@ -84,6 +84,29 @@ public sealed class DepartureTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AFollowersKeyIsMissingUnlessItsLeaderCarriesOneToSpare()
+    {
+        var settings = new DungeonSettings { Dungeons = [TestPlay.DungeonId] };
+        using var services = new ServiceCollection().AddSingleton(_play.Tables).BuildServiceProvider();
+        var (_, follower) = await _play.EnterAsync(301, TestPlay.MapId, TestPlay.Account with { Id = 8 }, 80_001, "Follower");
+        var english = CultureInfo.GetCultureInfo("en");
+
+        // One key opens the door for the leader alone.
+        var leader = await CarryingAsync(5_000, Stack(1, TestPlay.DungeonKeyId));
+
+        Assert.Contains(Departure.CheckFollowers(leader, [follower], settings, services)[follower.Key], note => note.IsProblem && note.Text.Format.In(english).Contains("is missing", StringComparison.Ordinal));
+
+        leader = await CarryingAsync(5_000, Stack(1, TestPlay.DungeonKeyId), Stack(2, TestPlay.DungeonKeyId));
+
+        var given = Assert.Single(Departure.CheckFollowers(leader, [follower], settings, services)[follower.Key]);
+
+        Assert.Equal((false, "{0}: the leader carries a key for it"), (given.IsProblem, given.Text.Format.In(english)));
+
+        // A profile of another kind asks for no key.
+        Assert.Empty(Departure.CheckFollowers(leader, [follower], new FightSettings(), services)[follower.Key]);
+    }
+
+    [Fact]
     public async Task FewKamasAreAProblemOnlyWhereTheZaapsAreTaken()
     {
         var bot = await CarryingAsync(120);

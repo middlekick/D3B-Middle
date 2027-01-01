@@ -1,6 +1,8 @@
+using D3B.Bot.Activities;
 using D3B.Bot.Groups;
 using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
+using D3B.Bot.Tests.Activities;
 using D3B.Bot.Tests.Runtime;
 using D3B.Protocol.Game;
 using Google.Protobuf;
@@ -157,6 +159,62 @@ public sealed class GroupGateTests
         await TestGroup.UntilAsync(play, () => master.WaitingFor.Count > 0, "waiting again");
 
         Assert.False(acting.IsCompleted);
+    }
+
+    [Fact]
+    public async Task ATeamToldToWaitNeverGoesOnWithoutAMissingMemberAndSaysSinceWhen()
+    {
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300);
+        var (followerConnection, follower) = await TestGroup.FollowerAsync(play, 300, TestPlay.NorthMapId);
+
+        using var membership = play.Bots.Groups.Follow(follower, TestGroup.Master, out _);
+
+        play.Bots.Groups.Rule(TestGroup.Master, AbsenceRule.Wait);
+        Joined(masterConnection, followerConnection);
+        await TestGroup.SettleAsync(master, follower);
+
+        var acting = Act(master, _act);
+
+        await TestGroup.UntilAsync(play, () => master.WaitingFor.Count > 0, "waiting");
+
+        var since = master.WaitedSince[TestGroup.Follower];
+
+        play.Time.Advance(GroupGate.LeaveBehindAfter * 3);
+        await TestGroup.SettleAsync(master, follower);
+
+        Assert.False(acting.IsCompleted);
+        Assert.Equal(since, master.WaitedSince[TestGroup.Follower]);
+
+        TestGroup.Arrive(followerConnection, TestGroup.FollowerId, TestPlay.MapId, 301);
+        await acting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        Assert.Empty(master.WaitedSince);
+    }
+
+    [Fact]
+    public async Task ATeamToldToStopStopsWholeForAMemberMissingFiveMinutesAndSaysWho()
+    {
+        await using var play = new TestPlay();
+        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300);
+        var (followerConnection, follower) = await TestGroup.FollowerAsync(play, 300, TestPlay.NorthMapId);
+        var following = follower.StartActivity(new TestActivity());
+
+        using var membership = play.Bots.Groups.Follow(follower, TestGroup.Master, out _);
+
+        play.Bots.Groups.Rule(TestGroup.Master, AbsenceRule.Stop);
+        Joined(masterConnection, followerConnection);
+        await TestGroup.SettleAsync(master, follower);
+
+        var run = master.StartActivity(new AttackingActivity());
+
+        await TestGroup.UntilAsync(play, () => master.WaitingFor.Count > 0, "waiting");
+        play.Time.Advance(GroupGate.LeaveBehindAfter);
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        Assert.Equal(ActivityOutcome.Stopped, await following.Completion.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        Assert.Contains("Follower has been missing for five minutes", TestGroup.Say(Assert.IsType<ActivityException>(run.Failure).Reason), StringComparison.Ordinal);
+        Assert.DoesNotContain(masterConnection.Sent, request => request is AttackMonsterRequest);
     }
 
     [Fact]

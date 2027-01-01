@@ -70,6 +70,7 @@ internal sealed partial class MainViewModel
         yield return Command("CommandShowBreeding", "", ShowBreeding);
         yield return Command("CommandShowPrices", "", ShowPrices);
         yield return Command("CommandShowProfiles", "", ShowProfiles);
+        yield return Command("CommandShowTeams", "", ShowTeams);
         yield return Command("CommandShowPlanning", "", ShowPlanning);
         yield return Command("CommandShowJobs", "", ShowJobs);
         yield return Command("CommandShowSmithmagic", "", ShowSmithmagic);

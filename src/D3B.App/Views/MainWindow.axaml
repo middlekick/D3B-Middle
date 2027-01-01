@@ -15,6 +15,7 @@
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:ch="clr-namespace:D3B.App.ViewModels.Characters"
     xmlns:routes="clr-namespace:D3B.App.ViewModels.Routes"
+    xmlns:teams="clr-namespace:D3B.App.ViewModels.Teams"
     xmlns:world="clr-namespace:D3B.App.ViewModels.World"
     xmlns:zones="clr-namespace:D3B.App.ViewModels.Zones"
     xmlns:sequences="clr-namespace:D3B.App.ViewModels.Sequences"
@@ -171,6 +172,10 @@
                         Command="{Binding ShowPricesCommand}"
                         Header="{l:Tr Prices}"
                         IsChecked="{Binding IsPricesShown, Mode=OneWay}" />
+                    <MenuItem
+                        Command="{Binding ShowTeamsCommand}"
+                        Header="{l:Tr Teams}"
+                        IsChecked="{Binding IsTeamsShown, Mode=OneWay}" />
                     <MenuItem
                         Command="{Binding ShowPlanningCommand}"
                         Header="{l:Tr Planning}"
@@ -386,6 +391,16 @@
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                     <c:Icon Drawing="{StaticResource General.User}" />
                                     <TextBlock Text="{l:Tr ViewCharacters}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                AutomationProperties.Name="{l:Tr Teams}"
+                                Classes="Activity"
+                                Classes.On="{Binding IsTeamsShown}"
+                                Command="{Binding ShowTeamsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Drawing="{StaticResource General.Groups}" />
+                                    <TextBlock Text="{l:Tr Teams}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                             <Button
@@ -929,6 +944,9 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="prices:PricesViewModel">
                                                         <views:PricesView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="teams:TeamsViewModel">
+                                                        <views:TeamsView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="planning:PlanningViewModel">
                                                         <views:PlanningView />

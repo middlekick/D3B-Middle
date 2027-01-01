@@ -1,0 +1,318 @@
+<UserControl
+    x:Class="D3B.App.Views.TeamsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:TeamsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:v="clr-namespace:D3B.App.Views"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Teams"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <ItemsControl ItemsSource="{Binding Teams}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TeamPickViewModel">
+                            <Button
+                                AutomationProperties.Name="{Binding Name}"
+                                Classes="Dd"
+                                Classes.On="{Binding IsOn}"
+                                Command="{Binding Command}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock MaxWidth="220" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <TextBlock Classes="Dim" Text="{Binding Detail}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="Outline" Command="{Binding AddTeamCommand}" Content="{l:Tr TeamNew}" />
+            </WrapPanel>
+        </Border>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16,14" MaxWidth="960" Spacing="14">
+                <TextBlock Classes="Empty" IsVisible="{Binding HasNone}" Text="{l:Tr TeamsNone}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding HasTeam}" Spacing="12">
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr TeamName}"
+                            MaxLength="60"
+                            Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                            VerticalAlignment="Center"
+                            Width="220" />
+                        <Button
+                            Classes="Primary"
+                            Command="{Binding LaunchCommand}"
+                            Content="{Binding LaunchText}" />
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding PauseCommand}"
+                            Content="{l:Tr TeamPause}">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="IsPlaying" />
+                                    <Binding Path="!IsPaused" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding ResumeCommand}"
+                            Content="{l:Tr TeamResume}">
+                            <Button.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="IsPlaying" />
+                                    <Binding Path="IsPaused" />
+                                </MultiBinding>
+                            </Button.IsVisible>
+                        </Button>
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding StopCommand}"
+                            Content="{l:Tr TeamStop}"
+                            IsVisible="{Binding IsPlaying}" />
+                        <Button Classes="Ghost" Content="{l:Tr TeamDelete}" IsVisible="{Binding !IsPlaying}">
+                            <Button.Flyout>
+                                <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                                    <Border Classes="MenuPopup" Padding="12" Width="260">
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Text="{l:Tr TeamDeleteSure}" TextWrapping="Wrap" />
+                                            <Button
+                                                Classes="Outline"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding DeleteCommand}"
+                                                Content="{l:Tr TeamDelete}"
+                                                HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Border>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="18" LineSpacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="Muted" Text="{l:Tr TeamPlays}" VerticalAlignment="Center" />
+                            <Button AutomationProperties.Name="{l:Tr TeamPlays}" Classes="Dd">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock MaxWidth="220" Text="{Binding ProfileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <c:Icon Drawing="{StaticResource General.ChevronDown}" Height="10" Opacity="0.6" VerticalAlignment="Center" Width="10" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                                        <Border Classes="MenuPopup" MaxHeight="360" Width="300">
+                                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding Profiles}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:TeamPickViewModel">
+                                                            <Button
+                                                                AutomationProperties.Name="{Binding Name}"
+                                                                Classes="MenuRow"
+                                                                Classes.On="{Binding IsOn}"
+                                                                Click="OnMenuRowClick"
+                                                                Command="{Binding Command}">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock
+                                                                        Classes="Dim"
+                                                                        FontSize="11"
+                                                                        IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                        Text="{Binding Detail}"
+                                                                        TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="Muted" Text="{l:Tr TeamWithout}" VerticalAlignment="Center" />
+                            <Button AutomationProperties.Name="{l:Tr TeamWithout}" Classes="Dd">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock MaxWidth="220" Text="{Binding RuleName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <c:Icon Drawing="{StaticResource General.ChevronDown}" Height="10" Opacity="0.6" VerticalAlignment="Center" Width="10" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                                        <Border Classes="MenuPopup" MaxHeight="360" Width="300">
+                                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding Rules}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:TeamPickViewModel">
+                                                            <Button
+                                                                AutomationProperties.Name="{Binding Name}"
+                                                                Classes="MenuRow"
+                                                                Classes.On="{Binding IsOn}"
+                                                                Click="OnMenuRowClick"
+                                                                Command="{Binding Command}">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock
+                                                                        Classes="Dim"
+                                                                        FontSize="11"
+                                                                        IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                        Text="{Binding Detail}"
+                                                                        TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                        <Button AutomationProperties.Name="{l:Tr TeamAdd}" Classes="Dd" IsVisible="{Binding CanAdd}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock MaxWidth="220" Text="{l:Tr TeamAdd}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <c:Icon Drawing="{StaticResource General.ChevronDown}" Height="10" Opacity="0.6" VerticalAlignment="Center" Width="10" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                                        <Border Classes="MenuPopup" MaxHeight="360" Width="240">
+                                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding Others}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:TeamPickViewModel">
+                                                            <Button
+                                                                AutomationProperties.Name="{Binding Name}"
+                                                                Classes="MenuRow"
+                                                                Classes.On="{Binding IsOn}"
+                                                                Click="OnMenuRowClick"
+                                                                Command="{Binding Command}">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock
+                                                                        Classes="Dim"
+                                                                        FontSize="11"
+                                                                        IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                        Text="{Binding Detail}"
+                                                                        TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                    </WrapPanel>
+                    <Border Classes="Banner Info" IsVisible="{Binding Blocked, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Padding="12,8">
+                        <TextBlock Text="{Binding Blocked}" TextWrapping="Wrap" />
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Members}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TeamMemberViewModel">
+                                <Border Classes="Card" Padding="14,10">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <c:Portrait
+                                            Color="{Binding Color}"
+                                            Head="{Binding Head}"
+                                            Height="36"
+                                            Initials="{Binding Initials}"
+                                            VerticalAlignment="Top"
+                                            Width="36" />
+                                        <StackPanel Grid.Column="1" Spacing="3">
+                                            <WrapPanel ItemSpacing="8" LineSpacing="2">
+                                                <TextBlock Classes="Bright" Text="{Binding Name}" VerticalAlignment="Center" />
+                                                <TextBlock Classes="Dim" Text="{Binding Role}" VerticalAlignment="Center" />
+                                                <c:StatusPill Text="{Binding State}" Tone="{Binding Tone}" VerticalAlignment="Center" />
+                                            </WrapPanel>
+                                            <TextBlock
+                                                Classes="Muted"
+                                                FontSize="12"
+                                                IsVisible="{Binding Body, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Text="{Binding Body}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Dim"
+                                                FontSize="12"
+                                                IsVisible="{Binding Supplies, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Text="{Binding Supplies}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                Foreground="{DynamicResource WarningColor}"
+                                                IsVisible="{Binding Problems, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Text="{Binding Problems}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <StackPanel
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Right"
+                                            IsVisible="{Binding !$parent[v:TeamsView].((vm:TeamsViewModel)DataContext).IsPlaying}"
+                                            Orientation="Horizontal"
+                                            Spacing="2"
+                                            VerticalAlignment="Top">
+                                            <Button
+                                                Classes="Ghost"
+                                                Command="{Binding $parent[v:TeamsView].((vm:TeamsViewModel)DataContext).LeadCommand}"
+                                                CommandParameter="{Binding Id}"
+                                                Content="{l:Tr TeamMakeLeader}"
+                                                IsVisible="{Binding !IsLeader}" />
+                                            <Button
+                                                Classes="Ghost"
+                                                Command="{Binding $parent[v:TeamsView].((vm:TeamsViewModel)DataContext).RemoveCommand}"
+                                                CommandParameter="{Binding Id}"
+                                                Content="{l:Tr Remove}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding HasResults}" Spacing="8">
+                    <TextBlock Classes="Title" Text="{l:Tr TeamResults}" />
+                    <TextBlock Classes="Dim" FontSize="12" Text="{l:Tr TeamResultsHelp}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TeamResultViewModel">
+                                <Border Classes="Card" Padding="14,10">
+                                    <StackPanel Spacing="3">
+                                        <TextBlock Classes="Bright" Text="{Binding Members}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="Dim" FontSize="12" Text="{Binding Time}" TextWrapping="Wrap" />
+                                        <WrapPanel ItemSpacing="18" LineSpacing="4">
+                                            <TextBlock Classes="Figures" Text="{Binding Received}" IsVisible="{Binding Received, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            <TextBlock Classes="Figures" Text="{Binding Loot}" IsVisible="{Binding Loot, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            <TextBlock Classes="Figures" Text="{Binding Experience}" IsVisible="{Binding Experience, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            <TextBlock Classes="Figures" Text="{Binding Fights}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

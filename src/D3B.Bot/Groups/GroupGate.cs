@@ -1,6 +1,8 @@
 using System.Globalization;
+using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Protocol.Game;
 using Google.Protobuf;
@@ -61,6 +63,7 @@ internal sealed class GroupGate : IActionGate
     private (int Party, DateTimeOffset At)? _left;
     private (string? Connection, int Party)? _optionsOff;
     private (int Party, DateTimeOffset At)? _called;
+    private ActivityRun? _dissolved;
 
     public GroupGate(BotActor bot, GroupDirectory groups)
     {
@@ -220,6 +223,15 @@ internal sealed class GroupGate : IActionGate
             if (!since.TryGetValue(member.Key, out var first))
                 since[member.Key] = first = now;
 
+            var rule = _groups.RuleOf(_bot.Key);
+
+            if (rule is AbsenceRule.Wait)
+            {
+                kept.Add(member);
+
+                continue;
+            }
+
             if (now - first < LeaveBehindAfter)
             {
                 kept.Add(member);
@@ -227,6 +239,9 @@ internal sealed class GroupGate : IActionGate
 
                 continue;
             }
+
+            if (rule is AbsenceRule.Stop && _bot.Activity is { IsOver: false } run)
+                throw Dissolved(run, member);
 
             _behind[member.Key] = _groups.FollowersOf(_bot.Key).FirstOrDefault(follower => follower.Key == member.Key)?.State.MapId;
             GroupLog.LeftBehind(_bot.Log, _bot.Key.CharacterId, member.Key.CharacterId, member.Absence);
@@ -238,6 +253,21 @@ internal sealed class GroupGate : IActionGate
         }
 
         return (kept, due);
+    }
+
+    // The group over for a member missing (D801): its followers stop, and the master's run fails with the reason, which alerts.
+    // An activity that takes a failure for one of its own, as a tour does of a quest, would go on: it is stopped at the second.
+    private ActivityException Dissolved(ActivityRun run, MissingMember member)
+    {
+        if (_dissolved == run)
+            run.Stop();
+
+        _dissolved = run;
+
+        foreach (var follower in _groups.FollowersOf(_bot.Key))
+            follower.Activity?.Stop();
+
+        return new ActivityException("A member of the team is missing.", GameText.Of(GroupTexts.Text("FailMissing"), GameTextValue.Of(member.Name))) { IsFinal = true };
     }
 
     // The party kept as the master goes, outside a fight: a party another leads left, its followers invited.

@@ -84,15 +84,7 @@ public static class Departure
         if (UsesZaaps(settings))
             notes.Add(state.Kamas < FewKamas ? Problem("DepartureFewKamas", GameTextValue.Number(state.Kamas)) : Fine("DepartureKamas", GameTextValue.Number(state.Kamas)));
 
-        if (state.MaxWeight > 0)
-        {
-            var share = GameTextValue.Number((long)(state.Load * 100));
-
-            notes.Add(state.Load >= NearlyFull ? Problem("DepartureFull", share) : Fine("DepartureLoad", share));
-        }
-
-        if (bot.LifeAt(bot.Time.GetUtcNow()) is { } life && state.MaxLife is > 0 and var most && life * 100L / most is var left and < LowLife)
-            notes.Add(Problem("DepartureLife", GameTextValue.Number(left)));
+        notes.AddRange(OfBody(bot));
 
         if (CapturesSouls(settings))
             notes.Add(state.Inventory.Values.Any(stack => stack.Quantity > 0 && SoulCapture.Stones.ContainsKey(stack.ItemId)) ? Fine("DepartureStone") : Problem("DepartureNoStone"));
@@ -113,6 +105,58 @@ public static class Departure
         }
 
         return [.. notes.OrderByDescending(note => note.IsProblem)];
+    }
+
+    private static IEnumerable<DepartureNote> OfBody(BotActor bot)
+    {
+        var state = bot.State;
+
+        if (state.MaxWeight > 0)
+        {
+            var share = GameTextValue.Number((long)(state.Load * 100));
+
+            yield return state.Load >= NearlyFull ? Problem("DepartureFull", share) : Fine("DepartureLoad", share);
+        }
+
+        if (bot.LifeAt(bot.Time.GetUtcNow()) is { } life && state.MaxLife is > 0 and var most && life * 100L / most is var left and < LowLife)
+            yield return Problem("DepartureLife", GameTextValue.Number(left));
+    }
+
+    /// <summary>Looks at the followers of a team before it leaves (D800): what their bags and their life ask, and the keys each lacks that their leader does not carry for them.</summary>
+    /// <param name="leader">The leader, whose spare keys go to its followers at the door (D569).</param>
+    /// <param name="followers">The followers, in order.</param>
+    /// <param name="settings">The settings of the leader's profile, if it plays an activity.</param>
+    /// <param name="services">The host's services, for the game's tables.</param>
+    /// <returns>What to say of each, the problems first.</returns>
+    public static IReadOnlyDictionary<CharacterKey, IReadOnlyList<DepartureNote>> CheckFollowers(BotActor leader, IReadOnlyList<BotActor> followers, object? settings, IServiceProvider services)
+    {
+        ArgumentNullException.ThrowIfNull(leader);
+        ArgumentNullException.ThrowIfNull(followers);
+        ArgumentNullException.ThrowIfNull(services);
+
+        var said = followers.ToDictionary(follower => follower.Key, follower => OfBody(follower).Where(note => note.IsProblem).ToList());
+
+        if (settings is DungeonSettings dungeons && services.GetService<GameTables>()?.Dungeons is { } catalog)
+        {
+            foreach (var id in dungeons.Dungeons.Take(MostNamed))
+            {
+                if (!catalog.TryGetDungeon(id, out var dungeon))
+                    continue;
+
+                var spare = DungeonKeys.Spare(leader.State, catalog, dungeon);
+
+                foreach (var follower in followers)
+                {
+                    if (DungeonKeys.Lacking(follower.State, catalog, dungeon) is [var lack, ..] lacking)
+                        said[follower.Key].Add(DungeonKeys.TryCover(spare, lacking) ? Fine("DepartureKeyGiven", GameTextValue.Named(dungeon.NameId)) : Problem("DepartureNoKey", GameTextValue.Named(dungeon.NameId), GameTextValue.Item(lack.ItemId)));
+
+                    if (follower.State.Level < dungeon.MinLevel)
+                        said[follower.Key].Add(Problem("DepartureDungeonLevel", GameTextValue.Named(dungeon.NameId), GameTextValue.Number(dungeon.MinLevel)));
+                }
+            }
+        }
+
+        return said.ToDictionary(pair => pair.Key, IReadOnlyList<DepartureNote> (pair) => [.. pair.Value.OrderByDescending(note => note.IsProblem)]);
     }
 
     // The keys lacking, said a few at most: every dungeon of a long list may lack its own.

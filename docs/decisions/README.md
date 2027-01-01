@@ -233,3 +233,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Where to play, and how far to believe it (D778 to D785)](d778-where-to-play.md): 8 decisions, 3 KB.
 - [Professions and crafts at their real cost (D786 to D791)](d786-crafts-at-their-real-cost.md): 6 decisions, 3 KB.
 - [A planning of profiles (D792 to D798)](d792-a-planning-of-profiles.md): 7 decisions, 3 KB.
+- [Teams (D799 to D802)](d799-teams.md): 4 decisions, 2 KB.

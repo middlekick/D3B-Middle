@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Threading.Channels;
 using D3B.Bot.Activities;
@@ -87,6 +88,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     private volatile ActivityRun? _activity;
     private volatile FightEnd? _lastFightEnd;
     private volatile IReadOnlyList<MissingMember> _waitingFor = [];
+    private volatile FrozenDictionary<CharacterKey, DateTimeOffset> _waitedSince = FrozenDictionary<CharacterKey, DateTimeOffset>.Empty;
     private ImmutableHashSet<long> _noTeleportFrom = [];
     private ImmutableHashSet<int> _noNpcWays = [];
     private ImmutableHashSet<(long MapId, int Cell)> _pitfalls = [];
@@ -164,6 +166,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
     /// <summary>Gets the members of its group a master waits for before it acts, in the chain's order: none while it waits for nobody (D432, D437).</summary>
     public IReadOnlyList<MissingMember> WaitingFor => _waitingFor;
+
+    /// <summary>Gets since when it waits for each of them (D801).</summary>
+    public IReadOnlyDictionary<CharacterKey, DateTimeOffset> WaitedSince => _waitedSince;
 
     /// <summary>Gets or sets what holds the bot's requests until other bots are ready, such as a master's followers (D437).</summary>
     internal IActionGate? Gate { get; set; }
@@ -325,6 +330,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <param name="missing">The members missing, in the chain's order.</param>
     internal void WaitFor(IReadOnlyList<MissingMember> missing)
     {
+        var now = Time.GetUtcNow();
+
+        _waitedSince = missing.ToFrozenDictionary(member => member.Key, member => _waitedSince.GetValueOrDefault(member.Key, now));
         _waitingFor = missing;
     }
 

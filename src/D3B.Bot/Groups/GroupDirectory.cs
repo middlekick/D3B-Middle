@@ -25,6 +25,7 @@ public sealed class GroupDirectory
     private readonly Lock _lock = new();
     private ImmutableList<Following> _following = [];
     private ImmutableDictionary<CharacterKey, GroupCollect> _collecting = ImmutableDictionary<CharacterKey, GroupCollect>.Empty;
+    private ImmutableDictionary<CharacterKey, AbsenceRule> _rules = ImmutableDictionary<CharacterKey, AbsenceRule>.Empty;
     private ImmutableDictionary<CharacterKey, GroupHanding> _handing = ImmutableDictionary<CharacterKey, GroupHanding>.Empty;
     private int _rounds;
     private TaskCompletionSource _changed = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -144,6 +145,29 @@ public sealed class GroupDirectory
     public IReadOnlyList<BotActor> FollowersOf(CharacterKey master)
     {
         return [.. Volatile.Read(ref _following).Where(following => following.Master == master).Select(following => following.Follower)];
+    }
+
+    /// <summary>Gives what a master does of a follower missing too long (D801).</summary>
+    /// <param name="master">The master.</param>
+    /// <returns>Its team's rule; to go on without it for a group no team made.</returns>
+    public AbsenceRule RuleOf(CharacterKey master)
+    {
+        return Volatile.Read(ref _rules).GetValueOrDefault(master);
+    }
+
+    /// <summary>Sets what a master does of a follower missing too long (D801).</summary>
+    /// <param name="master">The master.</param>
+    /// <param name="rule">What it does.</param>
+    public void Rule(CharacterKey master, AbsenceRule rule)
+    {
+        lock (_lock)
+        {
+            if (_rules.GetValueOrDefault(master) == rule)
+                return;
+
+            _rules = _rules.SetItem(master, rule);
+            Raise();
+        }
     }
 
     /// <summary>Completes <see cref="Changed"/> for a change of a group's part no bot's state shows, such as a follower placed whose readiness is the game's (D477).</summary>

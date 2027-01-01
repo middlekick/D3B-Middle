@@ -143,4 +143,7 @@
   <data name="SupplyLow" xml:space="preserve">
     <value>{0}: quedan {1}</value>
   </data>
+  <data name="DepartureKeyGiven" xml:space="preserve">
+    <value>{0}: el líder lleva una llave para él</value>
+  </data>
 </root>

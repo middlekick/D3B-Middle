@@ -7924,4 +7924,172 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="PlanningNewName" xml:space="preserve">
     <value>Mi planificación</value>
   </data>
+  <data name="Teams" xml:space="preserve">
+    <value>Equipos</value>
+  </data>
+  <data name="CommandShowTeams" xml:space="preserve">
+    <value>Mostrar los equipos</value>
+  </data>
+  <data name="TeamNewName" xml:space="preserve">
+    <value>Mi equipo</value>
+  </data>
+  <data name="TeamNew" xml:space="preserve">
+    <value>Nuevo equipo</value>
+  </data>
+  <data name="TeamsNone" xml:space="preserve">
+    <value>Aún no hay equipos. Conecta a tus personajes y crea uno: entran todos los conectados.</value>
+  </data>
+  <data name="TeamName" xml:space="preserve">
+    <value>Nombre del equipo</value>
+  </data>
+  <data name="TeamMembersOne" xml:space="preserve">
+    <value>{0} miembro</value>
+  </data>
+  <data name="TeamMembersOther" xml:space="preserve">
+    <value>{0} miembros</value>
+  </data>
+  <data name="TeamUnknown" xml:space="preserve">
+    <value>Personaje desconocido</value>
+  </data>
+  <data name="TeamChooseProfile" xml:space="preserve">
+    <value>Elegir un perfil</value>
+  </data>
+  <data name="TeamPlays" xml:space="preserve">
+    <value>El líder ejecuta</value>
+  </data>
+  <data name="TeamWithout" xml:space="preserve">
+    <value>Si falta un miembro</value>
+  </data>
+  <data name="TeamAdd" xml:space="preserve">
+    <value>Añadir un personaje</value>
+  </data>
+  <data name="TeamRuleWait" xml:space="preserve">
+    <value>Esperarlo</value>
+  </data>
+  <data name="TeamRuleGoOn" xml:space="preserve">
+    <value>Seguir sin él</value>
+  </data>
+  <data name="TeamRuleStop" xml:space="preserve">
+    <value>Parar el equipo</value>
+  </data>
+  <data name="TeamRuleDetailWait" xml:space="preserve">
+    <value>El equipo nunca sale sin todos. Tras una espera larga, el juego puede desconectar a quien no haga nada.</value>
+  </data>
+  <data name="TeamRuleDetailGoOn" xml:space="preserve">
+    <value>Sale con los que están y sigue sin un miembro ausente desde hace cinco minutos.</value>
+  </data>
+  <data name="TeamRuleDetailStop" xml:space="preserve">
+    <value>Todos se detienen cuando falta un miembro cinco minutos, y se te avisa.</value>
+  </data>
+  <data name="TeamLaunch" xml:space="preserve">
+    <value>Lanzar el equipo</value>
+  </data>
+  <data name="TeamJoin" xml:space="preserve">
+    <value>Hacer que se unan los demás</value>
+  </data>
+  <data name="TeamPause" xml:space="preserve">
+    <value>Pausar el equipo</value>
+  </data>
+  <data name="TeamResume" xml:space="preserve">
+    <value>Reanudar el equipo</value>
+  </data>
+  <data name="TeamStop" xml:space="preserve">
+    <value>Parar el equipo</value>
+  </data>
+  <data name="TeamDelete" xml:space="preserve">
+    <value>Eliminar el equipo</value>
+  </data>
+  <data name="TeamDeleteSure" xml:space="preserve">
+    <value>Tus personajes y perfiles se quedan. ¿Eliminar este equipo?</value>
+  </data>
+  <data name="TeamTooFew" xml:space="preserve">
+    <value>Un equipo necesita un líder y al menos un seguidor.</value>
+  </data>
+  <data name="TeamAway" xml:space="preserve">
+    <value>{0} no está conectado.</value>
+  </data>
+  <data name="TeamAwayMany" xml:space="preserve">
+    <value>No conectados: {0}.</value>
+  </data>
+  <data name="TeamNoProfile" xml:space="preserve">
+    <value>Elige el perfil que ejecuta el líder.</value>
+  </data>
+  <data name="TeamBusy" xml:space="preserve">
+    <value>{0} ya ejecuta «{1}».</value>
+  </data>
+  <data name="TeamNobody" xml:space="preserve">
+    <value>Ningún seguidor está libre.</value>
+  </data>
+  <data name="TeamSince" xml:space="preserve">
+    <value>desde hace {0}</value>
+  </data>
+  <data name="TeamLeader" xml:space="preserve">
+    <value>Líder</value>
+  </data>
+  <data name="TeamFollower" xml:space="preserve">
+    <value>Seguidor</value>
+  </data>
+  <data name="TeamStateAway" xml:space="preserve">
+    <value>No conectado</value>
+  </data>
+  <data name="TeamStatePaused" xml:space="preserve">
+    <value>En pausa</value>
+  </data>
+  <data name="TeamStateMissing" xml:space="preserve">
+    <value>Lo esperan</value>
+  </data>
+  <data name="TeamStateLeads" xml:space="preserve">
+    <value>Lidera</value>
+  </data>
+  <data name="TeamStateFollows" xml:space="preserve">
+    <value>Sigue</value>
+  </data>
+  <data name="TeamStateBusy" xml:space="preserve">
+    <value>Hace otra cosa</value>
+  </data>
+  <data name="TeamStateProblem" xml:space="preserve">
+    <value>Por resolver</value>
+  </data>
+  <data name="TeamStateReady" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="TeamMakeLeader" xml:space="preserve">
+    <value>Hacerlo líder</value>
+  </data>
+  <data name="TeamFollows" xml:space="preserve">
+    <value>{0} (seguidor)</value>
+  </data>
+  <data name="TeamStarted" xml:space="preserve">
+    <value>{0} ha salido.</value>
+  </data>
+  <data name="TeamResults" xml:space="preserve">
+    <value>Resultados por composición</value>
+  </data>
+  <data name="TeamResultsHelp" xml:space="preserve">
+    <value>Lo que todos recibieron y recogieron juntos, por hora del líder. Los kamas y el botín estimado son dos cifras, nunca sumadas.</value>
+  </data>
+  <data name="TeamSessionsOne" xml:space="preserve">
+    <value>{0} sesión</value>
+  </data>
+  <data name="TeamSessionsOther" xml:space="preserve">
+    <value>{0} sesiones</value>
+  </data>
+  <data name="TeamLittle" xml:space="preserve">
+    <value>menos de una hora, muy poco para comparar</value>
+  </data>
+  <data name="TeamFights" xml:space="preserve">
+    <value>{0} ganados, {1} perdidos</value>
+  </data>
+  <data name="TeamFightsPerHour" xml:space="preserve">
+    <value>{0} combates/h, {1} perdidos</value>
+  </data>
+  <data name="TeamReceived" xml:space="preserve">
+    <value>{0} kamas/h</value>
+  </data>
+  <data name="TeamLoot" xml:space="preserve">
+    <value>≈ {0} de botín/h</value>
+  </data>
+  <data name="TeamExperience" xml:space="preserve">
+    <value>{0} XP/h</value>
+  </data>
 </root>
