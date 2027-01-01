@@ -7,6 +7,7 @@ using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Dofus;
+using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Targets;
 using D3B.App.Views;
 using D3B.Bot.Activities;
@@ -150,7 +151,8 @@ public sealed class TargetsViewTests : IAsyncDisposable
                 Assert.Equal("Garder 500 × Frêne en banque", targets.Selected!.Name);
                 Assert.Equal("400 / 500", targets.Selected.Standing);
                 Assert.Equal(TargetWay.Harvest, targets.Selected.Choice.Target.Way);
-                Assert.Equal(["Conseillé", "Autre façon"], targets.Offers.Select(offer => offer.Rank).Distinct());
+                Assert.Equal(["Conseillé · la moins chère · équilibrée", "la plus rapide", "Autre façon"], targets.Offers.Select(offer => offer.Rank));
+                Assert.Equal("rien à faire à la main", targets.Offers[0].Hand);
                 Assert.Contains("un calcul, jamais mesuré", targets.Offers[0].Time, StringComparison.Ordinal);
                 Assert.Equal(2, targets.Steps.Count);
                 Assert.True(targets.StartCommand.CanExecute(null));
@@ -246,6 +248,10 @@ public sealed class TargetsViewTests : IAsyncDisposable
                 Assert.True(targets.IsRunning, main.Bots.Items[0].Error);
                 Assert.Equal("Bûcheron : atteindre le niveau 20", main.Bots.Items[0].Bot.Activity!.Title);
                 Assert.Equal("", targets.Block);
+
+                // What was expected stays as the sessions add up, those before it aside.
+                Assert.Equal(["Prévu : Récolter avec ton métier : Bûcheron, durée inconnue, 0 kamas", "Réel : rien de mesuré pour l’instant"], targets.Plan.Select(Plain));
+                Shows(window, main, "running");
                 targets.StopCommand.Execute(null);
             },
             async (host, _) =>
@@ -261,6 +267,67 @@ public sealed class TargetsViewTests : IAsyncDisposable
                 }
 
                 await host.Services.GetRequiredService<RunBook>().LoadAsync(cancellation);
+            });
+    }
+
+    [Fact]
+    public async Task AResultIsSharedEquallyWithAnotherAccountOfTheServerAndEachCountsItsOwn()
+    {
+        await PlayAsync(
+            (host, window, main, _) =>
+            {
+                var targets = main.Dofus.Targets;
+                var preferences = _directory.Combine("app.json");
+
+                targets.MakeCommand.Execute(null);
+                targets.Kind = targets.Kinds.Single(each => each.Key == $"{TargetKind.Stock}");
+                Assert.True(targets.CanShare);
+                Assert.Single(targets.Sharers).IsIn = true;
+                Shows(window, main, "sharing");
+                Ask(targets, TargetKind.Stock, 501);
+
+                var parts = AppPreferences.Load(preferences).Targets;
+
+                Assert.Equal([251, 250], parts.Select(part => part.Target.Amount));
+                Assert.Equal(2, parts.Select(part => part.Character).Distinct().Count());
+                Assert.NotNull(parts[0].Group);
+                Assert.Equal(parts[0].Group, parts[1].Group);
+                Assert.Equal("Ensemble : 251 / 501", targets.Parts[0]);
+                Assert.Equal(3, targets.Parts.Count);
+
+                // One rule for both, and a surplus makes up for nobody: four hundred in a bank is a part done, no more.
+                Assert.Equal(501, Assert.Single(host.Services.GetRequiredService<StockGuard>().Rules).Quantity);
+                Assert.True(targets.Selected!.IsReached);
+                Shows(window, main, "shared");
+
+                // The day's list tells the part that is left, and a line ticked comes back tomorrow only.
+                main.ShowHome();
+                main.Refresh();
+
+                var daily = main.Home.Daily;
+
+                Assert.InRange(daily.Lines.Count, 2, 5);
+                Assert.Contains(daily.Lines, line => line.Kind is DailyKind.Targets && line.Text.Contains("250", StringComparison.Ordinal));
+                Assert.DoesNotContain(daily.Lines, line => line.Kind is DailyKind.Mounts or DailyKind.Sales);
+                window.Width = 960;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Empty(Layouts.Cut(window, window.GetVisualDescendants().OfType<HomeView>().Single(page => page.IsEffectivelyVisible), "home-daily"));
+
+                daily.Lines.Single(line => line.Kind is DailyKind.Almanax).Done.Execute(null);
+                main.Refresh();
+                Assert.DoesNotContain(daily.Lines, line => line.Kind is DailyKind.Almanax);
+                Assert.Equal(DateOnly.FromDateTime(_play.Time.GetLocalNow().Date), AppPreferences.Load(preferences).Ticked[nameof(DailyKind.Almanax)]);
+                _play.Time.Advance(TimeSpan.FromDays(1));
+                main.Refresh();
+                Assert.Contains(daily.Lines, line => line.Kind is DailyKind.Almanax);
+
+                daily.Lines.Single(line => line.Kind is DailyKind.Targets).Open.Execute(null);
+                Assert.True(main.Dofus.IsTargets);
+            },
+            async (host, bot) =>
+            {
+                await _play.EnterAsync(300, TestPlay.MapId, TestPlay.Account with { Id = TestPlay.AccountId + 1 }, TestPlay.CharacterId + 1, "Other");
+                host.Services.GetRequiredService<BankLedger>().Remember(bot.Key.AccountId, new Dictionary<int, long> { [TestPlay.Ash] = 400 }, _play.Time.GetUtcNow());
             });
     }
 }

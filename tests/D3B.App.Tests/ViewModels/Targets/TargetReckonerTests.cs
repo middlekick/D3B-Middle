@@ -92,4 +92,24 @@ public sealed class TargetReckonerTests : IAsyncDisposable
 
         Assert.Equal((TargetWay.Fight, null), (offer.Way, offer.Time));
     }
+
+    [Fact]
+    public async Task EachWayIsSaidOnceWithWhatItIsTheBestAt()
+    {
+        var target = new Target("a", TargetKind.Item, TestPlay.Ash, 500);
+        var offers = await OffersAsync(target, 300, new() { [TestPlay.Ash] = 120 }, true, Run(1, 100));
+
+        // Nothing lies between two ways alone.
+        Assert.Equal([(TargetWay.Harvest, TargetStrategies.Cheapest), (TargetWay.Buy, TargetStrategies.Fastest)], offers.Select(offer => (offer.Way, offer.Strategies)));
+    }
+
+    [Fact]
+    public async Task APriceMissingIsToldAndIsTheBestAtNothingButAlone()
+    {
+        var offers = await OffersAsync(new Target("a", TargetKind.Item, TestPlay.Ash, 500), 300, null, false);
+
+        // The chestnuts have no price and nothing gives them: the craft is shown, its cost said to miss something.
+        Assert.All(offers, offer => Assert.True(offer.IsCostPartial));
+        Assert.DoesNotContain(offers, offer => offer.Strategies.HasFlag(TargetStrategies.Fastest) || offer.Strategies.HasFlag(TargetStrategies.Balanced));
+    }
 }

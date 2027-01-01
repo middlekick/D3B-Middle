@@ -8915,7 +8915,7 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
     <value>Fight monsters of your level</value>
   </data>
   <data name="TargetWayCraft" xml:space="preserve">
-    <value>Craft {0}</value>
+    <value>Craft {0}: {1}</value>
   </data>
   <data name="TargetWayBuy" xml:space="preserve">
     <value>Buy {0} at the auction house</value>
@@ -9018,5 +9018,116 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   </data>
   <data name="TargetNameJob" xml:space="preserve">
     <value>{1}: reach level {0}</value>
+  </data>
+  <data name="TargetStrategyCheapest" xml:space="preserve">
+    <value>cheapest</value>
+  </data>
+  <data name="TargetStrategyFastest" xml:space="preserve">
+    <value>fastest</value>
+  </data>
+  <data name="TargetStrategyBalanced" xml:space="preserve">
+    <value>balanced</value>
+  </data>
+  <data name="TargetPaceCheapest" xml:space="preserve">
+    <value>the cheapest ingredients</value>
+  </data>
+  <data name="TargetPaceFastest" xml:space="preserve">
+    <value>the quickest ingredients</value>
+  </data>
+  <data name="TargetPaceBalanced" xml:space="preserve">
+    <value>ingredients between cost and time</value>
+  </data>
+  <data name="TargetHandNone" xml:space="preserve">
+    <value>nothing to do by hand</value>
+  </data>
+  <data name="TargetHandBank" xml:space="preserve">
+    <value>by hand: open the bank once</value>
+  </data>
+  <data name="TargetHandSell" xml:space="preserve">
+    <value>by hand: sell the loot, unless the profile does</value>
+  </data>
+  <data name="TargetPlan" xml:space="preserve">
+    <value>Expected and actual</value>
+  </data>
+  <data name="TargetPlanned" xml:space="preserve">
+    <value>Expected: {0}, {1}, {2} kamas</value>
+  </data>
+  <data name="TargetPlanUnknown" xml:space="preserve">
+    <value>time unknown</value>
+  </data>
+  <data name="TargetActual" xml:space="preserve">
+    <value>So far: {0} in {1}, {2} kamas spent</value>
+  </data>
+  <data name="TargetActualDone" xml:space="preserve">
+    <value>Actual: {0} in {1}, {2} kamas spent</value>
+  </data>
+  <data name="TargetActualNone" xml:space="preserve">
+    <value>Actual: nothing measured yet</value>
+  </data>
+  <data name="TargetSessionsOne" xml:space="preserve">
+    <value>{0} session</value>
+  </data>
+  <data name="TargetSessionsOther" xml:space="preserve">
+    <value>{0} sessions</value>
+  </data>
+  <data name="TargetShare" xml:space="preserve">
+    <value>Share equally with, on the same server:</value>
+  </data>
+  <data name="TargetTogether" xml:space="preserve">
+    <value>Together: {0} / {1}</value>
+  </data>
+  <data name="TargetPart" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="TargetPartAway" xml:space="preserve">
+    <value>not connected</value>
+  </data>
+  <data name="HomeDaily" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="DailyOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="DailyDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="DailyDoneTip" xml:space="preserve">
+    <value>Hide this line until tomorrow</value>
+  </data>
+  <data name="DailyAlmanax" xml:space="preserve">
+    <value>Almanax: the day’s offering. The game does not say whether it is done.</value>
+  </data>
+  <data name="DailyAlmanaxTaken" xml:space="preserve">
+    <value>Almanax: an offering is taken, still to finish.</value>
+  </data>
+  <data name="DailyNoticesTakenOne" xml:space="preserve">
+    <value>Wanted notices: {0} taken, to finish or bring back.</value>
+  </data>
+  <data name="DailyNoticesTakenOther" xml:space="preserve">
+    <value>Wanted notices: {0} taken, to finish or bring back.</value>
+  </data>
+  <data name="DailyNoticesOne" xml:space="preserve">
+    <value>Wanted notices: {0} never done at your level.</value>
+  </data>
+  <data name="DailyNoticesOther" xml:space="preserve">
+    <value>Wanted notices: {0} never done at your level.</value>
+  </data>
+  <data name="DailySales" xml:space="preserve">
+    <value>Sales to take back: {0} ending within 3 days, {1} on sale for {2} days or more.</value>
+  </data>
+  <data name="DailyMountsOne" xml:space="preserve">
+    <value>Breeding: {0} mount ready to mate, as last read.</value>
+  </data>
+  <data name="DailyMountsOther" xml:space="preserve">
+    <value>Breeding: {0} mounts ready to mate, as last read.</value>
+  </data>
+  <data name="DailyTarget" xml:space="preserve">
+    <value>My targets: {0}.</value>
+  </data>
+  <data name="DailyTargets" xml:space="preserve">
+    <value>My targets: {0} under way, first {1}.</value>
+  </data>
+  <data name="TargetTimeAbout" xml:space="preserve">
+    <value>about {0}</value>
   </data>
 </root>

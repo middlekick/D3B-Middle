@@ -31,7 +31,7 @@ internal sealed partial class TargetsViewModel
 
     /// <summary>Gets or sets what the result is.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsItemKind), nameof(IsJobKind), nameof(MostWanted))]
+    [NotifyPropertyChangedFor(nameof(IsItemKind), nameof(IsJobKind), nameof(CanShare), nameof(MostWanted))]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     public partial StatisticsOptionViewModel? Kind { get; set; }
 
@@ -60,6 +60,14 @@ internal sealed partial class TargetsViewModel
     /// <summary>Gets or sets whether the bot may neither sell nor use the amount asked for.</summary>
     [ObservableProperty]
     public partial bool IsKept { get; set; } = true;
+
+    /// <summary>Gets the other characters of the server, connected, that may take a part.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanShare))]
+    public partial IReadOnlyList<TargetSharerViewModel> Sharers { get; private set; } = [];
+
+    /// <summary>Gets whether the result may be shared: a number of things, and another character to take a part.</summary>
+    public bool CanShare => Sharers.Count > 0 && KindOf is TargetKind.Stock or TargetKind.Item or TargetKind.Kamas;
 
     /// <summary>Gets whether the result counts an item.</summary>
     public bool IsItemKind => KindOf is TargetKind.Stock or TargetKind.Item;
@@ -150,6 +158,16 @@ internal sealed partial class TargetsViewModel
         CreateCommand.NotifyCanExecuteChanged();
     }
 
+    // Another account's, for the characters of one have the same bank: it would count twice.
+    private void ReadSharers()
+    {
+        var state = State;
+        var others = state is null ? [] : _bots.Items.Where(bot => bot.IsConnected && bot.Bot.State.ServerId == state.ServerId && bot.Bot.Key.AccountId != state.Key.AccountId).ToList();
+
+        if (!others.SequenceEqual(Sharers.Select(sharer => sharer.Bot)))
+            Sharers = [.. others.Select(bot => Sharers.FirstOrDefault(sharer => sharer.Bot == bot) ?? new TargetSharerViewModel(bot))];
+    }
+
     /// <summary>Opens the form.</summary>
     [RelayCommand]
     private void Make()
@@ -181,21 +199,34 @@ internal sealed partial class TargetsViewModel
         if (_character is not { } character || State is not { } state)
             return;
 
-        var target = new Target(AssetLibrary.NewId(), KindOf, IsItemKind ? _itemId : IsJobKind ? int.Parse(JobChoice!.Key!, CultureInfo.InvariantCulture) : 0, (int)Wanted!.Value);
-        var isKept = target.IsItem && IsKept;
+        var thing = IsItemKind ? _itemId : IsJobKind ? int.Parse(JobChoice!.Key!, CultureInfo.InvariantCulture) : 0;
+        var wanted = (int)Wanted!.Value;
+        var all = new[] { character }.Concat(CanShare ? Sharers.Where(sharer => sharer.IsIn).Select(sharer => sharer.Bot) : []).Take(wanted).ToList();
+        var group = all.Count > 1 ? AssetLibrary.NewId() : null;
+        var kind = KindOf;
+        var made = new List<TargetChoice>();
 
-        if (OffersFor(target) is [var advised, ..])
-            target = target with { Way = advised.Way, Profile = advised.Profile?.Id };
+        // Equal parts, the first ones taking what does not divide.
+        foreach (var (index, bot) in all.Index())
+        {
+            var target = new Target(AssetLibrary.NewId(), kind, thing, (wanted / all.Count) + (index < wanted % all.Count ? 1 : 0));
+            var name = Localizer.Format($"TargetName{kind}", Number(target.Amount), target.IsItem || kind is TargetKind.Job ? ThingOf(target) : "");
 
-        // A rule the owner made for the item stays as it is: only one this result made goes with it.
-        var hasRule = isKept && _rules is not null && _guard?.Rules.Any(rule => rule.Kind is StockRuleKind.Keep && rule.ItemId == target.ThingId && rule.ServerId == state.ServerId) is false;
-        var name = target.IsItem || IsJobKind ? Localizer.Format($"TargetName{target.Kind}", Number(target.Amount), ThingOf(target)) : Localizer.Format($"TargetName{target.Kind}", Number(target.Amount));
+            made.Add(new TargetChoice(bot.Bot.Key.ToId(), bot.Name, state.ServerId, name, target) { Group = group });
+        }
 
-        if (hasRule)
-            hasRule = await _rules!.AddAsync(new StockRule(StockRuleKind.Keep, target.ThingId, 0, state.ServerId, 0, target.Amount, StockUse.Other, null, character.Bot.Time.GetUtcNow()));
+        if (OffersFor(made[0].Target) is [var advised, ..])
+            made[0] = made[0] with { Target = Set(made[0].Target, advised) };
 
-        _preferences?.RememberTargets([.. _preferences.Targets, new TargetChoice(state.Key.ToId(), character.Name, state.ServerId, name, target, hasRule)]);
-        (ItemQuery, IsMaking, _chosen, _shown) = ("", false, target.Id, null);
+        // One rule for the server, which counts every character's: a rule the owner made for the item stays as it is.
+        if (IsItemKind && IsKept && _rules is not null && _guard?.Rules.Any(rule => rule.Kind is StockRuleKind.Keep && rule.ItemId == thing && rule.ServerId == state.ServerId) is false)
+            made[0] = made[0] with { HasRule = await _rules.AddAsync(new StockRule(StockRuleKind.Keep, thing, 0, state.ServerId, 0, wanted, StockUse.Other, null, character.Bot.Time.GetUtcNow())) };
+
+        _preferences?.RememberTargets([.. _preferences.Targets, .. made]);
+        foreach (var sharer in Sharers)
+            sharer.IsIn = false;
+
+        (ItemQuery, IsMaking, _chosen, _shown) = ("", false, made[0].Target.Id, null);
         Refresh(null, character);
     }
 }

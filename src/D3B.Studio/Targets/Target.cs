@@ -1,3 +1,5 @@
+using D3B.Bot.Crafting;
+
 namespace D3B.Studio.Targets;
 
 /// <summary>A result asked for, and how it is to be had.</summary>
@@ -12,6 +14,9 @@ public sealed record Target(string Id, TargetKind Kind, int ThingId, int Amount)
 
     /// <summary>Gets the id of the profile played, for <see cref="TargetWay.Profile"/>.</summary>
     public string? Profile { get; init; }
+
+    /// <summary>Gets what the ingredients are chosen for, for <see cref="TargetWay.Craft"/> (D826).</summary>
+    public CraftPace Pace { get; init; }
 
     /// <summary>Gets the most kamas a start may spend at the auction house; 0 to buy nothing.</summary>
     public int Budget { get; init; }

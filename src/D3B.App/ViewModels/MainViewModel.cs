@@ -466,6 +466,7 @@ internal sealed partial class MainViewModel : ObservableObject
             Launcher = new HomeLauncherViewModel(localizer, Bots, Profiles) { QuestsRequested = ShowQuests },
             Statistics = Statistics,
             Diagnosis = new DiagnosisViewModel(localizer, Profiles, Settings.Backups, Bottom.Problems, Updates),
+            Daily = new DailyViewModel(localizer, Bots, preferences, ShowDaily),
             Events = Events,
             Library = Profiles,
             Favorites = favorites,
@@ -571,6 +572,7 @@ internal sealed partial class MainViewModel : ObservableObject
         {
             Statistics.RefreshLatest(services);
             Home.Diagnosis.Refresh(services);
+            Home.Daily.Refresh(services);
         }
 
         if (Editor.IsShown(ReleaseTab))
@@ -808,6 +810,26 @@ internal sealed partial class MainViewModel : ObservableObject
         ShowWorld();
         Selection.SelectZone(id);
         World.SetTool(WorldTool.Zone);
+    }
+
+    private void ShowDaily(DailyKind kind)
+    {
+        switch (kind)
+        {
+            case DailyKind.Sales:
+                ShowPrices();
+                break;
+            case DailyKind.Mounts:
+                ShowBreeding();
+                break;
+            case DailyKind.Targets:
+                ShowDofus();
+                Dofus.ShowTabCommand.Execute(GoalsTab.Targets);
+                break;
+            default:
+                ShowQuests();
+                break;
+        }
     }
 
     /// <summary>Shows the home page, from the View menu: the studio opens on no tab, as next's, the editor showing the mark and the main keys (D406, D412, D531).</summary>

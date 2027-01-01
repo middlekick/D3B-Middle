@@ -61,6 +61,9 @@ internal sealed partial class HomeViewModel : ObservableObject
     /// <summary>Gets whether D3B is ready (D761).</summary>
     public required DiagnosisViewModel Diagnosis { get; init; }
 
+    /// <summary>Gets what there is to do today (D828).</summary>
+    public required DailyViewModel Daily { get; init; }
+
     /// <summary>Gets what happened, whose problems the page shows (D761).</summary>
     public required EventsViewModel Events { get; init; }
 

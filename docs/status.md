@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 47 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 48 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **Ways compared, results shared, the day's list** (D826 to D828): the cheapest, the fastest and the balanced way, what was expected beside what came, equal parts between accounts, and five lines on the home page.
 - **Results asked for** (D824, D825): so many of an item, a sum, a level or a profession's, the ways to it with their time as a range, and a run that stops by itself.
 - **Comfort** (D819 to D823): three sizes of text, compact lists, full screen, tables sorted and arranged, back and forward, filters kept, a search over what the game holds, profiles given together and brought back to a version.
 - **Runes put** (D814 to D818): a goal by line, overs and exos, the runes put on each item with their real cost, a budget that warns; the crushing coefficients' curve, by profession and by return.
@@ -132,6 +133,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- Ways compared and results shared (D826 to D828): checked by tests only; the same result by two ways waits to be played.
 - Results asked for (D824, D825): checked by tests only; « Garder 500 d'une ressource en banque » waits to be played. The level's time waits for the character's experience to be read.
 - Comfort (D819 to D823): every page checked by tests at three sizes of text and of window; the layout of the mock-up waits for the owner, the Spanish for a reader.
 - Runes put (D814 to D818): checked by tests on the shape a craft's answer has; no capture holds a rune put yet, and the pool stays hidden until one does (M-13). Crushing by the bot waits for M-14.

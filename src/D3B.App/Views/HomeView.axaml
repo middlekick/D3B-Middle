@@ -295,6 +295,23 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
+                <!--  What there is to do today, five lines at most (D828).  -->
+                <StackPanel IsVisible="{Binding Home.Daily.IsShown}" Name="Daily" Spacing="8">
+                    <TextBlock Classes="GroupTitle" Text="{l:Tr HomeDaily}" />
+                    <Border Classes="Card" Padding="16,8">
+                        <ItemsControl ItemsSource="{Binding Home.Daily.Lines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="home:DailyLineViewModel">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,2">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        <Button Classes="Ghost" Command="{Binding Open}" Content="{l:Tr DailyOpen}" Grid.Column="1" />
+                                        <Button Classes="Ghost" Command="{Binding Done}" Content="{l:Tr DailyDone}" Grid.Column="2" ToolTip.Tip="{l:Tr DailyDoneTip}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
                 <StackPanel IsVisible="{Binding Home.Events.HasToLookAt}" Name="ToLookAt" Spacing="8">
                     <DockPanel>
                         <Button

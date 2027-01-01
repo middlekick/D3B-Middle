@@ -8915,7 +8915,7 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
     <value>Combatir monstruos de tu nivel</value>
   </data>
   <data name="TargetWayCraft" xml:space="preserve">
-    <value>Fabricar {0}</value>
+    <value>Fabricar {0}: {1}</value>
   </data>
   <data name="TargetWayBuy" xml:space="preserve">
     <value>Comprar {0} en el mercadillo</value>
@@ -9018,5 +9018,116 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   </data>
   <data name="TargetNameJob" xml:space="preserve">
     <value>{1}: alcanzar el nivel {0}</value>
+  </data>
+  <data name="TargetStrategyCheapest" xml:space="preserve">
+    <value>la más barata</value>
+  </data>
+  <data name="TargetStrategyFastest" xml:space="preserve">
+    <value>la más rápida</value>
+  </data>
+  <data name="TargetStrategyBalanced" xml:space="preserve">
+    <value>equilibrada</value>
+  </data>
+  <data name="TargetPaceCheapest" xml:space="preserve">
+    <value>los ingredientes más baratos</value>
+  </data>
+  <data name="TargetPaceFastest" xml:space="preserve">
+    <value>los ingredientes más rápidos</value>
+  </data>
+  <data name="TargetPaceBalanced" xml:space="preserve">
+    <value>ingredientes entre coste y tiempo</value>
+  </data>
+  <data name="TargetHandNone" xml:space="preserve">
+    <value>nada que hacer a mano</value>
+  </data>
+  <data name="TargetHandBank" xml:space="preserve">
+    <value>a mano: abrir el banco una vez</value>
+  </data>
+  <data name="TargetHandSell" xml:space="preserve">
+    <value>a mano: vender el botín, salvo que lo haga el perfil</value>
+  </data>
+  <data name="TargetPlan" xml:space="preserve">
+    <value>Previsto y real</value>
+  </data>
+  <data name="TargetPlanned" xml:space="preserve">
+    <value>Previsto: {0}, {1}, {2} kamas</value>
+  </data>
+  <data name="TargetPlanUnknown" xml:space="preserve">
+    <value>duración desconocida</value>
+  </data>
+  <data name="TargetActual" xml:space="preserve">
+    <value>Hasta ahora: {0} en {1}, {2} kamas gastados</value>
+  </data>
+  <data name="TargetActualDone" xml:space="preserve">
+    <value>Real: {0} en {1}, {2} kamas gastados</value>
+  </data>
+  <data name="TargetActualNone" xml:space="preserve">
+    <value>Real: nada medido todavía</value>
+  </data>
+  <data name="TargetSessionsOne" xml:space="preserve">
+    <value>{0} sesión</value>
+  </data>
+  <data name="TargetSessionsOther" xml:space="preserve">
+    <value>{0} sesiones</value>
+  </data>
+  <data name="TargetShare" xml:space="preserve">
+    <value>Compartir a partes iguales con, en el mismo servidor:</value>
+  </data>
+  <data name="TargetTogether" xml:space="preserve">
+    <value>Juntos: {0} / {1}</value>
+  </data>
+  <data name="TargetPart" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="TargetPartAway" xml:space="preserve">
+    <value>no conectado</value>
+  </data>
+  <data name="HomeDaily" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="DailyOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="DailyDone" xml:space="preserve">
+    <value>Hecho</value>
+  </data>
+  <data name="DailyDoneTip" xml:space="preserve">
+    <value>Ocultar esta línea hasta mañana</value>
+  </data>
+  <data name="DailyAlmanax" xml:space="preserve">
+    <value>Almanax: la ofrenda del día. El juego no dice si está hecha.</value>
+  </data>
+  <data name="DailyAlmanaxTaken" xml:space="preserve">
+    <value>Almanax: hay una ofrenda empezada, por terminar.</value>
+  </data>
+  <data name="DailyNoticesTakenOne" xml:space="preserve">
+    <value>Avisos de búsqueda: {0} aceptado, por terminar o entregar.</value>
+  </data>
+  <data name="DailyNoticesTakenOther" xml:space="preserve">
+    <value>Avisos de búsqueda: {0} aceptados, por terminar o entregar.</value>
+  </data>
+  <data name="DailyNoticesOne" xml:space="preserve">
+    <value>Avisos de búsqueda: {0} nunca hecho a tu nivel.</value>
+  </data>
+  <data name="DailyNoticesOther" xml:space="preserve">
+    <value>Avisos de búsqueda: {0} nunca hechos a tu nivel.</value>
+  </data>
+  <data name="DailySales" xml:space="preserve">
+    <value>Ventas por revisar: {0} terminan en 3 días o menos, {1} en venta desde hace {2} días o más.</value>
+  </data>
+  <data name="DailyMountsOne" xml:space="preserve">
+    <value>Cría: {0} montura lista para aparearse, según la última lectura.</value>
+  </data>
+  <data name="DailyMountsOther" xml:space="preserve">
+    <value>Cría: {0} monturas listas para aparearse, según la última lectura.</value>
+  </data>
+  <data name="DailyTarget" xml:space="preserve">
+    <value>Mis metas: {0}.</value>
+  </data>
+  <data name="DailyTargets" xml:space="preserve">
+    <value>Mis metas: {0} en curso, primero {1}.</value>
+  </data>
+  <data name="TargetTimeAbout" xml:space="preserve">
+    <value>unos {0}</value>
   </data>
 </root>

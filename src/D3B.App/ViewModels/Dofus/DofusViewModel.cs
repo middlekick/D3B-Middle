@@ -212,7 +212,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         _bots = bots;
         _profiles = profiles;
         _toasts = toasts;
-        Targets = new TargetsViewModel(localizer, preferences);
+        Targets = new TargetsViewModel(localizer, bots, preferences);
         KeptFilters.Attach(this, preferences, "Dofus", nameof(OnlyMissing));
     }
 

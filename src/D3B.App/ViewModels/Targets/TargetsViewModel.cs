@@ -31,6 +31,7 @@ namespace D3B.App.ViewModels.Targets;
 internal sealed partial class TargetsViewModel : ObservableObject
 {
     private readonly AppPreferences? _preferences;
+    private readonly BotsViewModel _bots;
     private readonly Dictionary<(int ItemId, CraftSource Source), bool> _gives = [];
 
     private GameTables? _tables;
@@ -80,6 +81,16 @@ internal sealed partial class TargetsViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<string> Steps { get; private set; } = [];
 
+    /// <summary>Gets what was expected, then what its sessions took.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPlan))]
+    public partial IReadOnlyList<string> Plan { get; private set; } = [];
+
+    /// <summary>Gets how far each character of a result shared is, all of them first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShared))]
+    public partial IReadOnlyList<string> Parts { get; private set; } = [];
+
     /// <summary>Gets what keeps it from starting, or what ended its last session.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBlock))]
@@ -116,6 +127,12 @@ internal sealed partial class TargetsViewModel : ObservableObject
     /// <summary>Gets whether anything brings the result.</summary>
     public bool HasOffers => Offers.Count > 0;
 
+    /// <summary>Gets whether it was started once.</summary>
+    public bool HasPlan => Plan.Count > 0;
+
+    /// <summary>Gets whether it is shared between characters.</summary>
+    public bool IsShared => Parts.Count > 0;
+
     /// <summary>Gets whether something stops it.</summary>
     public bool HasBlock => Block.Length > 0;
 
@@ -125,10 +142,12 @@ internal sealed partial class TargetsViewModel : ObservableObject
 
     /// <summary>Initializes a new instance of the <see cref="TargetsViewModel"/> class.</summary>
     /// <param name="localizer">The texts.</param>
+    /// <param name="bots">The bots, among which a result may be shared.</param>
     /// <param name="preferences">Where the results are kept.</param>
-    public TargetsViewModel(Localizer localizer, AppPreferences? preferences)
+    public TargetsViewModel(Localizer localizer, BotsViewModel bots, AppPreferences? preferences)
     {
         Localizer = localizer;
+        _bots = bots;
         _preferences = preferences;
     }
 
@@ -168,11 +187,15 @@ internal sealed partial class TargetsViewModel : ObservableObject
         var state = State;
         var shown = ((character, character?.IsActivityRunning, character?.Error, Culture), (state?.Inventory, state?.Jobs, state?.Level, state?.Kamas, Bank(state)), (_runs?.Version, _prices?.For(state?.ServerId ?? 0), _guard?.Version), (_chosen, _preferences?.Targets, _gate?.Today, _gate?.PerDay, _gate?.PerSession));
 
-        if (shown.Equals(_shown))
-            return;
+        if (!shown.Equals(_shown))
+        {
+            _shown = shown;
+            Read();
+        }
 
-        _shown = shown;
-        Read();
+        // The others' bags move without the character's: read each time, they are few.
+        ReadParts();
+        ReadSharers();
     }
 
     private KnownBank? Bank(CharacterState? state)
@@ -206,7 +229,7 @@ internal sealed partial class TargetsViewModel : ObservableObject
 
         foreach (var row in Rows)
         {
-            var (had, text) = ProgressOf(row.Choice.Target);
+            var (had, text) = ProgressOf(row.Choice.Target, State);
 
             row.IsReached = State is not null && had >= row.Choice.Target.Amount;
             row.Standing = State is null ? row.Choice.Player : row.IsReached ? Localizer["TargetReached"] : text;
@@ -223,29 +246,34 @@ internal sealed partial class TargetsViewModel : ObservableObject
     }
 
     // A stock is what the bank holds; the bags count beside it, and go there at the end.
-    private (long Had, string Text) ProgressOf(Target target)
+    private (long Had, string Text) ProgressOf(Target target, CharacterState? state)
     {
-        var state = State;
-        var had = target.Kind switch
-        {
-            TargetKind.Stock => Bank(state)?.Items.GetValueOrDefault(target.ThingId) ?? 0,
-            TargetKind.Item => Bags(target.ThingId) + (Bank(state)?.Items.GetValueOrDefault(target.ThingId) ?? 0),
-            TargetKind.Kamas => state?.Kamas ?? 0,
-            TargetKind.Level => state?.Level ?? 0,
-            _ => state?.Jobs.GetValueOrDefault(target.ThingId)?.Level ?? 0,
-        };
+        var had = TargetProgress.Of(target, state, Bank(state));
 
         return (had, $"{Number(had)} / {Number(target.Amount)}");
     }
 
-    private long Bags(int itemId)
-    {
-        return State?.Inventory.Values.Where(stack => stack.ItemId == itemId && !stack.IsWorn).Sum(stack => (long)stack.Quantity) ?? 0;
-    }
-
     private long LeftOf(Target target)
     {
-        return target.IsItem ? Math.Max(0, target.Amount - Bags(target.ThingId) - (Bank(State)?.Items.GetValueOrDefault(target.ThingId) ?? 0)) : 0;
+        return target.IsItem ? Math.Max(0, target.Amount - TargetProgress.Bags(target.ThingId, State) - (Bank(State)?.Items.GetValueOrDefault(target.ThingId) ?? 0)) : 0;
+    }
+
+    // Each has its own part, counted in its own bags and bank; what one has too many makes up for no other's.
+    private void ReadParts()
+    {
+        var parts = new List<string>();
+
+        if (Selected?.Choice is { Group: { } group })
+        {
+            var shared = (_preferences?.Targets ?? []).Where(choice => choice.Group == group)
+                .Select(choice => (Choice: choice, State: _bots.Items.FirstOrDefault(bot => bot.IsConnected && bot.Bot.Key.ToId() == choice.Character)?.Bot.State)).ToList();
+
+            parts.Add(Localizer.Format("TargetTogether", Number(shared.Sum(part => Math.Min(part.Choice.Target.Amount, ProgressOf(part.Choice.Target, part.State).Had))), Number(shared.Sum(part => (long)part.Choice.Target.Amount))));
+            parts.AddRange(shared.Select(part => Localizer.Format("TargetPart", part.Choice.Player, part.State is null ? Localizer["TargetPartAway"] : ProgressOf(part.Choice.Target, part.State).Text)));
+        }
+
+        if (!parts.SequenceEqual(Parts))
+            Parts = parts;
     }
 
     private IReadOnlyList<TargetOffer> OffersFor(Target target)
@@ -272,7 +300,7 @@ internal sealed partial class TargetsViewModel : ObservableObject
     {
         if (Selected is not { } row)
         {
-            (Asks, Offers, Steps, Block, IsBuying, CanStart, IsRunning) = ([], [], [], "", false, false, false);
+            (Asks, Offers, Steps, Plan, Block, IsBuying, CanStart, IsRunning) = ([], [], [], [], "", false, false, false);
 
             return;
         }
@@ -285,7 +313,7 @@ internal sealed partial class TargetsViewModel : ObservableObject
         Budget = target.Budget;
         _filling = false;
         IsBuying = _offer?.Buys is true;
-        Offers = [.. offers.Select((offer, index) => new TargetOfferViewModel(Localizer[index is 0 ? "TargetAdvised" : "TargetOther"], NameOf(offer, target), TimeOf(offer, target), CostOf(offer, target), offer == _offer, new RelayCommand(() => Change(row.Choice with { Target = target with { Way = offer.Way, Profile = offer.Profile?.Id } }))))];
+        Offers = [.. offers.Select((offer, index) => new TargetOfferViewModel(RankOf(offer, index), NameOf(offer, target), TimeOf(offer, target), CostOf(offer, target), HandOf(target), offer == _offer, new RelayCommand(() => Change(row.Choice with { Target = Set(target, offer) }))))];
         Steps = _offer is null || row.IsReached ? [] : StepsOf(_offer, target);
         Asks = AsksOf(row.Choice, _offer);
 
@@ -294,8 +322,48 @@ internal sealed partial class TargetsViewModel : ObservableObject
 
         IsRunning = _character is { IsActivityRunning: true } && _character.Bot.Activity?.Title == row.Name;
         StartText = Localizer[last is null ? "TargetStart" : "TargetResume"];
+        Plan = PlanOf(row);
         Block = IsRunning || row.IsReached ? "" : BlockOf(target, _offer, last);
         CanStart = State is not null && !row.IsReached && _offer is not null && !_character!.IsActivityRunning && (_offer.Way is not TargetWay.Buy || MaySpend(target));
+    }
+
+    private static Target Set(Target target, TargetOffer offer)
+    {
+        return target with { Way = offer.Way, Profile = offer.Profile?.Id, Pace = offer.Pace };
+    }
+
+    // The least to pay comes first: it is the one advised, for nothing is spent without being asked for.
+    private string RankOf(TargetOffer offer, int index)
+    {
+        var strategies = offer.Strategies;
+
+        if (strategies.HasFlag(TargetStrategies.Cheapest) && strategies.HasFlag(TargetStrategies.Fastest))
+            strategies &= ~TargetStrategies.Balanced;
+
+        var said = Enum.GetValues<TargetStrategies>().Where(each => each is not TargetStrategies.None && strategies.HasFlag(each)).Select(each => Localizer[$"TargetStrategy{each}"]).ToList();
+
+        return string.Join(" · ", (index is 0 ? [Localizer["TargetAdvised"]] : Array.Empty<string>()).Concat(said).DefaultIfEmpty(Localizer["TargetOther"]));
+    }
+
+    private string HandOf(Target target)
+    {
+        return Localizer[target.Kind is TargetKind.Kamas ? "TargetHandSell" : target.IsItem && Bank(State) is null ? "TargetHandBank" : "TargetHandNone"];
+    }
+
+    // Every session of its name since it was first started this way, the one running too.
+    private IReadOnlyList<string> PlanOf(TargetRowViewModel row)
+    {
+        if (row.Choice.Plan is not { } plan || State is not { } state)
+            return [];
+
+        var runs = (_runs?.Runs ?? []).Where(run => run.Title == row.Name && run.AccountId == state.Key.AccountId && run.CharacterId == state.Key.CharacterId && run.StoppedAt >= plan.At).ToList();
+        var expected = plan is { Least: { } least, Most: { } most } ? Between(TimeSpan.FromSeconds(least), TimeSpan.FromSeconds(most)) : Localizer["TargetPlanUnknown"];
+
+        return
+        [
+            Localizer.Format("TargetPlanned", plan.Way, expected, Number(plan.Cost)),
+            runs.Count is 0 ? Localizer["TargetActualNone"] : Localizer.Format(row.IsReached ? "TargetActualDone" : "TargetActual", Span(TimeSpan.FromTicks(runs.Sum(run => (run.StoppedAt - run.StartedAt).Ticks))), Localizer.Plural("TargetSessions", runs.Count), Number(runs.Sum(run => run.Costs))),
+        ];
     }
 
     private bool MaySpend(Target target)
@@ -314,7 +382,7 @@ internal sealed partial class TargetsViewModel : ObservableObject
         {
             TargetWay.Profile => Localizer.Format("TargetWayProfile", offer.Profile!.Value.Name),
             TargetWay.Harvest => Localizer.Format(target.IsItem ? "TargetWayHarvest" : "TargetWayHarvestJob", ThingOf(target)),
-            TargetWay.Craft => Localizer.Format("TargetWayCraft", ThingOf(target)),
+            TargetWay.Craft => Localizer.Format("TargetWayCraft", ThingOf(target), Localizer[$"TargetPace{offer.Pace}"]),
             TargetWay.Buy => Localizer.Format("TargetWayBuy", ThingOf(target)),
             _ => target.IsItem ? Localizer.Format("TargetWayFight", ThingOf(target)) : Localizer["TargetWayFightLevel"],
         };
@@ -328,7 +396,14 @@ internal sealed partial class TargetsViewModel : ObservableObject
         if (offer.Time is not { } time)
             return Localizer[target.Kind is TargetKind.Level ? "TargetTimeLevel" : "TargetTimeUnknown"];
 
-        return Localizer.Format("TargetTimeBetween", Span(time.Least), Span(time.Most)) + " · " + Localizer[offer.Trust is { } trust ? $"ZoneTrust{trust}" : "TargetTimeReckoned"];
+        return Between(time.Least, time.Most) + " · " + Localizer[offer.Trust is { } trust ? $"ZoneTrust{trust}" : "TargetTimeReckoned"];
+    }
+
+    private string Between(TimeSpan least, TimeSpan most)
+    {
+        var (from, to) = (Span(least), Span(most));
+
+        return from == to ? Localizer.Format("TargetTimeAbout", to) : Localizer.Format("TargetTimeBetween", from, to);
     }
 
     private string Span(TimeSpan time)
@@ -379,9 +454,14 @@ internal sealed partial class TargetsViewModel : ObservableObject
         }
 
         if (choice.HasRule)
-            asks.Add(Ask(Localizer.Format("TargetAskRule", Number(target.Amount)), true));
+            asks.Add(Ask(Localizer.Format("TargetAskRule", Number(WholeOf(choice, _preferences?.Targets ?? []))), true));
 
         return asks;
+    }
+
+    private static long WholeOf(TargetChoice choice, IReadOnlyList<TargetChoice> all)
+    {
+        return choice.Group is { } group ? all.Where(other => other.Group == group).Sum(other => (long)other.Target.Amount) : choice.Target.Amount;
     }
 
     private static DofusAskViewModel Ask(string text, bool isMet)
@@ -442,7 +522,12 @@ internal sealed partial class TargetsViewModel : ObservableObject
         if (Selected is not { } row || _character is not { } character || _offer is not { } offer || _activities is null)
             return;
 
-        var target = row.Choice.Target with { Way = offer.Way, Profile = offer.Profile?.Id };
+        var target = Set(row.Choice.Target, offer);
+        var way = NameOf(offer, target);
+
+        // Taken up again the same way, it is still what was first expected that is compared.
+        if (row.Choice.Plan?.Way != way)
+            _preferences?.RememberTargets(_preferences.Targets.Select(other => other.Target.Id == target.Id ? row.Choice with { Target = target, Plan = new TargetPlan(character.Bot.Time.GetUtcNow(), way, (long?)offer.Time?.Least.TotalSeconds, (long?)offer.Time?.Most.TotalSeconds, offer.Cost) } : other));
 
         character.Play(TargetSteps.Of(target, row.Name, (int)Math.Min(int.MaxValue, LeftOf(target)), _activities));
         _shown = null;
@@ -464,12 +549,13 @@ internal sealed partial class TargetsViewModel : ObservableObject
             return;
 
         var choice = row.Choice;
+        var before = _preferences?.Targets ?? [];
 
         _preferences?.RememberTargets(_preferences.Targets.Where(other => other.Target.Id != choice.Target.Id));
         _shown = null;
         Refresh(null, _character);
 
-        if (choice.HasRule && _rules is not null && _guard?.Rules.FirstOrDefault(rule => rule.Kind is StockRuleKind.Keep && rule.ItemId == choice.Target.ThingId && rule.ServerId == choice.Server && rule.Quantity == choice.Target.Amount) is { } made)
+        if (choice.HasRule && _rules is not null && _guard?.Rules.FirstOrDefault(rule => rule.Kind is StockRuleKind.Keep && rule.ItemId == choice.Target.ThingId && rule.ServerId == choice.Server && rule.Quantity == WholeOf(choice, before)) is { } made)
             await _rules.RemoveAsync(made.Id);
     }
 }

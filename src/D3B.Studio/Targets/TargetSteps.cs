@@ -64,7 +64,7 @@ public static class TargetSteps
         {
             TargetWay.Profile => new NodeCall(BehaviorSequences.PlayProfile, Values((nameof(ProfileStepValues.Profile), target.Profile), (nameof(ProfileStepValues.Minutes), ProfileStepValues.MostMinutes))),
             TargetWay.Harvest => Activity(HarvestingModule.ActivityId, target.IsItem ? new HarvestSettings { Resources = [target.ThingId] } : new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [target.ThingId], Place = HarvestPlace.Automatic }),
-            TargetWay.Craft => Activity(CraftingModule.ActivityId, new CraftSettings { Items = lacking, Fight = true, AllowPurchases = target.Budget > 0, Budget = target.Budget }),
+            TargetWay.Craft => Activity(CraftingModule.ActivityId, new CraftSettings { Items = lacking, Pace = target.Pace, Fight = true, AllowPurchases = target.Budget > 0, Budget = target.Budget }),
             TargetWay.Buy => Activity(AuctionsModule.BuyActivityId, new BuySettings { Items = lacking, AllowPurchases = target.Budget > 0, Budget = target.Budget }),
             _ => Activity(FightingModule.ActivityId, target.IsItem ? new FightSettings { Mode = FightMode.Items, Goals = [new ItemAmount(target.ThingId, target.Amount)] } : new FightSettings()),
         };

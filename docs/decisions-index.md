@@ -1610,3 +1610,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D824](decisions/d824-targets.md#d824-a-result-asked-for-is-played-as-a-list-of-steps-made-for-one-start) A result asked for is played as a list of steps made for one start (2027-01-01)
 - [D825](decisions/d824-targets.md#d825-the-way-advised-says-its-time-as-a-range-and-how-far-it-is-borne-out) The way advised says its time as a range, and how far it is borne out (2027-01-01)
+
+## Ways compared, results shared, and the day's list (D826 to D828)
+
+- [D826](decisions/d826-strategies.md#d826-the-ways-to-a-result-say-what-they-are-the-best-at-and-the-plan-stays-beside-what-came) The ways to a result say what they are the best at, and the plan stays beside what came (2027-01-01)
+- [D827](decisions/d826-strategies.md#d827-a-result-shared-is-a-part-for-each-account-of-the-same-server) A result shared is a part for each account of the same server (2027-01-01)
+- [D828](decisions/d826-strategies.md#d828-the-days-list-has-a-line-for-each-kind-of-thing-and-starts-nothing) The day's list has a line for each kind of thing, and starts nothing (2027-01-01)

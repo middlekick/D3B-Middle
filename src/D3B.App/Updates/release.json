@@ -1,20 +1,20 @@
 {
-  "test": 47,
+  "test": 48,
   "news": [
     {
-      "en": "Goals, My targets: ask for 500 of a resource in the bank, a sum, a level. The bot stops by itself once it is reached.",
-      "fr": "Objectifs, Mes buts : demande 500 d'une ressource en banque, une somme, un niveau. Le bot s'arrête seul une fois le nombre atteint.",
-      "es": "Objetivos, Mis metas: pide 500 de un recurso en el banco, una suma, un nivel. El bot se detiene solo al alcanzarlo."
+      "en": "My targets: each way says what it is the best at: the cheapest, the fastest or balanced. Expected and actual show side by side.",
+      "fr": "Mes buts : chaque façon dit en quoi elle est la meilleure : moins chère, plus rapide ou équilibrée. Le prévu et le réel s'affichent côte à côte.",
+      "es": "Mis metas: cada forma dice en qué es la mejor: más barata, más rápida o equilibrada. Lo previsto y lo real se muestran juntos."
     },
     {
-      "en": "Each target compares up to three ways, with a time as a range and a cost.",
-      "fr": "Chaque but compare jusqu'à trois façons d'y arriver, avec une durée en fourchette et un coût.",
-      "es": "Cada meta compara hasta tres formas de lograrla, con una duración aproximada y un coste."
+      "en": "A target can be shared between your accounts of the same server, in equal parts.",
+      "fr": "Un but peut se partager entre tes comptes du même serveur, à parts égales.",
+      "es": "Una meta puede compartirse entre tus cuentas del mismo servidor, a partes iguales."
     },
     {
-      "en": "Lists of steps: a condition that counts the bank, and a step that puts items in it.",
-      "fr": "Listes d'étapes : une condition qui compte la banque, et une étape qui y dépose des objets.",
-      "es": "Listas de pasos: una condición que cuenta el banco y un paso que deposita objetos."
+      "en": "Home page: what there is to do today, in five lines at most.",
+      "fr": "Accueil : ce qu'il y a à faire aujourd'hui, en cinq lignes au plus.",
+      "es": "Inicio: lo que hay que hacer hoy, en cinco líneas como máximo."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Start the same target by two different ways and compare expected and actual.",
+      "fr": "Lance le même but de deux façons différentes, puis compare le prévu et le réel.",
+      "es": "Inicia la misma meta de dos formas distintas y compara lo previsto y lo real."
+    },
     {
       "en": "Create the target “Keep 500 of a resource in the bank” and start it.",
       "fr": "Crée le but « Garder 500 d'une ressource en banque » et lance-le.",

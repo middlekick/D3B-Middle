@@ -120,6 +120,16 @@
                             Value="{Binding Wanted}"
                             Width="200" />
                     </StackPanel>
+                    <StackPanel IsVisible="{Binding CanShare}" Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr TargetShare}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Sharers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TargetSharerViewModel">
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsIn}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <CheckBox IsChecked="{Binding IsKept}" IsVisible="{Binding IsItemKind}" ToolTip.Tip="{l:Tr TargetKeepTip}">
                         <TextBlock Text="{l:Tr TargetKeep}" TextWrapping="Wrap" />
                     </CheckBox>
@@ -163,6 +173,23 @@
                         <c:Icon Classes="Small" Drawing="{StaticResource Status.Warning}" VerticalAlignment="Top" />
                         <TextBlock Grid.Column="1" Text="{Binding Block}" TextWrapping="Wrap" />
                     </Grid>
+                    <ItemsControl IsVisible="{Binding IsShared}" ItemsSource="{Binding Parts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel IsVisible="{Binding HasPlan}" Spacing="4">
+                        <TextBlock Classes="Bright" Text="{l:Tr TargetPlan}" />
+                        <ItemsControl ItemsSource="{Binding Plan}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <StackPanel Spacing="4">
                         <TextBlock Classes="Bright" Text="{l:Tr TargetAsks}" />
                         <ItemsControl ItemsSource="{Binding Asks}">
@@ -203,6 +230,7 @@
                                             <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                                             <TextBlock Classes="Dim" Text="{Binding Time}" TextWrapping="Wrap" />
                                             <TextBlock Classes="Dim" Text="{Binding Cost}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="Dim" Text="{Binding Hand}" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>

@@ -59,11 +59,30 @@ internal sealed class TargetReckoner
     {
         var offers = target.IsItem ? OfItem(target.ThingId, Math.Max(1, left)) : OfProfiles(target, state);
 
-        // What costs nothing first, then the shortest; a time nothing tells comes last, and buying is always offered.
-        var free = offers.Where(offer => offer.Way is not TargetWay.Buy).OrderBy(offer => offer.Buys).ThenBy(offer => offer.Time?.Usual ?? TimeSpan.MaxValue).ToList();
-        var bought = offers.Where(offer => offer.Way is TargetWay.Buy).ToList();
+        // What costs nothing first, then the shortest; a time nothing tells and a price unknown come last, and so does buying.
+        var ordered = offers.OrderBy(offer => offer.Way is TargetWay.Buy).ThenBy(offer => offer.IsCostPartial).ThenBy(offer => offer.Cost).ThenBy(offer => offer.Speed ?? TimeSpan.MaxValue).ToList();
 
-        return [.. free.Take(MostOffers - bought.Count), .. bought];
+        if (ordered.Count is 0)
+            return [];
+
+        var timed = ordered.Where(offer => offer is { Speed: not null, IsCostPartial: false }).ToList();
+        var fastest = timed.MinBy(offer => offer.Speed);
+        var balanced = timed.Count > 2 ? timed.MinBy(offer => Share(offer.Cost, timed.Max(other => other.Cost)) + Share(offer.Speed!.Value.Ticks, timed.Max(other => other.Speed!.Value.Ticks))) : null;
+        var cheapest = ordered.OrderBy(offer => offer.IsCostPartial).ThenBy(offer => offer.Cost).First();
+        var best = ordered.Select(offer => offer with
+        {
+            Strategies = (offer == cheapest ? TargetStrategies.Cheapest : 0) | (offer == fastest ? TargetStrategies.Fastest : 0) | (offer == balanced ? TargetStrategies.Balanced : 0),
+        }).ToList();
+
+        // The same way may be the best at several things: it is said once. Buying is always offered, whatever else is.
+        var shown = best.OrderByDescending(offer => offer.Strategies is not TargetStrategies.None).ThenByDescending(offer => offer.Way is TargetWay.Buy).Take(MostOffers).ToList();
+
+        return [.. best.Where(shown.Contains)];
+    }
+
+    private static double Share(long part, long most)
+    {
+        return most > 0 ? (double)part / most : 0;
     }
 
     // The mean of the sessions between the best and the worst of them: one alone says only about half to twice.
@@ -98,20 +117,24 @@ internal sealed class TargetReckoner
         if (_gives(itemId, CraftSource.Fight))
             offers.Add(Timed(TargetWay.Fight, Measured(left, [.. brought.Where(run => run.IsHunt).Select(run => run.Session)]), GatherTime.OfFights(_estimator, itemId, left, _times)));
 
-        if (_crafts.MayCraft(itemId) && _crafts.Reckon(itemId, (int)Math.Min(left, CraftingModule.MostCrafted), CraftPace.Cheapest) is { } craft)
-        {
-            offers.Add(new TargetOffer(TargetWay.Craft, TimeOf(craft.Plan))
-            {
-                Cost = craft.ToPay,
-                IsCostPartial = craft.Unpriced.Count > 0,
-                Buys = craft.Plan.Needs.Any(need => need.Source is CraftSource.Buy),
-            });
-        }
+        if (_crafts.MayCraft(itemId))
+            offers.AddRange(Enum.GetValues<CraftPace>().Select(pace => CraftOf(itemId, left, pace)).OfType<TargetOffer>().DistinctBy(offer => (offer.Cost, offer.Time, offer.IsCostPartial)));
 
         if (_prices.GetValueOrDefault(itemId) is > 0 and var price)
             offers.Add(new TargetOffer(TargetWay.Buy) { Cost = price * left, Buys = true });
 
         return offers;
+    }
+
+    private TargetOffer? CraftOf(int itemId, long left, CraftPace pace)
+    {
+        return _crafts.Reckon(itemId, (int)Math.Min(left, CraftingModule.MostCrafted), pace) is not { } craft ? null : new TargetOffer(TargetWay.Craft, TimeOf(craft.Plan))
+        {
+            Pace = pace,
+            Cost = craft.ToPay,
+            IsCostPartial = craft.Unpriced.Count > 0,
+            Buys = craft.Plan.Needs.Any(need => need.Source is CraftSource.Buy),
+        };
     }
 
     private static TargetOffer Timed(TargetWay way, (QuestSpan Time, ZoneTrust Trust)? measured, QuestSpan? reckoned)
