@@ -96,4 +96,14 @@ internal sealed partial class PropertiesView : UserControl
         _dragging = false;
         e.Pointer.Capture(null);
     }
+
+    private void OnRivalsOpening(object? sender, EventArgs e)
+    {
+        (DataContext as PropertiesViewModel)?.Asset.Route?.ListRivals();
+    }
+
+    private void OnMenuRowClick(object? sender, RoutedEventArgs e)
+    {
+        FlyoutRows.Close(sender);
+    }
 }

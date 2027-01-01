@@ -5,10 +5,13 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls.WorldMaps;
+using D3B.App.Hosting;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Routes;
 using D3B.App.ViewModels.Zones;
 using D3B.Bot.Characters;
+using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.WorldMaps;
 using D3B.Studio.Assets;
@@ -43,6 +46,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     private string _signature = "";
     private bool _fromMap;
     private int _lit = -1;
+    private bool _isRestored;
 
     /// <summary>Gets where the map reads its worlds and tiles from, once the host runs.</summary>
     public WorldMapSource? Source
@@ -71,7 +75,31 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     public Action<string, string, IReadOnlyList<int>>? ProfileRequested { get; set; }
 
     /// <summary>Gets the pictures the map draws: the points of interest and the resources ticked.</summary>
-    public IReadOnlyList<WorldMapHint> Pictures => Resources.Visible.Count is 0 ? Hints.Visible : [.. Hints.Visible, .. Resources.Visible];
+    public IReadOnlyList<WorldMapHint> Pictures => Resources.Visible.Count is 0 && Layers.Visible.Count is 0 ? Hints.Visible : [.. Hints.Visible, .. Resources.Visible, .. Layers.Visible];
+
+    /// <summary>Gets the monsters, quests, NPCs and shut passages shown over the map (D806).</summary>
+    public WorldLayersViewModel Layers { get; }
+
+    /// <summary>Gets the zones' color (D807).</summary>
+    public WorldShadesViewModel Shades { get; }
+
+    /// <summary>Gets whether the points of interest can be ticked: not once the map shows as many layers as it can.</summary>
+    public bool CanShowHints => Hints.ShowHints || !Layers.IsFull;
+
+    /// <summary>Gets whether a resource can be ticked, for the same reason.</summary>
+    public bool CanTickResources => Resources.HasTicked || !Layers.IsFull;
+
+    /// <summary>Gets or sets the character the layers are looked at for, if one is connected.</summary>
+    public Func<BotActor?> Character { get; set; } = () => null;
+
+    /// <summary>Gets or sets the places of the prices' page, which the color tells.</summary>
+    public Func<IReadOnlyList<FarmZoneViewModel>> Places { get; set; } = () => [];
+
+    /// <summary>Gets or sets whether the map shows: nothing is reckoned for one that does not.</summary>
+    public Func<bool> IsShown { get; set; } = () => true;
+
+    /// <summary>Gets what keeps the layers chosen for the next start.</summary>
+    public AppPreferences? Preferences { get; init; }
 
     /// <summary>Gets the worlds the layer can show.</summary>
     public IReadOnlyList<WorldChoiceViewModel> Worlds { get; private set; } = [];
@@ -202,8 +230,12 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         Hints = new WorldHintsViewModel(localizer);
         Circuit = new WorldCircuitViewModel(localizer, state ?? (() => null)) { Make = MakeCircuitAsync };
         Resources = new WorldResourcesViewModel(localizer) { Seek = Circuit.SeekAsync };
+        Layers = new WorldLayersViewModel(localizer, () => Character()) { Others = CountOthers, Changed = Recount };
+        Shades = new WorldShadesViewModel(localizer) { Changed = Recount };
         Hints.PropertyChanged += OnPicturesChanged;
         Resources.PropertyChanged += OnPicturesChanged;
+        Layers.PropertyChanged += OnPicturesChanged;
+        Shades.PropertyChanged += OnShadesChanged;
         Hud = localizer["WorldHudNothing"];
         selection.Changed += OnSelectionChanged;
     }
@@ -255,11 +287,20 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             Circuit.Use(services.Provider);
             Resources.UseLayer(Layer);
             Relabel();
+            Restore();
+            Layers.Use(services.Provider, services.Atlas, services.Index);
+            Layers.UseLayer(Layer);
             Compose();
         }
 
         if (_routes.Services is not { } read)
             return;
+
+        if (IsShown())
+        {
+            Layers.Refresh();
+            Shade();
+        }
 
         FrameText = _framed() is { } name ? FrameSaid(name) : null;
 
@@ -278,6 +319,8 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         Hud = _localizer["WorldHudNothing"];
         Hints.Relabel();
         Resources.Relabel();
+        Layers.Relabel();
+        Shades.Relabel();
         Circuit.CloseCommand.Execute(null);
 
         if (_routes.Services is not { } services)
@@ -309,6 +352,8 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         Layer = world;
         Hints.UseLayer(world);
         Resources.UseLayer(world);
+        Layers.UseLayer(world);
+        Shade();
         Route?.UseLayer(world);
         Zone?.UseLayer(world);
         Relabel();
@@ -456,6 +501,79 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
     {
         if (e.PropertyName is nameof(WorldHintsViewModel.Visible))
             OnPropertyChanged(nameof(Pictures));
+
+        if (sender == Layers)
+        {
+            if (e.PropertyName is nameof(WorldLayersViewModel.IsFull))
+                Limit();
+        }
+        else if (e.PropertyName is nameof(WorldHintsViewModel.ShowHints) or nameof(WorldResourcesViewModel.Ticked) or nameof(WorldHintsViewModel.Visible))
+        {
+            Recount();
+        }
+    }
+
+    private void OnShadesChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WorldShadesViewModel.Shades))
+            Compose();
+    }
+
+    private int CountOthers()
+    {
+        return (Hints is { IsAvailable: true, ShowHints: true } ? 1 : 0) + (Resources.HasTicked ? 1 : 0) + (Shades.IsOn ? 1 : 0);
+    }
+
+    // What is shown changed: what may still be ticked, and what the next start finds.
+    private void Recount()
+    {
+        Layers.Recount();
+        Limit();
+        Shade();
+        Keep();
+    }
+
+    private void Limit()
+    {
+        Shades.Limit(Layers.IsFull);
+        OnPropertyChanged(nameof(CanShowHints));
+        OnPropertyChanged(nameof(CanTickResources));
+    }
+
+    private void Shade()
+    {
+        Shades.Refresh(Shades.IsOn ? Places() : [], Layer, Layers.SquaresOf);
+    }
+
+    private void Restore()
+    {
+        if (!_isRestored && Preferences?.Map is { } map)
+        {
+            Hints.ShowHints = map.Hints;
+            Hints.Hide(map.HiddenHints ?? []);
+            Resources.Tick(map.Resources ?? []);
+            ShowGrid = map.Grid;
+            ShowShared = map.Shared;
+            Shades.Choose(Enum.TryParse<WorldShadeKind>(map.Shade, out var shade) ? shade : WorldShadeKind.None);
+            Layers.Tick(map.Layers ?? []);
+        }
+
+        _isRestored = true;
+    }
+
+    private void Keep()
+    {
+        if (!_isRestored)
+            return;
+
+        Preferences?.RememberMap(new MapChoice(
+            Hints.ShowHints,
+            [.. Hints.Categories.Where(category => !category.IsOn).Select(category => category.Id)],
+            [.. Resources.Jobs.SelectMany(job => job.Resources).Where(resource => resource.IsOn).Select(resource => resource.ItemId)],
+            [.. Layers.Layers.Where(layer => layer.IsOn).Select(layer => layer.Kind.ToString())],
+            Shades.IsOn ? Shades.Kind.ToString() : null,
+            ShowGrid,
+            ShowShared));
     }
 
     /// <summary>Says what is under the pointer on the map.</summary>
@@ -465,7 +583,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         switch (hit.Kind)
         {
             case WorldMapHitKind.Hint:
-                Hud = Hints.Describe(hit) ?? Resources.Describe(hit) ?? _localizer["WorldHudNothing"];
+                Hud = Hints.Describe(hit) ?? Resources.Describe(hit) ?? Layers.Describe(hit) ?? _localizer["WorldHudNothing"];
 
                 return;
             case WorldMapHitKind.Character:
@@ -502,6 +620,9 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         {
             Hud = hit.Kind is WorldMapHitKind.Square or WorldMapHitKind.Shared ? _localizer.Format("Coordinates", hit.X, hit.Y) : _localizer["WorldHudNothing"];
         }
+
+        if (hit.Kind is WorldMapHitKind.Square or WorldMapHitKind.Shared && Shades.Describe(hit.X, hit.Y) is { } said)
+            Hud += " · " + said;
     }
 
     /// <summary>Says the zoom.</summary>
@@ -722,7 +843,11 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             return;
 
         Layer = layer;
+        Hints.UseLayer(layer);
+        Resources.UseLayer(layer);
+        Layers.UseLayer(layer);
         Relabel();
+        Shade();
     }
 
     private void ApplyTool()
@@ -819,6 +944,16 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
         FitRequested?.Invoke();
     }
 
+    partial void OnShowGridChanged(bool value)
+    {
+        Keep();
+    }
+
+    partial void OnShowSharedChanged(bool value)
+    {
+        Keep();
+    }
+
     partial void OnToolChanged(WorldTool value)
     {
         ApplyTool();
@@ -876,7 +1011,7 @@ internal sealed partial class WorldViewportViewModel : ObservableObject
             characters.Add(new WorldMapCharacter(CharacterKeys.Text(character.Key), character.Name, character.Initials, ColorOf(character.Color), place.X, place.Y, _selection.IsCharacter(character.Key), character.Playing));
         }
 
-        return new WorldMapBackdrop(routes, zones, characters) { Runs = RunsOf(services) };
+        return new WorldMapBackdrop(routes, zones, characters) { Runs = RunsOf(services), Shades = Shades.Shades };
     }
 
     private string FrameSaid(string name)

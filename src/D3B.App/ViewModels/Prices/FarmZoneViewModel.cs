@@ -60,6 +60,12 @@ internal sealed partial class FarmZoneViewModel : ObservableObject
     /// <summary>Gets the jobs' experience an hour; null when never played.</summary>
     public double? Jobs { get; set; }
 
+    /// <summary>Gets or sets the share of the time spent walking; <see langword="null"/> when no session says it.</summary>
+    public double? Travel { get; set; }
+
+    /// <summary>Gets or sets the share of the fights lost; <see langword="null"/> with no fight.</summary>
+    public double? Losses { get; set; }
+
     /// <summary>Gets the items an hour.</summary>
     public IReadOnlyDictionary<int, double> Items { get; set; } = new Dictionary<int, double>();
 

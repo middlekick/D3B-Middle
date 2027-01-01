@@ -1021,6 +1021,10 @@ bottom panel and the Details hidden until needed.
     door, NPC, else). The backdrop reads the project, the editors open (their changes not saved included) and the characters
     (`WorldCharacterSnapshot`, from the bots); an eye closed in the Outliner leaves its route, zone or character off the map.
     Its layer follows the selection: a route in another world shows that world.
+  - **Layers and color** (D806, D807, D809): `WorldLayersViewModel` composes the marks of monsters, archmonsters, quests, achievements, NPCs and
+    shut passages, drawn as hints; `WorldShadesViewModel` colors the sub-areas by the rows of `PricesViewModel`; `MapChoice`, in the app's
+    preferences, keeps what is shown.
+  - **Routes' tools** (D808): `RouteEditorViewModel` reverses, copies and compares; `RouteWalk` tells a route's walk.
   - **Hints** (D414) are a layer of their own, outside the scene, the selection and the Outliner: `WorldHintsViewModel` (a tick for each
     of the client's categories and a switch, the pack's `HintCatalog` for the world shown, the names in the app's language, `HintPriority`)
     gives `WorldMapView.Hints`, which `WorldMapHintLayer` draws between the other routes and the edited route: the client's pictures

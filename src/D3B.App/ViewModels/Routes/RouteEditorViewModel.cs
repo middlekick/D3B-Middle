@@ -7,6 +7,7 @@ using D3B.App.Controls;
 using D3B.App.Controls.WorldMaps;
 using D3B.App.ViewModels.Studio;
 using D3B.Studio.Assets;
+using D3B.Studio.Routes;
 
 namespace D3B.App.ViewModels.Routes;
 
@@ -139,6 +140,18 @@ internal sealed partial class RouteEditorViewModel : ObservableObject, IUndoable
     /// <summary>Gets how many maps the route goes through, the path's included.</summary>
     [ObservableProperty]
     public partial int MapCount { get; private set; }
+
+    /// <summary>Gets how long walking it once takes, its actions apart (D808).</summary>
+    [ObservableProperty]
+    public partial string WalkText { get; private set; } = "";
+
+    /// <summary>Gets how it compares with another route, until it changes.</summary>
+    [ObservableProperty]
+    public partial string Comparison { get; private set; } = "";
+
+    /// <summary>Gets the routes it can be compared with.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<RouteRivalViewModel> Rivals { get; private set; } = [];
 
     /// <summary>Gets how many actions the route plays in all.</summary>
     [ObservableProperty]
@@ -656,6 +669,72 @@ internal sealed partial class RouteEditorViewModel : ObservableObject, IUndoable
         _page.Toasts.Show(new Toast(_page.Localizer.Format("RouteShortened", before, after), Tone.Success));
     }
 
+    /// <summary>Turns the steps round, unless a way or an action works in one direction alone: the reason is then said (D808).</summary>
+    [RelayCommand]
+    private async Task ReverseAsync()
+    {
+        if (_page.Services is not { } services || _anchors.Count < 2)
+            return;
+
+        List<RouteAnchor> anchors = [.. _anchors];
+        var fixedStep = anchors.FindIndex(anchor => RouteActionKinds.Of(anchor.Actions).Any(kind => kind is WorldMapActionKind.Door or WorldMapActionKind.Npc));
+
+        if (fixedStep >= 0)
+        {
+            _page.Toasts.Show(new Toast(_page.Localizer.Format("RouteReverseAction", fixedStep + 1), Tone.Warning));
+
+            return;
+        }
+
+        var mode = Mode;
+        List<RouteAnchor> reversed = [.. Enumerable.Reverse(anchors)];
+        var (there, back) = await Task.Run(() => (services.Planner.Plan(anchors.ConvertAll(anchor => anchor.MapId), mode), services.Planner.Plan(reversed.ConvertAll(anchor => anchor.MapId), mode))).ConfigureAwait(true);
+
+        // Changed meanwhile: what was found is another course's.
+        if (!anchors.SequenceEqual(_anchors))
+            return;
+
+        // A gap the course had already is no reason to refuse.
+        var open = there.Where(leg => leg.Kind is not RouteLegKind.Unreachable).Select(leg => (leg.To, leg.From)).ToHashSet();
+
+        if (back.FirstOrDefault(leg => leg.Kind is RouteLegKind.Unreachable && open.Contains((leg.From, leg.To))) is { } shut)
+        {
+            _page.Toasts.Show(new Toast(_page.Localizer.Format("RouteReverseShut", anchors.FindIndex(anchor => anchor.MapId == shut.From) + 1, anchors.FindIndex(anchor => anchor.MapId == shut.To) + 1), Tone.Warning));
+
+            return;
+        }
+
+        ReplaceAnchors(reversed);
+        _page.Toasts.Show(new Toast(_page.Localizer["RouteReversed"], Tone.Success));
+    }
+
+    /// <summary>Copies the route as it is on the map, changes not saved included, and opens the copy.</summary>
+    [RelayCommand]
+    private async Task CopyAsync()
+    {
+        await _page.CreateAsync("", _saved with { Anchors = [.. _anchors], Mode = Mode, Unreachable = Unreachable }).ConfigureAwait(true);
+    }
+
+    /// <summary>Lists the other routes of the project, to compare with.</summary>
+    public void ListRivals()
+    {
+        Rivals = [.. _page.Services?.Library.Assets.OfType<RouteAsset>().Where(route => route.Id != Id && route.Anchors is [_, _, ..]).OrderBy(route => route.Name, StringComparer.CurrentCultureIgnoreCase).Select(route => new RouteRivalViewModel(route.Name, new AsyncRelayCommand(() => CompareAsync(route)))) ?? []];
+    }
+
+    private async Task CompareAsync(RouteAsset route)
+    {
+        if (_page.Services is not { } services)
+            return;
+
+        var legs = await Task.Run(() => services.Planner.Plan([.. route.Anchors.Select(anchor => anchor.MapId)], route.Mode)).ConfigureAwait(true);
+        var (own, other) = (RouteWalk.Of(_planning.Legs, Mode), RouteWalk.Of(legs, route.Mode));
+        var gap = own.Time - other.Time;
+        var verdict = gap == TimeSpan.Zero ? _page.Localizer["RouteCompareSame"] : _page.Localizer.Format(gap < TimeSpan.Zero ? "RouteCompareShorter" : "RouteCompareLonger", RouteWalk.Said(gap.Duration(), _page.Localizer));
+
+        Comparison = _page.Localizer.Format("RouteCompared", route.Name, RouteWalk.Said(other.Time, _page.Localizer), other.Changes, verdict)
+            + (own.Gaps + other.Gaps > 0 ? " " + _page.Localizer["RouteCompareGaps"] : "");
+    }
+
     [RelayCommand]
     private void CloseChoice()
     {
@@ -836,6 +915,10 @@ internal sealed partial class RouteEditorViewModel : ObservableObject, IUndoable
 
         var summary = RouteLegSummary.Of(_anchors, _planning.Legs, _page.Localizer);
 
+        var walk = RouteWalk.Of(_planning.Legs, Mode);
+
+        WalkText = walk.Changes > 0 ? _page.Localizer.Format("RouteWalk", RouteWalk.Said(walk.Time, _page.Localizer), walk.Changes) : "";
+        Comparison = "";
         MapCount = summary.MapCount;
         GapCount = summary.GapCount;
         Problem = summary.Problem;

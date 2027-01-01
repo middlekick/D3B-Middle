@@ -1,20 +1,20 @@
 {
-  "test": 42,
+  "test": 43,
   "news": [
     {
-      "en": "Statistics › Defeats: the turn, the damage taken, the deaths, the enemies left and the spells not back.",
-      "fr": "Statistiques › Défaites : le tour, les dégâts reçus, les morts, les ennemis restants et les sorts indisponibles.",
-      "es": "Estadísticas › Derrotas: el turno, el daño recibido, las muertes, los enemigos restantes y los hechizos no disponibles."
+      "en": "Map › Layers: monsters, archmonsters met, quests, achievements, NPCs and shut passages, with a search.",
+      "fr": "Carte › Calques : monstres, archimonstres vus, quêtes, succès, PNJ et passages fermés, avec une recherche.",
+      "es": "Mapa › Capas: monstruos, archimonstruos vistos, misiones, logros, PNJ y pasos cerrados, con búsqueda."
     },
     {
-      "en": "Possible causes, shown apart from the facts.",
-      "fr": "Des causes possibles, montrées à part des faits.",
-      "es": "Causas posibles, mostradas aparte de los hechos."
+      "en": "The zones take a color: kamas, experience, resources, travel or defeats, grey when never played.",
+      "fr": "Les zones se colorent : kamas, expérience, ressources, trajet ou échecs, en gris si jamais jouées.",
+      "es": "Las zonas toman color: kamas, experiencia, recursos, trayecto o derrotas, en gris si nunca se jugaron."
     },
     {
-      "en": "Each character has its own fight settings, and each value says where it comes from.",
-      "fr": "Chaque personnage a ses propres réglages de combat, et chaque valeur dit d'où elle vient.",
-      "es": "Cada personaje tiene sus propios ajustes de combate, y cada valor dice de dónde viene."
+      "en": "A route can be reversed, duplicated and compared, and tells how long walking it takes.",
+      "fr": "Un trajet s'inverse, se duplique, se compare, et dit sa durée de marche.",
+      "es": "Una ruta se invierte, se duplica, se compara y dice cuánto dura a pie."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "On the map, tick Shut passages and check one in game.",
+      "fr": "Sur la carte, coche Passages fermés et vérifie-en un en jeu.",
+      "es": "En el mapa, marca Pasos cerrados y comprueba uno en el juego."
+    },
     {
       "en": "After a defeat, compare Statistics › Defeats with what you saw.",
       "fr": "Après une défaite, compare Statistiques › Défaites avec ce que tu as vu.",

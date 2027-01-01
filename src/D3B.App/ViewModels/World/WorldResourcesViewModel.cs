@@ -240,6 +240,17 @@ internal sealed partial class WorldResourcesViewModel : ObservableObject
         Visible = marks;
     }
 
+    /// <summary>Ticks the resources ticked the last time, and finds where they are.</summary>
+    /// <param name="items">The items gathered.</param>
+    public void Tick(IReadOnlyList<int> items)
+    {
+        if (items.Count is 0)
+            return;
+
+        Tick(Jobs.SelectMany(job => job.Resources).Where(resource => items.Contains(resource.ItemId)), true);
+        Open();
+    }
+
     private void Tick(IEnumerable<WorldResourceViewModel> resources, bool isOn)
     {
         _batching = true;

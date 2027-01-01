@@ -235,3 +235,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [A planning of profiles (D792 to D798)](d792-a-planning-of-profiles.md): 7 decisions, 3 KB.
 - [Teams (D799 to D802)](d799-teams.md): 4 decisions, 2 KB.
 - [Defeats told, and whose each fight setting is (D803 to D805)](d803-defeats.md): 3 decisions, 2 KB.
+- [The map's layers, its zones' color, and the routes' tools (D806 to D809)](d806-map.md): 4 decisions, 3 KB.

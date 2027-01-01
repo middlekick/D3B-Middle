@@ -148,8 +148,9 @@ internal sealed class RoutesViewModel
 
     /// <summary>Makes a new, empty route in a folder of the project and opens it.</summary>
     /// <param name="folder">The folder, relative to the project's; empty for its root.</param>
+    /// <param name="like">The route it copies, or none for an empty one.</param>
     /// <returns>The editor, or <see langword="null"/> when the host does not run or the file could not be written.</returns>
-    public async Task<RouteEditorViewModel?> CreateAsync(string folder)
+    public async Task<RouteEditorViewModel?> CreateAsync(string folder, RouteAsset? like = null)
     {
         ArgumentNullException.ThrowIfNull(folder);
 
@@ -158,7 +159,7 @@ internal sealed class RoutesViewModel
 
         try
         {
-            var route = await services.Library.SaveAsync(new RouteAsset { Id = AssetLibrary.NewId(), Name = FreeName(services.Library) }, CancellationToken.None, folder).ConfigureAwait(true);
+            var route = await services.Library.SaveAsync((like ?? new RouteAsset { Id = "", Name = "" }) with { Id = AssetLibrary.NewId(), Name = FreeName(services.Library, like?.Name ?? Localizer["RouteNewName"]), Path = null }, CancellationToken.None, folder).ConfigureAwait(true);
 
             _version = -1;
             Refresh(null);
@@ -245,12 +246,12 @@ internal sealed class RoutesViewModel
         }
     }
 
-    private string FreeName(AssetLibrary library)
+    private string FreeName(AssetLibrary library, string wanted)
     {
-        var name = Localizer["RouteNewName"];
+        var name = wanted;
 
         for (var attempt = 2; library.IsTaken(AssetKind.Route, name) && attempt <= NameAttempts; attempt++)
-            name = Localizer.Format("RouteNewNameNumbered", Localizer["RouteNewName"], attempt);
+            name = Localizer.Format("RouteNewNameNumbered", wanted, attempt);
 
         return name;
     }

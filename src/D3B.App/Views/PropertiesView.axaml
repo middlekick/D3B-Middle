@@ -654,13 +654,67 @@
                                     </UniformGrid>
                                 </Border>
                             </StackPanel>
-                            <Button
-                                Classes="Outline"
-                                Command="{Binding ShortenCommand}"
-                                Content="{l:Tr RouteShorten}"
-                                Margin="14,0,14,8"
-                                Name="ShortenRoute"
-                                ToolTip.Tip="{l:Tr RouteShortenTip}" />
+                            <WrapPanel ItemSpacing="6" LineSpacing="6" Margin="14,0,14,8">
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding ShortenCommand}"
+                                    Content="{l:Tr RouteShorten}"
+                                    Name="ShortenRoute"
+                                    ToolTip.Tip="{l:Tr RouteShortenTip}" />
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding ReverseCommand}"
+                                    Content="{l:Tr RouteReverse}"
+                                    Name="ReverseRoute"
+                                    ToolTip.Tip="{l:Tr RouteReverseTip}" />
+                                <Button
+                                    Classes="Outline"
+                                    Command="{Binding CopyCommand}"
+                                    Content="{l:Tr RouteCopy}"
+                                    Name="CopyRoute"
+                                    ToolTip.Tip="{l:Tr RouteCopyTip}" />
+                                <Button Classes="Outline" Content="{l:Tr RouteCompare}" Name="CompareRoute">
+                                    <Button.Flyout>
+                                        <Flyout FlyoutPresenterClasses="Bare" Opening="OnRivalsOpening" Placement="BottomEdgeAlignedLeft">
+                                            <Border Classes="MenuPopup" MaxHeight="320" MinWidth="220">
+                                                <ScrollViewer>
+                                                    <Panel>
+                                                        <TextBlock
+                                                            Classes="Dim"
+                                                            IsVisible="{Binding !Rivals.Count}"
+                                                            Margin="8"
+                                                            Text="{l:Tr RouteCompareNone}" />
+                                                        <ItemsControl ItemsSource="{Binding Rivals}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="routes:RouteRivalViewModel">
+                                                                    <Button
+                                                                        Classes="MenuRow"
+                                                                        Click="OnMenuRowClick"
+                                                                        Command="{Binding Command}"
+                                                                        Content="{Binding Name}" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </Panel>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </WrapPanel>
+                            <StackPanel Margin="14,0,14,8" Spacing="4">
+                                <TextBlock
+                                    Classes="Dim"
+                                    FontSize="11"
+                                    IsVisible="{Binding WalkText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Name="RouteWalkText"
+                                    Text="{Binding WalkText}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    IsVisible="{Binding Comparison, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    Text="{Binding Comparison}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
                             <StackPanel Margin="14,0,14,8" Spacing="4">
                                 <TextBlock Classes="Key" Text="{l:Tr RouteUnreachable}" />
                                 <Border Classes="Segmented" HorizontalAlignment="Stretch">

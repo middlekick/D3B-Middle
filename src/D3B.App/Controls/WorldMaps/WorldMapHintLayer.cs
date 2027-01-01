@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace D3B.App.Controls.WorldMaps;
 
@@ -143,7 +144,7 @@ internal static class WorldMapHintLayer
             if (hint.Icon?.Invoke() is { } icon)
                 context.DrawImage(icon, new Rect(icon.Size), drawn);
             else
-                context.DrawEllipse(_mark, _markRing, drawn.Center, drawn.Width * 0.22, drawn.Width * 0.22);
+                context.DrawEllipse(hint.Mark is { } color ? new ImmutableSolidColorBrush(color) : _mark, _markRing, drawn.Center, drawn.Width * 0.22, drawn.Width * 0.22);
         }
 
         foreach (var (hint, bounds) in placed)

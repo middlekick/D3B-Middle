@@ -39,6 +39,9 @@ public sealed class KnownNpcs
     /// <summary>Gets how many NPCs are known, on every map.</summary>
     public int NpcCount => _npcs.Count;
 
+    /// <summary>Gets the NPCs seen, by map.</summary>
+    public IEnumerable<KnownMapNpc> Npcs => _npcs.Values;
+
     /// <summary>Gets how many questions are known.</summary>
     public int QuestionCount => _questions.Count;
 

@@ -31,8 +31,10 @@ public sealed class HarvestCircuits
     /// <summary>The most maps a loop holds.</summary>
     public const int MostMaps = 80;
 
+    /// <summary>What a change of map takes on foot, in seconds, as measured.</summary>
+    public const double ChangeSeconds = 3.7;
+
     private const double CutSeconds = 4.1;
-    private const double ChangeSeconds = 3.7;
     private const double BankSeconds = 20;
     private const double PerCut = 5;
     private const double FullAt = 0.9;

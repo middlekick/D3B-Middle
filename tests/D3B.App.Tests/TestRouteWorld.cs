@@ -17,9 +17,9 @@ internal static class TestRouteWorld
     public const int SubAreaId = 95;
     public const int VaultSubAreaId = 96;
 
-    public static RouteServices Services(AssetLibrary library)
+    public static RouteServices Services(AssetLibrary library, IReadOnlyList<(long From, long To)>? ways = null)
     {
-        List<(long From, long To)> scrolls = [(1, 2), (2, 1), (2, 3), (3, 2), (3, 4), (4, 3)];
+        var scrolls = ways ?? [(1, 2), (2, 1), (2, 3), (3, 2), (3, 4), (4, 3)];
         long[] maps = [1, 2, 3, 4, 5];
         var vertices = maps.Select(map => new WorldVertex(map, 1)).ToArray();
         var edges = new List<WorldEdge>();

@@ -1575,3 +1575,10 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D803](decisions/d803-defeats.md#d803-the-detail-of-a-fight-is-kept-of-the-defeats-and-of-the-dungeons-fights) The detail of a fight is kept of the defeats, and of the dungeons' fights (2027-01-01)
 - [D804](decisions/d803-defeats.md#d804-what-may-explain-a-defeat-is-a-supposition-and-says-so) What may explain a defeat is a supposition, and says so (2027-01-01)
 - [D805](decisions/d803-defeats.md#d805-a-characters-own-fight-settings-stand-between-the-hosts-and-the-profiles) A character's own fight settings stand between the host's and the profile's (2027-01-01)
+
+## The map's layers, its zones' color, and the routes' tools (D806 to D809)
+
+- [D806](decisions/d806-map.md#d806-six-more-layers-five-things-shown-at-most-and-the-choice-is-kept) Six more layers, five things shown at most, and the choice is kept (2027-01-01)
+- [D807](decisions/d806-map.md#d807-a-zones-color-is-the-zones-pages-own-figure-and-grey-where-nobody-played) A zone's color is the zones' page's own figure, and grey where nobody played (2027-01-01)
+- [D808](decisions/d806-map.md#d808-a-route-is-turned-round-only-when-each-of-its-steps-works-the-other-way) A route is turned round only when each of its steps works the other way (2027-01-01)
+- [D809](decisions/d806-map.md#d809-a-passage-shut-to-a-character-is-shown-where-it-stands-with-its-reason) A passage shut to a character is shown where it stands, with its reason (2027-01-01)

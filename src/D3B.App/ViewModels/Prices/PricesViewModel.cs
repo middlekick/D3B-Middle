@@ -348,6 +348,20 @@ internal sealed partial class PricesViewModel : ObservableObject
         }
     }
 
+    /// <summary>Gets every place the page ranks, its filters apart: the map colors its zones by them (D807).</summary>
+    /// <param name="services">The running host's services.</param>
+    /// <returns>The places, the same list as long as no figure changes.</returns>
+    public IReadOnlyList<FarmZoneViewModel> PlacesOf(IServiceProvider? services)
+    {
+        if (!ShowsZones || _prices is null)
+            Refresh(services);
+
+        Reckon();
+        ShowZones();
+
+        return _places;
+    }
+
     private void ReadServers(PriceBook prices)
     {
         var servers = prices.Servers().Select(server => new StatisticsOptionViewModel(server.ToString(CultureInfo.InvariantCulture), server is 0 ? Localizer["PricesNoServer"] : Localizer.Format("StatisticsServer", server))).ToList();
@@ -683,6 +697,8 @@ internal sealed partial class PricesViewModel : ObservableObject
         row.Split = Localizer.Format("PricesSplit", Rounded(figures.Received), Rounded(figures.Worth));
         row.Experience = figures.Experience;
         row.Jobs = figures.Jobs;
+        row.Losses = fights > 0 ? figures.Lost / (double)fights : null;
+        row.Travel = TravelOf(runs);
         row.Items = figures.Items;
         row.Figures =
         [
@@ -721,10 +737,22 @@ internal sealed partial class PricesViewModel : ObservableObject
         return [.. held.SelectMany(part => _world!.Atlas.TryGetSubArea(part, out var subArea) ? _world.Atlas.MonstersOf(subArea).ToArray() : [])];
     }
 
-    private ILookup<int, int> AchievementsByMonster()
+    private static double? TravelOf(IReadOnlyList<RunRecord> runs)
     {
-        return _tables!.Achievements.Achievements.ToArray()
-            .SelectMany(achievement => _tables.Achievements.ObjectivesOf(achievement).ToArray().Where(objective => objective.MonsterId > 0).Select(objective => (objective.MonsterId, achievement.Id)))
+        var all = runs.Sum(run => run.Times.Values.Sum());
+
+        return all > 0 ? runs.Sum(run => run.Times.GetValueOrDefault((int)RunPhase.Travel)) / (double)all : null;
+    }
+
+    /// <summary>Gets the achievements that ask for each monster.</summary>
+    /// <param name="tables">The pack's tables.</param>
+    /// <returns>Their ids, by monster.</returns>
+    internal static ILookup<int, int> AchievementsByMonster(GameTables tables)
+    {
+        ArgumentNullException.ThrowIfNull(tables);
+
+        return tables.Achievements.Achievements.ToArray()
+            .SelectMany(achievement => tables.Achievements.ObjectivesOf(achievement).ToArray().Where(objective => objective.MonsterId > 0).Select(objective => (objective.MonsterId, achievement.Id)))
             .ToLookup(pair => pair.MonsterId, pair => pair.Id);
     }
 
@@ -752,7 +780,7 @@ internal sealed partial class PricesViewModel : ObservableObject
 
         var monsters = MonstersOf(subAreaId, dungeonId);
         var finished = Character?.Bot.State.FinishedAchievements;
-        int? achievements = finished is { Count: > 0 } done ? monsters.SelectMany(monster => (_achievements ??= AchievementsByMonster())[monster]).Distinct().Count(id => !done.Contains(id)) : null;
+        int? achievements = finished is { Count: > 0 } done ? monsters.SelectMany(monster => (_achievements ??= AchievementsByMonster(_tables!))[monster]).Distinct().Count(id => !done.Contains(id)) : null;
 
         // A dungeon's rooms show no archmonster of the open world.
         var archmonsters = dungeonId is not null ? 0 : monsters.Count(monster => _tables!.Monsters.TryGetMonster(monster, out var kind) && (kind.Properties & MonsterProperties.IsMiniBoss) is not 0);

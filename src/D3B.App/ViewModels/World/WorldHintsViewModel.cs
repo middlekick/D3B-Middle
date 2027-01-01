@@ -134,6 +134,16 @@ internal sealed partial class WorldHintsViewModel : ObservableObject
             : _localizer.Format("WorldHudHint", hint.Name, hint.Category, where);
     }
 
+    /// <summary>Leaves categories out, as they were the last time.</summary>
+    /// <param name="categories">Their ids.</param>
+    public void Hide(IEnumerable<int> categories)
+    {
+        var hidden = categories.ToHashSet();
+
+        foreach (var category in Categories)
+            category.IsOn = !hidden.Contains(category.Id);
+    }
+
     partial void OnShowHintsChanged(bool value)
     {
         Rebuild();

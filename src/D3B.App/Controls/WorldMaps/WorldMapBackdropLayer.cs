@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace D3B.App.Controls.WorldMaps;
 
@@ -110,6 +111,27 @@ internal static class WorldMapBackdropLayer
 
             context.DrawEllipse(_shade, null, at, dot + 1.4, dot + 1.4);
             context.DrawEllipse(new SolidColorBrush(ColorOf(kinds[i])), null, at, dot, dot);
+        }
+    }
+
+    /// <summary>Draws the zones' color, those out of the view left out.</summary>
+    /// <param name="context">The drawing context.</param>
+    /// <param name="backdrop">What the world holds.</param>
+    /// <param name="rectOf">Gives the view's rectangle of the map at coordinates.</param>
+    /// <param name="view">The view.</param>
+    public static void DrawShades(DrawingContext context, WorldMapBackdrop backdrop, Func<int, int, Rect> rectOf, Rect view)
+    {
+        foreach (var shade in backdrop.Shades)
+        {
+            var brush = new ImmutableSolidColorBrush(shade.Color);
+
+            foreach (var (x, y, length) in shade.Spans)
+            {
+                var rect = rectOf(x, y).Union(rectOf(x + length - 1, y));
+
+                if (rect.Intersects(view))
+                    context.FillRectangle(brush, rect);
+            }
         }
     }
 

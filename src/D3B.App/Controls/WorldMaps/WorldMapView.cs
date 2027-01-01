@@ -302,6 +302,7 @@ internal sealed class WorldMapView : Control
 
         if (backdrop is not null)
         {
+            WorldMapBackdropLayer.DrawShades(context, backdrop, RectOf, new Rect(Bounds.Size));
             WorldMapBackdropLayer.DrawZones(context, backdrop, mapWidth, RectOf);
             WorldMapBackdropLayer.DrawRoutes(context, backdrop, mapWidth, RectOf, _hit, typeface);
         }

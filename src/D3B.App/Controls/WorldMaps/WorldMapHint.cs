@@ -11,4 +11,5 @@ namespace D3B.App.Controls.WorldMaps;
 /// <param name="Y">The map's vertical coordinate.</param>
 /// <param name="Priority">How useful the hint is among those that crowd a place: the more useful is kept, and shows from a smaller zoom.</param>
 /// <param name="Icon">Gives the client's picture of it, made when first drawn, or <see langword="null"/> when the pack keeps none and the view draws a plain mark.</param>
-internal sealed record WorldMapHint(int Id, string Name, string Category, int Level, int X, int Y, int Priority, Func<IImage?>? Icon);
+/// <param name="Mark">The color of its dot when it has no icon, or the usual one.</param>
+internal sealed record WorldMapHint(int Id, string Name, string Category, int Level, int X, int Y, int Priority, Func<IImage?>? Icon, Color? Mark = null);

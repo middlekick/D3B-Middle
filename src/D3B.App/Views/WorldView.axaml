@@ -53,6 +53,12 @@
         <Style Selector="Button.Row:pointerover">
             <Setter Property="Background" Value="{DynamicResource HoverColor}" />
         </Style>
+        <!--  Too narrow for the three bars: the tools keep their icons, which their tips name.  -->
+        <ContainerQuery Name="MapBar" Query="max-width:900">
+            <Style Selector="TextBlock.ToolLabel">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
     </UserControl.Styles>
     <Grid Background="#0C1A1C">
         <w:WorldMapView
@@ -70,6 +76,8 @@
 
         <Grid
             ColumnDefinitions="Auto,*,Auto"
+            Container.Name="MapBar"
+            Container.Sizing="Width"
             Margin="12"
             VerticalAlignment="Top">
             <Border
@@ -175,7 +183,7 @@
                                             StrokeThickness="1.6" />
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock Text="{l:Tr WorldToolSelect}" VerticalAlignment="Center" />
+                                <TextBlock Classes="ToolLabel" Text="{l:Tr WorldToolSelect}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button
@@ -197,7 +205,7 @@
                                             StrokeThickness="1.6" />
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock Text="{l:Tr WorldToolRoute}" VerticalAlignment="Center" />
+                                <TextBlock Classes="ToolLabel" Text="{l:Tr WorldToolRoute}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button
@@ -219,7 +227,7 @@
                                             StrokeThickness="1.5" />
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock Text="{l:Tr WorldToolZone}" VerticalAlignment="Center" />
+                                <TextBlock Classes="ToolLabel" Text="{l:Tr WorldToolZone}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Button
@@ -234,7 +242,7 @@
                                     Stroke="{Binding $parent[Button].Foreground}"
                                     StrokeThickness="1.6"
                                     Width="11" />
-                                <TextBlock Text="{l:Tr WorldToolRecord}" VerticalAlignment="Center" />
+                                <TextBlock Classes="ToolLabel" Text="{l:Tr WorldToolRecord}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                         <Border
@@ -315,7 +323,7 @@
                             <Flyout FlyoutPresenterClasses="Bare" Opened="OnResourcesOpened" Placement="BottomEdgeAlignedRight">
                                 <Border Classes="MenuPopup" DataContext="{Binding Resources}" Width="360">
                                     <StackPanel Margin="8" Spacing="10">
-                                        <ItemsControl ItemsSource="{Binding Jobs}">
+                                        <ItemsControl IsEnabled="{Binding $parent[UserControl].((vm:WorldViewportViewModel)DataContext).CanTickResources}" ItemsSource="{Binding Jobs}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
                                                     <WrapPanel ItemSpacing="4" LineSpacing="4" />
@@ -401,11 +409,12 @@
                         </Button.Flyout>
                     </Button>
                     <Button
-                        AutomationProperties.Name="{l:Tr RouteView}"
+                        AutomationProperties.Name="{l:Tr WorldLayers}"
                         Classes="Tool"
+                        Name="LayersButton"
                         ToolTip.Tip="{l:Tr RouteView}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                            <TextBlock Text="{l:Tr WorldPlaces}" VerticalAlignment="Center" />
+                            <TextBlock Text="{l:Tr WorldLayers}" VerticalAlignment="Center" />
                             <c:Icon
                                 Drawing="{StaticResource General.ChevronDown}"
                                 Height="10"
@@ -415,30 +424,80 @@
                         </StackPanel>
                         <Button.Flyout>
                             <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedRight">
-                                <Border Classes="MenuPopup" MinWidth="240">
-                                    <StackPanel Margin="6" Spacing="8">
-                                        <CheckBox Content="{l:Tr RouteViewGrid}" IsChecked="{Binding ShowGrid}" />
-                                        <CheckBox Content="{l:Tr RouteViewShared}" IsChecked="{Binding ShowShared}" />
-                                        <StackPanel IsVisible="{Binding Hints.IsAvailable}" Spacing="8">
-                                            <Border
-                                                Background="{DynamicResource CommandCentreEdgeColor}"
-                                                Height="1"
-                                                Margin="0,2" />
-                                            <CheckBox Content="{l:Tr WorldHints}" IsChecked="{Binding Hints.ShowHints}" />
-                                            <ItemsControl IsEnabled="{Binding Hints.ShowHints}" ItemsSource="{Binding Hints.Categories}" Margin="20,0,0,0">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:HintCategoryViewModel">
-                                                        <CheckBox IsChecked="{Binding IsOn}" Margin="0,0,0,8">
-                                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                <TextBlock Text="{Binding Name}" />
-                                                                <TextBlock Classes="Dim" Text="{Binding Count}" />
-                                                            </StackPanel>
-                                                        </CheckBox>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
+                                <Border Classes="MenuPopup" MaxHeight="520" Width="300">
+                                    <ScrollViewer>
+                                        <StackPanel Margin="8" Spacing="8">
+                                            <StackPanel IsVisible="{Binding Layers.IsAvailable}" Spacing="8">
+                                                <TextBox PlaceholderText="{l:Tr WorldLayerSearch}" Text="{Binding Layers.Query}" />
+                                                <ItemsControl ItemsSource="{Binding Layers.Layers}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:WorldLayerViewModel">
+                                                            <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding CanChange}" Margin="0,0,0,6">
+                                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                    <TextBlock Text="{Binding Name}" />
+                                                                    <TextBlock Classes="Dim" Text="{Binding Count}" />
+                                                                </StackPanel>
+                                                            </CheckBox>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    IsVisible="{Binding Layers.IsFull}"
+                                                    Text="{l:Tr WorldLayersFull}"
+                                                    TextWrapping="Wrap" />
+                                                <Border
+                                                    Background="{DynamicResource CommandCentreEdgeColor}"
+                                                    Height="1"
+                                                    Margin="0,2" />
+                                                <TextBlock Classes="SectionTitle" Text="{l:Tr WorldShades}" />
+                                                <ItemsControl ItemsSource="{Binding Shades.Choices}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:WorldShadeChoiceViewModel">
+                                                            <Button
+                                                                Classes="Tool Small"
+                                                                Classes.Selected="{Binding IsOn}"
+                                                                Command="{Binding ChooseCommand}"
+                                                                Content="{Binding Name}"
+                                                                IsEnabled="{Binding CanChoose}"
+                                                                Padding="8,0" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <Border
+                                                    Background="{DynamicResource CommandCentreEdgeColor}"
+                                                    Height="1"
+                                                    Margin="0,2" />
+                                            </StackPanel>
+                                            <CheckBox Content="{l:Tr RouteViewGrid}" IsChecked="{Binding ShowGrid}" />
+                                            <CheckBox Content="{l:Tr RouteViewShared}" IsChecked="{Binding ShowShared}" />
+                                            <StackPanel IsVisible="{Binding Hints.IsAvailable}" Spacing="8">
+                                                <Border
+                                                    Background="{DynamicResource CommandCentreEdgeColor}"
+                                                    Height="1"
+                                                    Margin="0,2" />
+                                                <CheckBox Content="{l:Tr WorldHints}" IsChecked="{Binding Hints.ShowHints}" IsEnabled="{Binding CanShowHints}" />
+                                                <ItemsControl IsEnabled="{Binding Hints.ShowHints}" ItemsSource="{Binding Hints.Categories}" Margin="20,0,0,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:HintCategoryViewModel">
+                                                            <CheckBox IsChecked="{Binding IsOn}" Margin="0,0,0,8">
+                                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                    <TextBlock Text="{Binding Name}" />
+                                                                    <TextBlock Classes="Dim" Text="{Binding Count}" />
+                                                                </StackPanel>
+                                                            </CheckBox>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
                                         </StackPanel>
-                                    </StackPanel>
+                                    </ScrollViewer>
                                 </Border>
                             </Flyout>
                         </Button.Flyout>
@@ -546,6 +605,17 @@
                     </ItemsControl>
                 </ScrollViewer>
             </StackPanel>
+        </Border>
+
+        <Border
+            Classes="Hud"
+            HorizontalAlignment="Left"
+            IsVisible="{Binding Shades.IsOn}"
+            Margin="12,12,12,52"
+            MaxWidth="420"
+            Name="ShadeLegend"
+            VerticalAlignment="Bottom">
+            <TextBlock Classes="Muted" Text="{Binding Shades.Legend}" TextWrapping="Wrap" />
         </Border>
 
         <Border

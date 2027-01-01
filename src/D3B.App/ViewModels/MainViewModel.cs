@@ -448,7 +448,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Bots.Choose = RunBlock.Choose;
         Followed = new FollowedRuns(() => Bots.Items.Where(bot => bot.Route is not null).Select(bot => new FollowedRun(bot.Route!, bot.Name, bot.Initials, bot.PortraitColor)));
         Routes.Followed = Followed;
-        World = new WorldViewportViewModel(localizer, Routes, Zones, Selection, () => Bots.Items.Select(bot => new WorldCharacterSnapshot(bot.Bot.Key, bot.Name, bot.Initials, bot.PortraitColor, bot.Bot.State.MapId, bot.IsPlaying || bot.IsFighting)), () => RunBlock.IsPlaying ? RunBlock.Name : null, Followed, () => TargetOfAProfile()?.Bot.State) { ProfileRequested = NewHarvestProfile };
+        World = new WorldViewportViewModel(localizer, Routes, Zones, Selection, () => Bots.Items.Select(bot => new WorldCharacterSnapshot(bot.Bot.Key, bot.Name, bot.Initials, bot.PortraitColor, bot.Bot.State.MapId, bot.IsPlaying || bot.IsFighting)), () => RunBlock.IsPlaying ? RunBlock.Name : null, Followed, () => TargetOfAProfile()?.Bot.State) { ProfileRequested = NewHarvestProfile, Character = () => TargetOfAProfile()?.Bot, Places = () => Prices!.PlacesOf(_host.Services), IsShown = () => Editor.IsShown(WorldTab), Preferences = preferences };
         Outliner = new OutlinerViewModel(localizer, Selection, World, Characters, Routes, Zones, Followed) { Show = ShowWorld, Scope = ScopeOf(Layout.View), MakeRoute = () => Routes.CreateAsync(""), MakeZone = () => Zones.CreateAsync("") };
         Home = new HomeViewModel(localizer, Characters, () => _host.Services?.GetService<AssetLibrary>(), OpenAsset)
         {

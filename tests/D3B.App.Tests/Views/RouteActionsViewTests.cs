@@ -136,6 +136,54 @@ public sealed class RouteActionsViewTests
     }
 
     [Fact]
+    public async Task TheRoutesToolsAndItsWalkHoldInThePanelInTheThreeLanguages()
+    {
+        await using var store = new TestStore();
+
+        await store.OpenedAsync();
+
+        var runner = await TestHosts.RunningAsync(store.Host);
+
+        await OnTheUIThreadAsync(async () =>
+        {
+            var localizer = Localizer.Instance;
+
+            localizer.Use(Localizer.French);
+
+            var main = new MainViewModel(runner, localizer);
+
+            main.Refresh();
+            main.Routes.Use(TestRouteWorld.Services(store.Assets));
+
+            var editor = (await main.Routes.CreateAsync(""))!;
+
+            editor.TraceSquare(1, 0, isDrag: false);
+            editor.TraceSquare(3, 0, isDrag: false);
+            await editor.Planned;
+
+            var window = new MainWindow { DataContext = main, Width = 1440, Height = 900 };
+
+            window.Show();
+
+            foreach (var language in new[] { Localizer.French, Localizer.Spanish, Localizer.English })
+            {
+                localizer.Use(language);
+                main.Refresh();
+                Dispatcher.UIThread.RunJobs();
+
+                var properties = window.GetVisualDescendants().OfType<PropertiesView>().Single(view => view.IsEffectivelyVisible);
+
+                Assert.Empty(Layouts.Cut(window, properties, $"route-tools-{localizer.Culture.TwoLetterISOLanguageName}"));
+                Assert.Contains(editor.WalkText, Texts(properties));
+            }
+
+            window.Close();
+
+            return true;
+        });
+    }
+
+    [Fact]
     public async Task AValueOfAnActionAloneShowsAsItsFieldWhereTheWholeEditorShowsItsSections()
     {
         await using var store = new TestStore();

@@ -4805,9 +4805,6 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   <data name="WorldResources" xml:space="preserve">
     <value>Ressources</value>
   </data>
-  <data name="WorldPlaces" xml:space="preserve">
-    <value>Lieux</value>
-  </data>
   <data name="WorldResourcesAll" xml:space="preserve">
     <value>Tout cocher</value>
   </data>
@@ -8241,5 +8238,137 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   </data>
   <data name="ChallengePlayChosen" xml:space="preserve">
     <value>Ceux de sa liste</value>
+  </data>
+  <data name="WorldLayers" xml:space="preserve">
+    <value>Calques</value>
+  </data>
+  <data name="WorldLayerMonsters" xml:space="preserve">
+    <value>Monstres</value>
+  </data>
+  <data name="WorldLayerArchmonsters" xml:space="preserve">
+    <value>Archimonstres vus</value>
+  </data>
+  <data name="WorldLayerQuests" xml:space="preserve">
+    <value>Quêtes à commencer</value>
+  </data>
+  <data name="WorldLayerAchievements" xml:space="preserve">
+    <value>Succès restants</value>
+  </data>
+  <data name="WorldLayerNpcs" xml:space="preserve">
+    <value>PNJ</value>
+  </data>
+  <data name="WorldLayerClosed" xml:space="preserve">
+    <value>Passages fermés</value>
+  </data>
+  <data name="WorldLayerNoCharacter" xml:space="preserve">
+    <value>connecte un personnage</value>
+  </data>
+  <data name="WorldLayerSeeking" xml:space="preserve">
+    <value>recherche…</value>
+  </data>
+  <data name="WorldLayerSeen" xml:space="preserve">
+    <value>{0}, vu le {1}</value>
+  </data>
+  <data name="WorldLayerLevel" xml:space="preserve">
+    <value>{0} (niv. {1})</value>
+  </data>
+  <data name="WorldLayerShuts" xml:space="preserve">
+    <value>{0} Derrière : {1}</value>
+  </data>
+  <data name="WorldLayerMore" xml:space="preserve">
+    <value> et {0} de plus</value>
+  </data>
+  <data name="WorldLayerSearch" xml:space="preserve">
+    <value>Monstre, quête, PNJ…</value>
+  </data>
+  <data name="WorldLayersFull" xml:space="preserve">
+    <value>Cinq calques au maximum, points d'intérêt, ressources et couleur compris. Décoche-en un pour en ajouter un autre.</value>
+  </data>
+  <data name="WorldShades" xml:space="preserve">
+    <value>Couleur des zones</value>
+  </data>
+  <data name="WorldShadeNone" xml:space="preserve">
+    <value>Aucune</value>
+  </data>
+  <data name="WorldShadeKamas" xml:space="preserve">
+    <value>Kamas</value>
+  </data>
+  <data name="WorldShadeExperience" xml:space="preserve">
+    <value>Expérience</value>
+  </data>
+  <data name="WorldShadeItems" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="WorldShadeTravel" xml:space="preserve">
+    <value>Trajet</value>
+  </data>
+  <data name="WorldShadeLosses" xml:space="preserve">
+    <value>Échecs</value>
+  </data>
+  <data name="WorldShadeLegend" xml:space="preserve">
+    <value>{0} : rouge = mauvais, vert = bon, gris = jamais joué. Plus c'est pâle, moins il y a d'heures jouées.</value>
+  </data>
+  <data name="WorldShadeSaid" xml:space="preserve">
+    <value>{0} : {1} ({2})</value>
+  </data>
+  <data name="WorldShadeUnplayed" xml:space="preserve">
+    <value>{0} : jamais jouée, calculée à {1}</value>
+  </data>
+  <data name="WorldShadeUnknown" xml:space="preserve">
+    <value>{0} : jouée, mais ce chiffre manque</value>
+  </data>
+  <data name="WorldShadeTravelOf" xml:space="preserve">
+    <value>{0} du temps en trajet</value>
+  </data>
+  <data name="WorldShadeLossesOf" xml:space="preserve">
+    <value>{0} des combats perdus</value>
+  </data>
+  <data name="RouteReverse" xml:space="preserve">
+    <value>Inverser</value>
+  </data>
+  <data name="RouteReverseTip" xml:space="preserve">
+    <value>Joue les étapes de la dernière à la première</value>
+  </data>
+  <data name="RouteReversed" xml:space="preserve">
+    <value>Trajet inversé</value>
+  </data>
+  <data name="RouteReverseAction" xml:space="preserve">
+    <value>Pas inversé : l'étape {0} prend une porte ou un PNJ, qui ne marche que dans un sens</value>
+  </data>
+  <data name="RouteReverseShut" xml:space="preserve">
+    <value>Pas inversé : aucun chemin ne ramène de l'étape {0} à l'étape {1}</value>
+  </data>
+  <data name="RouteCopy" xml:space="preserve">
+    <value>Dupliquer</value>
+  </data>
+  <data name="RouteCopyTip" xml:space="preserve">
+    <value>Crée une copie et l'ouvre</value>
+  </data>
+  <data name="RouteCompare" xml:space="preserve">
+    <value>Comparer</value>
+  </data>
+  <data name="RouteCompareNone" xml:space="preserve">
+    <value>Aucun autre trajet</value>
+  </data>
+  <data name="RouteCompared" xml:space="preserve">
+    <value>{0} : {1}, {2} changements de carte. {3}</value>
+  </data>
+  <data name="RouteCompareShorter" xml:space="preserve">
+    <value>Celui-ci est plus court de {0}.</value>
+  </data>
+  <data name="RouteCompareLonger" xml:space="preserve">
+    <value>Celui-ci est plus long de {0}.</value>
+  </data>
+  <data name="RouteCompareSame" xml:space="preserve">
+    <value>Les deux durent autant.</value>
+  </data>
+  <data name="RouteCompareGaps" xml:space="preserve">
+    <value>Les étapes sans chemin ne sont pas comptées.</value>
+  </data>
+  <data name="RouteWalkTime" xml:space="preserve">
+    <value>{0} min {1} s</value>
+  </data>
+  <data name="RouteWalk" xml:space="preserve">
+    <value>Environ {0} de marche ({1} changements de carte), sans les actions</value>
   </data>
 </root>

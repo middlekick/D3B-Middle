@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 42 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 43 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **The map** (D806 to D809): six layers more, five at most and kept from a start to the next; the zones colored by the figures of Prices and farm; the passages shut to the character with their reason; a route reversed, copied, compared, and how long walking it takes.
 - **Defeats and fight settings** (D803 to D805): the turn, the damage, the deaths, what stood and the spells not back, apart from what may explain it; each character's own placement, readiness, spectators and spells never cast, and whose each value is.
 - **Teams** (D799 to D802): a leader, its followers and a profile, launched, paused and stopped together; each member looked at before leaving; who holds the team back, why and since when; the results by composition.
 - **Plannings** (D792 to D798): lists of profiles with a longest time, an end and what a failure does, on the day's line; taken up where they were cut; who stops and when; the day's report; Windows' notifications, off by default.
@@ -127,6 +128,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- The map (D806 to D809): checked by tests and measured on the client's pack, not seen in the running app yet; a loop's real gain and the undergrounds wait for M-07.
 - Defeats (D803, D804): checked by tests on replayed messages, no real defeat read yet; the companion's settings wait for a measured fight with one (M-12).
 - Teams (D799 to D802): checked by tests, not yet played by several characters in the game.
 - Plannings (D792 to D798): checked by tests, not yet played in the game. The shutdown of the computer and Windows' notifications were never triggered for real.

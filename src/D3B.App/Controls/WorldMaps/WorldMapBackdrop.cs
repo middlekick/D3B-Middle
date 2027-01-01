@@ -9,6 +9,9 @@ internal sealed record WorldMapBackdrop(IReadOnlyList<WorldMapBackdropRoute> Rou
     /// <summary>Gets the characters that follow a route, each marked on the step it goes to (D419).</summary>
     public IReadOnlyList<WorldMapRun> Runs { get; init; } = [];
 
+    /// <summary>Gets the zones colored by what they brought (D807).</summary>
+    public IReadOnlyList<WorldMapShade> Shades { get; init; } = [];
+
     /// <summary>Gets a backdrop with nothing in it.</summary>
     public static WorldMapBackdrop Empty { get; } = new([], [], []);
 }
