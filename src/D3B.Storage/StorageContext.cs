@@ -101,6 +101,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets every craft (D786).</summary>
     public DbSet<KeptCraft> Crafts => Set<KeptCraft>();
 
+    /// <summary>Gets the runes put on items (D815).</summary>
+    public DbSet<KeptRune> Runes => Set<KeptRune>();
+
     /// <summary>Gets where each archmonster was last seen (D710).</summary>
     public DbSet<KeptArchmonster> Archmonsters => Set<KeptArchmonster>();
 
@@ -310,6 +313,12 @@ public sealed class StorageContext : DbContext
         {
             crush.ToTable("Crushes");
             crush.HasKey(kept => kept.Id);
+        });
+
+        modelBuilder.Entity<KeptRune>(rune =>
+        {
+            rune.ToTable("Runes");
+            rune.HasKey(kept => kept.Id);
         });
 
         modelBuilder.Entity<KeptCraft>(craft =>

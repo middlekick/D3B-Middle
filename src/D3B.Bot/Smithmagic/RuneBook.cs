@@ -77,6 +77,21 @@ public sealed class RuneBook
         return lines;
     }
 
+    /// <summary>Gets the line an item would have of an effect it never has, for a goal to be set on (D814).</summary>
+    /// <param name="effectId">The effect.</param>
+    /// <returns>The line, at 0, or <see langword="null"/> for an effect no rune gives.</returns>
+    public JetLine? ExoticOf(int effectId)
+    {
+        return _runes.ContainsKey(effectId) && _tables.Effects.TryGetEffect(effectId, out var effect) ? Line(effect, 0, 0, 0) : null;
+    }
+
+    /// <summary>Gets the effects runes give.</summary>
+    /// <returns>Each with its smallest rune, the heaviest point first.</returns>
+    public IReadOnlyList<Rune> Smallest()
+    {
+        return [.. _runes.Values.Select(runes => runes[^1]).OrderByDescending(rune => rune.Weight / rune.Points)];
+    }
+
     /// <summary>Reckons how good an item's lines are, by weight: 1 for each at its most, or above.</summary>
     /// <param name="lines">The item's lines.</param>
     /// <returns>The share, 0 for an item with no line to better.</returns>
@@ -90,23 +105,26 @@ public sealed class RuneBook
 
     /// <summary>Lists the runes that take an item to its goal if each passes, in the order to put them.</summary>
     /// <remarks>
-    /// The heaviest first, as they take the most from the other lines when they fail; then the line furthest from its goal. A
-    /// rune never goes above the goal, so a line misses at most what its smallest rune adds.
+    /// The lines put first before the others (D814); then the heaviest, as they take the most from the other lines when they
+    /// fail; then the line furthest from its goal. A rune never goes above the goal, so a line misses at most what its smallest
+    /// rune adds.
     /// </remarks>
     /// <param name="lines">The item's lines.</param>
-    /// <param name="percent">How far each line goes, from its least to its most, in percent.</param>
-    /// <param name="left">The effects left as they are.</param>
+    /// <param name="goals">The value each effect goes to; one without is left as it is.</param>
+    /// <param name="first">The effects put first.</param>
     /// <returns>The runes, each with how many to put.</returns>
-    public IReadOnlyList<(Rune Rune, int Count)> PlanOf(IReadOnlyList<JetLine> lines, int percent, IReadOnlySet<int> left)
+    public IReadOnlyList<(Rune Rune, int Count)> PlanOf(IReadOnlyList<JetLine> lines, IReadOnlyDictionary<int, int> goals, IReadOnlySet<int> first)
     {
+        ArgumentNullException.ThrowIfNull(goals);
+        ArgumentNullException.ThrowIfNull(first);
+
         var plan = new List<(Rune Rune, int Count, double Fill)>();
 
         foreach (var line in lines)
         {
-            if (line.IsPenalty || line.IsExotic || left.Contains(line.EffectId) || !_runes.TryGetValue(line.EffectId, out var runes))
+            if (line.IsPenalty || !goals.TryGetValue(line.EffectId, out var goal) || !_runes.TryGetValue(line.EffectId, out var runes))
                 continue;
 
-            var goal = line.Goal(percent);
             var missing = goal - line.Value;
 
             foreach (var rune in runes)
@@ -119,7 +137,7 @@ public sealed class RuneBook
             }
         }
 
-        return [.. plan.OrderByDescending(step => step.Rune.Weight).ThenBy(step => step.Fill).Select(step => (step.Rune, step.Count))];
+        return [.. plan.OrderByDescending(step => first.Contains(step.Rune.EffectId)).ThenByDescending(step => step.Rune.Weight).ThenBy(step => step.Fill).Select(step => (step.Rune, step.Count))];
     }
 
     /// <summary>Finds the rune to learn a job with on an item: the most weight a kama, on a line that has room for it.</summary>

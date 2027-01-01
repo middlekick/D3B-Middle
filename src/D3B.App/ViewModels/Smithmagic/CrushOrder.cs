@@ -9,6 +9,9 @@ internal enum CrushOrder
     /// <summary>Those that bring the most first, at their last known coefficient, else at 100 %.</summary>
     Richest,
 
+    /// <summary>Those that bring the most for what they cost first (D818).</summary>
+    Best,
+
     /// <summary>Only those whose coefficient is known, those that bring the most first.</summary>
     Known,
 }

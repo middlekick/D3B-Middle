@@ -124,6 +124,10 @@ public sealed class BotsModule : IModule
         bot.Services.TryAddSingleton<CrushBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new CrushLearner(services.GetRequiredService<CrushBook>(), services.GetRequiredService<PriceBook>(), services.GetRequiredService<GameTables>, services.GetRequiredService<TimeProvider>(), services.GetRequiredService<ILogger<CrushLearner>>()));
 
+        // Whoever puts a rune on an item, by hand or not, what it did is noted (D815).
+        bot.Services.TryAddSingleton<RuneLog>();
+        bot.Services.AddSingleton<IGameObserver>(services => new RuneLearner(services.GetRequiredService<RuneLog>(), services.GetRequiredService<PriceBook>(), services.GetRequiredService<GameTables>, services.GetRequiredService<TimeProvider>(), services.GetRequiredService<ILogger<RuneLearner>>()));
+
         // Whoever crafts, by hand or not, what it taught is noted (D786).
         bot.Services.TryAddSingleton<CraftBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new CraftLearner(services.GetRequiredService<CraftBook>(), services.GetRequiredService<TimeProvider>()));

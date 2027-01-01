@@ -44,6 +44,30 @@ public sealed class CrushRecorderTests : IDisposable
     }
 
     [Fact]
+    public async Task TheRunesPutAreKeptInOrderFromOneRunToTheNext()
+    {
+        var path = _directory.Combine("d3b.db");
+        var before = ImmutableSortedDictionary<int, int>.Empty.Add(125, 45);
+
+        await using (var first = await new TestStorage(path).StartedAsync())
+        {
+            var runes = first.Services.GetRequiredService<RuneLog>();
+
+            runes.Note(new RuneAttempt(401, 2_478, 5, 1_523, _now, before, before.SetItem(125, 50), 10) { Pool = 2, Power = 2.5 });
+            runes.Note(new RuneAttempt(401, 2_478, 5, 0, _now, before, before, 0));
+            await first.Services.GetRequiredService<RuneRecorder>().WrittenAsync();
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+        var all = next.Services.GetRequiredService<RuneLog>().All;
+
+        Assert.Equal([1_523, 0], all.Select(rune => rune.RuneId));
+        Assert.Equal((125, 5), Assert.Single(all[0].Changes()));
+        Assert.Equal((401, 2_478, 5, _now, 10, 2, 2.5), (all[0].ServerId, all[0].ItemId, all[0].Uid, all[0].At, all[0].Price, all[0].Pool, all[0].Power));
+        Assert.Empty(all[1].Changes());
+    }
+
+    [Fact]
     public async Task WhatOthersGaveIsKeptBesideTheDatabaseUntilRemoved()
     {
         var path = _directory.Combine("d3b.db");

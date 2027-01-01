@@ -20,7 +20,7 @@ internal sealed class CrushRecorder : EntryRecorder<Crush>
         _book.Crushed += Queue;
     }
 
-    private static ImmutableSortedDictionary<int, int> Read(string json)
+    internal static ImmutableSortedDictionary<int, int> Read(string json)
     {
         return JsonSerializer.Deserialize<ImmutableSortedDictionary<int, int>>(json) ?? ImmutableSortedDictionary<int, int>.Empty;
     }

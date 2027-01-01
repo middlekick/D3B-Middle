@@ -1,20 +1,20 @@
 {
-  "test": 44,
+  "test": 45,
   "news": [
     {
-      "en": "The Dofus page becomes Goals: follow a quest or an achievement too, with its steps as a tree.",
-      "fr": "La page Dofus devient Objectifs : suis aussi une quête ou un succès, avec ses étapes en arbre.",
-      "es": "La página Dofus pasa a ser Objetivos: sigue también una misión o un logro, con sus etapas en árbol."
+      "en": "Smithmagic: type the value wanted for each line, star those to do first, add an over or an exo.",
+      "fr": "Forgemagie : tape la valeur voulue pour chaque ligne, mets une étoile aux premières, ajoute un over ou un exo.",
+      "es": "Forjamagia: escribe el valor deseado de cada línea, marca las primeras con una estrella, añade un over o un exo."
     },
     {
-      "en": "Collections and In common: what is left, the doubles, and what serves several goals at once.",
-      "fr": "Collections et Points communs : ce qui reste, les doubles, et ce qui sert à plusieurs objectifs.",
-      "es": "Colecciones y En común: lo que queda, los repetidos y lo que sirve a varios objetivos."
+      "en": "Every rune you put is noted with its cost, and a budget per item warns you before you go over.",
+      "fr": "Chaque rune posée est notée avec son coût, et un budget par objet te prévient avant de dépasser.",
+      "es": "Cada runa puesta se anota con su coste, y un presupuesto por objeto te avisa antes de superarlo."
     },
     {
-      "en": "By hand: every step the bot left to you, with what to do, It's done and Go on.",
-      "fr": "À la main : chaque étape laissée par le bot, avec la consigne, « C'est fait » et « Reprendre ».",
-      "es": "A mano: cada etapa que el bot te dejó, con la consigna, «Ya está hecho» y «Reanudar»."
+      "en": "Crushing: the coefficient's curve, a filter by profession and the best return.",
+      "fr": "Brisage : la courbe du coefficient, un filtre par métier et le meilleur rendement.",
+      "es": "Machacado: la curva del coeficiente, un filtro por oficio y el mejor rendimiento."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Put ten cheap runes by hand on an item, with D3B open, then look at Smithmagic, part 4.",
+      "fr": "Pose dix runes bon marché à la main sur un objet, D3B ouvert, puis regarde Forgemagie, partie 4.",
+      "es": "Pon diez runas baratas a mano en un objeto, con D3B abierto, y mira Forjamagia, parte 4."
+    },
     {
       "en": "Follow a simple quest in Goals, start it, and do by hand the step the bot leaves.",
       "fr": "Suis une quête simple dans Objectifs, lance-la, et fais à la main l'étape que le bot laisse.",

@@ -1589,3 +1589,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D811](decisions/d810-goals.md#d811-a-step-left-to-the-player-is-kept-until-the-server-or-the-player-says-it-is-done) A step left to the player is kept until the server, or the player, says it is done (2027-01-01)
 - [D812](decisions/d810-goals.md#d812-a-goals-time-is-drawn-from-the-bots-own-steps-and-said-as-an-estimate-until-there-are-enough) A goal's time is drawn from the bot's own steps, and said as an estimate until there are enough (2027-01-01)
 - [D813](decisions/d810-goals.md#d813-collections-and-common-points-are-read-from-the-goals-own-ways) Collections and common points are read from the goals' own ways (2027-01-01)
+
+## Runes put: goals by line, their real cost, and the coefficients (D814 to D818)
+
+- [D814](decisions/d814-runes-put.md#d814-each-line-has-its-own-goal-and-a-model-fills-them-all) Each line has its own goal, and a model fills them all (2027-01-01)
+- [D815](decisions/d814-runes-put.md#d815-a-rune-put-is-read-from-the-workshops-answer-and-costs-what-it-was-paid) A rune put is read from the workshop's answer, and costs what it was paid (2027-01-01)
+- [D816](decisions/d814-runes-put.md#d816-a-budget-by-item-warns-before-it-is-gone-over) A budget by item warns before it is gone over (2027-01-01)
+- [D817](decisions/d814-runes-put.md#d817-the-pool-is-not-shown-until-a-rune-put-in-game-has-told-it) The pool is not shown until a rune put in game has told it (2027-01-01)
+- [D818](decisions/d814-runes-put.md#d818-a-coefficient-older-than-a-week-is-shown-and-no-longer-counted-on) A coefficient older than a week is shown, and no longer counted on (2027-01-01)

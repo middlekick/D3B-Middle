@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
@@ -27,6 +28,12 @@ internal sealed partial class CrushViewModel : ObservableObject
     private const int HighestLevel = 200;
     private const int MostShown = 200;
     private const int MostLines = 30;
+
+    // Under this many, a curve says nothing of where the coefficient goes.
+    private const int FewPoints = 3;
+
+    // Each item crushed on the server moves it: past that, it is no longer counted on (D818).
+    private static readonly TimeSpan _old = TimeSpan.FromDays(7);
 
     // What the sale of the runes leaves once the auction house took its tax (D791).
     private const double Kept = 1 - AuctionHouses.Tax;
@@ -81,6 +88,23 @@ internal sealed partial class CrushViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasLines))]
     public partial IReadOnlyList<CrushLineViewModel> Lines { get; private set; } = [];
 
+    /// <summary>Gets the coefficients seen for the item shown, as shares of the field.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCurve))]
+    public partial IReadOnlyList<Point> Points { get; private set; } = [];
+
+    /// <summary>Gets what the curve tells, and from how many readings.</summary>
+    [ObservableProperty]
+    public partial string CurveText { get; private set; } = "";
+
+    /// <summary>Gets the professions that craft the items, everything first.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<PriceChoiceViewModel> Jobs { get; private set; } = [];
+
+    /// <summary>Gets or sets the profession whose items show.</summary>
+    [ObservableProperty]
+    public partial PriceChoiceViewModel? Job { get; set; }
+
     /// <summary>Gets what every item crushed on this server brought.</summary>
     [ObservableProperty]
     public partial string TotalText { get; private set; } = "";
@@ -103,7 +127,7 @@ internal sealed partial class CrushViewModel : ObservableObject
 
     /// <summary>Gets how the items are ranked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSafest), nameof(IsRichest), nameof(IsOnlyKnown), nameof(EmptyText))]
+    [NotifyPropertyChangedFor(nameof(IsSafest), nameof(IsRichest), nameof(IsBest), nameof(IsOnlyKnown), nameof(EmptyText))]
     public partial CrushOrder Order { get; private set; }
 
     /// <summary>Gets where the items come from.</summary>
@@ -128,6 +152,12 @@ internal sealed partial class CrushViewModel : ObservableObject
 
     /// <summary>Gets whether those that bring the most come first.</summary>
     public bool IsRichest => Order is CrushOrder.Richest;
+
+    /// <summary>Gets whether those that bring the most for what they cost come first.</summary>
+    public bool IsBest => Order is CrushOrder.Best;
+
+    /// <summary>Gets whether two coefficients or more are known.</summary>
+    public bool HasCurve => Points.Count > 1;
 
     /// <summary>Gets whether only those whose coefficient is known show.</summary>
     public bool IsOnlyKnown => Order is CrushOrder.Known;
@@ -182,8 +212,20 @@ internal sealed partial class CrushViewModel : ObservableObject
         if (_tables is null || (_shown is { } before && before.Equals(shown)))
             return;
 
+        if (_shown is not { } last || !Equals(last.Culture, Localizer.Culture))
+            ReadJobs(_tables);
+
         _shown = shown;
         Read();
+    }
+
+    private void ReadJobs(GameTables tables)
+    {
+        var chosen = Job?.Id ?? PriceChoiceViewModel.Everything;
+        var jobs = tables.Recipes.Lines.ToArray().Where(line => _runes!.JobOf(line.ItemId) is not null).Select(line => line.JobId).Distinct();
+
+        Jobs = [new PriceChoiceViewModel(PriceChoiceViewModel.Everything, Localizer["CrushEveryJob"]), .. jobs.Select(id => new PriceChoiceViewModel(id, tables.Jobs.TryGetJob(id, out var job) ? _names!.Text(job.NameId, id) : $"#{id}")).OrderBy(job => job.Name, StringComparer.Create(Localizer.Culture, true))];
+        Job = Jobs.FirstOrDefault(job => job.Id == chosen) ?? Jobs[0];
     }
 
     private void Read()
@@ -203,6 +245,9 @@ internal sealed partial class CrushViewModel : ObservableObject
         foreach (var item in tables.Items.Items.ToArray())
         {
             if (item.Level < (LeastLevel ?? 1) || item.Level > (MostLevel ?? HighestLevel) || held?.Contains(item.Id) == false)
+                continue;
+
+            if (Job is { Id: not PriceChoiceViewModel.Everything and var jobId } && (tables.Recipes.LinesOf(item.Id) is not { Length: > 0 } recipe || recipe[0].JobId != jobId))
                 continue;
 
             if (_runes.CrushOf(item.Id, prices) is not { } estimate)
@@ -235,7 +280,7 @@ internal sealed partial class CrushViewModel : ObservableObject
         Items =
         [
             // What is dropped rarely is seldom crushed: its gain counts as often as a monster gives it.
-            .. found.OrderBy(row => IsSafest ? row.BreakEven : -row.Gain * row.Chance).Take(MostShown).Select(row => new CrushItemViewModel(
+            .. found.OrderBy(row => IsSafest ? row.BreakEven : IsBest ? -row.Gain / row.Cost : -row.Gain * row.Chance).Take(MostShown).Select(row => new CrushItemViewModel(
                 row.Id,
                 row.Estimate,
                 row.Cost,
@@ -276,11 +321,16 @@ internal sealed partial class CrushViewModel : ObservableObject
         var now = _time.GetUtcNow();
 
         if (_prices?.Shared.CrushOf(ServerHere, itemId) is { } shared && (own is null || shared.At > own.At))
-            return new CrushKnown(shared.Percent, PercentText(shared.Percent), Localizer.Plural("CrushByOthers", shared.Sources) + " · " + Ago.Of(Localizer, "Ago", shared.At, now));
+            return Known(shared.Percent, shared.At, Localizer.Plural("CrushByOthers", shared.Sources) + " · ");
 
-        return own?.Percent is { } percent
-            ? new CrushKnown(percent, PercentText(percent), Ago.Of(Localizer, "Ago", own.At, now))
-            : new CrushKnown(null, Localizer["CrushUnknown"], "");
+        return own?.Percent is { } percent ? Known(percent, own.At, "") : new CrushKnown(null, Localizer["CrushUnknown"], "");
+
+        CrushKnown Known(double percent, DateTimeOffset at, string by)
+        {
+            var isOld = now - at > _old;
+
+            return new CrushKnown(isOld ? null : percent, PercentText(percent), by + Ago.Of(Localizer, "Ago", at, now) + (isOld ? " · " + Localizer["CrushTooOld"] : ""));
+        }
     }
 
     private string Percent(double percent)
@@ -387,6 +437,29 @@ internal sealed partial class CrushViewModel : ObservableObject
         }
 
         Lines = [.. lines.AsEnumerable().Reverse().Take(MostLines)];
+        Trace();
+    }
+
+    // Two readings are two readings: only from three on is it said where the coefficient goes.
+    private void Trace()
+    {
+        var seen = Crushed().Where(crush => crush.ItemId == Selected?.ItemId && crush.Percent is not null).Select(crush => (crush.At, Percent: crush.Percent!.Value)).ToList();
+
+        if (seen.Count < 2)
+        {
+            Points = [];
+            CurveText = "";
+
+            return;
+        }
+
+        var (least, most, last) = (seen.Min(read => read.Percent), seen.Max(read => read.Percent), seen[^1].Percent);
+        var (start, span) = (seen[0].At, seen[^1].At - seen[0].At);
+        var mean = seen.SkipLast(1).Average(read => read.Percent);
+
+        Points = [.. seen.Select((read, index) => new Point(span > TimeSpan.Zero ? (read.At - start) / span : index / (seen.Count - 1.0), most > least ? (read.Percent - least) / (most - least) : 0.5))];
+        CurveText = Localizer.Format("CrushCurve", Percent(least), Percent(most), Ago.Of(Localizer, "Ago", start, _time.GetUtcNow())) + " · "
+            + (seen.Count < FewPoints ? Localizer["CrushCurveFew"] : Localizer[last > mean * 1.1 ? "CrushCurveUp" : last < mean * 0.9 ? "CrushCurveDown" : "CrushCurveFlat"]);
     }
 
     partial void OnCoefficientChanged(int? value)
@@ -395,6 +468,11 @@ internal sealed partial class CrushViewModel : ObservableObject
     }
 
     partial void OnQueryChanged(string value)
+    {
+        Read();
+    }
+
+    partial void OnJobChanged(PriceChoiceViewModel? value)
     {
         Read();
     }

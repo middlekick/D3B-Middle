@@ -4322,11 +4322,8 @@
   <data name="SmithmagicLearn" xml:space="preserve">
     <value>Monter le métier</value>
   </data>
-  <data name="SmithmagicPercent" xml:space="preserve">
-    <value>Viser</value>
-  </data>
   <data name="SmithmagicPercentTip" xml:space="preserve">
-    <value>Jusqu'où monter chaque ligne : 0 pour le jet minimum de l'objet, 100 pour le jet parfait.</value>
+    <value>Jusqu’où monter chaque ligne, du minimum (0) au jet parfait (100). En choisir un oublie les objectifs que tu as tapés pour cet objet.</value>
   </data>
   <data name="SmithmagicHelp" xml:space="preserve">
     <value>D3B ne pose pas encore les runes lui-même : c’est à toi de les poser à l’atelier.</value>
@@ -4686,13 +4683,13 @@
     <value>Brisage</value>
   </data>
   <data name="SmithmagicFair" xml:space="preserve">
-    <value>Correct 60 %</value>
+    <value>Économique 60 %</value>
   </data>
   <data name="SmithmagicGood" xml:space="preserve">
-    <value>Bon 80 %</value>
+    <value>Revente 80 %</value>
   </data>
   <data name="SmithmagicPerfect" xml:space="preserve">
-    <value>Parfait 100 %</value>
+    <value>Parfait</value>
   </data>
   <data name="SmithmagicHow" xml:space="preserve">
     <value>Comment ça marche ?</value>
@@ -4708,10 +4705,10 @@ Choisis un objet, choisis jusqu’où aller, puis pose les runes dans l’ordre 
     <value>1. Choisis l’objet</value>
   </data>
   <data name="SmithmagicSecond" xml:space="preserve">
-    <value>2. Regarde ce qui lui manque</value>
+    <value>2. Choisis ce que tu veux</value>
   </data>
   <data name="SmithmagicSecondDetail" xml:space="preserve">
-    <value>Décoche les lignes qui ne t’intéressent pas.</value>
+    <value>Décoche une ligne pour la laisser, tape la valeur voulue, et mets une étoile aux lignes à faire d’abord.</value>
   </data>
   <data name="SmithmagicThird" xml:space="preserve">
     <value>3. Pose ces runes, dans cet ordre</value>
@@ -4719,17 +4716,8 @@ Choisis un objet, choisis jusqu’où aller, puis pose les runes dans l’ordre 
   <data name="SmithmagicOfBest" xml:space="preserve">
     <value>du jet parfait</value>
   </data>
-  <data name="SmithmagicHeadLine" xml:space="preserve">
-    <value>Ligne</value>
-  </data>
-  <data name="SmithmagicHeadNow" xml:space="preserve">
-    <value>Actuel</value>
-  </data>
   <data name="SmithmagicHeadRange" xml:space="preserve">
-    <value>Possible</value>
-  </data>
-  <data name="SmithmagicHeadState" xml:space="preserve">
-    <value>À faire</value>
+    <value>Ce que l’objet peut avoir</value>
   </data>
   <data name="SmithmagicBarTip" xml:space="preserve">
     <value>Où en est la ligne ; le trait blanc est l’objectif.</value>
@@ -8577,5 +8565,125 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   </data>
   <data name="DofusHandOffline" xml:space="preserve">
     <value>{0} n’est pas en jeu</value>
+  </data>
+  <data name="SmithmagicNear" xml:space="preserve">
+    <value>Presque parfait 95 %</value>
+  </data>
+  <data name="SmithmagicOver" xml:space="preserve">
+    <value>Over</value>
+  </data>
+  <data name="SmithmagicOverTip" xml:space="preserve">
+    <value>Monter une ligne au-dessus de son maximum. Les chances sont inconnues : prévois bien plus d’une rune.</value>
+  </data>
+  <data name="SmithmagicExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="SmithmagicExoTip" xml:space="preserve">
+    <value>Ajouter une ligne que l’objet n’a jamais. Les chances sont inconnues : prévois bien plus d’une rune.</value>
+  </data>
+  <data name="SmithmagicOwn" xml:space="preserve">
+    <value>Tes objectifs</value>
+  </data>
+  <data name="SmithmagicOwnTip" xml:space="preserve">
+    <value>Gardés pour tous les objets de ce type. Choisis un modèle pour y revenir.</value>
+  </data>
+  <data name="SmithmagicGoal" xml:space="preserve">
+    <value>Valeur voulue</value>
+  </data>
+  <data name="SmithmagicGoalTip" xml:space="preserve">
+    <value>La valeur à atteindre. Au-dessus du maximum, c’est un over.</value>
+  </data>
+  <data name="SmithmagicPrefer" xml:space="preserve">
+    <value>Faire cette ligne en premier</value>
+  </data>
+  <data name="SmithmagicStateLeft" xml:space="preserve">
+    <value>laissée telle quelle</value>
+  </data>
+  <data name="SmithmagicLineAfter" xml:space="preserve">
+    <value>→ {0} après les runes</value>
+  </data>
+  <data name="SmithmagicAfter" xml:space="preserve">
+    <value>Si toutes passent, l’objet est à {0} du jet parfait.</value>
+  </data>
+  <data name="SmithmagicFourth" xml:space="preserve">
+    <value>4. Ce que cet objet a coûté</value>
+  </data>
+  <data name="SmithmagicBudget" xml:space="preserve">
+    <value>Budget en kamas</value>
+  </data>
+  <data name="SmithmagicBudgetEmpty" xml:space="preserve">
+    <value>sans limite</value>
+  </data>
+  <data name="SmithmagicBudgetNone" xml:space="preserve">
+    <value>{0} kamas de runes pour l’instant. Mets un budget pour être prévenu avant de le dépasser.</value>
+  </data>
+  <data name="SmithmagicBudgetLeft" xml:space="preserve">
+    <value>{0} kamas dépensés, {1} restants.</value>
+  </data>
+  <data name="SmithmagicBudgetNext" xml:space="preserve">
+    <value>La prochaine rune coûte {0} kamas : elle dépasse.</value>
+  </data>
+  <data name="SmithmagicBudgetShort" xml:space="preserve">
+    <value>Ce n’est pas assez pour tout le plan.</value>
+  </data>
+  <data name="SmithmagicBudgetGone" xml:space="preserve">
+    <value>Budget épuisé : {0} kamas dépensés. Arrête-toi là, ou augmente-le.</value>
+  </data>
+  <data name="SmithmagicBudgetAlert" xml:space="preserve">
+    <value>{0} : une rune de plus comme la dernière dépasse son budget ({1} kamas dépensés sur {2}).</value>
+  </data>
+  <data name="SmithmagicNoAttempt" xml:space="preserve">
+    <value>Aucune rune vue sur cet objet. Chaque rune que tu poses avec D3B ouvert est notée ici.</value>
+  </data>
+  <data name="SmithmagicAttemptsOne" xml:space="preserve">
+    <value>{0} rune posée</value>
+  </data>
+  <data name="SmithmagicAttemptsOther" xml:space="preserve">
+    <value>{0} runes posées</value>
+  </data>
+  <data name="SmithmagicAttemptsSum" xml:space="preserve">
+    <value>réussites : {0} · {1} kamas au total</value>
+  </data>
+  <data name="SmithmagicRuneUnknown" xml:space="preserve">
+    <value>Rune non reconnue</value>
+  </data>
+  <data name="SmithmagicNothing" xml:space="preserve">
+    <value>rien n’a changé</value>
+  </data>
+  <data name="SmithmagicPriceUnknown" xml:space="preserve">
+    <value>prix inconnu</value>
+  </data>
+  <data name="SmithmagicPool" xml:space="preserve">
+    <value>Le puits n’est pas affiché : D3B n’a pas encore pu vérifier ce que le jeu en dit.</value>
+  </data>
+  <data name="CrushBest" xml:space="preserve">
+    <value>Meilleur rendement</value>
+  </data>
+  <data name="CrushJob" xml:space="preserve">
+    <value>Le métier qui le fabrique</value>
+  </data>
+  <data name="CrushEveryJob" xml:space="preserve">
+    <value>Tous les métiers</value>
+  </data>
+  <data name="CrushTooOld" xml:space="preserve">
+    <value>trop ancien pour compter</value>
+  </data>
+  <data name="CrushCurveTitle" xml:space="preserve">
+    <value>Évolution du coefficient</value>
+  </data>
+  <data name="CrushCurve" xml:space="preserve">
+    <value>Entre {0} et {1} %, premier relevé {2}</value>
+  </data>
+  <data name="CrushCurveFew" xml:space="preserve">
+    <value>deux relevés, trop peu pour une tendance</value>
+  </data>
+  <data name="CrushCurveUp" xml:space="preserve">
+    <value>en hausse</value>
+  </data>
+  <data name="CrushCurveDown" xml:space="preserve">
+    <value>en baisse</value>
+  </data>
+  <data name="CrushCurveFlat" xml:space="preserve">
+    <value>stable</value>
   </data>
 </root>

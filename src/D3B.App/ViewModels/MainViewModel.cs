@@ -418,7 +418,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Breeding = new BreedingViewModel(localizer, Bots, Profiles, preferences);
         Prices = new PricesViewModel(localizer, Bots, Profiles, preferences);
         MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key), favorites);
-        Smithmagic = new SmithmagicViewModel(localizer, Bots);
+        Smithmagic = new SmithmagicViewModel(localizer, Bots, preferences);
         Jobs = new JobsViewModel(localizer, Bots, Profiles, preferences);
         ScheduledStop = new ScheduledStopViewModel(Bots, localizer, preferences: preferences) { Chosen = TargetOfAProfile, Close = _close, Toasts = Toasts };
         Teams = new TeamsViewModel(localizer, Bots, Profiles, Toasts, preferences);
@@ -611,6 +611,8 @@ internal sealed partial class MainViewModel : ObservableObject
 
         if (Editor.IsShown(PricesTab))
             Prices.Refresh(services);
+
+        Smithmagic.Watch(services, Toasts);
 
         if (Editor.IsShown(SmithmagicTab))
             Smithmagic.Refresh(services);

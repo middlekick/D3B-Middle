@@ -108,6 +108,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<CrushBook>();
         services.AddSingleton<CrushRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<CrushRecorder>());
+        services.TryAddSingleton<RuneLog>();
+        services.AddSingleton<RuneRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<RuneRecorder>());
         services.TryAddSingleton<CraftBook>();
         services.AddSingleton<CraftRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<CraftRecorder>());

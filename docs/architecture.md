@@ -636,6 +636,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `RoleplayPaths` goes round.
 - **The breeding** (D721 to D724), in `D3B.Bot/Breeding`: `GameTables.Mounts` is the game's; `BreedingPlanner` gives the way to a mount, its time and cost; `BreedingLearner` notes in `BreedingBook` the mounts
   each session shows, `BreedingRecorder` keeps them in the table `Stables`; `BreedingAdvisor` says what to do next. `BreedingViewModel` is the tab.
+- **Runes put** (D815), in `D3B.Bot/Smithmagic`: `RuneLearner` follows each session's bags and notes in `RuneLog` every rune a smithmagic workshop answers for; `RuneRecorder` keeps them, and `SmithmagicViewModel` adds them up.
 - **Crushes** (D718), in `D3B.Bot/Smithmagic`: `CrushLearner` follows each session's bags and notes every `CrushResultEvent` in `CrushBook`, once `CrushReader` told its numbers
   apart; `CrushRecorder` keeps them in the table `Crushes`.
 - **Shared prices** (D719, D720), in `D3B.Bot/Prices`: `PriceBook` has a shelf for each game server, and `For(server)` gives its `PriceSheet` (D736); `ShareFile` writes and checks a file, `SharedBook` holds each source's and says what

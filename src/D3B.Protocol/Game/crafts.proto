@@ -5,6 +5,7 @@ syntax = "proto3";
 
 package d3b.game;
 
+import "Game/inventory.proto";
 import "Readable/options.proto";
 
 option csharp_namespace = "D3B.Protocol.Game";
@@ -37,11 +38,34 @@ message CraftCountEvent {
 }
 
 // How a craft ended: the answer to ExchangeReadyRequest, 20 to 25 ms later, once the ingredients left the bags and what was
-// made came in.
+// made came in. A rune put on an item is answered the same way, as the public protocol's names say: no capture holds one.
 message CraftResultEvent {
   option (d3b.readable.partial) = true;
 
   CraftResult result = 3;
+
+  oneof complement {
+    CraftedObject crafted = 2;
+  }
+
+  // What was made, with its lines.
+  message CraftedObject {
+    option (d3b.readable.partial) = true;
+
+    // The stack it is in, measured on two crafts of the captures: its id, its lines and its quantity.
+    ObjectItem item = 1;
+
+    // What a rune did to the item's pool, and its power: set by no capture, the names are the public protocol's (D817).
+    optional MagicPool pool = 2;
+
+    float power = 4;
+  }
+
+  enum MagicPool {
+    MAGIC_POOL_NO_CHANGE = 0;
+    MAGIC_POOL_INCREASE = 1;
+    MAGIC_POOL_LOSS = 2;
+  }
 }
 
 // The captures hold successes alone; the other names are the public protocol's.

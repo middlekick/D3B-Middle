@@ -90,6 +90,12 @@ internal sealed class AppPreferences
     /// <summary>Gets the goals followed: <c>quest:</c>, <c>achievement:</c> or <c>dofus:</c> and the id (D810).</summary>
     public IReadOnlyList<string> Goals { get; private set; } = [];
 
+    /// <summary>Gets what is wanted of the items' lines, by item (D814).</summary>
+    public IReadOnlyDictionary<int, SmithAim> Aims { get; private set; } = new Dictionary<int, SmithAim>();
+
+    /// <summary>Gets what may be spent in runes on an item, by server and by its own id in the bags (D816).</summary>
+    public IReadOnlyDictionary<string, long> RuneBudgets { get; private set; } = new Dictionary<string, long>();
+
     private AppPreferences(string path, string? language, StudioLayoutState? layout, IReadOnlyDictionary<string, string>? host, IReadOnlyList<string>? folded = null, bool capturesNoticeSeen = false, bool libraryByFolder = false)
     {
         LibraryByFolder = libraryByFolder;
@@ -148,6 +154,8 @@ internal sealed class AppPreferences
             Teams = before?.Teams ?? [],
             Map = before?.Map ?? new(),
             Goals = before?.Goals ?? [],
+            Aims = before?.Aims ?? new Dictionary<int, SmithAim>(),
+            RuneBudgets = before?.RuneBudgets ?? new Dictionary<string, long>(),
             Trouble = !isUnreadable ? PreferencesTrouble.None : before is null ? PreferencesTrouble.Lost : PreferencesTrouble.Previous,
         };
     }
@@ -158,7 +166,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new(), Teams = stored?.Teams ?? [], Map = stored?.Map ?? new(), Goals = stored?.Goals ?? [] };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new(), Teams = stored?.Teams ?? [], Map = stored?.Map ?? new(), Goals = stored?.Goals ?? [], Aims = stored?.Aims ?? new Dictionary<int, SmithAim>(), RuneBudgets = stored?.RuneBudgets ?? new Dictionary<string, long>() };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -237,6 +245,38 @@ internal sealed class AppPreferences
     public void RememberGoals(IEnumerable<string> goals)
     {
         Goals = [.. goals];
+        Save();
+    }
+
+    /// <summary>Remembers what is wanted of an item's lines (D814).</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="aim">It, or <see langword="null"/> to follow a model again.</param>
+    public void RememberAim(int itemId, SmithAim? aim)
+    {
+        var aims = new Dictionary<int, SmithAim>(Aims);
+
+        if (aim is null)
+            aims.Remove(itemId);
+        else
+            aims[itemId] = aim;
+
+        Aims = aims;
+        Save();
+    }
+
+    /// <summary>Remembers what may be spent in runes on an item (D816).</summary>
+    /// <param name="item">The item, by server and by its own id.</param>
+    /// <param name="budget">The kamas, 0 for no limit.</param>
+    public void RememberRuneBudget(string item, long budget)
+    {
+        var budgets = new Dictionary<string, long>(RuneBudgets);
+
+        if (budget > 0)
+            budgets[item] = budget;
+        else
+            budgets.Remove(item);
+
+        RuneBudgets = budgets;
         Save();
     }
 
@@ -348,7 +388,7 @@ internal sealed class AppPreferences
 
             var written = Path + ".tmp";
 
-            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices, Teams.Count > 0 ? Teams : null, Map.IsSame(new MapChoice()) ? null : Map, Goals.Count > 0 ? Goals : null), _json));
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices, Teams.Count > 0 ? Teams : null, Map.IsSame(new MapChoice()) ? null : Map, Goals.Count > 0 ? Goals : null, Aims.Count > 0 ? Aims : null, RuneBudgets.Count > 0 ? RuneBudgets : null), _json));
 
             // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
             if (File.Exists(Path))
@@ -362,5 +402,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null, IReadOnlyList<TeamChoice>? Teams = null, MapChoice? Map = null, IReadOnlyList<string>? Goals = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null, IReadOnlyList<TeamChoice>? Teams = null, MapChoice? Map = null, IReadOnlyList<string>? Goals = null, IReadOnlyDictionary<int, SmithAim>? Aims = null, IReadOnlyDictionary<string, long>? RuneBudgets = null);
 }

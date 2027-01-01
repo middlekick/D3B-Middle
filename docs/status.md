@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 44 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 45 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -78,6 +78,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
   object is paid and a budget by run. The quests use both, and do again a step the player showed (D705).
 - **The missing zones and the loops** (D706 to D708): every sub-area found by its name, with why no way leads to some; floors and mines ticked one by
   one; the best loop for the resources ticked on the map, beside the former way, made into an ordered zone and a profile; a route's order shortened.
+- **Runes put** (D814 to D818): a goal by line, overs and exos, the runes put on each item with their real cost, a budget that warns; the crushing coefficients' curve, by profession and by return.
 - **Goals** (D810 to D813): a quest, an achievement or a Dofus on the same sheet, its steps as a tree; the collections; what several goals share; the steps left to the player, kept and taken up again; times measured by kind of step.
 - **The map** (D806 to D809): six layers more, five at most and kept from a start to the next; the zones colored by the figures of Prices and farm; the passages shut to the character with their reason; a route reversed, copied, compared, and how long walking it takes.
 - **Defeats and fight settings** (D803 to D805): the turn, the damage, the deaths, what stood and the spells not back, apart from what may explain it; each character's own placement, readiness, spectators and spells never cast, and whose each value is.
@@ -129,6 +130,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 
 ## Not measured in game
 
+- Runes put (D814 to D818): checked by tests on the shape a craft's answer has; no capture holds a rune put yet, and the pool stays hidden until one does (M-13). Crushing by the bot waits for M-14.
 - Goals (D810 to D813): checked by tests and measured on the client's pack, not seen in the running app yet; the times stay estimates until the bot has played five steps of a kind; rewards, offering, treasure hunts and souls wait for M-08 to M-11.
 - The map (D806 to D809): checked by tests and measured on the client's pack, not seen in the running app yet; a loop's real gain and the undergrounds wait for M-07.
 - Defeats (D803, D804): checked by tests on replayed messages, no real defeat read yet; the companion's settings wait for a measured fight with one (M-12).

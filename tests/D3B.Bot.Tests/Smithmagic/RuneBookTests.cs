@@ -10,6 +10,8 @@ public sealed class RuneBookTests : IAsyncDisposable
 {
     private static readonly HashSet<int> _none = [];
 
+    private static readonly HashSet<int> _action = [TestPlay.ActionPointEffect];
+
     private readonly TestPlay _play = TestPlay.WithAnOpenSubArea();
     private readonly RuneBook _runes;
 
@@ -26,6 +28,11 @@ public sealed class RuneBookTests : IAsyncDisposable
     private static InventoryItem Amulet(params (int Effect, int Value)[] effects)
     {
         return new InventoryItem(1, TestPlay.Amulet, 1, InventoryItem.NotWorn) { Effects = effects.ToImmutableSortedDictionary(pair => pair.Effect, pair => pair.Value) };
+    }
+
+    private static Dictionary<int, int> Goals(int vitality, int action)
+    {
+        return new Dictionary<int, int> { [TestPlay.VitalityEffect] = vitality, [TestPlay.ActionPointEffect] = action };
     }
 
     [Fact]
@@ -46,10 +53,25 @@ public sealed class RuneBookTests : IAsyncDisposable
         var lines = _runes.LinesOf(Amulet((TestPlay.PenaltyEffect, 7)));
 
         // 60 of vitality: 50, then twice 5.
-        Assert.Equal([(TestPlay.ActionPointRune, 1), (TestPlay.GreatVitalityRune, 1), (TestPlay.VitalityRune, 2)], _runes.PlanOf(lines, 100, _none).Select(step => (step.Rune.ItemId, step.Count)));
+        Assert.Equal([(TestPlay.ActionPointRune, 1), (TestPlay.GreatVitalityRune, 1), (TestPlay.VitalityRune, 2)], _runes.PlanOf(lines, Goals(60, 1), _none).Select(step => (step.Rune.ItemId, step.Count)));
 
         // Half way from 41 to 60 is 51.
-        Assert.Equal([(TestPlay.GreatVitalityRune, 1)], _runes.PlanOf(lines, 50, new HashSet<int> { TestPlay.ActionPointEffect }).Select(step => (step.Rune.ItemId, step.Count)));
+        Assert.Equal([(TestPlay.GreatVitalityRune, 1)], _runes.PlanOf(lines, new Dictionary<int, int> { [TestPlay.VitalityEffect] = lines[0].Goal(50) }, _none).Select(step => (step.Rune.ItemId, step.Count)));
+    }
+
+    [Fact]
+    public void TheLinesPreferredComeFirstAndOnlyAGoalPushesALineOverOrAddsOne()
+    {
+        // A line above its most, and another the item does not have: both are asked for, never assumed.
+        var lines = _runes.LinesOf(Amulet((TestPlay.VitalityEffect, 60)));
+        var bare = _runes.ExoticOf(TestPlay.ActionPointEffect)!;
+
+        Assert.Equal([(TestPlay.ActionPointRune, 1), (TestPlay.VitalityRune, 1)], _runes.PlanOf(lines, Goals(65, 1), _none).Select(step => (step.Rune.ItemId, step.Count)));
+        Assert.Equal([(TestPlay.VitalityRune, 1), (TestPlay.ActionPointRune, 1)], _runes.PlanOf(lines, Goals(65, 1), new HashSet<int> { TestPlay.VitalityEffect }).Select(step => (step.Rune.ItemId, step.Count)));
+        Assert.True(bare.IsExotic);
+        Assert.Equal(TestPlay.ActionPointRune, Assert.Single(_runes.PlanOf([bare], Goals(0, 1), _action)).Rune.ItemId);
+        Assert.Null(_runes.ExoticOf(TestPlay.PenaltyEffect));
+        Assert.Equal([TestPlay.ActionPointRune, TestPlay.VitalityRune], _runes.Smallest().Select(rune => rune.ItemId));
     }
 
     [Fact]
@@ -58,7 +80,7 @@ public sealed class RuneBookTests : IAsyncDisposable
         var best = Amulet((TestPlay.VitalityEffect, 58), (TestPlay.ActionPointEffect, 1));
 
         // 2 of vitality are missing, less than the smallest rune.
-        Assert.Empty(_runes.PlanOf(_runes.LinesOf(best), 100, _none));
+        Assert.Empty(_runes.PlanOf(_runes.LinesOf(best), Goals(60, 1), _none));
         Assert.True(_runes.Takes(best));
         Assert.False(_runes.Takes(best with { Effects = best.Effects.Add(2_825, 1) }));
         Assert.False(_runes.Takes(new InventoryItem(1, TestPlay.Bread, 1, InventoryItem.NotWorn)));

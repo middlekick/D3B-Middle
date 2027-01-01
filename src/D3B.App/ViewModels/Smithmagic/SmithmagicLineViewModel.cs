@@ -1,83 +1,101 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Smithmagic;
 
-/// <summary>A line of the item shown: its value against what it may be, and whether the runes go for it (D671).</summary>
+/// <summary>A line of the item shown: its value against what it may be, and what the runes do for it (D671, D814).</summary>
 internal sealed partial class SmithmagicLineViewModel : ObservableObject
 {
-    private readonly Action<SmithmagicLineViewModel> _aimed;
+    private readonly int _start;
 
     /// <summary>Gets the line.</summary>
     public JetLine Line { get; }
 
     /// <summary>Gets the characteristic's name.</summary>
-    public string Name { get; }
+    public required string Name { get; init; }
 
     /// <summary>Gets its value.</summary>
-    public string Value { get; }
+    public string Value => (Line.IsPenalty ? "-" : "") + Line.Value;
 
     /// <summary>Gets the least and the most it is rolled at.</summary>
-    public string Range { get; }
-
-    /// <summary>Gets what it weighs.</summary>
-    public string Weight { get; }
+    public required string Range { get; init; }
 
     /// <summary>Gets what the line needs.</summary>
-    public string State { get; }
+    [ObservableProperty]
+    public partial string State { get; set; } = "";
+
+    /// <summary>Gets what the line is at once the runes passed, empty when they do not change it.</summary>
+    [ObservableProperty]
+    public partial string After { get; set; } = "";
 
     /// <summary>Gets the line, as a share of its most, from 0 to 100.</summary>
-    public double Share { get; }
+    public double Share => HasBar ? Math.Clamp(100.0 * Line.Value / Line.Max, 0, 100) : 0;
 
-    /// <summary>Gets the goal, as a share of the line's most, or <see langword="null"/> for a line no rune betters.</summary>
-    public double? Goal { get; }
+    /// <summary>Gets the goal, as a share of the line's most, or <see langword="null"/> for a line left as it is.</summary>
+    public double? Mark => HasBar && Goal is { } goal ? Math.Clamp(100.0 * goal / Line.Max, 0, 100) : null;
+
+    /// <summary>Gets whether the line has a most to be measured against.</summary>
+    public bool HasBar => CanAim && !Line.IsExotic;
 
     /// <summary>Gets whether the line is at its goal.</summary>
-    public bool IsReached { get; }
+    public bool IsReached => Goal is { } goal && Line.Value >= goal;
 
     /// <summary>Gets whether the line is under its goal.</summary>
-    public bool IsMissing => CanAim && !IsReached;
+    public bool IsMissing => Goal is { } goal && Line.Value < goal;
 
     /// <summary>Gets whether a rune may better it.</summary>
-    public bool CanAim => !Line.IsPenalty && !Line.IsExotic;
+    public bool CanAim => !Line.IsPenalty;
 
-    /// <summary>Gets whether it is at its most, or above.</summary>
-    public bool IsGood => CanAim && Line.Value >= Line.Max;
-
-    /// <summary>Gets whether the item lacks it.</summary>
-    public bool IsLost => CanAim && Line.Value < Line.Min;
+    /// <summary>Gets whether its runes come first.</summary>
+    [ObservableProperty]
+    public partial bool IsFirst { get; set; }
 
     /// <summary>Gets or sets whether the runes go for it.</summary>
+    public bool IsAimed
+    {
+        get => Goal is not null;
+        set => Goal = value ? _start : null;
+    }
+
+    /// <summary>Gets or sets the value the runes go to, <see langword="null"/> to leave the line as it is.</summary>
     [ObservableProperty]
-    public partial bool IsAimed { get; set; }
+    [NotifyPropertyChangedFor(nameof(IsAimed), nameof(Typed), nameof(Mark), nameof(IsReached), nameof(IsMissing))]
+    public partial int? Goal { get; set; }
+
+    /// <summary>Gets or sets the goal as typed: a field emptied before another number changes nothing.</summary>
+    public int? Typed
+    {
+        get => Goal;
+        set => Goal = value ?? Goal;
+    }
+
+    /// <summary>Gets what is told as the player sets another goal.</summary>
+    public required Action<SmithmagicLineViewModel> Aimed { get; init; }
+
+    /// <summary>Gets what is told as the player puts it first, or no longer.</summary>
+    public required Action<SmithmagicLineViewModel> Preferred { get; init; }
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicLineViewModel"/> class.</summary>
     /// <param name="line">The line.</param>
-    /// <param name="name">The characteristic's name.</param>
-    /// <param name="range">The least and the most it is rolled at.</param>
-    /// <param name="weight">What it weighs.</param>
-    /// <param name="goal">The value aimed at.</param>
-    /// <param name="state">What the line needs.</param>
-    /// <param name="isAimed">Whether the runes go for it.</param>
-    /// <param name="aimed">Told as the player changes it.</param>
-    public SmithmagicLineViewModel(JetLine line, string name, string range, string weight, int goal, string state, bool isAimed, Action<SmithmagicLineViewModel> aimed)
+    /// <param name="goal">The value aimed at, <see langword="null"/> for a line left as it is.</param>
+    /// <param name="start">The goal it starts from when it is aimed at again.</param>
+    public SmithmagicLineViewModel(JetLine line, int? goal, int start)
     {
         Line = line;
-        Name = name;
-        Value = (line.IsPenalty ? "-" : "") + line.Value;
-        Range = range;
-        Weight = weight;
-        State = state;
-        Share = CanAim ? Math.Clamp(100.0 * line.Value / line.Max, 0, 100) : 0;
-        Goal = CanAim ? Math.Clamp(100.0 * goal / line.Max, 0, 100) : null;
-        IsReached = CanAim && line.Value >= goal;
-        IsAimed = isAimed && CanAim;
-        _aimed = aimed;
+        Goal = goal;
+        _start = start;
     }
 
-    partial void OnIsAimedChanged(bool value)
+    partial void OnGoalChanged(int? value)
     {
         // Null while the constructor sets it.
-        _aimed?.Invoke(this);
+        Aimed?.Invoke(this);
+    }
+
+    [RelayCommand]
+    private void Prefer()
+    {
+        Preferred(this);
     }
 }

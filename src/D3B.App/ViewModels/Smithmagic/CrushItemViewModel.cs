@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.Bot.Auctions;
 using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Smithmagic;
@@ -38,7 +39,7 @@ internal sealed partial class CrushItemViewModel : ObservableObject
     public CrushKnown Known { get; }
 
     /// <summary>Gets whether it pays at its last known coefficient, else at 100 %.</summary>
-    public bool IsPaying => Estimate.Worth * (Known.Percent ?? 100) / 100 > Cost;
+    public bool IsPaying => Estimate.Worth * (1 - AuctionHouses.Tax) * (Known.Percent ?? 100) / 100 > Cost;
 
     /// <summary>Gets or sets whether its runes show.</summary>
     [ObservableProperty]
