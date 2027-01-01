@@ -6,7 +6,7 @@ their sessions are in [roadmap.md](roadmap.md); how the code is built is in [arc
 a session updates this page, the roadmap and the index.
 
 As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`: D3B Middle, the owner's copy of D3B 1.6.0, for client
-3.8.4.9. It is given out as « Test N » releases, 49 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
+3.8.4.9. It is given out as « Test N » releases, 50 the last; the README names it. What follows is planned by the owner, version by version, up to Test 52.
 
 ## What exists
 
@@ -157,7 +157,7 @@ As of 2026-12-31, after D735, on this copy's branch, `feat/ia-effets-par-classe`
 - The backups (D732), on the owner's database: the first of the day, and one restoration tried for good.
 - A purchase budget over a repeated step (D731).
 - The quests' corrections (D725 to D729): a mural or a book read by the bot, a journey through a way a quest opened, the Wabbits' caves crossed after the falls, an objective found at its coordinates.
-- The breeding (D721 to D724, D730): the stable was captured, what is done in a paddock never. To do by hand with D3B open: open the stable and a paddock, put mounts in, add fuel, activate two gauges, take one off, mate, clone,
+- The breeding (D721 to D724, D730): the stable and a paddock were captured (D832), what is done in a paddock never. To do by hand with D3B open: open the stable and a paddock, put mounts in, add fuel, activate two gauges, take one off, mate, clone,
   take a mount back as an item. The page's figures are to be compared with the game's: the sex, the state, which gauge is which, the length of a beat, the chance shown. A catch with a net, its end without one.
 - A crush (D718): its message was never captured. To do: one item crushed by hand with D3B open, the coefficient the game shows compared with the page's, and the
   runes; if the page keeps nothing, the log has the numbers. A price file exported and imported between two players (D720).

@@ -9221,4 +9221,7 @@ nivel 120
   <data name="SetCompareHelp" xml:space="preserve">
     <value>Este conjunto, el otro, la diferencia. Los objetos por conseguir cuentan en la mitad de su rango; no se cuentan los bonus de set.</value>
   </data>
+  <data name="BreedingTaskPlaceDetail" xml:space="preserve">
+    <value>El mismo cercado, con solo {0} activo.</value>
+  </data>
 </root>

@@ -37,15 +37,21 @@ public static class BreedingAdvisor
 
         free.RemoveAll(mount => mount.IsPacked);
 
+        var unmated = new List<(MountPair Pair, long Left)>();
+
         // The highest first: what it gives is nearest the mount wanted.
         foreach (var step in plan.Steps.Reverse().Where(step => step.Matings > 0))
         {
-            for (var left = step.Matings; left > 0 && Couple(free, step.Pair!.Value) is var (male, female); left--)
+            var left = step.Matings;
+
+            for (; left > 0 && Couple(free.Where(mount => mount.IsReady), step.Pair!.Value) is var (male, female); left--)
             {
                 tasks.Add(new BreedingTask(BreedingTaskKind.Mate, [male, female], ItemId: step.Mount.ItemId));
                 free.Remove(male);
                 free.Remove(female);
             }
+
+            unmated.Add((step.Pair!.Value, left));
         }
 
         if (options.Clones)
@@ -79,10 +85,9 @@ public static class BreedingAdvisor
         if (packed.Length > 0)
             tasks.Add(new BreedingTask(BreedingTaskKind.Unpack, packed));
 
-        var idle = free.Where(mount => mount.IsFertile && !mount.IsReady && mount.Paddock is Stable.Place).ToArray();
-
-        if (idle.Length > 0)
-            tasks.Add(new BreedingTask(BreedingTaskKind.Place, idle));
+        // A paddock holds ten and has one pace: those that need the same gauges go together.
+        foreach (var group in Raised(free, unmated).Where(mount => !mount.IsReady && mount.Paddock is Stable.Place).GroupBy(Need).OrderByDescending(group => group.Count()).ThenBy(group => group.Key))
+            tasks.AddRange(group.Chunk(BreedingPlanner.PaddockRoom).Select(mounts => new BreedingTask(BreedingTaskKind.Place, mounts, Gauges: GaugesOf(group.Key))));
 
         tasks.AddRange(plan.Steps.Where(step => step.Lacking > 0 && step.Source is not BreedingSource.Birth).Select(step => new BreedingTask(step.Source is BreedingSource.Capture ? BreedingTaskKind.Capture : BreedingTaskKind.Purchase, [], ItemId: step.Mount.ItemId, Count: step.Lacking)));
 
@@ -90,13 +95,39 @@ public static class BreedingAdvisor
         return [.. tasks.OrderBy(task => task.At ?? DateTimeOffset.MinValue)];
     }
 
-    private static (OwnedMount Male, OwnedMount Female)? Couple(List<OwnedMount> free, MountPair pair)
+    // Those the matings left ask for, the most advanced first: a couple for each, else the half that is owned.
+    private static List<OwnedMount> Raised(IEnumerable<OwnedMount> free, IEnumerable<(MountPair Pair, long Left)> unmated)
     {
-        var ready = free.Where(mount => mount.IsReady).ToArray();
+        var fertile = free.Where(mount => mount.IsFertile).OrderByDescending(mount => (long)mount.Love + mount.Maturity + mount.Stamina).ToList();
+        var raised = new List<OwnedMount>();
+
+        foreach (var (pair, matings) in unmated)
+        {
+            for (var left = matings; left > 0; left--)
+            {
+                OwnedMount?[] chosen = Couple(fertile, pair) is var (male, female) ? [male, female] : [fertile.Find(mount => mount.ItemId == pair.First) ?? fertile.Find(mount => mount.ItemId == pair.Second)];
+
+                if (chosen[0] is null)
+                    break;
+
+                foreach (var mount in chosen.OfType<OwnedMount>())
+                {
+                    fertile.Remove(mount);
+                    raised.Add(mount);
+                }
+            }
+        }
+
+        return raised;
+    }
+
+    private static (OwnedMount Male, OwnedMount Female)? Couple(IEnumerable<OwnedMount> free, MountPair pair)
+    {
+        var mounts = free.ToArray();
 
         foreach (var (first, second) in new[] { (pair.First, pair.Second), (pair.Second, pair.First) })
         {
-            if (Array.Find(ready, mount => mount.IsMale && mount.ItemId == first) is { } male && Array.Find(ready, mount => !mount.IsMale && mount.ItemId == second) is { } female)
+            if (Array.Find(mounts, mount => mount.IsMale && mount.ItemId == first) is { } male && Array.Find(mounts, mount => !mount.IsMale && mount.ItemId == second) is { } female)
                 return (male, female);
         }
 

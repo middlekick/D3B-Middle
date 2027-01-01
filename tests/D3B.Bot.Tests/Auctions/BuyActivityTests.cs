@@ -17,7 +17,7 @@ public sealed class BuyActivityTests
 
     private static readonly InteractiveUseRequest _use = new() { ElementId = TestPlay.ChestElementId, SkillInstanceId = HouseInstanceId };
 
-    private static async Task<(TestConnection Connection, BotActor Bot)> ByTheHouseAsync(TestPlay play, long kamas = 10_000, int weight = 100)
+    private static async Task<(TestConnection Connection, BotActor Bot)> ByTheHouseAsync(TestPlay play, long kamas = 10_000, int weight = 100, int held = 0)
     {
         var (connection, bot) = await play.EnterAsync(301, TestPlay.InsideMapId);
         var information = TestPlay.Information(301, TestPlay.InsideMapId);
@@ -31,7 +31,14 @@ public sealed class BuyActivityTests
         });
 
         connection.Server(information);
-        connection.Server(new InventoryContentEvent { Kamas = kamas });
+
+        // The purse and what the bags hold come together: an activity that resumes never sees one without the other.
+        var content = new InventoryContentEvent { Kamas = kamas };
+
+        if (held > 0)
+            content.Objects.Add(new InventoryObject { Item = new ObjectItem { Uid = 7, ItemId = TestPlay.Ash, Quantity = held }, Position = InventoryItem.NotWorn });
+
+        connection.Server(content);
         connection.Server(new InventoryWeightEvent { Weight = weight, MaxWeight = 1_000 });
         connection.Server(new AveragePricesEvent { Prices = { new AveragePricesEvent.Types.ItemPrice { ItemId = TestPlay.Ash, AveragePrice = 10 } } });
         await bot.ProcessedAsync();
@@ -123,12 +130,7 @@ public sealed class BuyActivityTests
         connection.Close();
         await bot.ProcessedAsync();
 
-        (connection, _) = await ByTheHouseAsync(play, kamas);
-
-        if (held > 0)
-            connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 7, ItemId = TestPlay.Ash, Quantity = held }, Position = InventoryItem.NotWorn } });
-
-        await bot.ProcessedAsync();
+        (connection, _) = await ByTheHouseAsync(play, kamas, held: held);
 
         if (buys)
         {

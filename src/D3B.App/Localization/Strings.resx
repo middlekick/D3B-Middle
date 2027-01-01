@@ -9221,4 +9221,7 @@ level 120
   <data name="SetCompareHelp" xml:space="preserve">
     <value>This set, the other, the difference. Items to get count at the middle of their range; set bonuses are not counted.</value>
   </data>
+  <data name="BreedingTaskPlaceDetail" xml:space="preserve">
+    <value>The same paddock, with only {0} active.</value>
+  </data>
 </root>

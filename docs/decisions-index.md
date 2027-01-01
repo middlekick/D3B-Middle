@@ -1622,3 +1622,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D829](decisions/d829-sets.md#d829-a-set-is-several-results-read-from-a-text-and-started-in-one-go) A set is several results, read from a text and started in one go (2027-01-01)
 - [D830](decisions/d829-sets.md#d830-two-equipments-are-compared-by-what-their-items-give) Two equipments are compared by what their items give (2027-01-01)
 - [D831](decisions/d829-sets.md#d831-a-harvest-made-for-one-item-finds-its-places-by-itself) A harvest made for one item finds its places by itself (2027-01-01)
+
+## The breeding checked on the owner's stable (D832 and D833)
+
+- [D832](decisions/d832-breeding-measured.md#d832-the-stable-and-a-paddock-are-read-as-the-public-protocol-says-and-a-mounts-name-lasts-a-day) The stable and a paddock are read as the public protocol says, and a mount's name lasts a day (2027-01-01)
+- [D833](decisions/d832-breeding-measured.md#d833-only-the-mounts-the-matings-ask-for-are-put-in-a-paddock-by-what-they-need) Only the mounts the matings ask for are put in a paddock, by what they need (2027-01-01)

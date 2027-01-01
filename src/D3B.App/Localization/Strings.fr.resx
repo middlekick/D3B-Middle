@@ -9221,4 +9221,7 @@ niveau 120
   <data name="SetCompareHelp" xml:space="preserve">
     <value>Cet ensemble, l’autre, la différence. Les objets à obtenir comptent au milieu de leur fourchette ; les bonus de panoplie ne sont pas comptés.</value>
   </data>
+  <data name="BreedingTaskPlaceDetail" xml:space="preserve">
+    <value>Le même enclos, avec seulement {0} en marche.</value>
+  </data>
 </root>

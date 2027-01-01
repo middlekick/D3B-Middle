@@ -364,7 +364,7 @@ internal sealed partial class BreedingViewModel : ObservableObject
             BreedingTaskKind.Mate => (Localizer.Format("BreedingTaskMate", item), $"{Named(task.Mounts[0])} · {Named(task.Mounts[1])}"),
             BreedingTaskKind.Clone => (Localizer.Format("BreedingTaskClone", item), Localizer["BreedingTaskCloneDetail"]),
             BreedingTaskKind.Unpack => (Localizer.Plural("BreedingTaskUnpack", task.Mounts.Count), Listed(task.Mounts)),
-            BreedingTaskKind.Place => (Localizer.Plural("BreedingTaskPlace", task.Mounts.Count), Listed(task.Mounts)),
+            BreedingTaskKind.Place => (Localizer.Plural("BreedingTaskPlace", task.Mounts.Count), $"{Localizer.Format("BreedingTaskPlaceDetail", gauges)} {Listed(task.Mounts)}"),
             BreedingTaskKind.Set => (Localizer.Format("BreedingTaskSet", task.Paddock, gauges), Localizer.Plural("BreedingTaskSetDetail", task.Mounts.Count)),
             BreedingTaskKind.Wait => (Localizer.Format("BreedingTaskWait", task.Paddock, gauges), Localizer.Plural("BreedingTaskSetDetail", task.Mounts.Count)),
             BreedingTaskKind.Capture => (Localizer.Format("BreedingTaskCapture", item, task.Count.ToString("N0", _culture)), Localizer["BreedingTaskCaptureDetail"]),

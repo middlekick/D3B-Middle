@@ -95,6 +95,21 @@ public sealed class BreedingAdvisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public void OnlyTheMountsTheMatingsAskForArePutTogetherByWhatTheyNeed()
+    {
+        // One birth is lacking: one couple is raised, the nearest to ready, whatever the stable holds.
+        var tasks = Tasks(TestPlay.BredMount, Of([],
+            BreedingPlannerTests.Owned("a", TestPlay.WildMount),
+            BreedingPlannerTests.Owned("b", TestPlay.WildMount, grown: Full),
+            BreedingPlannerTests.Owned("c", TestPlay.OtherWildMount),
+            BreedingPlannerTests.Owned("d", TestPlay.OtherWildMount, isMale: false, serenity: -1),
+            BreedingPlannerTests.Owned("e", TestPlay.OtherWildMount, isMale: false, serenity: -1)));
+
+        Assert.All(tasks, task => Assert.Equal(BreedingTaskKind.Place, task.Kind));
+        Assert.Equal([("d", PaddockGauge.Blaster), ("b", PaddockGauge.DragoButt)], tasks.Select(task => (Assert.Single(task.Mounts).Id, task.Gauges![0])));
+    }
+
+    [Fact]
     public void AMountThatIsAnItemGoesToTheStableFirst()
     {
         var tasks = Tasks(TestPlay.BredMount, Of([],

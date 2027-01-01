@@ -1,20 +1,15 @@
 {
-  "test": 49,
+  "test": 50,
   "news": [
     {
-      "en": "Goals, Sets: paste the list of an equipment. D3B tells what you have, what is missing and what it costs, and starts all that is ready in one go.",
-      "fr": "Objectifs, Ensembles : colle la liste d'un équipement. D3B dit ce que tu as, ce qui manque et combien ça coûte, puis lance d'un coup tout ce qui est prêt.",
-      "es": "Objetivos, Conjuntos: pega la lista de un equipo. D3B dice lo que tienes, lo que falta y cuánto cuesta, e inicia de una vez todo lo que está listo."
+      "en": "Breeding: the advice names only the mounts your matings need, grouped by the gauge to run, ten at most in a paddock.",
+      "fr": "Élevage : le conseil ne cite que les montures utiles à tes accouplements, groupées par jauge à activer, dix au plus par enclos.",
+      "es": "Cría: el consejo solo nombra las monturas que necesitan tus cruces, agrupadas por medidor, diez como máximo por cercado."
     },
     {
-      "en": "Compare an equipment with what you wear, or with another one.",
-      "fr": "Compare un équipement à ce que tu portes, ou à un autre.",
-      "es": "Compara un equipo con lo que llevas, o con otro."
-    },
-    {
-      "en": "Fixed: a target brought by harvesting an item did not start, and a craft did not harvest its ingredients.",
-      "fr": "Corrigé : un but « récolter un objet » ne démarrait pas, et une fabrication ne récoltait pas ses ingrédients.",
-      "es": "Corregido: una meta de recolectar un objeto no se iniciaba, y una fabricación no recolectaba sus ingredientes."
+      "en": "The reading of the stable and of a paddock was checked on real openings.",
+      "fr": "La lecture de l'étable et d'un enclos a été vérifiée sur de vraies ouvertures.",
+      "es": "La lectura del establo y de un cercado se comprobó con aperturas reales."
     }
   ],
   "known": [
@@ -30,6 +25,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "In Breeding, choose a mount and compare the advice with your stable.",
+      "fr": "Dans Élevage, choisis une monture et compare le conseil à ton étable.",
+      "es": "En Cría, elige una montura y compara el consejo con tu establo."
+    },
     {
       "en": "Paste the list of a small equipment in Goals, Sets, and follow it to the end.",
       "fr": "Colle la liste d'un petit équipement dans Objectifs, Ensembles, et suis-le jusqu'au bout.",

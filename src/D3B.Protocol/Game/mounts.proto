@@ -1,5 +1,5 @@
-// The paddocks and the mounts they raise. The stable was measured on two captures (D730), breeding never (D723): the shapes, the numbers and the names are those of
-// AerafalDev/Dofus-Protocol, MIT, of the same build, checked against its schema. A mount is named by a string of the server's.
+// The paddocks and the mounts they raise. The stable and an opened paddock were measured on four captures (D832), breeding never: the shapes, the numbers and the names are those of
+// AerafalDev/Dofus-Protocol, MIT, of the same build, checked against its schema. A mount is named by a string of the server's, which changes from a day to the next.
 syntax = "proto3";
 
 package d3b.game;
