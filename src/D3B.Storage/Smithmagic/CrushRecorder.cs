@@ -1,28 +1,23 @@
 using System.Collections.Immutable;
 using System.Text.Json;
-using System.Threading.Channels;
 using D3B.Bot.Smithmagic;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Smithmagic;
 
-/// <summary>Keeps every item crushed (D718).</summary>
-/// <remarks>As the prices' recorder does (D654): read back before the host starts, a crush queued on the connection's thread and written by the recorder's own loop. A write that fails is logged.</remarks>
-internal sealed class CrushRecorder : BackgroundService
+/// <summary>Keeps every item crushed, read back before the host starts (D718).</summary>
+internal sealed class CrushRecorder : EntryRecorder<Crush>
 {
-    private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly CrushBook _book;
     private readonly ILogger<CrushRecorder> _log;
-    private readonly Channel<(Crush? Crush, TaskCompletionSource? Written)> _queue = Channel.CreateUnbounded<(Crush?, TaskCompletionSource?)>(new UnboundedChannelOptions { SingleReader = true });
 
     public CrushRecorder(IDbContextFactory<StorageContext> contexts, CrushBook book, ILogger<CrushRecorder> log)
+        : base(contexts)
     {
-        _contexts = contexts;
         _book = book;
         _log = log;
-        _book.Crushed += OnCrushed;
+        _book.Crushed += Queue;
     }
 
     private static ImmutableSortedDictionary<int, int> Read(string json)
@@ -35,7 +30,7 @@ internal sealed class CrushRecorder : BackgroundService
     /// <returns>A task that completes once read.</returns>
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
-        var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        var context = await Contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
 
         await using (context.ConfigureAwait(false))
         {
@@ -45,69 +40,32 @@ internal sealed class CrushRecorder : BackgroundService
         }
     }
 
-    /// <summary>Waits until every item crushed so far is written.</summary>
-    /// <returns>A task that completes once written, or failed and logged.</returns>
-    internal async Task WrittenAsync()
-    {
-        var written = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        _queue.Writer.TryWrite((null, written));
-
-        await written.Task.ConfigureAwait(false);
-    }
-
     public override void Dispose()
     {
-        _book.Crushed -= OnCrushed;
+        _book.Crushed -= Queue;
         base.Dispose();
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override object RowOf(Crush entry)
     {
-        await foreach (var (crush, written) in _queue.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+        return new KeptCrush
         {
-            if (crush is not null)
-            {
-                try
-                {
-                    await WriteAsync(crush, stoppingToken).ConfigureAwait(false);
-                }
-                catch (Exception exception) when (exception is not OperationCanceledException)
-                {
-                    StorageLog.CrushesFailed(_log, exception);
-                }
-            }
-
-            written?.SetResult();
-        }
+            ServerId = entry.ServerId,
+            ItemId = entry.ItemId,
+            Level = entry.Level,
+            At = entry.At,
+            Count = entry.Count,
+            Lines = JsonSerializer.Serialize(entry.Lines),
+            Least = entry.Least,
+            Most = entry.Most,
+            Runes = JsonSerializer.Serialize(entry.Runes),
+            Worth = entry.Worth,
+            Price = entry.Price,
+        };
     }
 
-    private void OnCrushed(Crush crush)
+    protected override void Failed(Exception exception)
     {
-        _queue.Writer.TryWrite((crush, null));
-    }
-
-    private async Task WriteAsync(Crush crush, CancellationToken cancellationToken)
-    {
-        var context = await _contexts.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-
-        await using (context.ConfigureAwait(false))
-        {
-            context.Crushes.Add(new KeptCrush
-            {
-                ServerId = crush.ServerId,
-                ItemId = crush.ItemId,
-                Level = crush.Level,
-                At = crush.At,
-                Count = crush.Count,
-                Lines = JsonSerializer.Serialize(crush.Lines),
-                Least = crush.Least,
-                Most = crush.Most,
-                Runes = JsonSerializer.Serialize(crush.Runes),
-                Worth = crush.Worth,
-                Price = crush.Price,
-            });
-            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
+        StorageLog.CrushesFailed(_log, exception);
     }
 }

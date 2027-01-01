@@ -1543,3 +1543,12 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D783](decisions/d778-where-to-play.md#d783-two-sessions-stand-side-by-side-with-the-settings-they-do-not-share) Two sessions stand side by side, with the settings they do not share (2027-01-01)
 - [D784](decisions/d778-where-to-play.md#d784-a-chart-sets-a-period-beside-as-many-days-before) A chart sets a period beside as many days before (2027-01-01)
 - [D785](decisions/d778-where-to-play.md#d785-a-price-that-moves-and-a-lot-that-waits-are-told-never-acted-on) A price that moves and a lot that waits are told, never acted on (2027-01-01)
+
+## Professions and crafts at their real cost (D786 to D791)
+
+- [D786](decisions/d786-crafts-at-their-real-cost.md#d786-what-a-harvest-or-a-craft-teaches-is-a-rule-corrected-by-what-was-seen) What a harvest or a craft teaches is a rule, corrected by what was seen (2027-01-01)
+- [D787](decisions/d786-crafts-at-their-real-cost.md#d787-a-craft-shows-its-whole-tree) A craft shows its whole tree (2027-01-01)
+- [D788](decisions/d786-crafts-at-their-real-cost.md#d788-three-strategies-and-four-uses-of-the-same-ingredients) Three strategies, and four uses of the same ingredients (2027-01-01)
+- [D789](decisions/d786-crafts-at-their-real-cost.md#d789-what-a-craft-was-to-cost-is-compared-with-what-it-did) What a craft was to cost is compared with what it did (2027-01-01)
+- [D790](decisions/d786-crafts-at-their-real-cost.md#d790-the-shopping-list-is-what-the-reservations-lack-what-lies-idle-gets-an-idea) The shopping list is what the reservations lack; what lies idle gets an idea (2027-01-01)
+- [D791](decisions/d786-crafts-at-their-real-cost.md#d791-crushing-counts-the-tax-and-the-price-really-paid) Crushing counts the tax and the price really paid (2027-01-01)

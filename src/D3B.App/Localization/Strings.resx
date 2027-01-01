@@ -4779,7 +4779,7 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
     <value>Without focus</value>
   </data>
   <data name="CrushResult" xml:space="preserve">
-    <value>Runes {0} − item {1} = {2} kamas</value>
+    <value>Runes {0} (tax paid) − item {1} = {2} kamas</value>
   </data>
   <data name="CrushBought" xml:space="preserve">
     <value>To buy</value>
@@ -7392,5 +7392,350 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   </data>
   <data name="SalesCountWaitingOther" xml:space="preserve">
     <value>{0} waiting for long</value>
+  </data>
+  <data name="Jobs" xml:space="preserve">
+    <value>Professions</value>
+  </data>
+  <data name="CommandShowJobs" xml:space="preserve">
+    <value>Show the professions</value>
+  </data>
+  <data name="JobsTabJobs" xml:space="preserve">
+    <value>Professions</value>
+  </data>
+  <data name="JobsTabCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="JobsTabShopping" xml:space="preserve">
+    <value>Shopping list</value>
+  </data>
+  <data name="JobsTabIdle" xml:space="preserve">
+    <value>Unused items</value>
+  </data>
+  <data name="JobsNobody" xml:space="preserve">
+    <value>Connect a character to see its professions.</value>
+  </data>
+  <data name="JobsUnknown" xml:space="preserve">
+    <value>The server has not told this character’s professions yet.</value>
+  </data>
+  <data name="JobsHighest" xml:space="preserve">
+    <value>Highest level</value>
+  </data>
+  <data name="JobsLeft" xml:space="preserve">
+    <value>{0} XP left</value>
+  </data>
+  <data name="JobsToday" xml:space="preserve">
+    <value>+{0} today with the bot</value>
+  </data>
+  <data name="JobsGoal" xml:space="preserve">
+    <value>Goal: level</value>
+  </data>
+  <data name="JobsGoalReached" xml:space="preserve">
+    <value>Reached</value>
+  </data>
+  <data name="JobsGoalLeft" xml:space="preserve">
+    <value>{0} XP to go</value>
+  </data>
+  <data name="JobsWays" xml:space="preserve">
+    <value>Ways to the next level</value>
+  </data>
+  <data name="JobsWaysHelp" xml:space="preserve">
+    <value>The crafts go from the cheapest to pay. « reckoned » follows the game’s rule, which some items give less than: after a first craft, D3B knows the real figure.</value>
+  </data>
+  <data name="JobsHarvest" xml:space="preserve">
+    <value>Gather {0} × {1}</value>
+  </data>
+  <data name="JobsCraft" xml:space="preserve">
+    <value>Craft {0} × {1}</value>
+  </data>
+  <data name="JobsEach" xml:space="preserve">
+    <value>{0:0.#} XP each</value>
+  </data>
+  <data name="JobsTime" xml:space="preserve">
+    <value>about {0} by your sessions</value>
+  </data>
+  <data name="JobsNoTime" xml:space="preserve">
+    <value>time never measured</value>
+  </data>
+  <data name="JobsHours" xml:space="preserve">
+    <value>{0} h {1:00}</value>
+  </data>
+  <data name="JobsMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="JobsFree" xml:space="preserve">
+    <value>no kamas</value>
+  </data>
+  <data name="JobsMeasured" xml:space="preserve">
+    <value>measured</value>
+  </data>
+  <data name="JobsSeen" xml:space="preserve">
+    <value>seen on your crafts</value>
+  </data>
+  <data name="JobsReckoned" xml:space="preserve">
+    <value>reckoned</value>
+  </data>
+  <data name="JobsResale" xml:space="preserve">
+    <value>resale {0}</value>
+  </data>
+  <data name="JobsSeeRecipes" xml:space="preserve">
+    <value>See its recipes</value>
+  </data>
+  <data name="JobsSeeCraft" xml:space="preserve">
+    <value>See</value>
+  </data>
+  <data name="JobsSearch" xml:space="preserve">
+    <value>An item to craft…</value>
+  </data>
+  <data name="JobsOnlyMine" xml:space="preserve">
+    <value>Only what I can craft</value>
+  </data>
+  <data name="JobsCrafter" xml:space="preserve">
+    <value>Profession</value>
+  </data>
+  <data name="JobsEveryCrafter" xml:space="preserve">
+    <value>Every profession</value>
+  </data>
+  <data name="JobsNoJob" xml:space="preserve">
+    <value>No profession</value>
+  </data>
+  <data name="JobsRecipeDetail" xml:space="preserve">
+    <value>{0} · lvl {1}</value>
+  </data>
+  <data name="JobsNoRecipe" xml:space="preserve">
+    <value>No recipe with these filters.</value>
+  </data>
+  <data name="JobsUnpriced" xml:space="preserve">
+    <value>no price</value>
+  </data>
+  <data name="JobsAmount" xml:space="preserve">
+    <value>How many</value>
+  </data>
+  <data name="JobsBarred" xml:space="preserve">
+    <value>{0} level {1} needed, yours is {2}.</value>
+  </data>
+  <data name="JobsStrategies" xml:space="preserve">
+    <value>Three ways to get the ingredients</value>
+  </data>
+  <data name="JobsPaceCheapest" xml:space="preserve">
+    <value>Cheapest</value>
+  </data>
+  <data name="JobsPaceBalanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="JobsPaceFastest" xml:space="preserve">
+    <value>Fastest</value>
+  </data>
+  <data name="JobsToPay" xml:space="preserve">
+    <value>to pay</value>
+  </data>
+  <data name="JobsRealCost" xml:space="preserve">
+    <value>Real cost: {0}, what you hold or gather counted at its price</value>
+  </data>
+  <data name="JobsNoPriceOf" xml:space="preserve">
+    <value>No known price: {0}</value>
+  </data>
+  <data name="JobsNothingToGather" xml:space="preserve">
+    <value>Nothing to gather</value>
+  </data>
+  <data name="JobsGetsHarvest" xml:space="preserve">
+    <value>gather {0} × {1}</value>
+  </data>
+  <data name="JobsGetsFight" xml:space="preserve">
+    <value>fight for {0} × {1}</value>
+  </data>
+  <data name="JobsTree" xml:space="preserve">
+    <value>Ingredients</value>
+  </data>
+  <data name="JobsNeeded" xml:space="preserve">
+    <value>Needed</value>
+  </data>
+  <data name="JobsHeld" xml:space="preserve">
+    <value>Held</value>
+  </data>
+  <data name="JobsLacking" xml:space="preserve">
+    <value>Lacking</value>
+  </data>
+  <data name="JobsWayHeld" xml:space="preserve">
+    <value>held</value>
+  </data>
+  <data name="JobsWayBuy" xml:space="preserve">
+    <value>to buy</value>
+  </data>
+  <data name="JobsWayCraft" xml:space="preserve">
+    <value>to craft</value>
+  </data>
+  <data name="JobsWayHarvest" xml:space="preserve">
+    <value>to gather</value>
+  </data>
+  <data name="JobsWayFight" xml:space="preserve">
+    <value>to fight for</value>
+  </data>
+  <data name="JobsOutcomes" xml:space="preserve">
+    <value>What your purse gains, by use</value>
+  </data>
+  <data name="JobsSell" xml:space="preserve">
+    <value>Sell the ingredients</value>
+  </data>
+  <data name="JobsSellDetail" xml:space="preserve">
+    <value>those you hold or gather, taxes paid</value>
+  </data>
+  <data name="JobsMake" xml:space="preserve">
+    <value>Craft then sell</value>
+  </data>
+  <data name="JobsMakeDetail" xml:space="preserve">
+    <value>sale {0}, {1} to pay</value>
+  </data>
+  <data name="JobsPriceLacks" xml:space="preserve">
+    <value>a price is missing</value>
+  </data>
+  <data name="JobsCrush" xml:space="preserve">
+    <value>Craft then crush</value>
+  </data>
+  <data name="JobsCrushDetail" xml:space="preserve">
+    <value>at the last coefficient known, {0} %</value>
+  </data>
+  <data name="JobsNoCrush" xml:space="preserve">
+    <value>this item gives no rune</value>
+  </data>
+  <data name="JobsNoPercent" xml:space="preserve">
+    <value>coefficient never seen on this server</value>
+  </data>
+  <data name="JobsProgress" xml:space="preserve">
+    <value>Level up</value>
+  </data>
+  <data name="JobsGained" xml:space="preserve">
+    <value>{0} XP</value>
+  </data>
+  <data name="JobsNoExperience" xml:space="preserve">
+    <value>no XP</value>
+  </data>
+  <data name="JobsPaysForItself" xml:space="preserve">
+    <value>free: the sale brings at least as much</value>
+  </data>
+  <data name="JobsPerPoint" xml:space="preserve">
+    <value>{0} kamas a point</value>
+  </data>
+  <data name="JobsPast" xml:space="preserve">
+    <value>Your last crafts</value>
+  </data>
+  <data name="JobsPastName" xml:space="preserve">
+    <value>{0} made, {1}</value>
+  </data>
+  <data name="JobsPastForeseen" xml:space="preserve">
+    <value>{0} foreseen that day</value>
+  </data>
+  <data name="JobsPastUnforeseen" xml:space="preserve">
+    <value>cost not known beforehand</value>
+  </data>
+  <data name="JobsPastAverage" xml:space="preserve">
+    <value>what was not bought counts at the day’s price</value>
+  </data>
+  <data name="JobsMakeProfile" xml:space="preserve">
+    <value>Create the profile</value>
+  </data>
+  <data name="JobsMakeProfileTip" xml:space="preserve">
+    <value>Makes a crafting profile with this item, this count and this strategy. Purchases stay off.</value>
+  </data>
+  <data name="JobsProfileMade" xml:space="preserve">
+    <value>Profile « {0} » created. Purchases are off: turn them on in it to buy what lacks.</value>
+  </data>
+  <data name="JobsReserve" xml:space="preserve">
+    <value>Reserve the ingredients</value>
+  </data>
+  <data name="JobsReserveTip" xml:space="preserve">
+    <value>The bot will no longer sell them, and what lacks goes to the shopping list.</value>
+  </data>
+  <data name="JobsReservedDone" xml:space="preserve">
+    <value>Reserved. You can remove it in Wealth, Protected items.</value>
+  </data>
+  <data name="JobsReservedFailed" xml:space="preserve">
+    <value>The reservation could not be kept.</value>
+  </data>
+  <data name="JobsReserved" xml:space="preserve">
+    <value>{0} reserved, {1} held</value>
+  </data>
+  <data name="JobsNothingToBuy" xml:space="preserve">
+    <value>Nothing to buy: your reservations are complete, or there are none. Reserve a craft’s ingredients to fill this list.</value>
+  </data>
+  <data name="JobsToBuy" xml:space="preserve">
+    <value>About {0} in all</value>
+  </data>
+  <data name="JobsUnpricedCountOne" xml:space="preserve">
+    <value>{0} item without a price</value>
+  </data>
+  <data name="JobsUnpricedCountOther" xml:space="preserve">
+    <value>{0} items without a price</value>
+  </data>
+  <data name="JobsHouseResources" xml:space="preserve">
+    <value>Resources auction house</value>
+  </data>
+  <data name="JobsHouseConsumables" xml:space="preserve">
+    <value>Consumables auction house</value>
+  </data>
+  <data name="JobsHouseEquipment" xml:space="preserve">
+    <value>Equipment auction house</value>
+  </data>
+  <data name="JobsHouseRunes" xml:space="preserve">
+    <value>Runes auction house</value>
+  </data>
+  <data name="JobsHouseCreatures" xml:space="preserve">
+    <value>Creatures auction house</value>
+  </data>
+  <data name="JobsHouseSouls" xml:space="preserve">
+    <value>Souls auction house</value>
+  </data>
+  <data name="JobsHouseCosmetics" xml:space="preserve">
+    <value>Cosmetics auction house</value>
+  </data>
+  <data name="JobsNoHouse" xml:space="preserve">
+    <value>Not sold in an auction house</value>
+  </data>
+  <data name="JobsIdleHelp" xml:space="preserve">
+    <value>What neither a protection nor a reservation holds, with an idea for each. Ideas only: D3B sells, crafts and crushes nothing from here.</value>
+  </data>
+  <data name="JobsNothingIdle" xml:space="preserve">
+    <value>Nothing lies unused.</value>
+  </data>
+  <data name="JobsIdleCountOne" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="JobsIdleCountOther" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="JobsIdleFirst" xml:space="preserve">
+    <value>the {0} dearest shown</value>
+  </data>
+  <data name="JobsIdeaSell" xml:space="preserve">
+    <value>Sell</value>
+  </data>
+  <data name="JobsIdeaSellWhy" xml:space="preserve">
+    <value>no better use known</value>
+  </data>
+  <data name="JobsIdeaCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="JobsIdeaCraftWhy" xml:space="preserve">
+    <value>enough to make {0} × {1}, which brings {2} more</value>
+  </data>
+  <data name="JobsIdeaCrush" xml:space="preserve">
+    <value>Crush</value>
+  </data>
+  <data name="JobsIdeaCrushWhy" xml:space="preserve">
+    <value>its runes: {0} at the last coefficient known</value>
+  </data>
+  <data name="JobsIdeaNone" xml:space="preserve">
+    <value>Unused</value>
+  </data>
+  <data name="JobsIdeaNoneWhy" xml:space="preserve">
+    <value>no price known, nothing to make of it</value>
+  </data>
+  <data name="CrushRuneCost" xml:space="preserve">
+    <value>{0} · costs {1} each, worth {2}</value>
+  </data>
+  <data name="CrushPaid" xml:space="preserve">
+    <value>at the price paid</value>
+  </data>
+  <data name="JobsNotKnown" xml:space="preserve">
+    <value>unknown</value>
   </data>
 </root>

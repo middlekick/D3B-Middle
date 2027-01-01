@@ -11,4 +11,7 @@ public sealed record CraftPlan(IReadOnlyDictionary<int, int> Taken, IReadOnlyLis
 {
     /// <summary>Gets whether the stock holds all it takes: only crafts are left, or nothing.</summary>
     public bool IsReady => Needs.Count is 0;
+
+    /// <summary>Gets the item asked for, and all it is made of (D787).</summary>
+    public required CraftNode Root { get; init; }
 }

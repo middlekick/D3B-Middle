@@ -231,3 +231,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Fewer dead ends, better resumptions (D764 to D773)](d764-fewer-dead-ends.md): 10 decisions, 4 KB.
 - [The dungeons as they are measured (D774 to D777)](d774-dungeons-measured.md): 4 decisions, 3 KB.
 - [Where to play, and how far to believe it (D778 to D785)](d778-where-to-play.md): 8 decisions, 3 KB.
+- [Professions and crafts at their real cost (D786 to D791)](d786-crafts-at-their-real-cost.md): 6 decisions, 3 KB.

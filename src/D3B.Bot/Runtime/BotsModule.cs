@@ -2,6 +2,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Breeding;
+using D3B.Bot.Crafting;
 using D3B.Bot.Data;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fights;
@@ -118,6 +119,10 @@ public sealed class BotsModule : IModule
         // Whoever crushes an item, by hand or not, its coefficient and its runes are noted (D718).
         bot.Services.TryAddSingleton<CrushBook>();
         bot.Services.AddSingleton<IGameObserver>(services => new CrushLearner(services.GetRequiredService<CrushBook>(), services.GetRequiredService<PriceBook>(), services.GetRequiredService<GameTables>, services.GetRequiredService<TimeProvider>(), services.GetRequiredService<ILogger<CrushLearner>>()));
+
+        // Whoever crafts, by hand or not, what it taught is noted (D786).
+        bot.Services.TryAddSingleton<CraftBook>();
+        bot.Services.AddSingleton<IGameObserver>(services => new CraftLearner(services.GetRequiredService<CraftBook>(), services.GetRequiredService<TimeProvider>()));
 
         // Whoever opens a stable or a paddock, its mounts are noted (D723).
         bot.Services.TryAddSingleton<BreedingBook>();

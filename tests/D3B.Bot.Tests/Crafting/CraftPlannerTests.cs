@@ -78,6 +78,33 @@ public sealed class CraftPlannerTests
     }
 
     [Fact]
+    public void TheBalancedPlanBuysWhatCostsLittleAndGetsTheRest()
+    {
+        // All bought, 1,005 kamas: the salt is under a tenth of it, the flour is most of it.
+        var prices = new Dictionary<int, long> { [Flour] = 500, [Salt] = 5 };
+        var planner = Planner(CraftPace.Balanced, prices, (Wheat, CraftSource.Harvest), (Salt, CraftSource.Harvest));
+
+        Assert.Equal([new CraftNeed(Wheat, 6, CraftSource.Harvest), new CraftNeed(Salt, 1, CraftSource.Buy)], planner.Make(Bread, 1, new Dictionary<int, int>())!.Needs);
+
+        prices[Salt] = 400;
+        Assert.Equal([new CraftNeed(Wheat, 6, CraftSource.Harvest), new CraftNeed(Salt, 1, CraftSource.Harvest)], planner.Make(Bread, 1, new Dictionary<int, int>())!.Needs);
+    }
+
+    [Fact]
+    public void TheTreeSaysWhatEachIngredientTakesHoldsAndComesFrom()
+    {
+        var root = Planner(CraftPace.Cheapest, new() { [Salt] = 10, [Wheat] = 2 }).Make(Bread, 10, new Dictionary<int, int> { [Flour] = 5, [Wheat] = 20 })!.Root;
+
+        Assert.Equal((Bread, 10, 0, CraftSource.Craft, 150), (root.ItemId, root.Amount, root.Held, root.Source, root.Cost));
+
+        var flour = root.Parts[0];
+
+        Assert.Equal((Flour, 20, 5, CraftSource.Craft, 50), (flour.ItemId, flour.Amount, flour.Held, flour.Source, flour.Cost));
+        Assert.Equal((Wheat, 45, 20, CraftSource.Buy, 50), (flour.Parts[0].ItemId, flour.Parts[0].Amount, flour.Parts[0].Held, flour.Parts[0].Source, flour.Parts[0].Cost));
+        Assert.Equal((Salt, 10, 0, CraftSource.Buy, 100), (root.Parts[1].ItemId, root.Parts[1].Amount, root.Parts[1].Held, root.Parts[1].Source, root.Parts[1].Cost));
+    }
+
+    [Fact]
     public void WhatIsHeldAlreadyNeedsNothing()
     {
         var plan = Planner(CraftPace.Cheapest).Obtain(Salt, 3, new Dictionary<int, int> { [Salt] = 4 })!;

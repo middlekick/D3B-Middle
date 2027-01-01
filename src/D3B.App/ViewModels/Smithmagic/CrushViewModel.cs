@@ -2,8 +2,11 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Jobs;
 using D3B.App.ViewModels.Prices;
 using D3B.Bot.Banks;
+using D3B.Bot.Auctions;
+using D3B.Bot.Crafting;
 using D3B.Bot.Prices;
 using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
@@ -12,6 +15,7 @@ using D3B.Data;
 using D3B.Data.Maps;
 using D3B.Data.Texts;
 using D3B.Data.World;
+using D3B.Storage.Ledgers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Smithmagic;
@@ -24,6 +28,9 @@ internal sealed partial class CrushViewModel : ObservableObject
     private const int MostShown = 200;
     private const int MostLines = 30;
 
+    // What the sale of the runes leaves once the auction house took its tax (D791).
+    private const double Kept = 1 - AuctionHouses.Tax;
+
     private GameTables? _tables;
     private SmithmagicNames? _names;
     private GameIcons? _icons;
@@ -31,11 +38,14 @@ internal sealed partial class CrushViewModel : ObservableObject
     private BankLedger? _banks;
     private StockGuard? _guard;
     private CrushBook? _crushes;
+    private CraftBook? _crafts;
+    private OperationBook? _operations;
     private ItemOrigins? _origins;
     private TimeProvider _time = TimeProvider.System;
     private RuneBook? _runes;
+    private PaidPrices _paid = new(null, new PriceBook());
     private BotActor? _bot;
-    private (object? Prices, CultureInfo Culture, object? Inventory, object? Bank, object? Crushes, object? Shared)? _shown;
+    private (object? Prices, CultureInfo Culture, object? Inventory, object? Bank, object? Crushes, (object? Shared, int? Operations, object? Crafts) Others)? _shown;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
@@ -153,6 +163,8 @@ internal sealed partial class CrushViewModel : ObservableObject
             _tables = tables;
             _names = new SmithmagicNames(Localizer, tables, services.GetService<GameTexts>());
             _crushes = services.GetService<CrushBook>();
+            _crafts = services.GetService<CraftBook>();
+            _operations = services.GetService<OperationBook>();
             _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
             _origins = new ItemOrigins(Localizer, tables, services.GetService<GameTexts>(), services.GetService<GameWorld>(), services.GetService<GameMaps>() is null ? null : services.GetService<FarmEstimator>());
             _icons = GameIcons.Of(tables);
@@ -165,7 +177,7 @@ internal sealed partial class CrushViewModel : ObservableObject
         _bot = bot;
 
         object? bank = IsHeld && bot is not null && _banks is not null && _banks.TryGet(bot.Key.AccountId, bot.State.ServerId, out var known) ? known : null;
-        var shown = ((object?)_prices?.For(ServerHere), Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, (bank, _guard?.Version), (object?)_crushes?.All, (object?)_prices?.Shared.Sources);
+        var shown = ((object?)_prices?.For(ServerHere), Localizer.Culture, IsHeld ? bot?.State.Inventory : IsDropped ? (object?)bot?.State.Level : null, (bank, _guard?.Version), (object?)_crushes?.All, ((object?)_prices?.Shared.Sources, _operations?.Version, (object?)_crafts?.All));
 
         if (_tables is null || (_shown is { } before && before.Equals(shown)))
             return;
@@ -178,6 +190,9 @@ internal sealed partial class CrushViewModel : ObservableObject
     {
         if (_tables is not { } tables || _runes is null || _names is null)
             return;
+
+        if (_prices is not null)
+            _paid = new PaidPrices(_operations, _prices);
 
         var prices = (_prices?.For(ServerHere) ?? PriceSheet.Empty).Prices;
         var held = IsHeld ? HeldItems() : null;
@@ -212,7 +227,7 @@ internal sealed partial class CrushViewModel : ObservableObject
             var name = _names.Item(item.Id);
 
             if (Query.Length is 0 || name.Contains(Query, StringComparison.CurrentCultureIgnoreCase))
-                found.Add((item.Id, estimate, cost, name, item.Level, item.TypeId, estimate.BreakEven(cost), known, (estimate.Worth * (known.Percent ?? 100) / 100) - cost, drop?.Chance ?? 1, drop?.Text ?? ""));
+                found.Add((item.Id, estimate, cost, name, item.Level, item.TypeId, estimate.BreakEven(cost) / Kept, known, (estimate.Worth * Kept * (known.Percent ?? 100) / 100) - cost, drop?.Chance ?? 1, drop?.Text ?? ""));
         }
 
         var chosen = Selected?.ItemId;
@@ -233,10 +248,20 @@ internal sealed partial class CrushViewModel : ObservableObject
                 Show)),
         ];
 
-        var gains = crushed.Select(crush => crush.Gain).OfType<long>().ToList();
+        var gains = crushed.Select(crush => GainOf(crush).Gain).OfType<long>().ToList();
 
         TotalText = gains.Count > 0 ? Localizer.Plural("CrushTotalCount", gains.Count) + " · " + Localizer.Format("CrushTotalGain", Signed(gains.Sum())) : "";
         Show(Items.FirstOrDefault(row => row.ItemId == chosen) ?? (Items.Count > 0 ? Items[0] : null));
+    }
+
+    // What the runes leave once sold, less what the item really cost: bought, crafted, or else its price of that day (D791).
+    private (long? Gain, bool IsPaid) GainOf(Crush crush)
+    {
+        var cost = _prices is null || _tables is null ? null : _paid.CostOf(crush.ServerId, crush.ItemId, crush.At, _tables.Recipes, _crafts);
+
+        return cost is { IsPaid: true } paid ? ((long)Math.Round((crush.Worth * Kept) - (paid.Price * crush.Count)), true)
+            : crush.Gain is null ? (null, false)
+            : ((long)Math.Round((crush.Worth * Kept) - crush.Price), false);
     }
 
     // Those of the character's server, else of the one whose prices show: a coefficient is a server's.
@@ -320,7 +345,7 @@ internal sealed partial class CrushViewModel : ObservableObject
 
         var culture = Localizer.Culture;
         var share = (Coefficient ?? 0) / 100.0;
-        var worth = row.Estimate.Worth * share;
+        var worth = row.Estimate.Worth * Kept * share;
         var gain = worth - row.Cost;
 
         FocusText = row.Estimate.Focus is { } focus ? Localizer.Format("CrushFocus", _names.Effect(focus)) : Localizer["CrushNoFocus"];
@@ -331,7 +356,9 @@ internal sealed partial class CrushViewModel : ObservableObject
             .. row.Estimate.Runes.Select(rune => new SmithmagicStepViewModel(
                 _icons?.Item(rune.Rune.ItemId),
                 $"{(rune.Count * share).ToString(rune.Count * share < 10 ? "0.#" : "N0", culture)} × {_names.Item(rune.Rune.ItemId)}",
-                _names.Effect(rune.Rune.EffectId),
+                share > 0 && rune is { Count: > 0, Worth: > 0 }
+                    ? Localizer.Format("CrushRuneCost", _names.Effect(rune.Rune.EffectId), (row.Cost * rune.Worth / row.Estimate.Worth / (rune.Count * share)).ToString("#,0.#", culture), (rune.Worth / rune.Count).ToString("#,0.#", culture))
+                    : _names.Effect(rune.Rune.EffectId),
                 Localizer.Format("PricesKamas", Math.Round(rune.Worth * share).ToString("N0", culture)))),
         ];
     }
@@ -347,14 +374,16 @@ internal sealed partial class CrushViewModel : ObservableObject
                 : before is { } earlier && Math.Round(now - earlier) is not 0 ? Localizer.Format("CrushMoved", Percent(now), Signed(now - earlier))
                 : PercentText(now);
 
+            var (gain, isPaid) = GainOf(crush);
+
             before = crush.Percent ?? before;
             lines.Add(new CrushLineViewModel(
                 percent,
                 Ago.Of(Localizer, "Ago", crush.At, _time.GetUtcNow()),
                 Localizer.Format("CrushRunes", crush.Worth.ToString("N0", Localizer.Culture)),
-                crush.Gain is { } gain ? Localizer.Format("PricesKamas", Signed(gain)) : Localizer["CrushNoPrice"],
-                crush.Gain > 0,
-                crush.Gain < 0));
+                gain is { } brought ? Localizer.Format("PricesKamas", Signed(brought)) + (isPaid ? " · " + Localizer["CrushPaid"] : "") : Localizer["CrushNoPrice"],
+                gain > 0,
+                gain < 0));
         }
 
         Lines = [.. lines.AsEnumerable().Reverse().Take(MostLines)];

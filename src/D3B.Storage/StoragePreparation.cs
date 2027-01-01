@@ -4,6 +4,7 @@ using D3B.Storage.Archmonsters;
 using D3B.Storage.Backups;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Crafts;
 using D3B.Storage.Dungeons;
 using D3B.Storage.Events;
 using D3B.Storage.Fights;
@@ -56,6 +57,7 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly PriceRecorder _prices;
     private readonly ShareFolder _shared;
     private readonly CrushRecorder _crushes;
+    private readonly CraftRecorder _crafts;
     private readonly BreedingRecorder _mounts;
     private readonly ClueRecorder _clues;
     private readonly ArchmonsterRecorder _archmonsters;
@@ -64,7 +66,7 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly EventBook _events;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, StockRuleBook rules, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, DungeonPassRecorder dungeons, EventBook events, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, StockRuleBook rules, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, CraftRecorder crafts, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, DungeonPassRecorder dungeons, EventBook events, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _backups = backups;
@@ -84,6 +86,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _prices = prices;
         _shared = shared;
         _crushes = crushes;
+        _crafts = crafts;
         _mounts = mounts;
         _clues = clues;
         _archmonsters = archmonsters;
@@ -143,6 +146,7 @@ internal sealed class StoragePreparation : IHostPreparation
             await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
             _shared.Load();
             await _crushes.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _crafts.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _mounts.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _clues.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _archmonsters.LoadAsync(cancellationToken).ConfigureAwait(false);

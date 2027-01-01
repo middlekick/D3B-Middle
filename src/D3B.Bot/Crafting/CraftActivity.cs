@@ -50,6 +50,10 @@ public sealed class CraftActivity : BotActivity
     private int _lost;
     private DateTimeOffset _since;
     private bool _banked;
+
+    // What the purchases were to cost as each round's plan was made, and the round's own: set against what was paid (D789).
+    private long _foreseen;
+    private long? _expected;
     private volatile ActivityReport? _report;
 
     /// <inheritdoc/>
@@ -199,6 +203,7 @@ public sealed class CraftActivity : BotActivity
 
         if (!plan.IsReady)
         {
+            _expected ??= plan.Cost;
             Publish(GameText.Of(CraftTexts.Text("DoingBuy"), GameTextValue.Item(item.ItemId), GameTextValue.Number(_buyer.Spent), GameTextValue.Number(_settings.Budget)));
             await _buyer.VisitAsync(context, [.. plan.Needs.Select(bought => new ItemAmount(bought.ItemId, bought.Amount))], _settings.UseZaaps, cancellationToken).ConfigureAwait(false);
 
@@ -455,6 +460,7 @@ public sealed class CraftActivity : BotActivity
             if (craft.ItemId == item.ItemId)
             {
                 _made[craft.ItemId] = _made.GetValueOrDefault(craft.ItemId) + made;
+                (_foreseen, _expected) = (_foreseen + (_expected ?? 0), null);
 
                 // The next round's ingredients come from the bank again.
                 _banked = !_settings.UseBank;
@@ -500,13 +506,18 @@ public sealed class CraftActivity : BotActivity
         Publish(_doing);
     }
 
+    private IEnumerable<ActivityCount> Foreseen()
+    {
+        return _foreseen + (_expected ?? 0) is > 0 and var foreseen ? [new ActivityCount(GameText.Of(CraftTexts.Text("CountForeseen"), GameTextValue.Number(foreseen), GameTextValue.Number(_buyer.Spent)))] : [];
+    }
+
     private void Publish(GameText doing)
     {
         _doing = doing;
         _report = new ActivityReport
         {
             Doing = doing,
-            Counts = [.. _made.Select(made => new ActivityCount(GameText.Of(CraftTexts.Text("CountMade"), GameTextValue.Item(made.Key), GameTextValue.Number(made.Value)), made.Key)), .. _buyer.IsDry ? [] : _buyer.Counts],
+            Counts = [.. _made.Select(made => new ActivityCount(GameText.Of(CraftTexts.Text("CountMade"), GameTextValue.Item(made.Key), GameTextValue.Number(made.Value)), made.Key)), .. Foreseen(), .. _buyer.IsDry ? [] : _buyer.Counts],
             Warnings = [.. Warnings],
         };
     }

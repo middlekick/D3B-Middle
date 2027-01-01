@@ -118,18 +118,18 @@ public sealed class SmithmagicViewTests : IAsyncDisposable
         Assert.Equal(["3 × #1523"], left);
         Assert.Equal(["1 × #1523"], learnt);
 
-        // 94.5 of runes at 100 %, on the action point: it pays from 53 %, and brings twice as much at 200 %.
-        Assert.Contains("rentable dès 53 %", crushed.Select(Plain));
-        Assert.Contains("Runes 189 − objet 50 = +139 kamas", crushed.Select(Plain));
+        // 94.5 of runes at 100 %, on the action point, 92.6 once the house took its tax: it pays from 54 %, and brings twice as much at 200 %.
+        Assert.Contains("rentable dès 54 %", crushed.Select(Plain));
+        Assert.Contains("Runes 185 (taxe déduite) − objet 50 = +135 kamas", crushed.Select(Plain));
         Assert.Contains("3. Pose ces runes, dans cet ordre", shown);
 
-        // Nothing is guessed before; then the last of this server's, how it moved, and what both brought: 142 - 50, and 38 - 50.
+        // Nothing is guessed before; then the last of this server's, how it moved, and what both brought, tax paid: 139 - 50, and 37 - 50.
         Assert.Contains("% inconnu", crushed);
         Assert.DoesNotContain("% inconnu", remembered);
         Assert.Contains("40 % (-110 depuis le précédent)", remembered.Select(Plain));
         Assert.Contains("150 %", remembered.Select(Plain));
         Assert.Contains("il y a 3 h", remembered);
-        Assert.Contains("2 brisages · bénéfice réel +80 kamas", remembered.Select(Plain));
+        Assert.Contains("2 brisages · bénéfice réel +76 kamas", remembered.Select(Plain));
         Assert.DoesNotContain(remembered, text => text.Contains("900", StringComparison.Ordinal));
         Assert.All(shown.Concat(crushed).Concat(remembered), text => Assert.False(text.StartsWith('[') || text.Contains("Avalonia.Data", StringComparison.Ordinal), text));
     }

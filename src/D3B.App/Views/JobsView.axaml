@@ -1,0 +1,484 @@
+<UserControl
+    x:Class="D3B.App.Views.JobsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:JobsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:p="clr-namespace:D3B.App.ViewModels.Prices"
+    xmlns:q="clr-namespace:D3B.App.ViewModels.Quests"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Jobs"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+        <Style Selector="TextBlock.Kamas">
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.Card">
+            <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Width" Value="230" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Button.Card.On">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+        </Style>
+        <Style Selector="TextBlock.Aside.Lacking">
+            <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
+        </Style>
+        <Style Selector="TextBlock.Kamas.Best">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border Classes="Toolbar" DockPanel.Dock="Top">
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsJobs}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:JobsTab.Jobs}"
+                            Content="{l:Tr JobsTabJobs}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsCraft}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:JobsTab.Craft}"
+                            Content="{l:Tr JobsTabCraft}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsShopping}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:JobsTab.Shopping}"
+                            Content="{l:Tr JobsTabShopping}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsIdle}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:JobsTab.Idle}"
+                            Content="{l:Tr JobsTabIdle}" />
+                    </StackPanel>
+                </Border>
+                <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd" IsEnabled="{Binding HasCharacter}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock
+                            IsVisible="{Binding HasCharacter}"
+                            Text="{Binding Character.Name, FallbackValue=''}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            IsVisible="{Binding !HasCharacter}"
+                            Text="{l:Tr RunNobody}"
+                            VerticalAlignment="Center" />
+                        <c:Icon
+                            Drawing="{StaticResource General.ChevronDown}"
+                            Height="10"
+                            Opacity="0.6"
+                            VerticalAlignment="Center"
+                            Width="10" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                            <Border Classes="MenuPopup" MinWidth="220">
+                                <ItemsControl ItemsSource="{Binding Characters}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="q:QuestCharacterViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Click="OnMenuRowClick"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Bot.Name}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </WrapPanel>
+        </Border>
+        <Panel>
+            <Grid ColumnDefinitions="250,*" IsVisible="{Binding IsJobs}">
+                <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Jobs}" Margin="8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:JobRowViewModel">
+                                    <Button
+                                        AutomationProperties.Name="{Binding Name}"
+                                        Classes="Zone"
+                                        Classes.On="{Binding IsSelected}"
+                                        Command="{Binding SelectCommand}"
+                                        Height="62">
+                                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="Aside" Grid.Column="1" Text="{Binding LevelText}" />
+                                            </Grid>
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Text="{Binding Detail}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Detail}" />
+                                            <c:ShareBar
+                                                Fill="{DynamicResource PlayingColor}"
+                                                Height="3"
+                                                Track="{DynamicResource VeilColor}"
+                                                Value="{Binding Share}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+                <ScrollViewer Grid.Column="1">
+                    <StackPanel Margin="16,12" Spacing="12">
+                        <WrapPanel IsVisible="{Binding HasJob}" ItemSpacing="10" LineSpacing="6">
+                            <TextBlock
+                                Classes="Bright"
+                                FontSize="16"
+                                Text="{Binding Job.Name, FallbackValue=''}"
+                                VerticalAlignment="Center" />
+                            <TextBlock Classes="Dim" Text="{l:Tr JobsGoal}" VerticalAlignment="Center" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr JobsGoal}"
+                                ClipValueToMinMax="True"
+                                FormatString="0"
+                                Maximum="200"
+                                Minimum="1"
+                                Value="{Binding Goal}"
+                                Width="130" />
+                            <TextBlock Classes="Dim" Text="{Binding GoalText}" VerticalAlignment="Center" />
+                            <Button Classes="Outline" Command="{Binding ShowRecipesCommand}" Content="{l:Tr JobsSeeRecipes}" />
+                        </WrapPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="Bright" IsVisible="{Binding HasJob}" Text="{l:Tr JobsWays}" />
+                            <TextBlock Classes="Dim" Text="{Binding WaysNote}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Ways}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:JobWayViewModel">
+                                    <Grid ColumnDefinitions="*,Auto,60" ColumnSpacing="12" Margin="0,4">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="Aside" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="Kamas" Text="{Binding Cost}" />
+                                            <TextBlock
+                                                Classes="Aside"
+                                                Classes.Done="{Binding IsSeen}"
+                                                HorizontalAlignment="Right"
+                                                Text="{Binding Trust}" />
+                                        </StackPanel>
+                                        <Button
+                                            Classes="Outline"
+                                            Command="{Binding Open}"
+                                            Content="{l:Tr JobsSeeCraft}"
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Stretch"
+                                            IsVisible="{Binding Open, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+            <Grid ColumnDefinitions="270,*" IsVisible="{Binding IsCraft}">
+                <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="10,10,10,4" Spacing="6">
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr JobsSearch}"
+                                Classes="Find"
+                                HorizontalAlignment="Stretch"
+                                PlaceholderText="{l:Tr JobsSearch}"
+                                Text="{Binding Query}"
+                                Width="NaN" />
+                            <ComboBox
+                                AutomationProperties.Name="{l:Tr JobsCrafter}"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding Crafters}"
+                                SelectedItem="{Binding Crafter}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="p:PriceChoiceViewModel">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <CheckBox Classes="Filter" Content="{l:Tr JobsOnlyMine}" IsChecked="{Binding OnlyMine}" />
+                            <TextBlock
+                                Classes="Dim"
+                                IsVisible="{Binding HasNoRecipe}"
+                                Text="{l:Tr JobsNoRecipe}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ScrollViewer>
+                            <ItemsControl ItemsSource="{Binding Recipes}" Margin="8,0,8,8">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RecipeRowViewModel">
+                                        <Button
+                                            AutomationProperties.Name="{Binding Name}"
+                                            Classes="Zone"
+                                            Classes.On="{Binding IsSelected}"
+                                            Command="{Binding SelectCommand}"
+                                            Height="46">
+                                            <Grid ColumnDefinitions="28,*" ColumnSpacing="8">
+                                                <Image
+                                                    Height="28"
+                                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                    Source="{Binding Icon}"
+                                                    Width="28" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                        <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Classes="Aside"
+                                                            Classes.Done="{Binding IsGain}"
+                                                            Grid.Column="1"
+                                                            Text="{Binding Gain}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+                <ScrollViewer Grid.Column="1" IsVisible="{Binding HasRecipe}">
+                    <StackPanel Margin="16,12" Spacing="14">
+                        <WrapPanel ItemSpacing="10" LineSpacing="6">
+                            <TextBlock
+                                Classes="Bright"
+                                FontSize="16"
+                                Text="{Binding Recipe.Name, FallbackValue=''}"
+                                VerticalAlignment="Center" />
+                            <TextBlock Classes="Dim" Text="{l:Tr JobsAmount}" VerticalAlignment="Center" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr JobsAmount}"
+                                ClipValueToMinMax="True"
+                                FormatString="0"
+                                Maximum="100000"
+                                Minimum="1"
+                                Value="{Binding Amount}"
+                                Width="130" />
+                            <Button
+                                Classes="Primary"
+                                Command="{Binding MakeProfileCommand}"
+                                Content="{l:Tr JobsMakeProfile}"
+                                ToolTip.Tip="{l:Tr JobsMakeProfileTip}" />
+                            <Button
+                                Classes="Outline"
+                                Command="{Binding ReserveCommand}"
+                                Content="{l:Tr JobsReserve}"
+                                IsEnabled="{Binding HasCharacter}"
+                                ToolTip.Tip="{l:Tr JobsReserveTip}" />
+                        </WrapPanel>
+                        <TextBlock
+                            Classes="Aside Lacking"
+                            IsVisible="{Binding Barred, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Text="{Binding Barred}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="Aside Done"
+                            IsVisible="{Binding Done, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Text="{Binding Done}"
+                            TextWrapping="Wrap" />
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="Bright" Text="{l:Tr JobsStrategies}" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding Strategies}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StrategyViewModel">
+                                        <Button
+                                            AutomationProperties.Name="{Binding Name}"
+                                            Classes="Card"
+                                            Classes.On="{Binding IsChosen}"
+                                            Command="{Binding ChooseCommand}">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Classes="Bright" Text="{Binding Name}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Classes="Kamas" Text="{Binding ToPay}" />
+                                                    <TextBlock Classes="Aside" Text="{l:Tr JobsToPay}" />
+                                                </StackPanel>
+                                                <TextBlock Classes="Aside" Text="{Binding Cost}" TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    MaxLines="4"
+                                                    Text="{Binding Gathers}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="Wrap"
+                                                    ToolTip.Tip="{Binding Gathers}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel MinWidth="560" Spacing="2">
+                                <Grid ColumnDefinitions="*,64,64,64,84,104" ColumnSpacing="8">
+                                    <TextBlock Classes="Bright" Text="{l:Tr JobsTree}" />
+                                    <TextBlock Classes="Aside" Grid.Column="1" HorizontalAlignment="Right" Text="{l:Tr JobsNeeded}" />
+                                    <TextBlock Classes="Aside" Grid.Column="2" HorizontalAlignment="Right" Text="{l:Tr JobsHeld}" />
+                                    <TextBlock Classes="Aside" Grid.Column="3" HorizontalAlignment="Right" Text="{l:Tr JobsLacking}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Tree}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:IngredientViewModel">
+                                            <Grid ColumnDefinitions="*,64,64,64,84,104" ColumnSpacing="8" Margin="0,2">
+                                                <TextBlock
+                                                    Margin="{Binding Indent}"
+                                                    Text="{Binding Name}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip.Tip="{Binding Name}" />
+                                                <TextBlock Classes="Aside" Grid.Column="1" HorizontalAlignment="Right" Text="{Binding Needed}" />
+                                                <TextBlock Classes="Aside" Grid.Column="2" HorizontalAlignment="Right" Text="{Binding Held}" />
+                                                <TextBlock
+                                                    Classes="Aside"
+                                                    Classes.Lacking="{Binding IsLacking}"
+                                                    Grid.Column="3"
+                                                    HorizontalAlignment="Right"
+                                                    Text="{Binding Lacking}" />
+                                                <TextBlock Classes="Aside" Grid.Column="4" Text="{Binding Way}" />
+                                                <TextBlock Classes="Aside" Grid.Column="5" HorizontalAlignment="Right" Text="{Binding Cost}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Bright" Text="{l:Tr JobsOutcomes}" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding Outcomes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:OutcomeViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,3">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" />
+                                                <TextBlock Classes="Aside" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock
+                                                Classes="Kamas"
+                                                Classes.Best="{Binding IsBest}"
+                                                Grid.Column="1"
+                                                Text="{Binding Result}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasPast}" Spacing="4">
+                            <TextBlock Classes="Bright" Text="{l:Tr JobsPast}" />
+                            <ItemsControl ItemsSource="{Binding Past}" Margin="0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StuffRowViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="Aside" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Classes="Kamas" Grid.Column="1" Text="{Binding Amount}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+            <DockPanel IsVisible="{Binding IsShopping}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" DockPanel.Dock="Top" Margin="16,12,16,6">
+                    <TextBlock
+                        Classes="Bright"
+                        Text="{Binding ShoppingNote}"
+                        TextWrapping="Wrap"
+                        VerticalAlignment="Center" />
+                    <Button
+                        Classes="Outline"
+                        Click="OnCopyClick"
+                        Content="{l:Tr Copy}"
+                        Grid.Column="1"
+                        IsEnabled="{Binding Shopping.Count}" />
+                </Grid>
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Shopping}" Margin="16,0,16,12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShoppingGroupViewModel">
+                                <StackPanel Margin="0,8" Spacing="2">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Classes="Bright" Text="{Binding Name}" />
+                                        <TextBlock Classes="Kamas" Grid.Column="1" Text="{Binding Total}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Rows}" Margin="12,0,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StuffRowViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="Aside" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Classes="Kamas" Grid.Column="1" Text="{Binding Amount}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+            <DockPanel IsVisible="{Binding IsIdle}">
+                <StackPanel DockPanel.Dock="Top" Margin="16,12,16,6" Spacing="2">
+                    <TextBlock Classes="Bright" Text="{Binding IdleNote}" TextWrapping="Wrap" />
+                    <TextBlock Classes="Dim" Text="{l:Tr JobsIdleHelp}" TextWrapping="Wrap" />
+                </StackPanel>
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Idle}" Margin="16,0,16,12">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StuffRowViewModel">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,4">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock Classes="Aside" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Classes="Bright" Grid.Column="1" Text="{Binding Idea}" VerticalAlignment="Center" />
+                                            <TextBlock Classes="Kamas" Grid.Column="2" Text="{Binding Amount}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Panel>
+    </DockPanel>
+</UserControl>

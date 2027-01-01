@@ -3,6 +3,7 @@ using D3B.Storage.Accounts;
 using D3B.Storage.Archmonsters;
 using D3B.Storage.Banks;
 using D3B.Storage.Breeding;
+using D3B.Storage.Crafts;
 using D3B.Storage.Dungeons;
 using D3B.Storage.Events;
 using D3B.Storage.Fights;
@@ -96,6 +97,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets every item crushed (D718).</summary>
     public DbSet<KeptCrush> Crushes => Set<KeptCrush>();
+
+    /// <summary>Gets every craft (D786).</summary>
+    public DbSet<KeptCraft> Crafts => Set<KeptCraft>();
 
     /// <summary>Gets where each archmonster was last seen (D710).</summary>
     public DbSet<KeptArchmonster> Archmonsters => Set<KeptArchmonster>();
@@ -291,6 +295,12 @@ public sealed class StorageContext : DbContext
         {
             crush.ToTable("Crushes");
             crush.HasKey(kept => kept.Id);
+        });
+
+        modelBuilder.Entity<KeptCraft>(craft =>
+        {
+            craft.ToTable("Crafts");
+            craft.HasKey(kept => kept.Id);
         });
 
         modelBuilder.Entity<KeptArchmonster>(archmonster =>

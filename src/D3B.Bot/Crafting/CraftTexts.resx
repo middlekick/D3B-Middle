@@ -60,7 +60,7 @@
     <value>Choose the ingredients for</value>
   </data>
   <data name="PaceHelp" xml:space="preserve">
-    <value>The cheapest: harvests, crafts or fights before it buys. The fastest: buys whatever purchases allow.</value>
+    <value>The cheapest: harvests, crafts or fights before it buys. The fastest: buys whatever purchases allow. Balanced: buys what costs little beside the whole, gets the rest.</value>
   </data>
   <data name="PaceCheapest" xml:space="preserve">
     <value>The cheapest</value>
@@ -184,5 +184,11 @@
   </data>
   <data name="LeftProtected" xml:space="preserve">
     <value>{0} is protected by your rules: it is not used up</value>
+  </data>
+  <data name="PaceBalanced" xml:space="preserve">
+    <value>Balanced</value>
+  </data>
+  <data name="CountForeseen" xml:space="preserve">
+    <value>Ingredients: {0} kamas foreseen, {1} paid</value>
   </data>
 </root>

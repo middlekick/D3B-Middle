@@ -60,7 +60,7 @@
     <value>Choisir les ingrédients pour</value>
   </data>
   <data name="PaceHelp" xml:space="preserve">
-    <value>Le moins cher : récolte, fabrique ou combat avant d’acheter. Le plus rapide : achète tout ce que les achats autorisent.</value>
+    <value>Le moins cher : récolte, fabrique ou combat avant d’acheter. Le plus rapide : achète tout ce que les achats autorisent. Équilibré : achète ce qui coûte peu face au total, va chercher le reste.</value>
   </data>
   <data name="PaceCheapest" xml:space="preserve">
     <value>Le moins cher</value>
@@ -184,5 +184,11 @@
   </data>
   <data name="LeftProtected" xml:space="preserve">
     <value>{0} est protégé par tes règles : il n’est pas utilisé</value>
+  </data>
+  <data name="PaceBalanced" xml:space="preserve">
+    <value>Équilibré</value>
+  </data>
+  <data name="CountForeseen" xml:space="preserve">
+    <value>Ingrédients : {0} kamas prévus, {1} payés</value>
   </data>
 </root>

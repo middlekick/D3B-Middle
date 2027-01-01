@@ -8,10 +8,14 @@ namespace D3B.Bot.Crafting;
 /// <remarks>It asks nothing and knows no game: what may be crafted, gathered, fought for or bought is told by whoever plans.</remarks>
 public sealed class CraftPlanner
 {
+    /// <summary>The share of all bought an ingredient costs at most to be bought by <see cref="CraftPace.Balanced"/>, in percent (D788).</summary>
+    public const int LittlePercent = 10;
+
     private readonly RecipeCatalog _recipes;
     private readonly CraftPace _pace;
     private readonly Func<int, CraftSource, bool> _offers;
     private readonly Func<int, int, long?> _priceOf;
+    private long _little;
 
     /// <summary>Gets the item that kept the last plan from being, the deepest one: nothing gives it.</summary>
     public int Missing { get; private set; }
@@ -43,6 +47,7 @@ public sealed class CraftPlanner
         ArgumentNullException.ThrowIfNull(stock);
 
         Missing = 0;
+        _little = LittleOf(planner => planner.Make(itemId, count, stock));
 
         return PlanOf(itemId, Craft(itemId, count, stock.ToImmutableDictionary(), []));
     }
@@ -57,6 +62,7 @@ public sealed class CraftPlanner
         ArgumentNullException.ThrowIfNull(stock);
 
         Missing = 0;
+        _little = LittleOf(planner => planner.Obtain(itemId, amount, stock));
 
         return PlanOf(itemId, Get(itemId, amount, stock.ToImmutableDictionary(), []));
     }
@@ -72,6 +78,16 @@ public sealed class CraftPlanner
         };
     }
 
+    private long LittleOf(Func<CraftPlanner, CraftPlan?> plan)
+    {
+        return _pace is CraftPace.Balanced && plan(new CraftPlanner(_recipes, CraftPace.Fastest, _offers, _priceOf)) is { } bought ? bought.Cost * LittlePercent / 100 : 0;
+    }
+
+    private long OrderOf(CraftSource source, long cost)
+    {
+        return _pace is CraftPace.Fastest ? RankOf(source) : source is CraftSource.Buy && cost <= _little ? -1 : cost;
+    }
+
     private CraftPlan? PlanOf(int itemId, Branch? branch)
     {
         if (branch is null)
@@ -85,7 +101,10 @@ public sealed class CraftPlanner
             branch.Taken.GroupBy(taken => taken.ItemId).ToDictionary(item => item.Key, item => item.Sum(taken => taken.Amount)),
             [.. branch.Needs.GroupBy(need => (need.ItemId, need.Source)).Select(need => new CraftNeed(need.Key.ItemId, need.Sum(part => part.Amount), need.Key.Source))],
             branch.Crafts,
-            branch.Cost);
+            branch.Cost)
+        {
+            Root = branch.Node,
+        };
     }
 
     private Branch? Get(int itemId, int amount, ImmutableDictionary<int, int> stock, ImmutableHashSet<int> above)
@@ -97,14 +116,14 @@ public sealed class CraftPlanner
         stock = stock.SetItem(itemId, stock.GetValueOrDefault(itemId) - held);
 
         if (left is 0)
-            return new Branch(stock, taken, [], [], 0);
+            return new Branch(stock, taken, [], [], 0, new CraftNode(itemId, amount, held, null, 0, []));
 
         var missing = Missing;
 
         var best = Enum.GetValues<CraftSource>()
             .Select(source => (Source: source, Branch: Take(source)))
             .Where(option => option.Branch is not null)
-            .OrderBy(option => _pace is CraftPace.Cheapest ? option.Branch!.Cost : RankOf(option.Source))
+            .OrderBy(option => OrderOf(option.Source, option.Branch!.Cost))
             .ThenBy(option => option.Source)
             .Select(option => option.Branch)
             .FirstOrDefault();
@@ -112,7 +131,7 @@ public sealed class CraftPlanner
         // The deepest item nothing gives is said, and none a way not taken lacked.
         Missing = best is not null ? missing : Missing is 0 ? itemId : Missing;
 
-        return best is null ? null : best with { Taken = [.. taken, .. best.Taken] };
+        return best is null ? null : best with { Taken = [.. taken, .. best.Taken], Node = best.Node with { Amount = amount, Held = held } };
 
         Branch? Take(CraftSource source)
         {
@@ -121,9 +140,14 @@ public sealed class CraftPlanner
                 case CraftSource.Craft:
                     return Craft(itemId, left, stock, above);
                 case CraftSource.Buy:
-                    return _priceOf(itemId, left) is { } price ? new Branch(stock, [], [new CraftNeed(itemId, left, source)], [], price) : null;
+                    return _priceOf(itemId, left) is { } price ? Leaf(price) : null;
                 default:
-                    return _offers(itemId, source) ? new Branch(stock, [], [new CraftNeed(itemId, left, source)], [], 0) : null;
+                    return _offers(itemId, source) ? Leaf(0) : null;
+            }
+
+            Branch Leaf(long cost)
+            {
+                return new Branch(stock, [], [new CraftNeed(itemId, left, source)], [], cost, new CraftNode(itemId, left, 0, source, cost, []));
             }
         }
     }
@@ -138,18 +162,18 @@ public sealed class CraftPlanner
             return null;
         }
 
-        var whole = new Branch(stock, [], [], [], 0);
+        var whole = new Branch(stock, [], [], [], 0, new CraftNode(itemId, count, 0, CraftSource.Craft, 0, []));
 
         foreach (var line in lines)
         {
             if (Get(line.IngredientId, line.Quantity * count, whole.Stock, above.Add(itemId)) is not { } part)
                 return null;
 
-            whole = new Branch(part.Stock, whole.Taken.AddRange(part.Taken), whole.Needs.AddRange(part.Needs), whole.Crafts.AddRange(part.Crafts), whole.Cost + part.Cost);
+            whole = new Branch(part.Stock, whole.Taken.AddRange(part.Taken), whole.Needs.AddRange(part.Needs), whole.Crafts.AddRange(part.Crafts), whole.Cost + part.Cost, whole.Node with { Cost = whole.Cost + part.Cost, Parts = [.. whole.Node.Parts, part.Node] });
         }
 
         return whole with { Crafts = whole.Crafts.Add(new ItemAmount(itemId, count)) };
     }
 
-    private sealed record Branch(ImmutableDictionary<int, int> Stock, ImmutableList<ItemAmount> Taken, ImmutableList<CraftNeed> Needs, ImmutableList<ItemAmount> Crafts, long Cost);
+    private sealed record Branch(ImmutableDictionary<int, int> Stock, ImmutableList<ItemAmount> Taken, ImmutableList<CraftNeed> Needs, ImmutableList<ItemAmount> Crafts, long Cost, CraftNode Node);
 }

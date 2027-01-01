@@ -8,4 +8,7 @@ public enum CraftPace
 
     /// <summary>The least time: what may be bought is.</summary>
     Fastest,
+
+    /// <summary>Between the two: what costs little beside the whole is bought, what costs much is got (D788).</summary>
+    Balanced,
 }

@@ -17,6 +17,7 @@ using D3B.App.ViewModels.Events;
 using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
+using D3B.App.ViewModels.Jobs;
 using D3B.App.ViewModels.MyProfiles;
 using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Properties;
@@ -68,6 +69,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string PricesTab = "prices";
     private const string MyProfilesTab = "my-profiles";
     private const string SmithmagicTab = "smithmagic";
+    private const string JobsTabId = "jobs";
 
     private readonly HostRunner _host;
     private readonly Localizer _localizer;
@@ -180,6 +182,9 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the smithmagic tab (D671).</summary>
     public SmithmagicViewModel Smithmagic { get; }
+
+    /// <summary>Gets the professions and their crafts (D786).</summary>
+    public JobsViewModel Jobs { get; }
 
     /// <summary>Gets the stop planned for every character (D657).</summary>
     public ScheduledStopViewModel ScheduledStop { get; }
@@ -309,6 +314,10 @@ internal sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSmithmagicShown { get; private set; }
 
+    /// <summary>Gets whether the professions' tab shows.</summary>
+    [ObservableProperty]
+    public partial bool IsJobsShown { get; private set; }
+
     /// <summary>Gets whether everything is saved: no profile's tab with changes not saved.</summary>
     [ObservableProperty]
     public partial bool IsSaved { get; private set; } = true;
@@ -387,6 +396,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Prices = new PricesViewModel(localizer, Bots, Profiles, preferences);
         MyProfiles = new MyProfilesViewModel(localizer, Profiles, Assets, Bots, OpenProfile, bot => RunBlock?.Drive(bot.Bot.Key), favorites);
         Smithmagic = new SmithmagicViewModel(localizer, Bots);
+        Jobs = new JobsViewModel(localizer, Bots, Profiles, preferences);
         ScheduledStop = new ScheduledStopViewModel(Bots, localizer);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
@@ -580,6 +590,9 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(SmithmagicTab))
             Smithmagic.Refresh(services);
 
+        if (Editor.IsShown(JobsTabId))
+            Jobs.Refresh(services);
+
         ScheduledStop.Refresh();
 
         // Always: the bots' delays the settings show are read once the host runs, whichever tab shows.
@@ -696,6 +709,14 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(PricesTab, () => new EditorTab(PricesTab, () => _localizer["Prices"], "Toolwindows.Profiler", Prices, needsHost: true));
         Prices.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the professions' tab (D786).</summary>
+    [RelayCommand]
+    public void ShowJobs()
+    {
+        Editor.Open(JobsTabId, () => new EditorTab(JobsTabId, () => _localizer["Jobs"], "Toolwindows.Hierarchy", Jobs, needsHost: true));
+        Jobs.Refresh(_host.Services);
     }
 
     /// <summary>Shows the smithmagic tab: the activity bar's Smithmagic (D671).</summary>
@@ -995,6 +1016,9 @@ internal sealed partial class MainViewModel : ObservableObject
             case PricesTab:
                 ShowPrices();
                 break;
+            case JobsTabId:
+                ShowJobs();
+                break;
             case SmithmagicTab:
                 ShowSmithmagic();
                 break;
@@ -1088,6 +1112,7 @@ internal sealed partial class MainViewModel : ObservableObject
             IsMyProfilesShown = Editor.IsShown(MyProfilesTab);
             IsMapShown = Editor.IsShown(WorldTab);
             IsSmithmagicShown = Editor.IsShown(SmithmagicTab);
+            IsJobsShown = Editor.IsShown(JobsTabId);
         }
 
         if (property is nameof(WorldViewportViewModel.Route))

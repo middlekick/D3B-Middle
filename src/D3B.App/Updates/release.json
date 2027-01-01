@@ -1,25 +1,25 @@
 {
-  "test": 38,
+  "test": 39,
   "news": [
     {
-      "en": "Prices and farm, Zones: say what you want first (kamas, experience, a resource, a job, achievements, archmonsters) and read the advice.",
-      "fr": "Prix et farm, Zones : dis ce que tu veux d'abord (kamas, expérience, une ressource, un métier, des succès, des archimonstres) et lis le conseil.",
-      "es": "Precios y farm, Zonas: di lo que quieres primero (kamas, experiencia, un recurso, un oficio, logros, archimonstruos) y lee el consejo."
+      "en": "New Professions page: each level, what is left, and the cheapest ways to the next one.",
+      "fr": "Nouvelle page Métiers : chaque niveau, ce qu'il reste, et les voies les moins chères vers le suivant.",
+      "es": "Nueva página Oficios: cada nivel, lo que falta y los caminos más baratos hacia el siguiente."
     },
     {
-      "en": "Each measured zone says how far its figure can be believed, costs deducted.",
-      "fr": "Chaque zone mesurée dit quelle confiance donner à son chiffre, coûts déduits.",
-      "es": "Cada zona medida dice qué confianza dar a su cifra, costes deducidos."
+      "en": "Craft: the whole tree of ingredients and three strategies side by side, with the real cost.",
+      "fr": "Fabriquer : l'arbre complet des ingrédients et trois façons côte à côte, avec le coût réel.",
+      "es": "Fabricar: el árbol completo de ingredientes y tres formas lado a lado, con el coste real."
     },
     {
-      "en": "Statistics: where the time goes, charts against the period before, and two sessions side by side.",
-      "fr": "Statistiques : où part le temps, des graphiques face à la période d'avant, et deux sessions côte à côte.",
-      "es": "Estadísticas: adónde va el tiempo, gráficos frente al periodo anterior y dos sesiones lado a lado."
+      "en": "Sell, craft, crush or level up: what each brings to your purse.",
+      "fr": "Vendre, fabriquer, briser ou progresser : ce que chacun rapporte à ta bourse.",
+      "es": "Vender, fabricar, romper o progresar: lo que cada uno da a tu bolsa."
     },
     {
-      "en": "My sales: the prices that move on what you hold, and the lots that wait for long.",
-      "fr": "Mes ventes : les prix qui bougent sur ce que tu possèdes, et les lots en vente depuis longtemps.",
-      "es": "Mis ventas: los precios que se mueven en lo que tienes y los lotes en venta desde hace mucho."
+      "en": "A shopping list from your reservations, and ideas for what lies unused.",
+      "fr": "Une liste de courses d'après tes réservations, et des idées pour les objets inutilisés.",
+      "es": "Una lista de la compra según tus reservas e ideas para los objetos sin usar."
     }
   ],
   "known": [
@@ -35,6 +35,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Craft one cheap item by hand: D3B learns the real experience it gives and compares the cost foreseen with the real one.",
+      "fr": "Fabrique un objet bon marché à la main : D3B apprend l'expérience réelle et compare le coût prévu au coût réel.",
+      "es": "Fabrica a mano un objeto barato: D3B aprende la experiencia real y compara el coste previsto con el real."
+    },
     {
       "en": "The split of the time and the settings kept begin with this version: play an hour in two zones to compare them.",
       "fr": "Le partage du temps et les réglages gardés commencent avec cette version : joue une heure dans deux zones pour les comparer.",

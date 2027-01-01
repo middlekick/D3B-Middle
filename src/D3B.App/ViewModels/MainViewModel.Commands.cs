@@ -70,6 +70,7 @@ internal sealed partial class MainViewModel
         yield return Command("CommandShowBreeding", "", ShowBreeding);
         yield return Command("CommandShowPrices", "", ShowPrices);
         yield return Command("CommandShowProfiles", "", ShowProfiles);
+        yield return Command("CommandShowJobs", "", ShowJobs);
         yield return Command("CommandShowSmithmagic", "", ShowSmithmagic);
         yield return Command("CommandToggleSide", "Ctrl B", () => Layout.Toggle(StudioPanel.Side));
         yield return Command("CommandToggleDetails", "Ctrl Alt B", () => Layout.Toggle(StudioPanel.Details));
