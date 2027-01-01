@@ -128,12 +128,19 @@ internal sealed class TargetReckoner
 
     private TargetOffer? CraftOf(int itemId, long left, CraftPace pace)
     {
-        return _crafts.Reckon(itemId, (int)Math.Min(left, CraftingModule.MostCrafted), pace) is not { } craft ? null : new TargetOffer(TargetWay.Craft, TimeOf(craft.Plan))
+        if (_crafts.Reckon(itemId, (int)Math.Min(left, CraftingModule.MostCrafted), pace) is not { } craft)
+            return null;
+
+        // The plan's time leaves out the way to the auction house, where its ingredients are bought.
+        var buys = craft.Plan.Needs.Any(need => need.Source is CraftSource.Buy);
+        var time = TimeOf(craft.Plan);
+
+        return new TargetOffer(TargetWay.Craft, buys && time is { } span ? span + new QuestSpan(TargetOffer.Trip, TargetOffer.Trip, TargetOffer.Trip) : time)
         {
             Pace = pace,
             Cost = craft.ToPay,
             IsCostPartial = craft.Unpriced.Count > 0,
-            Buys = craft.Plan.Needs.Any(need => need.Source is CraftSource.Buy),
+            Buys = buys,
         };
     }
 

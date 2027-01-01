@@ -151,7 +151,7 @@ public sealed class TargetsViewTests : IAsyncDisposable
                 Assert.Equal("Garder 500 × Frêne en banque", targets.Selected!.Name);
                 Assert.Equal("400 / 500", targets.Selected.Standing);
                 Assert.Equal(TargetWay.Harvest, targets.Selected.Choice.Target.Way);
-                Assert.Equal(["Conseillé · la moins chère · équilibrée", "la plus rapide", "Autre façon"], targets.Offers.Select(offer => offer.Rank));
+                Assert.Equal(["Conseillé · la moins chère · la plus rapide", "Autre façon", "Autre façon"], targets.Offers.Select(offer => offer.Rank));
                 Assert.Equal("rien à faire à la main", targets.Offers[0].Hand);
                 Assert.Contains("un calcul, jamais mesuré", targets.Offers[0].Time, StringComparison.Ordinal);
                 Assert.Equal(2, targets.Steps.Count);

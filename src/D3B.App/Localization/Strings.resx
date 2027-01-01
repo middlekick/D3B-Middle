@@ -9130,4 +9130,95 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   <data name="TargetTimeAbout" xml:space="preserve">
     <value>about {0}</value>
   </data>
+  <data name="DofusTabSets" xml:space="preserve">
+    <value>Sets</value>
+  </data>
+  <data name="SetNew" xml:space="preserve">
+    <value>New set</value>
+  </data>
+  <data name="SetNone" xml:space="preserve">
+    <value>A set is several targets together: an equipment, a collection, all a great goal needs. Paste a list of items: D3B tells what you have, what is missing and what it costs.</value>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SetNameExample" xml:space="preserve">
+    <value>Level 200 equipment</value>
+  </data>
+  <data name="SetText" xml:space="preserve">
+    <value>One thing per line: an item, a profession and its level, a level, a sum</value>
+  </data>
+  <data name="SetTextExample" xml:space="preserve">
+    <value>Gobball Headgear
+10 x Ash Wood
+Lumberjack 60
+level 120
+500 000 kamas</value>
+  </data>
+  <data name="SetUnderstoodOne" xml:space="preserve">
+    <value>{0} line understood</value>
+  </data>
+  <data name="SetUnderstoodOther" xml:space="preserve">
+    <value>{0} lines understood</value>
+  </data>
+  <data name="SetUnknown" xml:space="preserve">
+    <value>Not found, left out:</value>
+  </data>
+  <data name="SetKeep" xml:space="preserve">
+    <value>Keep the set</value>
+  </data>
+  <data name="SetEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="SetStart" xml:space="preserve">
+    <value>Start what is ready</value>
+  </data>
+  <data name="SetStartTip" xml:space="preserve">
+    <value>The bot does the ready lines one after the other, then stops. It starts again from what is missing.</value>
+  </data>
+  <data name="SetLevelWord" xml:space="preserve">
+    <value>level</value>
+  </data>
+  <data name="SetLeftOne" xml:space="preserve">
+    <value>{0} left to get</value>
+  </data>
+  <data name="SetLeftOther" xml:space="preserve">
+    <value>{0} left to get</value>
+  </data>
+  <data name="SetNothingLeft" xml:space="preserve">
+    <value>Nothing left to get</value>
+  </data>
+  <data name="SetByHand" xml:space="preserve">
+    <value>By hand: the bot knows no way.</value>
+  </data>
+  <data name="SetTooDear" xml:space="preserve">
+    <value>Some lines cost more than what is left of the budget, or of your general limits: they are not started.</value>
+  </data>
+  <data name="SetAim" xml:space="preserve">
+    <value>Choose the way</value>
+  </data>
+  <data name="SetAimCheapest" xml:space="preserve">
+    <value>the cheapest</value>
+  </data>
+  <data name="SetAimBalanced" xml:space="preserve">
+    <value>balanced</value>
+  </data>
+  <data name="SetAimFastest" xml:space="preserve">
+    <value>the fastest</value>
+  </data>
+  <data name="SetBudget" xml:space="preserve">
+    <value>Budget for the whole set</value>
+  </data>
+  <data name="SetBudgetHelp" xml:space="preserve">
+    <value>0 buys nothing. An equipment bought is the cheapest on sale, so often badly rolled: for a good one, buy it yourself.</value>
+  </data>
+  <data name="SetCompare" xml:space="preserve">
+    <value>Compared with</value>
+  </data>
+  <data name="SetWorn" xml:space="preserve">
+    <value>what I wear</value>
+  </data>
+  <data name="SetCompareHelp" xml:space="preserve">
+    <value>This set, the other, the difference. Items to get count at the middle of their range; set bonuses are not counted.</value>
+  </data>
 </root>

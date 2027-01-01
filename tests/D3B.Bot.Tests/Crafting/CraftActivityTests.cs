@@ -196,6 +196,24 @@ public sealed class CraftActivityTests : IAsyncLifetime
         Assert.False(means.MayHarvest(state, TestPlay.Chestnut));
     }
 
+    [Fact]
+    public async Task TheHarvestOfAnIngredientFindsItsOwnPlaces()
+    {
+        var (connection, bot) = await _play.EnterAsync(301);
+
+        connection.Server(new JobExperiencesEvent { Jobs = { new JobExperience { JobId = TestPlay.Lumberjack, Level = 1 } } });
+        connection.Server(new InventoryWeightEvent { Weight = 100, MaxWeight = 1_000 });
+        await bot.ProcessedAsync();
+
+        // With no place to go to, it ended at once, and the craft went without it.
+        var run = bot.StartActivity(new CraftMeans(_play.World, _play.Tables, _play.Maps, new HarvestSightings(), _graphics, _play.Places, new Regrowths(), new PriceBook(), _play.Time).HarvestOf(TestPlay.Ash, false));
+        var later = _play.Time.GetUtcNow() + TimeSpan.FromSeconds(5);
+
+        await _play.AdvanceUntilAsync(() => run.IsOver || _play.Time.GetUtcNow() >= later, TimeSpan.FromMilliseconds(500));
+
+        Assert.False(run.IsOver, run.IsOver ? $"{await run.Completion} {run.Failure?.Message}" : "");
+    }
+
     public ValueTask InitializeAsync()
     {
         return ValueTask.CompletedTask;

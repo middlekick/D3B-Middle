@@ -1,0 +1,235 @@
+<UserControl
+    x:Class="D3B.App.Views.SetsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:SetsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Targets"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+        <Style Selector="Border#Results">
+            <Setter Property="Width" Value="300" />
+        </Style>
+        <ContainerQuery Name="Sets" Query="max-width:900">
+            <Style Selector="Border#Results">
+                <Setter Property="Width" Value="210" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="Auto,*" Container.Name="Sets" Container.Sizing="Width">
+        <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0" Name="Results">
+            <DockPanel>
+                <Button
+                    Classes="Outline"
+                    Command="{Binding MakeCommand}"
+                    Content="{l:Tr SetNew}"
+                    DockPanel.Dock="Top"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Margin="12,12,12,4" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SetRowViewModel">
+                                <Button
+                                    AutomationProperties.Name="{Binding Name}"
+                                    Classes="Zone"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Height="NaN"
+                                    Margin="0,1"
+                                    Padding="10,8">
+                                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            Classes.Done="{Binding IsReached}"
+                                            Text="{Binding Standing}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <c:ShareBar
+                                            Fill="{DynamicResource PlayingColor}"
+                                            Height="3"
+                                            Track="{DynamicResource VeilColor}"
+                                            Value="{Binding Share}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <Panel Grid.Column="1">
+            <TextBlock
+                Classes="Empty"
+                IsVisible="{Binding IsEmpty}"
+                MaxWidth="460"
+                Text="{l:Tr SetNone}"
+                TextWrapping="Wrap" />
+            <ScrollViewer IsVisible="{Binding IsMaking}">
+                <StackPanel HorizontalAlignment="Left" Margin="16,14" MaxWidth="460" Spacing="12">
+                    <TextBlock Classes="Bright" FontSize="16" Text="{l:Tr SetNew}" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr SetName}" />
+                        <TextBox AutomationProperties.Name="{l:Tr SetName}" PlaceholderText="{l:Tr SetNameExample}" Text="{Binding NewName}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr SetText}" TextWrapping="Wrap" />
+                        <TextBox
+                            AcceptsReturn="True"
+                            AutomationProperties.Name="{l:Tr SetText}"
+                            Height="180"
+                            PlaceholderText="{l:Tr SetTextExample}"
+                            Text="{Binding NewText}"
+                            TextWrapping="Wrap"
+                            VerticalContentAlignment="Top" />
+                        <TextBlock Classes="Dim" Text="{Binding Understood}" />
+                        <ItemsControl ItemsSource="{Binding Unknown}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="16,*" ColumnSpacing="8" Margin="0,2">
+                                        <c:Icon Classes="Small" Drawing="{StaticResource Status.Warning}" VerticalAlignment="Top" />
+                                        <TextBlock Grid.Column="1" TextWrapping="Wrap">
+                                            <Run Text="{l:Tr SetUnknown}" />
+                                            <Run Text="{Binding Mode=OneWay}" />
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="Primary" Command="{Binding CreateCommand}" Content="{l:Tr SetKeep}" />
+                        <Button Classes="Outline" Command="{Binding CancelCommand}" Content="{l:Tr Cancel}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer IsVisible="{Binding IsSheet}">
+                <StackPanel Margin="16,14" Spacing="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            Classes="Bright"
+                            FontSize="16"
+                            Text="{Binding Selected.Name, FallbackValue=''}"
+                            TextWrapping="Wrap" />
+                        <TextBlock Classes="Dim" Text="{Binding Left}" TextWrapping="Wrap" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,6,0,0">
+                            <Button
+                                Classes="Primary"
+                                Command="{Binding StartCommand}"
+                                Content="{l:Tr SetStart}"
+                                IsVisible="{Binding !IsRunning}"
+                                ToolTip.Tip="{l:Tr SetStartTip}" />
+                            <Button
+                                Classes="Primary"
+                                Command="{Binding StopCommand}"
+                                Content="{l:Tr TargetStop}"
+                                IsVisible="{Binding IsRunning}" />
+                            <Button Classes="Outline" Command="{Binding EditCommand}" Content="{l:Tr SetEdit}" />
+                            <Button Classes="Outline" Command="{Binding RemoveCommand}" Content="{l:Tr TargetRemove}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <Grid ColumnDefinitions="16,*" ColumnSpacing="8" IsVisible="{Binding HasBlock}">
+                        <c:Icon Classes="Small" Drawing="{StaticResource Status.Warning}" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1" Text="{Binding Block}" TextWrapping="Wrap" />
+                    </Grid>
+                    <WrapPanel ItemSpacing="16" LineSpacing="8">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Dim" Text="{l:Tr SetAim}" />
+                            <ComboBox
+                                AutomationProperties.Name="{l:Tr SetAim}"
+                                ItemsSource="{Binding Aims}"
+                                SelectedItem="{Binding Aim}"
+                                Width="220" />
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Dim" Text="{l:Tr SetBudget}" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr SetBudget}"
+                                FormatString="N0"
+                                Increment="100000"
+                                Maximum="2000000000"
+                                Minimum="0"
+                                Value="{Binding Budget}"
+                                Width="220" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock Classes="Dim" Text="{l:Tr SetBudgetHelp}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Steps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SetStepViewModel">
+                                <Grid ColumnDefinitions="16,26,*,Auto" ColumnSpacing="8" Margin="0,4">
+                                    <c:Icon
+                                        Classes="Small"
+                                        Drawing="{StaticResource Status.Success}"
+                                        IsVisible="{Binding IsDone}"
+                                        VerticalAlignment="Center" />
+                                    <c:Icon
+                                        Classes="Small"
+                                        Drawing="{StaticResource Status.Info}"
+                                        IsVisible="{Binding IsReady}"
+                                        VerticalAlignment="Center" />
+                                    <c:Icon
+                                        Classes="Small"
+                                        Drawing="{StaticResource Status.Warning}"
+                                        IsVisible="{Binding IsLacking}"
+                                        VerticalAlignment="Center" />
+                                    <Image
+                                        Grid.Column="1"
+                                        Height="26"
+                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                        Source="{Binding Icon}"
+                                        Width="26" />
+                                    <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="Dim" Text="{Binding Line}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button
+                                        Classes="Ghost"
+                                        Command="{Binding Open}"
+                                        Content="{l:Tr DailyOpen}"
+                                        Grid.Column="3"
+                                        VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel IsVisible="{Binding HasLines}" Spacing="6">
+                        <WrapPanel ItemSpacing="10" LineSpacing="6">
+                            <TextBlock Classes="Bright" Text="{l:Tr SetCompare}" VerticalAlignment="Center" />
+                            <ComboBox
+                                AutomationProperties.Name="{l:Tr SetCompare}"
+                                ItemsSource="{Binding Others}"
+                                SelectedItem="{Binding Other}"
+                                Width="220" />
+                        </WrapPanel>
+                        <TextBlock Classes="Dim" Text="{l:Tr SetCompareHelp}" TextWrapping="Wrap" />
+                        <ItemsControl HorizontalAlignment="Left" ItemsSource="{Binding Lines}" Width="420">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SetLineViewModel">
+                                    <Grid ColumnDefinitions="*,70,70,70" ColumnSpacing="8" Margin="0,2">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{Binding Mine}" />
+                                        <TextBlock
+                                            Classes="Dim"
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Right"
+                                            Text="{Binding Other}" />
+                                        <TextBlock
+                                            Classes="Bright"
+                                            Grid.Column="3"
+                                            HorizontalAlignment="Right"
+                                            Text="{Binding Gap}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </Grid>
+</UserControl>

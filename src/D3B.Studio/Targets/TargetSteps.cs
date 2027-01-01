@@ -33,16 +33,36 @@ public static class TargetSteps
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(activities);
 
-        var steps = ImmutableArray.CreateBuilder<NodeCall>();
+        return Written(target.Id, name, [.. Steps(target, left, activities)]);
+    }
 
+    /// <summary>Makes the list several results are played with, one after the other (D829). One that fails stops what follows it.</summary>
+    /// <param name="id">The set's id.</param>
+    /// <param name="name">What the list, and so the session, is called.</param>
+    /// <param name="targets">The results, each with how many of its item are still to be had.</param>
+    /// <param name="activities">The activities' definitions.</param>
+    /// <returns>The list, kept nowhere.</returns>
+    public static BehaviorAsset Of(string id, string name, IEnumerable<(Target Target, int Left)> targets, ActivityCatalog activities)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        ArgumentNullException.ThrowIfNull(activities);
+
+        return Written(id, name, [.. targets.SelectMany(each => Steps(each.Target, each.Left, activities))]);
+    }
+
+    private static BehaviorAsset Written(string id, string name, ImmutableArray<NodeCall> steps)
+    {
+        return BehaviorSequences.Write(new BehaviorAsset { Id = "target-" + id, Name = name }, new BehaviorSequence(steps, StepRepeat.Once));
+    }
+
+    private static IEnumerable<NodeCall> Steps(Target target, int left, ActivityCatalog activities)
+    {
         // What buys is played once: played again, it would have its whole budget again. It knows by itself when it has enough.
         if (!target.IsItem || left > 0)
-            steps.Add(Bring(target, left, activities) with { Repeat = target.Way is TargetWay.Buy or TargetWay.Craft ? StepRepeat.Once : StepRepeat.Until(Goal(target)) });
+            yield return Bring(target, left, activities) with { Repeat = target.Way is TargetWay.Buy or TargetWay.Craft ? StepRepeat.Once : StepRepeat.Until(Goal(target)) };
 
         if (target.Kind is TargetKind.Stock)
-            steps.Add(new NodeCall(Bank, Values((nameof(ItemsValues.Items), new JsonArray(target.ThingId)))));
-
-        return BehaviorSequences.Write(new BehaviorAsset { Id = "target-" + target.Id, Name = name }, new BehaviorSequence(steps.ToImmutable(), StepRepeat.Once));
+            yield return new NodeCall(Bank, Values((nameof(ItemsValues.Items), new JsonArray(target.ThingId))));
     }
 
     private static NodeCall Goal(Target target)
@@ -63,7 +83,7 @@ public static class TargetSteps
         return target.Way switch
         {
             TargetWay.Profile => new NodeCall(BehaviorSequences.PlayProfile, Values((nameof(ProfileStepValues.Profile), target.Profile), (nameof(ProfileStepValues.Minutes), ProfileStepValues.MostMinutes))),
-            TargetWay.Harvest => Activity(HarvestingModule.ActivityId, target.IsItem ? new HarvestSettings { Resources = [target.ThingId] } : new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [target.ThingId], Place = HarvestPlace.Automatic }),
+            TargetWay.Harvest => Activity(HarvestingModule.ActivityId, target.IsItem ? new HarvestSettings { Mode = HarvestMode.List, Resources = [target.ThingId], Place = HarvestPlace.Automatic } : new HarvestSettings { Mode = HarvestMode.ByProfession, Jobs = [target.ThingId], Place = HarvestPlace.Automatic }),
             TargetWay.Craft => Activity(CraftingModule.ActivityId, new CraftSettings { Items = lacking, Pace = target.Pace, Fight = true, AllowPurchases = target.Budget > 0, Budget = target.Budget }),
             TargetWay.Buy => Activity(AuctionsModule.BuyActivityId, new BuySettings { Items = lacking, AllowPurchases = target.Budget > 0, Budget = target.Budget }),
             _ => Activity(FightingModule.ActivityId, target.IsItem ? new FightSettings { Mode = FightMode.Items, Goals = [new ItemAmount(target.ThingId, target.Amount)] } : new FightSettings()),

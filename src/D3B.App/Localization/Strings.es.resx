@@ -9130,4 +9130,95 @@ Rompe con D3B abierto, a mano: guarda por sí solo el porcentaje, las runas y el
   <data name="TargetTimeAbout" xml:space="preserve">
     <value>unos {0}</value>
   </data>
+  <data name="DofusTabSets" xml:space="preserve">
+    <value>Conjuntos</value>
+  </data>
+  <data name="SetNew" xml:space="preserve">
+    <value>Nuevo conjunto</value>
+  </data>
+  <data name="SetNone" xml:space="preserve">
+    <value>Un conjunto reúne varias metas: un equipo, una colección o todo lo que pide un gran objetivo. Pega una lista de objetos: D3B dice lo que tienes, lo que falta y cuánto cuesta.</value>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SetNameExample" xml:space="preserve">
+    <value>Equipo de nivel 200</value>
+  </data>
+  <data name="SetText" xml:space="preserve">
+    <value>Una cosa por línea: un objeto, un oficio y su nivel, un nivel, una suma</value>
+  </data>
+  <data name="SetTextExample" xml:space="preserve">
+    <value>Gorro de jalató
+10 x Madera de fresno
+Leñador 60
+nivel 120
+500 000 kamas</value>
+  </data>
+  <data name="SetUnderstoodOne" xml:space="preserve">
+    <value>{0} línea entendida</value>
+  </data>
+  <data name="SetUnderstoodOther" xml:space="preserve">
+    <value>{0} líneas entendidas</value>
+  </data>
+  <data name="SetUnknown" xml:space="preserve">
+    <value>No encontrado, se omite:</value>
+  </data>
+  <data name="SetKeep" xml:space="preserve">
+    <value>Guardar el conjunto</value>
+  </data>
+  <data name="SetEdit" xml:space="preserve">
+    <value>Modificar</value>
+  </data>
+  <data name="SetStart" xml:space="preserve">
+    <value>Iniciar lo que está listo</value>
+  </data>
+  <data name="SetStartTip" xml:space="preserve">
+    <value>El bot hace las líneas listas una tras otra y se detiene. Siempre retoma lo que falta.</value>
+  </data>
+  <data name="SetLevelWord" xml:space="preserve">
+    <value>nivel</value>
+  </data>
+  <data name="SetLeftOne" xml:space="preserve">
+    <value>Falta {0} por conseguir</value>
+  </data>
+  <data name="SetLeftOther" xml:space="preserve">
+    <value>Faltan {0} por conseguir</value>
+  </data>
+  <data name="SetNothingLeft" xml:space="preserve">
+    <value>Nada más por conseguir</value>
+  </data>
+  <data name="SetByHand" xml:space="preserve">
+    <value>A mano: el bot no conoce ninguna forma.</value>
+  </data>
+  <data name="SetTooDear" xml:space="preserve">
+    <value>Algunas líneas cuestan más de lo que queda del presupuesto o de tus límites generales: no se inician.</value>
+  </data>
+  <data name="SetAim" xml:space="preserve">
+    <value>Elegir la forma</value>
+  </data>
+  <data name="SetAimCheapest" xml:space="preserve">
+    <value>la más barata</value>
+  </data>
+  <data name="SetAimBalanced" xml:space="preserve">
+    <value>equilibrada</value>
+  </data>
+  <data name="SetAimFastest" xml:space="preserve">
+    <value>la más rápida</value>
+  </data>
+  <data name="SetBudget" xml:space="preserve">
+    <value>Presupuesto para todo el conjunto</value>
+  </data>
+  <data name="SetBudgetHelp" xml:space="preserve">
+    <value>0 no compra nada. Un equipo comprado es el más barato en venta, a menudo con malas características: para uno bueno, cómpralo tú mismo.</value>
+  </data>
+  <data name="SetCompare" xml:space="preserve">
+    <value>Comparado con</value>
+  </data>
+  <data name="SetWorn" xml:space="preserve">
+    <value>lo que llevo puesto</value>
+  </data>
+  <data name="SetCompareHelp" xml:space="preserve">
+    <value>Este conjunto, el otro, la diferencia. Los objetos por conseguir cuentan en la mitad de su rango; no se cuentan los bonus de set.</value>
+  </data>
 </root>

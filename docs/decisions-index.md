@@ -1616,3 +1616,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D826](decisions/d826-strategies.md#d826-the-ways-to-a-result-say-what-they-are-the-best-at-and-the-plan-stays-beside-what-came) The ways to a result say what they are the best at, and the plan stays beside what came (2027-01-01)
 - [D827](decisions/d826-strategies.md#d827-a-result-shared-is-a-part-for-each-account-of-the-same-server) A result shared is a part for each account of the same server (2027-01-01)
 - [D828](decisions/d826-strategies.md#d828-the-days-list-has-a-line-for-each-kind-of-thing-and-starts-nothing) The day's list has a line for each kind of thing, and starts nothing (2027-01-01)
+
+## Sets of results, and two equipments side by side (D829 to D831)
+
+- [D829](decisions/d829-sets.md#d829-a-set-is-several-results-read-from-a-text-and-started-in-one-go) A set is several results, read from a text and started in one go (2027-01-01)
+- [D830](decisions/d829-sets.md#d830-two-equipments-are-compared-by-what-their-items-give) Two equipments are compared by what their items give (2027-01-01)
+- [D831](decisions/d829-sets.md#d831-a-harvest-made-for-one-item-finds-its-places-by-itself) A harvest made for one item finds its places by itself (2027-01-01)

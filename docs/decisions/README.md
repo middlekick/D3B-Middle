@@ -241,3 +241,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Comfort: text sizes, tables, search, and profiles shared (D819 to D823)](d819-comfort.md): 5 decisions, 3 KB.
 - [Results asked for, and the ways to them (D824 to D825)](d824-targets.md): 2 decisions, 2 KB.
 - [Ways compared, results shared, and the day's list (D826 to D828)](d826-strategies.md): 3 decisions, 3 KB.
+- [Sets of results, and two equipments side by side (D829 to D831)](d829-sets.md): 3 decisions, 2 KB.

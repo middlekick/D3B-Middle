@@ -12,6 +12,9 @@ internal enum GoalsTab
     /// <summary>The results asked for (D824).</summary>
     Targets,
 
+    /// <summary>The results asked for together: equipments, collections (D829).</summary>
+    Sets,
+
     /// <summary>What several goals have in common.</summary>
     Common,
 

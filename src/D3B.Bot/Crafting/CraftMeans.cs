@@ -100,6 +100,7 @@ public sealed class CraftMeans
             new HarvestSettings
             {
                 Resources = [itemId],
+                Place = HarvestPlace.Automatic,
                 UseZaaps = useZaaps,
                 RestartAfterFailure = false,
 

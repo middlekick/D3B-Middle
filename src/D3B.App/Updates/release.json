@@ -1,20 +1,20 @@
 {
-  "test": 48,
+  "test": 49,
   "news": [
     {
-      "en": "My targets: each way says what it is the best at: the cheapest, the fastest or balanced. Expected and actual show side by side.",
-      "fr": "Mes buts : chaque façon dit en quoi elle est la meilleure : moins chère, plus rapide ou équilibrée. Le prévu et le réel s'affichent côte à côte.",
-      "es": "Mis metas: cada forma dice en qué es la mejor: más barata, más rápida o equilibrada. Lo previsto y lo real se muestran juntos."
+      "en": "Goals, Sets: paste the list of an equipment. D3B tells what you have, what is missing and what it costs, and starts all that is ready in one go.",
+      "fr": "Objectifs, Ensembles : colle la liste d'un équipement. D3B dit ce que tu as, ce qui manque et combien ça coûte, puis lance d'un coup tout ce qui est prêt.",
+      "es": "Objetivos, Conjuntos: pega la lista de un equipo. D3B dice lo que tienes, lo que falta y cuánto cuesta, e inicia de una vez todo lo que está listo."
     },
     {
-      "en": "A target can be shared between your accounts of the same server, in equal parts.",
-      "fr": "Un but peut se partager entre tes comptes du même serveur, à parts égales.",
-      "es": "Una meta puede compartirse entre tus cuentas del mismo servidor, a partes iguales."
+      "en": "Compare an equipment with what you wear, or with another one.",
+      "fr": "Compare un équipement à ce que tu portes, ou à un autre.",
+      "es": "Compara un equipo con lo que llevas, o con otro."
     },
     {
-      "en": "Home page: what there is to do today, in five lines at most.",
-      "fr": "Accueil : ce qu'il y a à faire aujourd'hui, en cinq lignes au plus.",
-      "es": "Inicio: lo que hay que hacer hoy, en cinco líneas como máximo."
+      "en": "Fixed: a target brought by harvesting an item did not start, and a craft did not harvest its ingredients.",
+      "fr": "Corrigé : un but « récolter un objet » ne démarrait pas, et une fabrication ne récoltait pas ses ingrédients.",
+      "es": "Corregido: una meta de recolectar un objeto no se iniciaba, y una fabricación no recolectaba sus ingredientes."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Paste the list of a small equipment in Goals, Sets, and follow it to the end.",
+      "fr": "Colle la liste d'un petit équipement dans Objectifs, Ensembles, et suis-le jusqu'au bout.",
+      "es": "Pega la lista de un equipo pequeño en Objetivos, Conjuntos, y síguelo hasta el final."
+    },
     {
       "en": "Start the same target by two different ways and compare expected and actual.",
       "fr": "Lance le même but de deux façons différentes, puis compare le prévu et le réel.",

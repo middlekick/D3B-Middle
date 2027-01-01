@@ -9130,4 +9130,95 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   <data name="TargetTimeAbout" xml:space="preserve">
     <value>environ {0}</value>
   </data>
+  <data name="DofusTabSets" xml:space="preserve">
+    <value>Ensembles</value>
+  </data>
+  <data name="SetNew" xml:space="preserve">
+    <value>Nouvel ensemble</value>
+  </data>
+  <data name="SetNone" xml:space="preserve">
+    <value>Un ensemble réunit plusieurs buts : un équipement, une collection, ou tout ce que demande un grand objectif. Colle une liste d’objets : D3B dit ce que tu as, ce qui manque et combien ça coûte.</value>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SetNameExample" xml:space="preserve">
+    <value>Équipement niveau 200</value>
+  </data>
+  <data name="SetText" xml:space="preserve">
+    <value>Une chose par ligne : un objet, un métier et son niveau, un niveau, une somme</value>
+  </data>
+  <data name="SetTextExample" xml:space="preserve">
+    <value>Coiffe du Bouftou
+10 x Bois de Frêne
+Bûcheron 60
+niveau 120
+500 000 kamas</value>
+  </data>
+  <data name="SetUnderstoodOne" xml:space="preserve">
+    <value>{0} ligne comprise</value>
+  </data>
+  <data name="SetUnderstoodOther" xml:space="preserve">
+    <value>{0} lignes comprises</value>
+  </data>
+  <data name="SetUnknown" xml:space="preserve">
+    <value>Introuvable, laissé de côté :</value>
+  </data>
+  <data name="SetKeep" xml:space="preserve">
+    <value>Garder l’ensemble</value>
+  </data>
+  <data name="SetEdit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="SetStart" xml:space="preserve">
+    <value>Lancer ce qui est prêt</value>
+  </data>
+  <data name="SetStartTip" xml:space="preserve">
+    <value>Le bot fait les lignes prêtes l’une après l’autre, puis s’arrête. Il reprend toujours à ce qui manque.</value>
+  </data>
+  <data name="SetLevelWord" xml:space="preserve">
+    <value>niveau</value>
+  </data>
+  <data name="SetLeftOne" xml:space="preserve">
+    <value>Encore {0} à obtenir</value>
+  </data>
+  <data name="SetLeftOther" xml:space="preserve">
+    <value>Encore {0} à obtenir</value>
+  </data>
+  <data name="SetNothingLeft" xml:space="preserve">
+    <value>Plus rien à obtenir</value>
+  </data>
+  <data name="SetByHand" xml:space="preserve">
+    <value>À la main : le bot ne connaît aucune façon.</value>
+  </data>
+  <data name="SetTooDear" xml:space="preserve">
+    <value>Des lignes coûtent plus que ce qui reste du budget, ou de tes limites générales : elles ne sont pas lancées.</value>
+  </data>
+  <data name="SetAim" xml:space="preserve">
+    <value>Choisir la façon</value>
+  </data>
+  <data name="SetAimCheapest" xml:space="preserve">
+    <value>la moins chère</value>
+  </data>
+  <data name="SetAimBalanced" xml:space="preserve">
+    <value>équilibrée</value>
+  </data>
+  <data name="SetAimFastest" xml:space="preserve">
+    <value>la plus rapide</value>
+  </data>
+  <data name="SetBudget" xml:space="preserve">
+    <value>Budget pour tout l’ensemble</value>
+  </data>
+  <data name="SetBudgetHelp" xml:space="preserve">
+    <value>0 n’achète rien. Un équipement acheté est le moins cher en vente, donc souvent mal jeté : pour un beau jet, achète-le toi-même.</value>
+  </data>
+  <data name="SetCompare" xml:space="preserve">
+    <value>Comparé à</value>
+  </data>
+  <data name="SetWorn" xml:space="preserve">
+    <value>ce que je porte</value>
+  </data>
+  <data name="SetCompareHelp" xml:space="preserve">
+    <value>Cet ensemble, l’autre, la différence. Les objets à obtenir comptent au milieu de leur fourchette ; les bonus de panoplie ne sont pas comptés.</value>
+  </data>
 </root>

@@ -168,6 +168,35 @@ internal sealed partial class TargetsViewModel
             Sharers = [.. others.Select(bot => Sharers.FirstOrDefault(sharer => sharer.Bot == bot) ?? new TargetSharerViewModel(bot))];
     }
 
+    /// <summary>Names a result.</summary>
+    /// <param name="target">The result.</param>
+    /// <returns>Its name, as its session is called.</returns>
+    public string Describe(Target target)
+    {
+        return Localizer.Format($"TargetName{target.Kind}", Number(target.Amount), target.IsItem || target.Kind is TargetKind.Job ? ThingOf(target) : "");
+    }
+
+    /// <summary>Shows a result of the character, asked for now if it was not yet.</summary>
+    /// <param name="target">The result.</param>
+    public void Open(Target target)
+    {
+        if (_character is not { } character || State is not { } state)
+            return;
+
+        var known = (_preferences?.Targets ?? []).FirstOrDefault(choice => choice.Character == character.Bot.Key.ToId() && choice.Group is null && choice.Target.Kind == target.Kind && choice.Target.ThingId == target.ThingId && choice.Target.Amount == target.Amount);
+
+        if (known is null)
+        {
+            var asked = target with { Id = AssetLibrary.NewId() };
+
+            known = new TargetChoice(character.Bot.Key.ToId(), character.Name, state.ServerId, Describe(asked), OffersFor(asked) is [var advised, ..] ? Set(asked, advised) : asked);
+            _preferences?.RememberTargets([.. _preferences.Targets, known]);
+        }
+
+        (IsMaking, _chosen, _shown) = (false, known.Target.Id, null);
+        Refresh(null, character);
+    }
+
     /// <summary>Opens the form.</summary>
     [RelayCommand]
     private void Make()
@@ -210,9 +239,8 @@ internal sealed partial class TargetsViewModel
         foreach (var (index, bot) in all.Index())
         {
             var target = new Target(AssetLibrary.NewId(), kind, thing, (wanted / all.Count) + (index < wanted % all.Count ? 1 : 0));
-            var name = Localizer.Format($"TargetName{kind}", Number(target.Amount), target.IsItem || kind is TargetKind.Job ? ThingOf(target) : "");
 
-            made.Add(new TargetChoice(bot.Bot.Key.ToId(), bot.Name, state.ServerId, name, target) { Group = group });
+            made.Add(new TargetChoice(bot.Bot.Key.ToId(), bot.Name, state.ServerId, Describe(target), target) { Group = group });
         }
 
         if (OffersFor(made[0].Target) is [var advised, ..])
@@ -223,6 +251,7 @@ internal sealed partial class TargetsViewModel
             made[0] = made[0] with { HasRule = await _rules.AddAsync(new StockRule(StockRuleKind.Keep, thing, 0, state.ServerId, 0, wanted, StockUse.Other, null, character.Bot.Time.GetUtcNow())) };
 
         _preferences?.RememberTargets([.. _preferences.Targets, .. made]);
+
         foreach (var sharer in Sharers)
             sharer.IsIn = false;
 

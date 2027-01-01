@@ -44,6 +44,12 @@
                             Content="{l:Tr DofusTabTargets}" />
                         <Button
                             Classes="Seg"
+                            Classes.On="{Binding IsSets}"
+                            Command="{Binding ShowTabCommand}"
+                            CommandParameter="{x:Static vm:GoalsTab.Sets}"
+                            Content="{l:Tr DofusTabSets}" />
+                        <Button
+                            Classes="Seg"
                             Classes.On="{Binding IsCollections}"
                             Command="{Binding ShowTabCommand}"
                             CommandParameter="{x:Static vm:GoalsTab.Collections}"
@@ -228,6 +234,7 @@
             <TextBlock Text="{l:Tr DofusNobody}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </Border>
         <Panel>
+            <v:SetsView DataContext="{Binding Sets}" IsVisible="{Binding $parent[v:DofusView].((vm:DofusViewModel)DataContext).IsSets}" />
             <v:TargetsView DataContext="{Binding Targets}" IsVisible="{Binding $parent[v:DofusView].((vm:DofusViewModel)DataContext).IsTargets}" />
             <ScrollViewer IsVisible="{Binding IsCollections}">
                 <ItemsControl ItemsSource="{Binding Collections}" Margin="12">

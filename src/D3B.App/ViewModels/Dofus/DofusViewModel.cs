@@ -73,6 +73,9 @@ internal sealed partial class DofusViewModel : ObservableObject
     /// <summary>Gets the results asked for (D824).</summary>
     public TargetsViewModel Targets { get; }
 
+    /// <summary>Gets the results asked for together (D829).</summary>
+    public SetsViewModel Sets { get; }
+
     /// <summary>Gets the characters in game.</summary>
     public ObservableCollection<QuestCharacterViewModel> Characters { get; } = [];
 
@@ -171,7 +174,7 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     /// <summary>Gets what shows.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSheets), nameof(IsTargets), nameof(IsCollections), nameof(IsCommon), nameof(IsByHand))]
+    [NotifyPropertyChangedFor(nameof(IsSheets), nameof(IsTargets), nameof(IsSets), nameof(IsCollections), nameof(IsCommon), nameof(IsByHand))]
     public partial GoalsTab Tab { get; private set; }
 
     /// <summary>Gets whether the sheets show.</summary>
@@ -179,6 +182,9 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     /// <summary>Gets whether the results asked for show.</summary>
     public bool IsTargets => Tab is GoalsTab.Targets;
+
+    /// <summary>Gets whether the results asked for together show.</summary>
+    public bool IsSets => Tab is GoalsTab.Sets;
 
     /// <summary>Gets whether the collections show.</summary>
     public bool IsCollections => Tab is GoalsTab.Collections;
@@ -213,6 +219,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         _profiles = profiles;
         _toasts = toasts;
         Targets = new TargetsViewModel(localizer, bots, preferences);
+        Sets = new SetsViewModel(localizer, preferences, Targets) { SheetRequested = ShowSheetOf, TargetsRequested = () => ShowTab(GoalsTab.Targets) };
         KeptFilters.Attach(this, preferences, "Dofus", nameof(OnlyMissing));
     }
 
@@ -265,6 +272,10 @@ internal sealed partial class DofusViewModel : ObservableObject
 
         ReadCharacters();
         Targets.Refresh(services, Character);
+
+        // Each of its results asks for its ways: read while it shows alone.
+        if (IsSets)
+            Sets.Refresh(services, Character);
 
         var state = Character?.Bot.State;
         var said = (Character, state?.Quests, state?.FinishedQuests, state?.FinishedAchievements, (object?)state?.Level);
@@ -464,6 +475,17 @@ internal sealed partial class DofusViewModel : ObservableObject
 
         foreach (var row in _all)
             row.IsSelected = row == Selected;
+    }
+
+    private bool ShowSheetOf(int itemId)
+    {
+        if (_all.FirstOrDefault(row => row.Source.ItemId == itemId) is not { } row)
+            return false;
+
+        ShowTab(GoalsTab.Sheets);
+        Show(row);
+
+        return true;
     }
 
     private void Show(DofusRowViewModel chosen)

@@ -11,7 +11,8 @@ namespace D3B.App.ViewModels.Targets;
 /// <param name="Trust">How far the owner's sessions bear the time out; <see langword="null"/> for a calculation alone.</param>
 internal sealed record TargetOffer(TargetWay Way, QuestSpan? Time = null, ZoneTrust? Trust = null)
 {
-    private static readonly TimeSpan _trip = TimeSpan.FromMinutes(10);
+    /// <summary>The time a trip to the auction house is reckoned at.</summary>
+    public static readonly TimeSpan Trip = TimeSpan.FromMinutes(10);
 
     /// <summary>Gets the kamas it costs at the last prices; 0 for nothing to buy.</summary>
     public long Cost { get; init; }
@@ -29,7 +30,7 @@ internal sealed record TargetOffer(TargetWay Way, QuestSpan? Time = null, ZoneTr
     public TargetStrategies Strategies { get; init; }
 
     /// <summary>Gets the time the ways are compared by: a trip to the auction house is short, and a time nothing tells is none.</summary>
-    public TimeSpan? Speed => Way is TargetWay.Buy ? _trip : Time?.Usual;
+    public TimeSpan? Speed => Way is TargetWay.Buy ? Trip : Time?.Usual;
 
     /// <summary>Gets the profile it plays, its id and its name.</summary>
     public (string Id, string Name)? Profile { get; init; }

@@ -276,7 +276,10 @@ internal sealed partial class TargetsViewModel : ObservableObject
             Parts = parts;
     }
 
-    private IReadOnlyList<TargetOffer> OffersFor(Target target)
+    /// <summary>Gets the ways to a result, the one advised first.</summary>
+    /// <param name="target">The result.</param>
+    /// <returns>The ways; none when nothing brings it.</returns>
+    public IReadOnlyList<TargetOffer> OffersFor(Target target)
     {
         if (State is not { } state || _tables is not { } tables)
             return [];
@@ -327,7 +330,11 @@ internal sealed partial class TargetsViewModel : ObservableObject
         CanStart = State is not null && !row.IsReached && _offer is not null && !_character!.IsActivityRunning && (_offer.Way is not TargetWay.Buy || MaySpend(target));
     }
 
-    private static Target Set(Target target, TargetOffer offer)
+    /// <summary>Sets a result to a way.</summary>
+    /// <param name="target">The result.</param>
+    /// <param name="offer">The way.</param>
+    /// <returns>The result, its budget kept.</returns>
+    public static Target Set(Target target, TargetOffer offer)
     {
         return target with { Way = offer.Way, Profile = offer.Profile?.Id, Pace = offer.Pace };
     }
@@ -376,7 +383,11 @@ internal sealed partial class TargetsViewModel : ObservableObject
         return target.Kind is TargetKind.Job ? _tables!.Jobs.TryGetJob(target.ThingId, out var job) ? _names!.Name(job.NameId, job.Id) : $"#{target.ThingId}" : _names!.ItemName(target.ThingId);
     }
 
-    private string NameOf(TargetOffer offer, Target target)
+    /// <summary>Names a way.</summary>
+    /// <param name="offer">The way.</param>
+    /// <param name="target">The result it is for.</param>
+    /// <returns>Its name.</returns>
+    public string NameOf(TargetOffer offer, Target target)
     {
         return offer.Way switch
         {
@@ -411,7 +422,11 @@ internal sealed partial class TargetsViewModel : ObservableObject
         return time.TotalHours >= 1 ? Localizer.Format("JobsHours", (int)time.TotalHours, time.Minutes) : Localizer.Format("JobsMinutes", Math.Max(1, (int)Math.Ceiling(time.TotalMinutes)));
     }
 
-    private string CostOf(TargetOffer offer, Target target)
+    /// <summary>Says what a way costs.</summary>
+    /// <param name="offer">The way.</param>
+    /// <param name="target">The result it is for.</param>
+    /// <returns>The cost, and whether some prices are missing.</returns>
+    public string CostOf(TargetOffer offer, Target target)
     {
         if (!offer.Buys)
             return Localizer[target.Kind is TargetKind.Kamas ? "TargetCostKamas" : "TargetCostFree"];
