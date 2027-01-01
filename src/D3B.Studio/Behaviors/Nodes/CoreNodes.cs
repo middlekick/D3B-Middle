@@ -1,4 +1,5 @@
 using D3B.Bot.Localization;
+using D3B.Studio.Targets;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Studio.Behaviors.Nodes;
@@ -34,6 +35,12 @@ public static class CoreNodes
         services.AddNode<AmountAtLeast, AmountValues>("items.atLeast", Text("ItemsAtLeast"), node =>
         {
             node.Help(Text("ItemsAtLeastHelp")).Example(Text("ItemsAtLeastExample"));
+            node.Values.Items(values => values.Items, Text("Items")).Required();
+            node.Values.Number(values => values.Amount, Text("Amount"), 1, 2_000_000_000);
+        });
+        services.AddNode<OwnedAtLeast, AmountValues>(TargetSteps.Owned, Text("OwnedAtLeast"), node =>
+        {
+            node.Help(Text("OwnedAtLeastHelp"));
             node.Values.Items(values => values.Items, Text("Items")).Required();
             node.Values.Number(values => values.Amount, Text("Amount"), 1, 2_000_000_000);
         });
@@ -116,6 +123,11 @@ public static class CoreNodes
         {
             node.Help(Text("WaitHelp"));
             node.Values.Number(values => values.Seconds, Text("Seconds"), 1, 3_600).Unit(Text("SecondsUnit"));
+        });
+        services.AddNode<BankItems, ItemsValues>(TargetSteps.Bank, Text("BankItems"), node =>
+        {
+            node.Help(Text("BankItemsHelp"));
+            node.Values.Items(values => values.Items, Text("Items")).Required();
         });
         services.AddNode<WriteNote, NoteValues>("note", Text("Note"), node =>
         {

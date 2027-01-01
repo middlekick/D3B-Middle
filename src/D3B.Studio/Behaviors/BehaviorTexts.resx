@@ -509,4 +509,19 @@
   <data name="KamasSpentHelp" xml:space="preserve">
     <value>What the bot spent for this character since midnight, as the spending limits count it.</value>
   </data>
+  <data name="OwnedAtLeast" xml:space="preserve">
+    <value>At least {Amount} of {Items}, bank included</value>
+  </data>
+  <data name="OwnedAtLeastHelp" xml:space="preserve">
+    <value>The bank counts as it was when it was last opened.</value>
+  </data>
+  <data name="BankItems" xml:space="preserve">
+    <value>Put {Items} in the bank</value>
+  </data>
+  <data name="BankItemsHelp" xml:space="preserve">
+    <value>Goes to the nearest bank and puts every one of them in. Without any in the bags, no journey.</value>
+  </data>
+  <data name="BankItemsFailed" xml:space="preserve">
+    <value>The items could not be put in the bank.</value>
+  </data>
 </root>

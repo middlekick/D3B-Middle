@@ -49,6 +49,7 @@ public static class BehaviorSequences
         "job.levelAtLeast",
         "kamas.atLeast",
         "items.atLeast",
+        Targets.TargetSteps.Owned,
         "subArea.in",
         "area.in",
         "fight.last",

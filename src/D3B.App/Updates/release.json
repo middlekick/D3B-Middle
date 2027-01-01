@@ -1,20 +1,20 @@
 {
-  "test": 46,
+  "test": 47,
   "news": [
     {
-      "en": "Settings, General: three text sizes and compact lists. F11 for full screen.",
-      "fr": "Paramètres, Général : trois tailles de texte et des listes compactes. F11 pour le plein écran.",
-      "es": "Ajustes, General: tres tamaños de texto y listas compactas. F11 para la pantalla completa."
+      "en": "Goals, My targets: ask for 500 of a resource in the bank, a sum, a level. The bot stops by itself once it is reached.",
+      "fr": "Objectifs, Mes buts : demande 500 d'une ressource en banque, une somme, un niveau. Le bot s'arrête seul une fois le nombre atteint.",
+      "es": "Objetivos, Mis metas: pide 500 de un recurso en el banco, una suma, un nivel. El bot se detiene solo al alcanzarlo."
     },
     {
-      "en": "The search finds items, quests, monsters, dungeons and Dofus, even without accents.",
-      "fr": "La recherche trouve aussi les objets, quêtes, monstres, donjons et Dofus, même sans accents.",
-      "es": "La búsqueda encuentra también objetos, misiones, monstruos, mazmorras y Dofus, incluso sin acentos."
+      "en": "Each target compares up to three ways, with a time as a range and a cost.",
+      "fr": "Chaque but compare jusqu'à trois façons d'y arriver, avec une durée en fourchette et un coût.",
+      "es": "Cada meta compara hasta tres formas de lograrla, con una duración aproximada y un coste."
     },
     {
-      "en": "My profiles: share several at once, and go back to an earlier version.",
-      "fr": "Mes profils : partage plusieurs profils d'un coup, et reviens à une version d'avant.",
-      "es": "Mis perfiles: comparte varios a la vez y vuelve a una versión anterior."
+      "en": "Lists of steps: a condition that counts the bank, and a step that puts items in it.",
+      "fr": "Listes d'étapes : une condition qui compte la banque, et une étape qui y dépose des objets.",
+      "es": "Listas de pasos: una condición que cuenta el banco y un paso que deposita objetos."
     }
   ],
   "known": [
@@ -30,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "Create the target “Keep 500 of a resource in the bank” and start it.",
+      "fr": "Crée le but « Garder 500 d'une ressource en banque » et lance-le.",
+      "es": "Crea la meta «Guardar 500 de un recurso en el banco» e iníciala."
+    },
     {
       "en": "Try the large text in Settings, General, then open your usual pages.",
       "fr": "Essaie le texte en grand dans Paramètres, Général, puis ouvre tes pages habituelles.",

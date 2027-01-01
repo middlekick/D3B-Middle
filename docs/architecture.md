@@ -1343,6 +1343,7 @@ Lua scripts went (D116, D119). Mods come in blueprint style at step 7 (D117), wi
 designed in session 7a with no code (D293 to D311); Q13 is settled. Built in session 7b (D312 to D318), in `D3B.Bot`, then
 moved to `D3B.Studio` (D393), with no new interface:
 
+- **Results asked for** (D824, D825): `D3B.Studio.Targets` turns one into steps, `ProfileStarter.Start(bot, behavior)` plays them without the project; `TargetReckoner` (app) ranks the ways and `TargetsViewModel` draws the sheet.
 - **Comfort** (D819, D820): `StudioLayout` holds the scale, the density and the full screen, `MainWindow` lays its template at that scale; `TableLayout` (`Controls/Tables`) a table's columns; `KeptFilters` a page's choices.
 - **Versions and bundles** (D821, D822), in `AssetLibrary.Sharing.cs`: the versions beside the project's folder, and the `.d3b.zip` of several assets.
 - **The project** (`D3B.Studio.Assets`, D314): `AssetLibrary` reads the folder of `Studio:Path`, `%LOCALAPPDATA%\D3B\studio`

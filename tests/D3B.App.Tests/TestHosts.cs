@@ -1,11 +1,14 @@
 using D3B.App.Hosting;
-using D3B.Bot.Archmonsters;
 using D3B.Bot.Activities;
+using D3B.Bot.Archmonsters;
+using D3B.Bot.Auctions;
 using D3B.Bot.Banks;
 using D3B.Bot.Crafting;
 using D3B.Bot.Fighting;
 using D3B.Bot.Groups;
+using D3B.Bot.Harvesting;
 using D3B.Bot.Hosting;
+using D3B.Bot.Ledgers;
 using D3B.Bot.Pages;
 using D3B.Bot.Prices;
 using D3B.Bot.Quests;
@@ -75,6 +78,8 @@ internal static class TestHosts
         FightingModule.Register(modules);
         OcreModule.Register(modules);
         CraftingModule.Register(modules);
+        HarvestingModule.Register(modules);
+        AuctionsModule.Register(modules);
         GroupsModule.Register(modules);
 
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
@@ -84,6 +89,8 @@ internal static class TestHosts
         FightingModule.Register(builder.Services);
         OcreModule.Register(builder.Services);
         CraftingModule.Register(builder.Services);
+        HarvestingModule.Register(builder.Services);
+        AuctionsModule.Register(builder.Services);
         GroupsModule.Register(builder.Services);
         builder.Services.AddSingleton(new ActivityCatalog(modules.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>()));
         builder.Services.AddSingleton(new PageCatalog([]));
@@ -94,6 +101,7 @@ internal static class TestHosts
         builder.Services.AddSingleton(play.Maps);
         builder.Services.AddSingleton(new FarmEstimator(world, tables, play.Maps) { LeastMaps = 1 });
         builder.Services.AddSingleton<TimeProvider>(play.Time);
+        builder.Services.AddSingleton(new SpendingGate(play.Time));
         StorageModule.Register(builder.Services, new StorageSettings { Path = path });
         BehaviorsModule.Register(builder.Services, new StudioSettings { Path = Path.Combine(Path.GetDirectoryName(path)!, "studio") });
 

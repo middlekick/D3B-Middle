@@ -46,10 +46,9 @@ public sealed class ProfileStarter
     {
         ArgumentNullException.ThrowIfNull(profile);
 
-        if (_assets.Find<BehaviorAsset>(profile.Behavior) is not { } behavior)
-            return new BehaviorCompilation(null, [new BehaviorProblem(BehaviorProblemKind.BehaviorMissing, profile.Id, $"The behavior {profile.Behavior} is none of the project's.")]);
-
-        return BehaviorCompiler.Compile(behavior, profile.Values, _nodes, _services.GetService<GameReferences>());
+        return _assets.Find<BehaviorAsset>(profile.Behavior) is { } behavior
+            ? Compile(behavior, profile)
+            : new BehaviorCompilation(null, [new BehaviorProblem(BehaviorProblemKind.BehaviorMissing, profile.Id, $"The behavior {profile.Behavior} is none of the project's.")]);
     }
 
     /// <summary>Makes the activity of a profile a planning plays as a step (D792).</summary>
@@ -96,21 +95,41 @@ public sealed class ProfileStarter
         ArgumentNullException.ThrowIfNull(bot);
         ArgumentNullException.ThrowIfNull(profile);
 
-        var compilation = Compile(profile);
+        return _assets.Find<BehaviorAsset>(profile.Behavior) is { } behavior
+            ? Start(bot, behavior, profile)
+            : new ProfileStart(null, ProfileStartFailure.BehaviorMissing, Compile(profile).Problems, null);
+    }
 
-        if (compilation.Behavior is not { } behavior)
-        {
-            var failure = compilation.Problems.Any(problem => problem.Kind is BehaviorProblemKind.BehaviorMissing) ? ProfileStartFailure.BehaviorMissing : ProfileStartFailure.Invalid;
+    /// <summary>Starts a behavior the project does not hold, made for this start alone (D824).</summary>
+    /// <param name="bot">The bot.</param>
+    /// <param name="behavior">The behavior.</param>
+    /// <returns>The run, or why there is none.</returns>
+    public ProfileStart Start(BotActor bot, BehaviorAsset behavior)
+    {
+        ArgumentNullException.ThrowIfNull(bot);
+        ArgumentNullException.ThrowIfNull(behavior);
 
-            return new ProfileStart(null, failure, compilation.Problems, null);
-        }
+        return Start(bot, behavior, new ProfileAsset { Id = behavior.Id, Name = behavior.Name, Behavior = behavior.Id });
+    }
 
-        var settings = ProfileForms.SettingsOf(_assets.Find<BehaviorAsset>(profile.Behavior)!, profile.Values);
+    private BehaviorCompilation Compile(BehaviorAsset behavior, ProfileAsset profile)
+    {
+        return BehaviorCompiler.Compile(behavior, profile.Values, _nodes, _services.GetService<GameReferences>());
+    }
+
+    private ProfileStart Start(BotActor bot, BehaviorAsset behavior, ProfileAsset profile)
+    {
+        var compilation = Compile(behavior, profile);
+
+        if (compilation.Behavior is not { } compiled)
+            return new ProfileStart(null, ProfileStartFailure.Invalid, compilation.Problems, null);
+
+        var settings = ProfileForms.SettingsOf(behavior, profile.Values);
         var name = profile.Title?.In(CultureInfo.CurrentUICulture) ?? profile.Name;
 
         try
         {
-            return new ProfileStart(bot.StartActivity(new BehaviorActivity(behavior, name, _services, _characters, _shared), name, settings), null, [], null);
+            return new ProfileStart(bot.StartActivity(new BehaviorActivity(compiled, name, _services, _characters, _shared), name, settings), null, [], null);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {

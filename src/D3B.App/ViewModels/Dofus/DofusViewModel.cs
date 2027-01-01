@@ -11,6 +11,7 @@ using D3B.App.ViewModels.Prices;
 using D3B.App.ViewModels.Quests;
 using D3B.App.ViewModels.Smithmagic;
 using D3B.App.ViewModels.Studio;
+using D3B.App.ViewModels.Targets;
 using D3B.Bot.Archmonsters;
 using D3B.Bot.Banks;
 using D3B.Bot.Breeding;
@@ -68,6 +69,9 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
+
+    /// <summary>Gets the results asked for (D824).</summary>
+    public TargetsViewModel Targets { get; }
 
     /// <summary>Gets the characters in game.</summary>
     public ObservableCollection<QuestCharacterViewModel> Characters { get; } = [];
@@ -167,11 +171,14 @@ internal sealed partial class DofusViewModel : ObservableObject
 
     /// <summary>Gets what shows.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSheets), nameof(IsCollections), nameof(IsCommon), nameof(IsByHand))]
+    [NotifyPropertyChangedFor(nameof(IsSheets), nameof(IsTargets), nameof(IsCollections), nameof(IsCommon), nameof(IsByHand))]
     public partial GoalsTab Tab { get; private set; }
 
     /// <summary>Gets whether the sheets show.</summary>
     public bool IsSheets => Tab is GoalsTab.Sheets;
+
+    /// <summary>Gets whether the results asked for show.</summary>
+    public bool IsTargets => Tab is GoalsTab.Targets;
 
     /// <summary>Gets whether the collections show.</summary>
     public bool IsCollections => Tab is GoalsTab.Collections;
@@ -205,6 +212,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         _bots = bots;
         _profiles = profiles;
         _toasts = toasts;
+        Targets = new TargetsViewModel(localizer, preferences);
         KeptFilters.Attach(this, preferences, "Dofus", nameof(OnlyMissing));
     }
 
@@ -256,6 +264,7 @@ internal sealed partial class DofusViewModel : ObservableObject
         }
 
         ReadCharacters();
+        Targets.Refresh(services, Character);
 
         var state = Character?.Bot.State;
         var said = (Character, state?.Quests, state?.FinishedQuests, state?.FinishedAchievements, (object?)state?.Level);

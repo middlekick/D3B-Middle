@@ -9,6 +9,9 @@ internal enum GoalsTab
     /// <summary>How far the collections are.</summary>
     Collections,
 
+    /// <summary>The results asked for (D824).</summary>
+    Targets,
+
     /// <summary>What several goals have in common.</summary>
     Common,
 

@@ -509,4 +509,19 @@
   <data name="KamasSpentHelp" xml:space="preserve">
     <value>Ce que le bot a dépensé pour ce personnage depuis minuit, compté comme les limites de dépense.</value>
   </data>
+  <data name="OwnedAtLeast" xml:space="preserve">
+    <value>Au moins {Amount} de {Items}, banque comprise</value>
+  </data>
+  <data name="OwnedAtLeastHelp" xml:space="preserve">
+    <value>La banque compte telle qu'elle était à sa dernière ouverture.</value>
+  </data>
+  <data name="BankItems" xml:space="preserve">
+    <value>Déposer {Items} en banque</value>
+  </data>
+  <data name="BankItemsHelp" xml:space="preserve">
+    <value>Va à la banque la plus proche et y dépose tout ce que les sacs en contiennent. Sans rien à déposer, aucun trajet.</value>
+  </data>
+  <data name="BankItemsFailed" xml:space="preserve">
+    <value>Les objets n'ont pas pu être déposés en banque.</value>
+  </data>
 </root>

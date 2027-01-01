@@ -1605,3 +1605,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D821](decisions/d819-comfort.md#d821-a-profile-keeps-its-last-versions-outside-its-folder) A profile keeps its last versions, outside its folder (2027-01-01)
 - [D822](decisions/d819-comfort.md#d822-profiles-are-given-in-one-file-without-a-characters-name) Profiles are given in one file, without a character's name (2027-01-01)
 - [D823](decisions/d819-comfort.md#d823-a-hard-setting-says-an-example) A hard setting says an example (2027-01-01)
+
+## Results asked for, and the ways to them (D824 to D825)
+
+- [D824](decisions/d824-targets.md#d824-a-result-asked-for-is-played-as-a-list-of-steps-made-for-one-start) A result asked for is played as a list of steps made for one start (2027-01-01)
+- [D825](decisions/d824-targets.md#d825-the-way-advised-says-its-time-as-a-range-and-how-far-it-is-borne-out) The way advised says its time as a range, and how far it is borne out (2027-01-01)

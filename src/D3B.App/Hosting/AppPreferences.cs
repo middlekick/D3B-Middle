@@ -90,6 +90,9 @@ internal sealed class AppPreferences
     /// <summary>Gets the goals followed: <c>quest:</c>, <c>achievement:</c> or <c>dofus:</c> and the id (D810).</summary>
     public IReadOnlyList<string> Goals { get; private set; } = [];
 
+    /// <summary>Gets the results asked for (D824).</summary>
+    public IReadOnlyList<TargetChoice> Targets { get; private set; } = [];
+
     /// <summary>Gets what is wanted of the items' lines, by item (D814).</summary>
     public IReadOnlyDictionary<int, SmithAim> Aims { get; private set; } = new Dictionary<int, SmithAim>();
 
@@ -163,6 +166,7 @@ internal sealed class AppPreferences
             Teams = before?.Teams ?? [],
             Map = before?.Map ?? new(),
             Goals = before?.Goals ?? [],
+            Targets = before?.Targets ?? [],
             Aims = before?.Aims ?? new Dictionary<int, SmithAim>(),
             RuneBudgets = before?.RuneBudgets ?? new Dictionary<string, long>(),
             Display = before?.Display ?? new(),
@@ -178,7 +182,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new(), Teams = stored?.Teams ?? [], Map = stored?.Map ?? new(), Goals = stored?.Goals ?? [], Aims = stored?.Aims ?? new Dictionary<int, SmithAim>(), RuneBudgets = stored?.RuneBudgets ?? new Dictionary<string, long>(), Display = stored?.Display ?? new(), Tables = stored?.Tables ?? new Dictionary<string, TableChoice>(), Filters = stored?.Filters ?? new Dictionary<string, string>() };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new(), JobGoals = stored?.JobGoals ?? new Dictionary<string, int>(), Stop = stored?.Stop, Notices = stored?.Notices ?? new(), Teams = stored?.Teams ?? [], Map = stored?.Map ?? new(), Goals = stored?.Goals ?? [], Targets = stored?.Targets ?? [], Aims = stored?.Aims ?? new Dictionary<int, SmithAim>(), RuneBudgets = stored?.RuneBudgets ?? new Dictionary<string, long>(), Display = stored?.Display ?? new(), Tables = stored?.Tables ?? new Dictionary<string, TableChoice>(), Filters = stored?.Filters ?? new Dictionary<string, string>() };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -434,6 +438,14 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Keeps the results asked for.</summary>
+    /// <param name="targets">Them all.</param>
+    public void RememberTargets(IEnumerable<TargetChoice> targets)
+    {
+        Targets = [.. targets];
+        Save();
+    }
+
     private void Save()
     {
         try
@@ -442,7 +454,7 @@ internal sealed class AppPreferences
 
             var written = Path + ".tmp";
 
-            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices, Teams.Count > 0 ? Teams : null, Map.IsSame(new MapChoice()) ? null : Map, Goals.Count > 0 ? Goals : null, Aims.Count > 0 ? Aims : null, RuneBudgets.Count > 0 ? RuneBudgets : null, Display == new DisplayChoice() ? null : Display, Tables.Count > 0 ? Tables : null, Filters.Count > 0 ? Filters : null), _json));
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market, JobGoals.Count > 0 ? JobGoals : null, Stop, Notices == new NoticeChoice() ? null : Notices, Teams.Count > 0 ? Teams : null, Map.IsSame(new MapChoice()) ? null : Map, Goals.Count > 0 ? Goals : null, Aims.Count > 0 ? Aims : null, RuneBudgets.Count > 0 ? RuneBudgets : null, Display == new DisplayChoice() ? null : Display, Tables.Count > 0 ? Tables : null, Filters.Count > 0 ? Filters : null, Targets.Count > 0 ? Targets : null), _json));
 
             // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
             if (File.Exists(Path))
@@ -456,5 +468,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null, IReadOnlyList<TeamChoice>? Teams = null, MapChoice? Map = null, IReadOnlyList<string>? Goals = null, IReadOnlyDictionary<int, SmithAim>? Aims = null, IReadOnlyDictionary<string, long>? RuneBudgets = null, DisplayChoice? Display = null, IReadOnlyDictionary<string, TableChoice>? Tables = null, IReadOnlyDictionary<string, string>? Filters = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null, IReadOnlyDictionary<string, int>? JobGoals = null, StopPlan? Stop = null, NoticeChoice? Notices = null, IReadOnlyList<TeamChoice>? Teams = null, MapChoice? Map = null, IReadOnlyList<string>? Goals = null, IReadOnlyDictionary<int, SmithAim>? Aims = null, IReadOnlyDictionary<string, long>? RuneBudgets = null, DisplayChoice? Display = null, IReadOnlyDictionary<string, TableChoice>? Tables = null, IReadOnlyDictionary<string, string>? Filters = null, IReadOnlyList<TargetChoice>? Targets = null);
 }

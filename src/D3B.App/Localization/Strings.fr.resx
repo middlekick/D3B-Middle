@@ -8815,4 +8815,208 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   <data name="AssetsExportedOther" xml:space="preserve">
     <value>{0} fichiers exportés en un seul</value>
   </data>
+  <data name="DofusTabTargets" xml:space="preserve">
+    <value>Mes buts</value>
+  </data>
+  <data name="TargetNew" xml:space="preserve">
+    <value>Nouveau but</value>
+  </data>
+  <data name="TargetNone" xml:space="preserve">
+    <value>Demande un résultat : 500 d’une ressource en banque, un nombre de kamas, un niveau. Le bot dit comment y arriver, puis s’arrête seul une fois le nombre atteint.</value>
+  </data>
+  <data name="TargetKind" xml:space="preserve">
+    <value>Ce que tu veux</value>
+  </data>
+  <data name="TargetKindStock" xml:space="preserve">
+    <value>Garder un objet en banque</value>
+  </data>
+  <data name="TargetKindItem" xml:space="preserve">
+    <value>Obtenir un nombre d’un objet</value>
+  </data>
+  <data name="TargetKindKamas" xml:space="preserve">
+    <value>Atteindre une somme de kamas</value>
+  </data>
+  <data name="TargetKindLevel" xml:space="preserve">
+    <value>Atteindre un niveau de personnage</value>
+  </data>
+  <data name="TargetKindJob" xml:space="preserve">
+    <value>Atteindre un niveau de métier</value>
+  </data>
+  <data name="TargetItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="TargetItemSearch" xml:space="preserve">
+    <value>Tape un nom, puis choisis-le dans la liste</value>
+  </data>
+  <data name="TargetJob" xml:space="preserve">
+    <value>Métier</value>
+  </data>
+  <data name="TargetAmount" xml:space="preserve">
+    <value>Nombre à atteindre</value>
+  </data>
+  <data name="TargetKeep" xml:space="preserve">
+    <value>Protéger ce nombre de la vente et de la fabrication</value>
+  </data>
+  <data name="TargetKeepTip" xml:space="preserve">
+    <value>Ajoute une règle à ton stock, retirée avec le but. Une règle que tu as déjà faite pour cet objet reste telle quelle.</value>
+  </data>
+  <data name="TargetCreate" xml:space="preserve">
+    <value>Créer le but</value>
+  </data>
+  <data name="TargetReached" xml:space="preserve">
+    <value>atteint</value>
+  </data>
+  <data name="TargetStart" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="TargetResume" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="TargetStop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="TargetRemove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="TargetRemoveTip" xml:space="preserve">
+    <value>Oublie le but et la règle de stock créée avec lui. Tes objets ne bougent pas.</value>
+  </data>
+  <data name="TargetAsks" xml:space="preserve">
+    <value>Prérequis</value>
+  </data>
+  <data name="TargetWays" xml:space="preserve">
+    <value>Comment y arriver</value>
+  </data>
+  <data name="TargetSteps" xml:space="preserve">
+    <value>Ce que le bot fera</value>
+  </data>
+  <data name="TargetBudget" xml:space="preserve">
+    <value>Dépense maximale par lancement</value>
+  </data>
+  <data name="TargetBudgetHelp" xml:space="preserve">
+    <value>0 n’achète rien. Tes limites générales s’appliquent aussi, et rien n’est acheté au-dessus de 120 % du prix moyen.</value>
+  </data>
+  <data name="TargetAdvised" xml:space="preserve">
+    <value>Conseillé</value>
+  </data>
+  <data name="TargetOther" xml:space="preserve">
+    <value>Autre façon</value>
+  </data>
+  <data name="TargetWayHarvest" xml:space="preserve">
+    <value>Récolter {0}</value>
+  </data>
+  <data name="TargetWayHarvestJob" xml:space="preserve">
+    <value>Récolter avec ton métier : {0}</value>
+  </data>
+  <data name="TargetWayFight" xml:space="preserve">
+    <value>Combattre les monstres qui donnent {0}</value>
+  </data>
+  <data name="TargetWayFightLevel" xml:space="preserve">
+    <value>Combattre des monstres de ton niveau</value>
+  </data>
+  <data name="TargetWayCraft" xml:space="preserve">
+    <value>Fabriquer {0}</value>
+  </data>
+  <data name="TargetWayBuy" xml:space="preserve">
+    <value>Acheter {0} à l’hôtel de vente</value>
+  </data>
+  <data name="TargetWayProfile" xml:space="preserve">
+    <value>Jouer ton profil « {0} »</value>
+  </data>
+  <data name="TargetTimeBetween" xml:space="preserve">
+    <value>entre {0} et {1}</value>
+  </data>
+  <data name="TargetTimeReckoned" xml:space="preserve">
+    <value>un calcul, jamais mesuré</value>
+  </data>
+  <data name="TargetTimeUnknown" xml:space="preserve">
+    <value>durée inconnue : jamais assez joué</value>
+  </data>
+  <data name="TargetTimeLevel" xml:space="preserve">
+    <value>durée inconnue : D3B ne lit pas encore l’expérience du personnage</value>
+  </data>
+  <data name="TargetTimeTrip" xml:space="preserve">
+    <value>un trajet à l’hôtel de vente</value>
+  </data>
+  <data name="TargetCostFree" xml:space="preserve">
+    <value>rien à acheter</value>
+  </data>
+  <data name="TargetCostKamas" xml:space="preserve">
+    <value>le butin ne compte qu’une fois vendu</value>
+  </data>
+  <data name="TargetCost" xml:space="preserve">
+    <value>environ {0} kamas aux derniers prix</value>
+  </data>
+  <data name="TargetCostPartial" xml:space="preserve">
+    <value>certains prix sont inconnus</value>
+  </data>
+  <data name="TargetStepUntil" xml:space="preserve">
+    <value>{0}, jusqu’à {1}.</value>
+  </data>
+  <data name="TargetStepOnce" xml:space="preserve">
+    <value>{0}, pour {1}.</value>
+  </data>
+  <data name="TargetUntilItem" xml:space="preserve">
+    <value>en avoir {0} en tout, banque comprise</value>
+  </data>
+  <data name="TargetUntilKamas" xml:space="preserve">
+    <value>avoir {0} kamas en poche</value>
+  </data>
+  <data name="TargetUntilLevel" xml:space="preserve">
+    <value>atteindre le niveau {0}</value>
+  </data>
+  <data name="TargetStepBank" xml:space="preserve">
+    <value>Tout déposer en banque, puis s’arrêter.</value>
+  </data>
+  <data name="TargetAskCharacter" xml:space="preserve">
+    <value>{0} connecté</value>
+  </data>
+  <data name="TargetAskBank" xml:space="preserve">
+    <value>Banque lue le {0}</value>
+  </data>
+  <data name="TargetAskBankNever" xml:space="preserve">
+    <value>Ouvre ta banque une fois : d’ici là, seuls les sacs comptent</value>
+  </data>
+  <data name="TargetAskBudget" xml:space="preserve">
+    <value>Un montant à dépenser, plus bas</value>
+  </data>
+  <data name="TargetAskLimits" xml:space="preserve">
+    <value>Limites générales posées, dans Paramètres › Bots › Dépenses</value>
+  </data>
+  <data name="TargetAskRule" xml:space="preserve">
+    <value>{0} protégés de la vente et de la fabrication</value>
+  </data>
+  <data name="TargetNoWayItem" xml:space="preserve">
+    <value>Ton personnage ne peut ni récolter, ni combattre pour, ni fabriquer, ni acheter cet objet à un prix connu.</value>
+  </data>
+  <data name="TargetNoWayKamas" xml:space="preserve">
+    <value>Aucun de tes profils n’a encore rapporté de kamas : joue un profil qui vend, au moins dix minutes, puis reviens.</value>
+  </data>
+  <data name="TargetNoWayJob" xml:space="preserve">
+    <value>Ce métier ne récolte rien, et aucun de tes profils ne l’a fait monter : fabrique depuis la page Métiers.</value>
+  </data>
+  <data name="TargetNoBudget" xml:space="preserve">
+    <value>Acheter demande un montant plus bas et tes limites générales.</value>
+  </data>
+  <data name="TargetLast" xml:space="preserve">
+    <value>Arrêté le {0} avant la fin. {1}</value>
+  </data>
+  <data name="TargetLastShort" xml:space="preserve">
+    <value>Relance-le : il repart de ce que tu as.</value>
+  </data>
+  <data name="TargetNameStock" xml:space="preserve">
+    <value>Garder {0} × {1} en banque</value>
+  </data>
+  <data name="TargetNameItem" xml:space="preserve">
+    <value>Obtenir {0} × {1}</value>
+  </data>
+  <data name="TargetNameKamas" xml:space="preserve">
+    <value>Atteindre {0} kamas</value>
+  </data>
+  <data name="TargetNameLevel" xml:space="preserve">
+    <value>Atteindre le niveau {0}</value>
+  </data>
+  <data name="TargetNameJob" xml:space="preserve">
+    <value>{1} : atteindre le niveau {0}</value>
+  </data>
 </root>

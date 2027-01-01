@@ -52,6 +52,8 @@ internal sealed class TestBehaviors : IAsyncDisposable
         services.AddLogging();
         services.AddSingleton<TimeProvider>(Play.Time);
         services.AddSingleton(TestReferences.Game());
+        services.AddSingleton<D3B.Bot.Banks.BankLedger>();
+
         var settings = SettingsDefinition();
 
         // Made by the behavior as it plays the node, the activities are kept for the test to read their settings.

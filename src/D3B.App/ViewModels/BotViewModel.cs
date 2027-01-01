@@ -600,6 +600,22 @@ internal sealed partial class BotViewModel : ObservableObject
         Refresh();
     }
 
+    /// <summary>Plays a list of steps the project does not hold, made for a result asked for (D824); <see cref="Error"/> says why it did not start.</summary>
+    /// <param name="steps">The list, never written.</param>
+    public void Play(BehaviorAsset steps)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+
+        if (IsActivityRunning || _starter is null)
+            return;
+
+        if (IsPaused)
+            Bot.Resume();
+
+        Started(new ActivityChoiceViewModel(new ProfileAsset { Id = steps.Id, Name = steps.Name, Behavior = steps.Id }, null, _localizer.Culture, _ => null), _starter.Start(Bot, steps));
+        Refresh();
+    }
+
     /// <summary>Plays a profile or an activity with its defaults, chosen on a page, and keeps it chosen (D675).</summary>
     /// <param name="choice">What to play, one of <see cref="Activities"/>.</param>
     public void Start(ActivityChoiceViewModel choice)
@@ -704,11 +720,12 @@ internal sealed partial class BotViewModel : ObservableObject
 
     private void StartProfile(ActivityChoiceViewModel choice, ProfileAsset profile)
     {
-        if (_starter is null)
-            return;
+        if (_starter is not null)
+            Started(choice, _starter.Start(Bot, profile));
+    }
 
-        var start = _starter.Start(Bot, profile);
-
+    private void Started(ActivityChoiceViewModel choice, ProfileStart start)
+    {
         Error = start.Failure switch
         {
             null => null,

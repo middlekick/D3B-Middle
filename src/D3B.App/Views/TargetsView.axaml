@@ -1,0 +1,239 @@
+<UserControl
+    x:Class="D3B.App.Views.TargetsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:TargetsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:d="clr-namespace:D3B.App.ViewModels.Dofus"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Targets"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <StyleInclude Source="avares://D3B.App/Themes/Lists.axaml" />
+        <Style Selector="Border#Results">
+            <Setter Property="Width" Value="300" />
+        </Style>
+        <ContainerQuery Name="Targets" Query="max-width:900">
+            <Style Selector="Border#Results">
+                <Setter Property="Width" Value="210" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="Auto,*" Container.Name="Targets" Container.Sizing="Width">
+        <Border BorderBrush="{DynamicResource BorderColor}" BorderThickness="0,0,1,0" Name="Results">
+            <DockPanel>
+                <Button
+                    Classes="Outline"
+                    Command="{Binding MakeCommand}"
+                    Content="{l:Tr TargetNew}"
+                    DockPanel.Dock="Top"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Margin="12,12,12,4" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TargetRowViewModel">
+                                <Button
+                                    AutomationProperties.Name="{Binding Name}"
+                                    Classes="Zone"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Height="NaN"
+                                    Margin="0,1"
+                                    Padding="10,8">
+                                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            Classes.Done="{Binding IsReached}"
+                                            Text="{Binding Standing}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <c:ShareBar
+                                            Fill="{DynamicResource PlayingColor}"
+                                            Height="3"
+                                            Track="{DynamicResource VeilColor}"
+                                            Value="{Binding Share}" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <Panel Grid.Column="1">
+            <TextBlock
+                Classes="Empty"
+                IsVisible="{Binding IsEmpty}"
+                MaxWidth="460"
+                Text="{l:Tr TargetNone}"
+                TextWrapping="Wrap" />
+            <ScrollViewer IsVisible="{Binding IsMaking}">
+                <StackPanel HorizontalAlignment="Left" Margin="16,14" MaxWidth="460" Spacing="12">
+                    <TextBlock Classes="Bright" FontSize="16" Text="{l:Tr TargetNew}" />
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr TargetKind}" />
+                        <ComboBox
+                            AutomationProperties.Name="{l:Tr TargetKind}"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Kinds}"
+                            SelectedItem="{Binding Kind}" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsItemKind}" Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr TargetItem}" />
+                        <TextBox AutomationProperties.Name="{l:Tr TargetItem}" PlaceholderText="{l:Tr TargetItemSearch}" Text="{Binding ItemQuery}" />
+                        <ItemsControl ItemsSource="{Binding Matches}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TargetMatchViewModel">
+                                    <Button AutomationProperties.Name="{Binding Name}" Classes="MenuRow" Command="{Binding ChooseCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Image
+                                                Height="22"
+                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                Source="{Binding Icon}"
+                                                Width="22" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsJobKind}" Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr TargetJob}" />
+                        <ComboBox
+                            AutomationProperties.Name="{l:Tr TargetJob}"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding JobChoices}"
+                            SelectedItem="{Binding JobChoice}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="Dim" Text="{l:Tr TargetAmount}" />
+                        <NumericUpDown
+                            AutomationProperties.Name="{l:Tr TargetAmount}"
+                            FormatString="N0"
+                            HorizontalAlignment="Left"
+                            Maximum="{Binding MostWanted}"
+                            Minimum="1"
+                            Value="{Binding Wanted}"
+                            Width="200" />
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding IsKept}" IsVisible="{Binding IsItemKind}" ToolTip.Tip="{l:Tr TargetKeepTip}">
+                        <TextBlock Text="{l:Tr TargetKeep}" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="Primary" Command="{Binding CreateCommand}" Content="{l:Tr TargetCreate}" />
+                        <Button Classes="Outline" Command="{Binding CancelCommand}" Content="{l:Tr Cancel}" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer IsVisible="{Binding IsSheet}">
+                <StackPanel Margin="16,14" Spacing="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            Classes="Bright"
+                            FontSize="16"
+                            Text="{Binding Selected.Name, FallbackValue=''}"
+                            TextWrapping="Wrap" />
+                        <TextBlock Classes="Dim" Text="{Binding Selected.Standing, FallbackValue=''}" />
+                        <c:ShareBar
+                            Fill="{DynamicResource PlayingColor}"
+                            Height="5"
+                            HorizontalAlignment="Left"
+                            Track="{DynamicResource VeilColor}"
+                            Value="{Binding Selected.Share, FallbackValue=0}"
+                            Width="260" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0,6,0,0">
+                            <Button
+                                Classes="Primary"
+                                Command="{Binding StartCommand}"
+                                Content="{Binding StartText}"
+                                IsVisible="{Binding !IsRunning}" />
+                            <Button
+                                Classes="Primary"
+                                Command="{Binding StopCommand}"
+                                Content="{l:Tr TargetStop}"
+                                IsVisible="{Binding IsRunning}" />
+                            <Button Classes="Outline" Command="{Binding RemoveCommand}" Content="{l:Tr TargetRemove}" ToolTip.Tip="{l:Tr TargetRemoveTip}" />
+                        </WrapPanel>
+                    </StackPanel>
+                    <Grid ColumnDefinitions="16,*" ColumnSpacing="8" IsVisible="{Binding HasBlock}">
+                        <c:Icon Classes="Small" Drawing="{StaticResource Status.Warning}" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1" Text="{Binding Block}" TextWrapping="Wrap" />
+                    </Grid>
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="Bright" Text="{l:Tr TargetAsks}" />
+                        <ItemsControl ItemsSource="{Binding Asks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="d:DofusAskViewModel">
+                                    <Grid ColumnDefinitions="16,*" ColumnSpacing="8" Margin="0,2">
+                                        <c:Icon
+                                            Classes="Small"
+                                            Drawing="{StaticResource Status.Success}"
+                                            IsVisible="{Binding IsMet}"
+                                            VerticalAlignment="Top" />
+                                        <c:Icon
+                                            Classes="Small"
+                                            Drawing="{StaticResource Status.Warning}"
+                                            IsVisible="{Binding IsLacking}"
+                                            VerticalAlignment="Top" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding HasOffers}" Spacing="4">
+                        <TextBlock Classes="Bright" Text="{l:Tr TargetWays}" />
+                        <ItemsControl ItemsSource="{Binding Offers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TargetOfferViewModel">
+                                    <Button
+                                        AutomationProperties.Name="{Binding Name}"
+                                        Classes="Zone"
+                                        Classes.On="{Binding IsChosen}"
+                                        Command="{Binding ChooseCommand}"
+                                        Height="NaN"
+                                        Margin="0,2"
+                                        Padding="10,8">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="Aside" Text="{Binding Rank}" />
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="Dim" Text="{Binding Time}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="Dim" Text="{Binding Cost}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding IsBuying}" Spacing="4">
+                        <TextBlock Classes="Bright" Text="{l:Tr TargetBudget}" />
+                        <NumericUpDown
+                            AutomationProperties.Name="{l:Tr TargetBudget}"
+                            FormatString="N0"
+                            HorizontalAlignment="Left"
+                            Increment="10000"
+                            Maximum="2000000000"
+                            Minimum="0"
+                            Value="{Binding Budget}"
+                            Width="200" />
+                        <TextBlock Classes="Dim" Text="{l:Tr TargetBudgetHelp}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding Steps.Count}" Spacing="4">
+                        <TextBlock Classes="Bright" Text="{l:Tr TargetSteps}" />
+                        <ItemsControl ItemsSource="{Binding Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Margin="0,2" Text="{Binding}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Panel>
+    </Grid>
+</UserControl>

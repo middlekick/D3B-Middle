@@ -8815,4 +8815,208 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   <data name="AssetsExportedOther" xml:space="preserve">
     <value>{0} files exported in one</value>
   </data>
+  <data name="DofusTabTargets" xml:space="preserve">
+    <value>My targets</value>
+  </data>
+  <data name="TargetNew" xml:space="preserve">
+    <value>New target</value>
+  </data>
+  <data name="TargetNone" xml:space="preserve">
+    <value>Ask for a result: 500 of a resource in the bank, a number of kamas, a level. The bot says how to get there, then stops by itself once it is reached.</value>
+  </data>
+  <data name="TargetKind" xml:space="preserve">
+    <value>What you want</value>
+  </data>
+  <data name="TargetKindStock" xml:space="preserve">
+    <value>Keep an item in the bank</value>
+  </data>
+  <data name="TargetKindItem" xml:space="preserve">
+    <value>Get a number of an item</value>
+  </data>
+  <data name="TargetKindKamas" xml:space="preserve">
+    <value>Reach a number of kamas</value>
+  </data>
+  <data name="TargetKindLevel" xml:space="preserve">
+    <value>Reach a character level</value>
+  </data>
+  <data name="TargetKindJob" xml:space="preserve">
+    <value>Reach a profession level</value>
+  </data>
+  <data name="TargetItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="TargetItemSearch" xml:space="preserve">
+    <value>Type a name, then choose it in the list</value>
+  </data>
+  <data name="TargetJob" xml:space="preserve">
+    <value>Profession</value>
+  </data>
+  <data name="TargetAmount" xml:space="preserve">
+    <value>Number to reach</value>
+  </data>
+  <data name="TargetKeep" xml:space="preserve">
+    <value>Protect this number from sales and crafts</value>
+  </data>
+  <data name="TargetKeepTip" xml:space="preserve">
+    <value>Adds a rule to your stock, which goes with the target. A rule you already made for this item stays as it is.</value>
+  </data>
+  <data name="TargetCreate" xml:space="preserve">
+    <value>Create the target</value>
+  </data>
+  <data name="TargetReached" xml:space="preserve">
+    <value>reached</value>
+  </data>
+  <data name="TargetStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="TargetResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="TargetStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="TargetRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="TargetRemoveTip" xml:space="preserve">
+    <value>Forgets the target and the stock rule made with it. Your items do not move.</value>
+  </data>
+  <data name="TargetAsks" xml:space="preserve">
+    <value>Needed first</value>
+  </data>
+  <data name="TargetWays" xml:space="preserve">
+    <value>How to get there</value>
+  </data>
+  <data name="TargetSteps" xml:space="preserve">
+    <value>What the bot will do</value>
+  </data>
+  <data name="TargetBudget" xml:space="preserve">
+    <value>Most to spend per start</value>
+  </data>
+  <data name="TargetBudgetHelp" xml:space="preserve">
+    <value>0 buys nothing. Your general limits still apply, and nothing is bought above 120 % of the average price.</value>
+  </data>
+  <data name="TargetAdvised" xml:space="preserve">
+    <value>Advised</value>
+  </data>
+  <data name="TargetOther" xml:space="preserve">
+    <value>Another way</value>
+  </data>
+  <data name="TargetWayHarvest" xml:space="preserve">
+    <value>Harvest {0}</value>
+  </data>
+  <data name="TargetWayHarvestJob" xml:space="preserve">
+    <value>Harvest with your profession: {0}</value>
+  </data>
+  <data name="TargetWayFight" xml:space="preserve">
+    <value>Fight the monsters that drop {0}</value>
+  </data>
+  <data name="TargetWayFightLevel" xml:space="preserve">
+    <value>Fight monsters of your level</value>
+  </data>
+  <data name="TargetWayCraft" xml:space="preserve">
+    <value>Craft {0}</value>
+  </data>
+  <data name="TargetWayBuy" xml:space="preserve">
+    <value>Buy {0} at the auction house</value>
+  </data>
+  <data name="TargetWayProfile" xml:space="preserve">
+    <value>Play your profile “{0}”</value>
+  </data>
+  <data name="TargetTimeBetween" xml:space="preserve">
+    <value>between {0} and {1}</value>
+  </data>
+  <data name="TargetTimeReckoned" xml:space="preserve">
+    <value>a calculation, never measured</value>
+  </data>
+  <data name="TargetTimeUnknown" xml:space="preserve">
+    <value>time unknown: never played enough</value>
+  </data>
+  <data name="TargetTimeLevel" xml:space="preserve">
+    <value>time unknown: D3B does not read a character’s experience yet</value>
+  </data>
+  <data name="TargetTimeTrip" xml:space="preserve">
+    <value>a trip to the auction house</value>
+  </data>
+  <data name="TargetCostFree" xml:space="preserve">
+    <value>nothing to buy</value>
+  </data>
+  <data name="TargetCostKamas" xml:space="preserve">
+    <value>loot counts only once sold</value>
+  </data>
+  <data name="TargetCost" xml:space="preserve">
+    <value>about {0} kamas at the last prices</value>
+  </data>
+  <data name="TargetCostPartial" xml:space="preserve">
+    <value>some prices are unknown</value>
+  </data>
+  <data name="TargetStepUntil" xml:space="preserve">
+    <value>{0}, until {1}.</value>
+  </data>
+  <data name="TargetStepOnce" xml:space="preserve">
+    <value>{0}, to have {1}.</value>
+  </data>
+  <data name="TargetUntilItem" xml:space="preserve">
+    <value>{0} in all, bank included</value>
+  </data>
+  <data name="TargetUntilKamas" xml:space="preserve">
+    <value>{0} kamas in the purse</value>
+  </data>
+  <data name="TargetUntilLevel" xml:space="preserve">
+    <value>level {0}</value>
+  </data>
+  <data name="TargetStepBank" xml:space="preserve">
+    <value>Put them in the bank, then stop.</value>
+  </data>
+  <data name="TargetAskCharacter" xml:space="preserve">
+    <value>{0} connected</value>
+  </data>
+  <data name="TargetAskBank" xml:space="preserve">
+    <value>Bank read on {0}</value>
+  </data>
+  <data name="TargetAskBankNever" xml:space="preserve">
+    <value>Open your bank once: until then, only the bags count</value>
+  </data>
+  <data name="TargetAskBudget" xml:space="preserve">
+    <value>An amount to spend, below</value>
+  </data>
+  <data name="TargetAskLimits" xml:space="preserve">
+    <value>General limits set, in Settings › Bots › Spending</value>
+  </data>
+  <data name="TargetAskRule" xml:space="preserve">
+    <value>{0} protected from sales and crafts</value>
+  </data>
+  <data name="TargetNoWayItem" xml:space="preserve">
+    <value>Your character can neither harvest, fight for, craft nor buy this item at a known price.</value>
+  </data>
+  <data name="TargetNoWayKamas" xml:space="preserve">
+    <value>None of your profiles has brought kamas yet: play one that sells, for at least ten minutes, then come back.</value>
+  </data>
+  <data name="TargetNoWayJob" xml:space="preserve">
+    <value>This profession gathers nothing, and none of your profiles has raised it: craft from the Professions page.</value>
+  </data>
+  <data name="TargetNoBudget" xml:space="preserve">
+    <value>Buying needs an amount below and your general limits.</value>
+  </data>
+  <data name="TargetLast" xml:space="preserve">
+    <value>Stopped on {0} before the end. {1}</value>
+  </data>
+  <data name="TargetLastShort" xml:space="preserve">
+    <value>Start it again: it goes on from what you have.</value>
+  </data>
+  <data name="TargetNameStock" xml:space="preserve">
+    <value>Keep {0} × {1} in the bank</value>
+  </data>
+  <data name="TargetNameItem" xml:space="preserve">
+    <value>Get {0} × {1}</value>
+  </data>
+  <data name="TargetNameKamas" xml:space="preserve">
+    <value>Reach {0} kamas</value>
+  </data>
+  <data name="TargetNameLevel" xml:space="preserve">
+    <value>Reach level {0}</value>
+  </data>
+  <data name="TargetNameJob" xml:space="preserve">
+    <value>{1}: reach level {0}</value>
+  </data>
 </root>

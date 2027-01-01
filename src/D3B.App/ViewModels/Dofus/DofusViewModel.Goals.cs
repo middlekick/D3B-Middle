@@ -132,7 +132,7 @@ internal sealed partial class DofusViewModel
 
     private void ReadTab()
     {
-        if (Tab is GoalsTab.Sheets or GoalsTab.ByHand)
+        if (Tab is GoalsTab.Sheets or GoalsTab.Targets or GoalsTab.ByHand)
             return;
 
         // Read only while it shows, and again only as something it is drawn from moves.
