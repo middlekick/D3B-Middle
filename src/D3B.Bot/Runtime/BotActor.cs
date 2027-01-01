@@ -343,10 +343,11 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Starts an activity: its steps, one after another, until it is done, fails or is stopped (D87).</summary>
     /// <param name="activity">The activity.</param>
     /// <param name="title">The name it is started under, such as its profile's, which the app shows.</param>
+    /// <param name="settings">The settings it is started with, as JSON.</param>
     /// <returns>The activity's run, which says how it goes and stops it.</returns>
     /// <exception cref="InvalidOperationException">The bot already runs an activity.</exception>
     /// <exception cref="ObjectDisposedException">The bot was stopped.</exception>
-    public ActivityRun StartActivity(BotActivity activity, string? title = null)
+    public ActivityRun StartActivity(BotActivity activity, string? title = null, string? settings = null)
     {
         ArgumentNullException.ThrowIfNull(activity);
 
@@ -357,7 +358,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
             if (_activity is { IsOver: false })
                 throw new InvalidOperationException("The bot already runs an activity.");
 
-            var run = new ActivityRun(this, activity, title);
+            var run = new ActivityRun(this, activity, title, settings);
 
             _activity = run;
             run.Start();

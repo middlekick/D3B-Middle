@@ -317,6 +317,32 @@
                         Value="{Binding MostLevel}"
                         Width="60" />
                 </StackPanel>
+                <StackPanel IsVisible="{Binding ShowsZones}" Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="Aside" Text="{l:Tr ZonePriority}" />
+                    <ComboBox
+                        AutomationProperties.Name="{l:Tr ZonePriority}"
+                        ItemsSource="{Binding Priorities}"
+                        SelectedItem="{Binding First}"
+                        Width="180">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PriceChoiceViewModel">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Classes="Aside" Text="{l:Tr ZonePriorityAnd}" />
+                    <ComboBox
+                        AutomationProperties.Name="{l:Tr ZonePriorityAnd}"
+                        ItemsSource="{Binding Others}"
+                        SelectedItem="{Binding Second}"
+                        Width="180">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PriceChoiceViewModel">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
                 <CheckBox
                     Classes="Filter"
                     Content="{l:Tr PricesOnlyMeasured}"
@@ -343,9 +369,17 @@
             DockPanel.Dock="Top"
             IsVisible="{Binding ShowsZones}">
             <StackPanel Spacing="4">
-                <TextBlock Text="{l:Tr PricesZonesHelp}" TextWrapping="Wrap" />
                 <TextBlock
                     FontWeight="SemiBold"
+                    IsVisible="{Binding Advice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Text="{Binding Advice}"
+                    TextWrapping="Wrap" />
+                <TextBlock Text="{l:Tr PricesZonesHelp}" TextWrapping="Wrap" />
+                <TextBlock
+                    IsVisible="{Binding CorrectionNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Text="{Binding CorrectionNote}"
+                    TextWrapping="Wrap" />
+                <TextBlock
                     IsVisible="{Binding ProspectingNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                     Text="{Binding ProspectingNote}"
                     TextWrapping="Wrap" />
@@ -436,7 +470,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:FarmZoneViewModel">
                             <Border Classes="PriceRow Place">
-                                <Grid ColumnDefinitions="1.1*,1.4*,170,Auto" ColumnSpacing="16">
+                                <Grid ColumnDefinitions="1.1*,1.4*,170,Auto" ColumnSpacing="16" RowDefinitions="Auto,Auto">
                                     <StackPanel Spacing="4" VerticalAlignment="Center">
                                         <TextBlock
                                             Classes="Bright"
@@ -450,6 +484,13 @@
                                             </Border>
                                             <Border Classes="Badge" Classes.Good="{Binding IsMeasured}">
                                                 <TextBlock Text="{Binding Basis}" />
+                                            </Border>
+                                            <Border
+                                                Classes="Badge"
+                                                Classes.Warn="{Binding IsFragile}"
+                                                IsVisible="{Binding IsMeasured}"
+                                                ToolTip.Tip="{Binding TrustTip}">
+                                                <TextBlock Text="{Binding TrustText}" />
                                             </Border>
                                             <Border Classes="Badge Warn" IsVisible="{Binding IsSeasonal}">
                                                 <TextBlock Text="{l:Tr PricesSeason}" />
@@ -476,28 +517,62 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                        <TextBlock Classes="Aside" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="Aside" Text="{Binding Detail}" TextWrapping="Wrap" />
                                         <TextBlock
                                             Classes="Aside"
                                             IsVisible="{Binding Split, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                             Text="{Binding Split}"
-                                            TextTrimming="CharacterEllipsis" />
+                                            TextWrapping="Wrap" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
                                         <TextBlock Classes="Kamas" Text="{Binding PerHourText}" />
+                                        <TextBlock
+                                            Classes="Aside"
+                                            HorizontalAlignment="Right"
+                                            IsVisible="{Binding Given, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                            Text="{Binding Given}"
+                                            TextAlignment="Right"
+                                            TextWrapping="Wrap" />
                                         <c:ShareBar
                                             Fill="{DynamicResource PlayingColor}"
                                             Height="4"
                                             Track="{DynamicResource VeilColor}"
                                             Value="{Binding Share}" />
                                     </StackPanel>
-                                    <Button
-                                        Classes="Outline"
-                                        Command="{Binding MakeCommand}"
-                                        Content="{l:Tr PricesMakeProfile}"
-                                        Grid.Column="3"
-                                        ToolTip.Tip="{l:Tr PricesMakeProfileTip}"
-                                        VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="3" Spacing="5" VerticalAlignment="Center">
+                                        <Button
+                                            Classes="Outline"
+                                            Command="{Binding MakeCommand}"
+                                            Content="{l:Tr PricesMakeProfile}"
+                                            HorizontalAlignment="Stretch"
+                                            ToolTip.Tip="{l:Tr PricesMakeProfileTip}" />
+                                        <Button
+                                            Classes="Outline"
+                                            Command="{Binding OpenCommand}"
+                                            Content="{l:Tr ZoneDetails}"
+                                            HorizontalAlignment="Stretch"
+                                            IsVisible="{Binding Figures.Count}" />
+                                    </StackPanel>
+                                    <ItemsControl
+                                        Grid.ColumnSpan="4"
+                                        Grid.Row="1"
+                                        IsVisible="{Binding IsOpen}"
+                                        ItemsSource="{Binding Figures}"
+                                        Margin="0,10,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel ItemSpacing="24" LineSpacing="6" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ZoneFigure">
+                                                <StackPanel>
+                                                    <TextBlock Classes="Aside" Text="{Binding Name}" />
+                                                    <TextBlock FontSize="12" Text="{Binding Value}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
                                 </Grid>
                             </Border>
                         </DataTemplate>

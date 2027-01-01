@@ -83,6 +83,9 @@ public sealed class ActivityRun
     /// <summary>Gets the character as the activity found it, from which what it gained is told, such as its professions' experience (D146).</summary>
     public CharacterState StartedWith { get; }
 
+    /// <summary>Gets the settings the run began with, as JSON, for what it gave to be told beside them (D778).</summary>
+    public string? Settings { get; }
+
     /// <summary>Gets what the activity does now.</summary>
     public ActivityStatus Status => (ActivityStatus)Volatile.Read(ref _status);
 
@@ -148,11 +151,12 @@ public sealed class ActivityRun
     /// <summary>Raised when what the activity does changes, from the thread that runs it: a handler must be quick, and must not throw.</summary>
     public event EventHandler<ActivityStatus>? StatusChanged;
 
-    internal ActivityRun(BotActor bot, BotActivity activity, string? title = null)
+    internal ActivityRun(BotActor bot, BotActivity activity, string? title = null, string? settings = null)
     {
         _bot = bot;
         Activity = activity;
         Title = title;
+        Settings = settings;
         StartedWith = bot.State;
         _startedAt = bot.Time.GetUtcNow();
     }

@@ -4098,7 +4098,7 @@
     <value>Aucun prix connu pour l’instant : le jeu les donne à la connexion d’un personnage.</value>
   </data>
   <data name="PricesZonesHelp" xml:space="preserve">
-    <value>« mesuré » : ce que tes sessions ont vraiment rapporté. « estimé » : un calcul à partir de tes stats, des butins et des prix moyens, pour des groupes de quatre monstres ; un ordre de grandeur, pas une promesse.</value>
+    <value>« mesuré » : ce que tes sessions ont vraiment rapporté, coûts déduits. « estimé » : un calcul à partir de tes stats, des butins et des prix moyens, pour des groupes de quatre monstres ; un ordre de grandeur, pas une promesse.</value>
   </data>
   <data name="PricesSeason" xml:space="preserve">
     <value>saisonnier</value>
@@ -4137,10 +4137,7 @@
     <value>{0} kamas par combat de {1}</value>
   </data>
   <data name="PricesSplit" xml:space="preserve">
-    <value>Par heure : {0} kamas des combats, {1} en objets</value>
-  </data>
-  <data name="PricesPlayed" xml:space="preserve">
-    <value>{0} h jouées, {1} combats gagnés</value>
+    <value>Par heure : {0} kamas reçus, {1} en objets</value>
   </data>
   <data name="StatisticsChange" xml:space="preserve">
     <value>{0} par heure depuis la dernière fois</value>
@@ -7137,5 +7134,263 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   </data>
   <data name="SheetCostRunningOut" xml:space="preserve">
     <value>Rien pour l'instant.</value>
+  </data>
+  <data name="PhaseFight" xml:space="preserve">
+    <value>combat</value>
+  </data>
+  <data name="PhaseTravel" xml:space="preserve">
+    <value>trajet</value>
+  </data>
+  <data name="PhaseBank" xml:space="preserve">
+    <value>banque</value>
+  </data>
+  <data name="PhaseWait" xml:space="preserve">
+    <value>attente</value>
+  </data>
+  <data name="PhaseBlocked" xml:space="preserve">
+    <value>blocage</value>
+  </data>
+  <data name="PhaseWork" xml:space="preserve">
+    <value>récolte, craft et choix</value>
+  </data>
+  <data name="ZonePlayed" xml:space="preserve">
+    <value>{0} h jouées en {1}, {2} combats gagnés</value>
+  </data>
+  <data name="ZoneTrustFragile" xml:space="preserve">
+    <value>confiance fragile</value>
+  </data>
+  <data name="ZoneTrustFair" xml:space="preserve">
+    <value>confiance correcte</value>
+  </data>
+  <data name="ZoneTrustReproduced" xml:space="preserve">
+    <value>résultat reproduit</value>
+  </data>
+  <data name="ZoneTrustReckonedTip" xml:space="preserve">
+    <value>Jamais assez joué par toi : un calcul seul.</value>
+  </data>
+  <data name="ZoneTrustFragileTip" xml:space="preserve">
+    <value>Moins de deux heures ou une seule session : c’est peut-être de la chance. Elle est classée plus bas que son chiffre tant qu’elle n’est pas plus jouée.</value>
+  </data>
+  <data name="ZoneTrustFairTip" xml:space="preserve">
+    <value>Au moins deux heures et deux sessions.</value>
+  </data>
+  <data name="ZoneTrustReproducedTip" xml:space="preserve">
+    <value>Au moins cinq heures, avec trois sessions qui ont rapporté à peu près autant par heure.</value>
+  </data>
+  <data name="ZoneCorrected" xml:space="preserve">
+    <value>Estimations corrigées de {0}, d’après ce que tes zones jouées ont vraiment rapporté.</value>
+  </data>
+  <data name="ZoneNotCorrected" xml:space="preserve">
+    <value>Estimations pas encore corrigées : il faut {0} zones jouées deux heures en deux sessions.</value>
+  </data>
+  <data name="ZoneReckonedAlone" xml:space="preserve">
+    <value>Estimation avant correction</value>
+  </data>
+  <data name="ZoneCosts" xml:space="preserve">
+    <value>Coûts, clés et pierres</value>
+  </data>
+  <data name="ZoneExperience" xml:space="preserve">
+    <value>Expérience</value>
+  </data>
+  <data name="ZoneJobs" xml:space="preserve">
+    <value>Expérience de métier</value>
+  </data>
+  <data name="ZoneItems" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="ZoneWins" xml:space="preserve">
+    <value>Victoires</value>
+  </data>
+  <data name="ZoneWinsOf" xml:space="preserve">
+    <value>{0}, {1} perdus</value>
+  </data>
+  <data name="ZoneFight" xml:space="preserve">
+    <value>Durée d’un combat</value>
+  </data>
+  <data name="ZoneTimes" xml:space="preserve">
+    <value>Où part le temps</value>
+  </data>
+  <data name="ZoneTimesUnknown" xml:space="preserve">
+    <value>compté à partir de ta prochaine session</value>
+  </data>
+  <data name="ZoneExpected" xml:space="preserve">
+    <value>Prévu et observé</value>
+  </data>
+  <data name="ZoneExpectedOf" xml:space="preserve">
+    <value>{0} prévus, {1} observés ({2})</value>
+  </data>
+  <data name="ZoneAchievements" xml:space="preserve">
+    <value>Succès de monstres à finir</value>
+  </data>
+  <data name="ZoneArchmonsters" xml:space="preserve">
+    <value>Archimonstres qui y vivent</value>
+  </data>
+  <data name="ZonePerHour" xml:space="preserve">
+    <value>{0} par heure</value>
+  </data>
+  <data name="ZonePriority" xml:space="preserve">
+    <value>Je veux d’abord</value>
+  </data>
+  <data name="ZonePriorityAnd" xml:space="preserve">
+    <value>et autant</value>
+  </data>
+  <data name="ZonePriorityNone" xml:space="preserve">
+    <value>rien d’autre</value>
+  </data>
+  <data name="ZonePriorityKamas" xml:space="preserve">
+    <value>Kamas</value>
+  </data>
+  <data name="ZonePriorityExperience" xml:space="preserve">
+    <value>Expérience</value>
+  </data>
+  <data name="ZonePriorityResource" xml:space="preserve">
+    <value>La ressource cherchée</value>
+  </data>
+  <data name="ZonePriorityJob" xml:space="preserve">
+    <value>Métiers</value>
+  </data>
+  <data name="ZonePriorityAchievements" xml:space="preserve">
+    <value>Succès de monstres</value>
+  </data>
+  <data name="ZonePriorityArchmonsters" xml:space="preserve">
+    <value>Archimonstres</value>
+  </data>
+  <data name="ZoneGivesExperience" xml:space="preserve">
+    <value>{0} XP/h</value>
+  </data>
+  <data name="ZoneGivesResource" xml:space="preserve">
+    <value>{0} à l’heure</value>
+  </data>
+  <data name="ZoneGivesJob" xml:space="preserve">
+    <value>{0} XP de métier/h</value>
+  </data>
+  <data name="ZoneGivesAchievements" xml:space="preserve">
+    <value>succès à finir : {0}</value>
+  </data>
+  <data name="ZoneGivesArchmonsters" xml:space="preserve">
+    <value>archimonstres : {0}</value>
+  </data>
+  <data name="ZoneAdvice" xml:space="preserve">
+    <value>À jouer d’abord : {0}. {1}. {2}.</value>
+  </data>
+  <data name="ZoneNeverPlayed" xml:space="preserve">
+    <value>Calcul seul, jamais assez joué par toi</value>
+  </data>
+  <data name="ZoneBeware" xml:space="preserve">
+    <value>Trop peu joué pour en être sûr : essaie une heure ou deux avant de t’y fier.</value>
+  </data>
+  <data name="ZoneWriteResource" xml:space="preserve">
+    <value>Écris la ressource que tu veux dans la recherche.</value>
+  </data>
+  <data name="ZoneNothingKnown" xml:space="preserve">
+    <value>Aucune zone affichée ne le dit encore : joue d’abord quelques sessions.</value>
+  </data>
+  <data name="ZoneDetails" xml:space="preserve">
+    <value>Détails</value>
+  </data>
+  <data name="PricesKamasName" xml:space="preserve">
+    <value>Kamas, butin compris</value>
+  </data>
+  <data name="StatisticsGrowth" xml:space="preserve">
+    <value>Graphiques</value>
+  </data>
+  <data name="StatisticsPhases" xml:space="preserve">
+    <value>Où part le temps</value>
+  </data>
+  <data name="StatisticsPhasesNone" xml:space="preserve">
+    <value>Compté à partir de ta prochaine session.</value>
+  </data>
+  <data name="GrowthWealth" xml:space="preserve">
+    <value>Patrimoine</value>
+  </data>
+  <data name="GrowthReceived" xml:space="preserve">
+    <value>Kamas reçus</value>
+  </data>
+  <data name="GrowthSpent" xml:space="preserve">
+    <value>Kamas dépensés</value>
+  </data>
+  <data name="GrowthExperience" xml:space="preserve">
+    <value>Expérience</value>
+  </data>
+  <data name="GrowthJobs" xml:space="preserve">
+    <value>Expérience de métier</value>
+  </data>
+  <data name="GrowthLoot" xml:space="preserve">
+    <value>Ressources (valeur)</value>
+  </data>
+  <data name="GrowthNow" xml:space="preserve">
+    <value>Cette période</value>
+  </data>
+  <data name="GrowthBefore" xml:space="preserve">
+    <value>Celle d’avant</value>
+  </data>
+  <data name="GrowthHelp" xml:space="preserve">
+    <value>Clique sur une ligne pour la dessiner. La période d’avant compte autant de jours, juste avant. Le patrimoine compte tous tes personnages du serveur.</value>
+  </data>
+  <data name="GrowthLegend" xml:space="preserve">
+    <value>Trait épais avec points : cette période. Trait fin : celle d’avant.</value>
+  </data>
+  <data name="GrowthAlone" xml:space="preserve">
+    <value>Trait épais avec points : cette période. Rien de gardé avant pour comparer.</value>
+  </data>
+  <data name="GrowthNothing" xml:space="preserve">
+    <value>Rien de gardé sur cette période pour le moment.</value>
+  </data>
+  <data name="Compare" xml:space="preserve">
+    <value>Comparer</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>Deux sessions côte à côte</value>
+  </data>
+  <data name="CompareWaiting" xml:space="preserve">
+    <value>Choisis une deuxième session à comparer.</value>
+  </data>
+  <data name="CompareStop" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="CompareSettings" xml:space="preserve">
+    <value>Réglages différents</value>
+  </data>
+  <data name="CompareNoSettings" xml:space="preserve">
+    <value>L’une des deux n’a pas gardé ses réglages : ils le sont depuis le Test 38.</value>
+  </data>
+  <data name="CompareSameSettings" xml:space="preserve">
+    <value>Les mêmes réglages.</value>
+  </data>
+  <data name="CompareShort" xml:space="preserve">
+    <value>Moins d’une demi-heure : trop court pour conclure.</value>
+  </data>
+  <data name="SalesMoves" xml:space="preserve">
+    <value>Prix qui bougent, sur ce que tu possèdes</value>
+  </data>
+  <data name="SalesLeastMove" xml:space="preserve">
+    <value>À partir d’un écart de</value>
+  </data>
+  <data name="SalesMoved" xml:space="preserve">
+    <value>{0} d’habitude, {1} maintenant, d’après {2} jours précédents</value>
+  </data>
+  <data name="SalesMovedNone" xml:space="preserve">
+    <value>Rien de ce que tu possèdes n’a bougé autant.</value>
+  </data>
+  <data name="SalesMovedUnknown" xml:space="preserve">
+    <value>Pas assez de relevés pour le dire : il faut un prix relevé {0} jours différents, dont aujourd’hui ou hier.</value>
+  </data>
+  <data name="SalesLeastWait" xml:space="preserve">
+    <value>Signaler les lots en vente depuis</value>
+  </data>
+  <data name="SalesDays" xml:space="preserve">
+    <value>jours</value>
+  </data>
+  <data name="SalesWaitsOne" xml:space="preserve">
+    <value>En vente depuis {0} jour</value>
+  </data>
+  <data name="SalesWaitsOther" xml:space="preserve">
+    <value>En vente depuis {0} jours</value>
+  </data>
+  <data name="SalesCountWaitingOne" xml:space="preserve">
+    <value>{0} en vente depuis longtemps</value>
+  </data>
+  <data name="SalesCountWaitingOther" xml:space="preserve">
+    <value>{0} en vente depuis longtemps</value>
   </data>
 </root>

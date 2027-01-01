@@ -288,7 +288,7 @@
     <Style Selector="Border.Dock.Recess">
         <Setter Property="Background" Value="{DynamicResource RecessColor}" />
     </Style>
-    <Style Selector="Border.Strip">
+    <Style Selector="Border.Strip:not(.Banner)">
         <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="6,0" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderColor60}" />

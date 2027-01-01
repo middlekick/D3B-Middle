@@ -25,6 +25,9 @@ internal sealed record StatisticsRunViewModel(string Title, string Character, st
     /// <summary>Gets the character, by its account and id.</summary>
     public CharacterKey Key { get; init; }
 
+    /// <summary>Gets what puts it beside another session (D783).</summary>
+    public SessionPickViewModel? Pick { get; init; }
+
     /// <summary>Gets how long it lasted and the fights won and lost, such as "2 h 05 · 214 of 215 fights won".</summary>
     public string Figures { get; init; } = "";
 

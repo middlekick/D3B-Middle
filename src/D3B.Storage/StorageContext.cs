@@ -186,6 +186,7 @@ public sealed class StorageContext : DbContext
             run.Property(record => record.Reasons).HasConversion(reasons => RunJson.Write(reasons), json => RunJson.ReadReasons(json), RunJson.ReasonsComparer).HasDefaultValueSql("'[]'");
             run.Property(record => record.Marks).HasConversion(marks => RunJson.Write(marks), json => RunJson.ReadMarks(json), RunJson.MarksComparer).HasDefaultValueSql("'[]'");
             run.Property(record => record.Prices).HasConversion(prices => RunJson.Write(prices), json => RunJson.ReadItems(json), RunJson.ItemsComparer);
+            run.Property(record => record.Times).HasConversion(times => RunJson.Write(times), json => RunJson.ReadItems(json), RunJson.ItemsComparer).HasDefaultValueSql("'{}'");
         });
 
         modelBuilder.Entity<KeptOperation>(operation =>

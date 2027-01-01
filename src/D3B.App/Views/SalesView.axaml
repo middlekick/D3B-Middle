@@ -71,10 +71,78 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
+            <Border Classes="Tile">
+                <StackPanel Spacing="10">
+                    <WrapPanel ItemSpacing="10" LineSpacing="6">
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr SalesMoves}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="Dim" Text="{l:Tr SalesLeastMove}" VerticalAlignment="Center" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr SalesLeastMove}"
+                                ClipValueToMinMax="True"
+                                FormatString="0"
+                                Increment="5"
+                                Maximum="500"
+                                Minimum="5"
+                                ShowButtonSpinner="False"
+                                Value="{Binding LeastMove}"
+                                Width="60" />
+                            <TextBlock Classes="Dim" Text="%" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock
+                        Classes="Dim"
+                        FontSize="11"
+                        IsVisible="{Binding MovesNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Text="{Binding MovesNote}"
+                        TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Moves}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="7" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PriceMoveViewModel">
+                                <Grid ColumnDefinitions="1*,1.4*,70" ColumnSpacing="10">
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Classes="Dim"
+                                        FontSize="11"
+                                        Grid.Column="1"
+                                        Text="{Binding Detail}"
+                                        TextWrapping="Wrap"
+                                        VerticalAlignment="Center" />
+                                    <TextBlock
+                                        Classes="Amount"
+                                        Classes.Gain="{Binding IsUp}"
+                                        Grid.Column="2"
+                                        Text="{Binding Change}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
             <Grid ColumnDefinitions="1*,1*" ColumnSpacing="10">
                 <Border Classes="Tile" VerticalAlignment="Top">
                     <StackPanel Spacing="10">
-                        <TextBlock Classes="SectionTitle" Text="{l:Tr WealthOnSale}" />
+                        <WrapPanel ItemSpacing="10" LineSpacing="6">
+                            <TextBlock Classes="SectionTitle" Text="{l:Tr WealthOnSale}" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="Dim" Text="{l:Tr SalesLeastWait}" VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr SalesLeastWait}"
+                                    ClipValueToMinMax="True"
+                                    FormatString="0"
+                                    Maximum="28"
+                                    Minimum="1"
+                                    ShowButtonSpinner="False"
+                                    Value="{Binding LeastWait}"
+                                    Width="50" />
+                                <TextBlock Classes="Dim" Text="{l:Tr SalesDays}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </WrapPanel>
                         <TextBlock
                             Classes="Dim"
                             FontSize="12"
@@ -104,6 +172,11 @@
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                                         <StackPanel>
                                             <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                            <TextBlock
+                                                Classes="Advice Lower"
+                                                IsVisible="{Binding Waits, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Text="{Binding Waits}"
+                                                TextWrapping="Wrap" />
                                             <TextBlock
                                                 Classes="Advice"
                                                 Classes.Lower="{Binding IsLower}"

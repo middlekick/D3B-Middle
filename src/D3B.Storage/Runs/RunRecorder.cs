@@ -35,6 +35,9 @@ internal sealed class RunRecorder : BackgroundService
 
     private static readonly TimeSpan _writeEvery = TimeSpan.FromMinutes(1);
 
+    // Looked at every few seconds: a longer gap is the computer's sleep, which nothing was done in.
+    private static readonly TimeSpan _longestLook = TimeSpan.FromMinutes(1);
+
     private readonly IDbContextFactory<StorageContext> _contexts;
     private readonly RunBook _book;
     private readonly OperationRecorder _operations;
@@ -121,6 +124,35 @@ internal sealed class RunRecorder : BackgroundService
         record.Jobs = jobs;
     }
 
+    // ponytail: what is seen at a look stands for the seconds since the last one, which a long run evens out; the activities' own
+    // changes of state would count to the second, if five seconds ever proved too coarse.
+    private static RunPhase PhaseOf(ActivityRun run, CharacterState state, long? lastMap, DateTimeOffset now)
+    {
+        return state.IsFighting ? RunPhase.Fight
+            : run.Status is ActivityStatus.Recovering or ActivityStatus.Restarting ? RunPhase.Blocked
+            : run.Status is ActivityStatus.Unloading || state.Storage is not null ? RunPhase.Bank
+            : run.Status is ActivityStatus.Waiting || run.Activity.WaitingUntil > now ? RunPhase.Wait
+            : state.IsWalking || (lastMap is { } map && state.MapId != map) ? RunPhase.Travel
+            : RunPhase.Work;
+    }
+
+    private static void Count(Tracked tracked, ActivityRun run, CharacterState state, DateTimeOffset now)
+    {
+        var until = run.EndedAt ?? now;
+        var passed = until - tracked.LookedAt;
+
+        if (passed > TimeSpan.Zero)
+        {
+            var phase = passed > _longestLook ? RunPhase.Wait : PhaseOf(run, state, tracked.LastMap, now);
+
+            tracked.Times[phase] = tracked.Times.GetValueOrDefault(phase) + passed;
+            tracked.LookedAt = until;
+        }
+
+        tracked.LastMap = state.MapId;
+        tracked.Record.Times = tracked.Times.ToDictionary(pair => (int)pair.Key, pair => (long)Math.Round(pair.Value.TotalSeconds));
+    }
+
     /// <summary>Looks at the bots once, and writes what changed; for the tests, which move the clock.</summary>
     /// <param name="cancellationToken">Stops the writes.</param>
     /// <returns>A task that completes once written.</returns>
@@ -153,6 +185,7 @@ internal sealed class RunRecorder : BackgroundService
                     Title = run.Title,
                     Activity = run.Activity.Name,
                     StartedAt = run.StartedAt,
+                    Settings = run.Settings,
                 });
 
                 foreach (var job in run.StartedWith.Jobs.Values)
@@ -170,6 +203,7 @@ internal sealed class RunRecorder : BackgroundService
             var marks = record.Marks.Count;
 
             Fill(record, bot, run, tracked, now, prices);
+            Count(tracked, run, bot.State, now);
             record.LeaderId ??= bots.Groups.MasterOf(bot.Key)?.CharacterId ?? (bots.Groups.FollowersOf(bot.Key).Count > 0 ? bot.Key.CharacterId : null);
 
             // Looked at every few seconds: where it is seen the most is where it farms, the bank and the ways aside.
@@ -280,6 +314,12 @@ internal sealed class RunRecorder : BackgroundService
 
         public Dictionary<int, int> Seen { get; } = [];
 
+        public Dictionary<RunPhase, TimeSpan> Times { get; } = [];
+
+        public DateTimeOffset LookedAt { get; set; }
+
+        public long? LastMap { get; set; }
+
         public IReadOnlyList<GameText> Warnings { get; set; } = [];
 
         public string? Signature { get; set; }
@@ -291,6 +331,7 @@ internal sealed class RunRecorder : BackgroundService
         public Tracked(RunRecord record)
         {
             Record = record;
+            LookedAt = record.StartedAt;
         }
     }
 }

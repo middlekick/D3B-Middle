@@ -80,7 +80,7 @@ public sealed class SalesViewModelTests : IDisposable
     {
         var page = Page();
 
-        Assert.Equal("3 à baisser · 1 au prix non relevé", page.LotCount);
+        Assert.Equal("3 à baisser · 1 au prix non relevé · 4 en vente depuis longtemps", page.LotCount);
         Assert.Equal((true, "1 000"), (page.Lots[0].IsLower, Plain(page.Lots[0].Amount)));
         Assert.StartsWith("3 lots · 10 × ", page.Lots[0].Name, StringComparison.Ordinal);
         Assert.Contains("le moins cher est à 800. Changer le prix coûte 16 de taxe", page.Lots[0].Advice, StringComparison.Ordinal);
@@ -91,6 +91,39 @@ public sealed class SalesViewModelTests : IDisposable
         Assert.Contains("100 l'unité", page.Sold[0].Detail, StringComparison.Ordinal);
         page.ShowCommand.Execute("7");
         Assert.StartsWith("3 lots vendus · 2 800", Plain(page.SoldCount), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void OnlyWhatIsHeldAndReadOnEnoughDaysIsSaidToMove()
+    {
+        // The ash was worth 60 for four days, then 100: the bread, as dear as ever.
+        for (var day = 27; day <= 30; day++)
+            _prices.Remember(new DateOnly(2026, 12, day), new Dictionary<int, long> { [Ash] = 60, [Bread] = 10, [999] = day }.ToFrozenDictionary(), Here);
+
+        var page = Page();
+        var move = Assert.Single(page.Moves);
+
+        Assert.Equal(("+67%", true), (Plain(move.Change), move.IsUp));
+        Assert.StartsWith("30 × ", move.Name, StringComparison.Ordinal);
+        Assert.Equal("60 d’habitude, 100 maintenant, d’après 4 jours précédents", Plain(move.Detail));
+
+        page.LeastMove = 80;
+        Assert.Equal((0, "Rien de ce que tu possèdes n’a bougé autant."), (page.Moves.Count, page.MovesNote));
+    }
+
+    [Fact]
+    public void ALotThatWaitsIsToldFromTheDaysChosenAndAPriceReadOnceNeverMoves()
+    {
+        var page = Page();
+
+        Assert.Equal((0, true), (page.Moves.Count, page.MovesNote.StartsWith("Pas assez de relevés", StringComparison.Ordinal)));
+
+        // Put on sale for 28 days, the three lots of ash end within three.
+        Assert.Equal("En vente depuis 27 jours", page.Lots[0].Waits);
+        Assert.Equal("En vente depuis 8 jours", page.Lots[1].Waits);
+        page.LeastWait = 20;
+        Assert.Equal("", page.Lots[1].Waits);
+        Assert.Contains("3 en vente depuis longtemps", page.LotCount, StringComparison.Ordinal);
     }
 
     [Fact]

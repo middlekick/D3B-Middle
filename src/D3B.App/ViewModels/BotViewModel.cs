@@ -741,7 +741,7 @@ internal sealed partial class BotViewModel : ObservableObject
 
         try
         {
-            _startedRun = Bot.StartActivity(definition.Create(_services, settings));
+            _startedRun = Bot.StartActivity(definition.Create(_services, settings), settings: definition.Settings.Write(settings));
             _startedChoice = choice;
             _departure = Task.Run(() => NotesOf(choice));
             Error = null;

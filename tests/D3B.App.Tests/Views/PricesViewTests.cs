@@ -176,6 +176,36 @@ public sealed class PricesViewTests : IAsyncDisposable
 
             var played = TextsOf<PricesView>(window);
 
+            // Ten minutes that brought a fortune elsewhere never come first unless they say how little that is (D780).
+            Assert.Contains("14 000 kamas/h. 4 h jouées en 2 sessions, 200 combats gagnés, confiance correcte.", Plain(main.Prices.Advice!), StringComparison.Ordinal);
+            Assert.DoesNotContain("Trop peu joué", main.Prices.Advice, StringComparison.Ordinal);
+            main.Prices.First = main.Prices.Priorities.Single(choice => choice.Id == (int)ZonePriority.Resource);
+            Assert.Equal("Écris la ressource que tu veux dans la recherche.", main.Prices.Advice);
+            main.Prices.Query = main.Prices.Items.Single(item => item.Where.Length > 0 && item.IsRead is false && Plain(item.Price) == "120 kamas").Name;
+            Assert.EndsWith("à l’heure", Assert.Single(main.Prices.Zones).Given, StringComparison.Ordinal);
+            main.Prices.Second = main.Prices.Others.Single(choice => choice.Id == (int)ZonePriority.Experience);
+            main.Prices.First = main.Prices.Priorities[0];
+            main.Prices.Second = main.Prices.Others[0];
+            main.Prices.Query = "";
+            main.Prices.Zones[0].OpenCommand.Execute(null);
+
+            var opened = TextsOf<PricesView>(window);
+
+            var cut = new List<string>();
+
+            foreach (var culture in new[] { Localizer.English, Localizer.Spanish, Localizer.French })
+            {
+                localizer.Use(culture);
+                main.Refresh();
+                main.Prices.Zones[0].IsOpen = true;
+                cut.AddRange(Layouts.Cut(window, window, $"zones-{culture.TwoLetterISOLanguageName}"));
+            }
+
+            Assert.Empty(cut);
+            (window.Width, window.Height) = (1440, 900);
+            Assert.Contains("Victoires", opened);
+            Assert.Contains("compté à partir de ta prochaine session", opened);
+
             Drawings.Draw(window, "prices-zones-fr");
             main.Prices.ShowPlacesCommand.Execute("Dungeons");
             Assert.Empty(main.Prices.Zones);
@@ -209,7 +239,7 @@ public sealed class PricesViewTests : IAsyncDisposable
         // (12,000 + 6,000 + 12,000 + 24,000) in four hours, rounded to the thousand.
         Assert.Contains("mesuré", measured);
         Assert.Contains(measured, text => Plain(text) == "14 000 kamas/h");
-        Assert.Contains(measured, text => Plain(text) == "Par heure : 8 000 kamas des combats, 6 000 en objets");
+        Assert.Contains(measured, text => Plain(text) == "Par heure : 8 000 kamas reçus, 6 000 en objets");
         Assert.Contains(balance, text => Plain(text) == "30 900");
         Assert.Contains(balance, text => Plain(text) == "24 000");
         // The nine hours whose loot was lost count for no rate: 54,000 in the four others.

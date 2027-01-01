@@ -17,6 +17,7 @@ using D3B.Storage.Accounts;
 using D3B.Storage.Events;
 using D3B.Storage.Ledgers;
 using D3B.Storage.Runs;
+using D3B.Storage.Stocks;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Statistics;
@@ -40,6 +41,9 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     private static readonly PriceBook _noPrices = new();
 
+    // A session shorter than that tells little of its profile.
+    private static readonly TimeSpan _telling = TimeSpan.FromMinutes(30);
+
     private RunBook? _book;
     private OperationBook? _operations;
     private List<Part> _parts = [];
@@ -56,12 +60,19 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     private bool _rebuilding;
     private (int Version, int? Operations, int? Prices, int? Events, DateTime Day, CultureInfo Culture)? _latestRead;
     private EventBook? _events;
+    private WealthBook? _wealth;
+    private IServiceProvider? _services;
+    private readonly Dictionary<int, SessionPickViewModel> _picks = [];
+    private readonly List<int> _compared = [];
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
 
     /// <summary>Gets what moved the kamas over the period (D741).</summary>
     public LedgerViewModel Ledger { get; }
+
+    /// <summary>Gets the charts of the period, beside the days before (D784).</summary>
+    public GrowthViewModel Growth { get; }
 
     /// <summary>Gets the filters beside the character and the period (D743).</summary>
     public IReadOnlyList<StatisticsFilterViewModel> Filters { get; }
@@ -124,8 +135,28 @@ internal sealed partial class StatisticsViewModel : ObservableObject
 
     /// <summary>Gets whether the ledger shows, else the sessions (D741).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession))]
+    [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession), nameof(IsSessions))]
     public partial bool IsLedger { get; private set; }
+
+    /// <summary>Gets a value indicating whether the charts show, in place of the sessions.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession), nameof(IsSessions))]
+    public partial bool IsGrowth { get; private set; }
+
+    /// <summary>Gets a value indicating whether the sessions are what is looked at.</summary>
+    public bool IsSessions => !IsLedger && !IsGrowth;
+
+    /// <summary>Gets what the period's time went to, the longest first (D778).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<StatisticsProfileViewModel> Phases { get; private set; } = [];
+
+    /// <summary>Gets the two sessions put side by side, or <see langword="null"/> until two are (D783).</summary>
+    [ObservableProperty]
+    public partial SessionComparisonViewModel? Comparison { get; private set; }
+
+    /// <summary>Gets a value indicating whether one session waits for another to be compared with.</summary>
+    [ObservableProperty]
+    public partial bool IsComparing { get; private set; }
 
     /// <summary>Gets or sets the first day of the days chosen (D743).</summary>
     [ObservableProperty]
@@ -193,10 +224,10 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     public bool HasDays => Days.Count > 0;
 
     /// <summary>Gets whether the sessions show, the period having some.</summary>
-    public bool ShowsSessions => IsAvailable && !IsLedger && !IsEmpty;
+    public bool ShowsSessions => IsAvailable && IsSessions && !IsEmpty;
 
     /// <summary>Gets whether the sessions would show, the period having none.</summary>
-    public bool ShowsNoSession => IsAvailable && !IsLedger && IsEmpty;
+    public bool ShowsNoSession => IsAvailable && IsSessions && IsEmpty;
 
     /// <summary>Gets whether the page counts yesterday.</summary>
     public bool IsYesterday => Period is StatisticsPeriod.Yesterday;
@@ -232,6 +263,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     {
         Localizer = localizer;
         Ledger = new LedgerViewModel(localizer);
+        Growth = new GrowthViewModel(localizer);
         Filters =
         [
             new StatisticsFilterViewModel("FilterServer", run => run.ServerId is { } server ? [Key(server)] : [], Recount),
@@ -289,6 +321,8 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     {
         if (services is not null && _book is null)
         {
+            _services = services;
+            _wealth = services.GetService<WealthBook>();
             _book = services.GetService<RunBook>();
             _operations = services.GetService<OperationBook>();
             _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
@@ -388,6 +422,12 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             Resources.Add(new StatisticsResourceViewModel(_icons?.Item(item), _says?.Item(item) ?? item.ToString(culture), count.ToString("N0", culture), rate, dearest > 0 ? 100.0 * worth / dearest : most > 0 ? 100.0 * count / most : 0, worth > 0 ? Localizer.Format("PricesKamas", worth.ToString("N0", culture)) : Localizer["StatisticsNoPrice"]));
         }
 
+        Phases =
+        [
+            .. PhaseText.Shares(parts.Select(part => part.Slice.Run)).Select(phase => new StatisticsProfileViewModel(Localizer[$"Phase{phase.Phase}"], phase.Share.ToString("P0", culture), DurationText(phase.Time), 100 * phase.Share)),
+        ];
+        RebuildGrowth(own, firstDay, lastDay);
+        Compare();
         RebuildFights(parts);
         RebuildOverview(parts, own, Period is StatisticsPeriod.Today or StatisticsPeriod.Yesterday ? null : (firstDay, lastDay), from, time);
         Runs.Clear();
@@ -613,6 +653,123 @@ internal sealed partial class StatisticsViewModel : ObservableObject
         }
     }
 
+    // Two at most: a third takes the place of the first.
+    private SessionPickViewModel PickOf(int run)
+    {
+        if (!_picks.TryGetValue(run, out var pick))
+            _picks[run] = pick = new SessionPickViewModel(run, Pick);
+
+        return pick;
+    }
+
+    private void Pick(int run)
+    {
+        if (!_compared.Remove(run))
+            _compared.Add(run);
+
+        if (_compared.Count > 2)
+            _compared.RemoveAt(0);
+
+        foreach (var pick in _picks.Values)
+            pick.IsOn = _compared.Contains(pick.RunId);
+
+        Compare();
+    }
+
+    private void Compare()
+    {
+        IsComparing = _compared.Count is 1;
+        Comparison = _compared.Count is 2 && _book is { } book && book.Runs.FirstOrDefault(run => run.Id == _compared[0]) is { } left && book.Runs.FirstOrDefault(run => run.Id == _compared[1]) is { } right ? Compared(left, right) : null;
+    }
+
+    private SessionComparisonViewModel Compared(RunRecord left, RunRecord right)
+    {
+        var culture = Localizer.Culture;
+        var (first, second) = (SessionBalance.Of(left, [], _prices ?? _noPrices), SessionBalance.Of(right, [], _prices ?? _noPrices));
+        var settings = new SettingDifferences(Localizer, _services).Of(left.Settings, right.Settings);
+        List<ComparisonRowViewModel> rows =
+        [
+            Both("StatisticsTime", (_, balance) => DurationText(balance.Duration)),
+            Both("PricesKamasName", (_, balance) => balance.Kamas.ToString("N0", culture)),
+            Both("StatisticsPerHour", (_, balance) => balance.PerHour?.ToString("N0", culture) ?? "–"),
+            Both("SessionExperience", (run, balance) => Hourly(run.Experience, balance)),
+            Both("ZoneItems", (run, balance) => run.IsLootUnknown ? "–" : Hourly(run.Items.Values.Sum(), balance)),
+            Both("ZoneWins", (run, _) => run.FightsWon + run.FightsLost > 0 ? $"{run.FightsWon.ToString("N0", culture)} / {(run.FightsWon + run.FightsLost).ToString("N0", culture)}" : "–"),
+            Both("ZoneFight", (run, _) => run.Times.Count > 0 && run.FightsWon + run.FightsLost > 0 ? DurationText(TimeSpan.FromSeconds(run.Times.GetValueOrDefault((int)RunPhase.Fight) / (run.FightsWon + run.FightsLost))) : "–"),
+            Both("ZoneTimes", (run, _) => PhaseText.Of(Localizer, [run]) is { Length: > 0 } times ? times : "–"),
+        ];
+
+        return new SessionComparisonViewModel(
+            NameOf(left),
+            NameOf(right),
+            rows,
+            settings ?? [],
+            settings is null ? Localizer["CompareNoSettings"] : settings.Count is 0 ? Localizer["CompareSameSettings"] : "",
+            first.Duration < _telling || second.Duration < _telling ? Localizer["CompareShort"] : "");
+
+        ComparisonRowViewModel Both(string name, Func<RunRecord, SessionBalance, string> said)
+        {
+            return new ComparisonRowViewModel(Localizer[name], said(left, first), said(right, second));
+        }
+
+        string Hourly(long count, SessionBalance balance)
+        {
+            return PerHour(count, balance.Duration) is { } rate ? Localizer.Format("ZonePerHour", rate.ToString("N0", culture)) : "–";
+        }
+
+        string NameOf(RunRecord run)
+        {
+            return $"{TitleOf(run)}{(left.CharacterId == right.CharacterId ? "" : " · " + run.CharacterName)} · {Local(run.StartedAt).ToString("g", culture)}";
+        }
+    }
+
+    // Each figure's days, whatever the period: the charts take theirs, and as many before.
+    private void RebuildGrowth(List<RunRecord> own, DateOnly firstDay, DateOnly lastDay)
+    {
+        if (!IsGrowth)
+            return;
+
+        var days = Enum.GetValues<GrowthKind>().ToDictionary(kind => kind, _ => new Dictionary<DateOnly, double>());
+
+        foreach (var run in own)
+        {
+            var (began, ended) = (DayOf(run.StartedAt), DayOf(run.StoppedAt));
+
+            for (var day = began; day <= ended; day = day.AddDays(1))
+            {
+                if (RunSlice.Of(run, MidnightOf(day), MidnightOf(day.AddDays(1))) is not { } slice)
+                    continue;
+
+                Add(GrowthKind.Experience, day, slice.Brought.Experience);
+
+                if (!run.IsLootUnknown)
+                    Add(GrowthKind.Loot, day, Reckoned(slice).Loot);
+            }
+
+            Add(GrowthKind.Jobs, ended, run.Jobs.Sum(job => job.Experience));
+        }
+
+        foreach (var operation in OperationsOf(own).Where(operation => LedgerViewModel.Counts(operation.Nature)))
+            Add(operation.Amount > 0 ? GrowthKind.Received : GrowthKind.Spent, DayOf(operation.At), Math.Abs(operation.Amount));
+
+        foreach (var day in (_wealth?.Days ?? []).Where(day => Filters[0].Key is not { } server || Key(day.ServerId) == server))
+            Add(GrowthKind.Wealth, day.Day, day.Total);
+
+        var first = firstDay > DateOnly.MinValue ? firstDay : days.Values.SelectMany(kind => kind.Keys).DefaultIfEmpty(lastDay).Min();
+
+        Growth.Show(days.ToDictionary(kind => kind.Key, IReadOnlyDictionary<DateOnly, double> (kind) => kind.Value), first, lastDay, firstDay > DateOnly.MinValue);
+
+        void Add(GrowthKind kind, DateOnly day, double value)
+        {
+            days[kind][day] = days[kind].GetValueOrDefault(day) + value;
+        }
+    }
+
+    private DateOnly DayOf(DateTimeOffset at)
+    {
+        return DateOnly.FromDateTime(Local(at).Date);
+    }
+
     private StatisticsRunViewModel RunOf(RunRecord run, DateTimeOffset now, IReadOnlyList<RunRecord> all)
     {
         var culture = Localizer.Culture;
@@ -646,6 +803,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             Now = hasKamas && hasMoved ? Localizer.Format("StatisticsNow", balance.Now.ToString("N0", culture)) : "",
             Note = NoteOf(run, balance),
             Key = key,
+            Pick = PickOf(run.Id),
             Figures = DurationText(balance.Duration) + FightsOf(run.FightsWon, run.FightsLost),
             Reason = isLive || reasons.Count is 0 ? "" : reasons[0],
             Reasons = string.Join("\n", reasons),
@@ -663,17 +821,22 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     }
 
     // The runs' own filters keep the operations of those runs; the character and the server, every one of theirs.
-    private void RebuildLedger(IReadOnlyList<RunRecord> all, List<RunRecord> own, DateTimeOffset from, DateTimeOffset to)
+    private IEnumerable<KeptOperation> OperationsOf(List<RunRecord> own)
     {
-        var names = all.GroupBy(run => new CharacterKey(run.AccountId, run.CharacterId)).ToDictionary(group => group.Key, group => group.First().CharacterName);
         var server = Filters[0].Key;
         var runs = Filters.Skip(1).Any(filter => filter.Key is not null) ? own.Select(run => run.Id).ToHashSet() : null;
 
+        return (_operations?.Operations ?? []).Where(operation => (_character is not { } key || operation.Character == key)
+            && (server is null || Key(operation.ServerId) == server)
+            && (runs is null || (operation.RunId is { } run && runs.Contains(run))));
+    }
+
+    private void RebuildLedger(IReadOnlyList<RunRecord> all, List<RunRecord> own, DateTimeOffset from, DateTimeOffset to)
+    {
+        var names = all.GroupBy(run => new CharacterKey(run.AccountId, run.CharacterId)).ToDictionary(group => group.Key, group => group.First().CharacterName);
+
         Ledger.Show(
-            [.. (_operations?.Operations ?? []).Where(operation => operation.At >= from && operation.At < to
-                && (_character is not { } key || operation.Character == key)
-                && (server is null || Key(operation.ServerId) == server)
-                && (runs is null || (operation.RunId is { } run && runs.Contains(run))))],
+            [.. OperationsOf(own).Where(operation => operation.At >= from && operation.At < to)],
             operation => _accounts?.Find(operation.Character)?.Name ?? names.GetValueOrDefault(operation.Character) ?? Key(operation.CharacterId),
             item => _says?.Item(item) ?? Key(item),
             Local);
@@ -772,13 +935,30 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     [RelayCommand]
     private void ShowSessions()
     {
-        IsLedger = false;
+        (IsLedger, IsGrowth) = (false, false);
     }
 
     [RelayCommand]
     private void ShowLedger()
     {
-        IsLedger = true;
+        (IsLedger, IsGrowth) = (true, false);
+    }
+
+    [RelayCommand]
+    private void ShowGrowth()
+    {
+        (IsLedger, IsGrowth) = (false, true);
+        Recount();
+    }
+
+    [RelayCommand]
+    private void StopComparing()
+    {
+        foreach (var pick in _picks.Values)
+            pick.IsOn = false;
+
+        _compared.Clear();
+        Compare();
     }
 
     [RelayCommand]

@@ -6,4 +6,8 @@ namespace D3B.App.ViewModels.Prices;
 /// <param name="Advice">What to do.</param>
 /// <param name="Amount">The price of one of them.</param>
 /// <param name="IsLower">Whether their price should be lowered.</param>
-internal sealed record SaleLotViewModel(string Name, string Detail, string Advice, string Amount, bool IsLower);
+internal sealed record SaleLotViewModel(string Name, string Detail, string Advice, string Amount, bool IsLower)
+{
+    /// <summary>Gets since how long it waits, empty until that is long (D785).</summary>
+    public string Waits { get; init; } = "";
+}

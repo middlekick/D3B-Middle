@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Statistics;
 using D3B.Bot.Ledgers;
@@ -22,7 +23,18 @@ internal sealed partial class SalesViewModel : ObservableObject
     // The figures count everything.
     private const int MostListed = 100;
 
+    // Prices that moved: the first are those that change the most kamas.
+    private const int MostMoves = 20;
+
+    // Under it, a usual price would be a guess (D785).
+    private const int LeastDays = 4;
+
+    // What is usual is what the last week says.
+    private const int UsualDays = 7;
+
     private readonly Localizer _localizer;
+    private readonly AppPreferences? _preferences;
+    private MarketWatch _watch = new();
     private StockBook? _stocks;
     private OperationBook? _operations;
     private PriceBook? _prices;
@@ -49,6 +61,24 @@ internal sealed partial class SalesViewModel : ObservableObject
     /// <summary>Gets how many lots should be lowered, are the cheapest, or were not read.</summary>
     [ObservableProperty]
     public partial string LotCount { get; private set; } = "";
+
+    /// <summary>Gets what the player holds whose price left its usual one (D785).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<PriceMoveViewModel> Moves { get; private set; } = [];
+
+    /// <summary>Gets why no price shows as moving.</summary>
+    [ObservableProperty]
+    public partial string MovesNote { get; private set; } = "";
+
+    /// <summary>Gets or sets how far a price must move to be told, in percent.</summary>
+    [ObservableProperty]
+    public partial decimal? LeastMove { get; set; }
+
+    /// <summary>Gets or sets how many days a lot must wait to be told.</summary>
+    [ObservableProperty]
+    public partial decimal? LeastWait { get; set; }
+
+    private MarketWatch Watch => _preferences?.Market ?? _watch;
 
     /// <summary>Gets each item sold, what brought the most first.</summary>
     [ObservableProperty]
@@ -77,9 +107,13 @@ internal sealed partial class SalesViewModel : ObservableObject
 
     /// <summary>Initializes a new instance of the <see cref="SalesViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
-    public SalesViewModel(Localizer localizer)
+    /// <param name="preferences">What the app remembers, or <see langword="null"/> to remember nothing.</param>
+    public SalesViewModel(Localizer localizer, AppPreferences? preferences = null)
     {
         _localizer = localizer;
+        _preferences = preferences;
+        LeastMove = Watch.Percent;
+        LeastWait = Watch.Days;
         Title = localizer["Sales"];
     }
 
@@ -111,6 +145,7 @@ internal sealed partial class SalesViewModel : ObservableObject
         Title = pending.Length > 0 ? _localizer.Format("SalesWaiting", pending.Length) : _localizer["Sales"];
         Pending = [.. pending.Reverse().Select(Asked)];
         ReadLots();
+        ReadMoves();
         ReadSold();
     }
 
@@ -140,14 +175,18 @@ internal sealed partial class SalesViewModel : ObservableObject
         var advised = (_stocks?.Lots.Values ?? []).Where(lot => lot.ServerId == _server)
             .Select(lot => (Lot: lot, Advice: LotAdvisor.Of(lot, prices, now)))
             .GroupBy(pair => (pair.Lot.ItemId, pair.Lot.Quantity, pair.Lot.Price, pair.Advice))
-            .Select(group => (group.Key.Advice, Count: group.Count(), Lot: group.MinBy(pair => pair.Lot.EndsAt).Lot))
+            .Select(group => (group.Key.Advice, Count: group.Count(), Lot: group.MinBy(pair => pair.Lot.EndsAt).Lot, Waiting: group.Count(pair => now - pair.Lot.PutAt >= TimeSpan.FromDays(Watch.Days))))
             .OrderBy(alike => alike.Advice.Advice switch { LotAdvice.Lower => 0, LotAdvice.Abnormal => 1, LotAdvice.Wait => 2, LotAdvice.Cheapest => 3, _ => 4 })
+            .ThenByDescending(alike => alike.Waiting > 0)
             .ThenByDescending(alike => alike.Count * alike.Lot.Price)
             .ThenBy(alike => alike.Lot.ItemId)
             .ToList();
         var counts = advised.GroupBy(alike => alike.Advice.Advice).ToDictionary(group => group.Key, group => group.Sum(alike => alike.Count));
 
-        LotCount = string.Join(" · ", new[] { LotAdvice.Lower, LotAdvice.Cheapest, LotAdvice.Unread }.Where(counts.ContainsKey).Select(advice => _localizer.Plural($"SalesCount{advice}", counts[advice])));
+        var waiting = advised.Sum(alike => alike.Waiting);
+
+        LotCount = string.Join(" · ", new[] { LotAdvice.Lower, LotAdvice.Cheapest, LotAdvice.Unread }.Where(counts.ContainsKey).Select(advice => _localizer.Plural($"SalesCount{advice}", counts[advice]))
+            .Concat(waiting > 0 ? [_localizer.Plural("SalesCountWaiting", waiting)] : []));
         Lots =
         [
             .. advised.Take(MostListed).Select(alike =>
@@ -161,9 +200,40 @@ internal sealed partial class SalesViewModel : ObservableObject
                         : alike.Advice.Price > 0 ? _localizer.Format($"Sales{alike.Advice.Advice}", Number(alike.Advice.Price))
                         : _localizer[$"Sales{alike.Advice.Advice}"],
                     Number(alike.Lot.Price),
-                    alike.Advice.Advice is LotAdvice.Lower);
+                    alike.Advice.Advice is LotAdvice.Lower)
+                {
+                    Waits = alike.Waiting > 0 ? _localizer.Plural("SalesWaits", (long)(now - alike.Lot.PutAt).TotalDays) : "",
+                };
             }),
         ];
+    }
+
+    // What is held, in the bags as on sale: a price that moves elsewhere is no business of the player's.
+    private void ReadMoves()
+    {
+        var held = (_stocks?.Stocks ?? []).Where(stock => stock.Key.ServerId == _server).SelectMany(stock => stock.Value.Items)
+            .Concat((_stocks?.Lots.Values ?? []).Where(lot => lot.ServerId == _server).Select(lot => KeyValuePair.Create(lot.ItemId, (long)lot.Quantity)))
+            .GroupBy(pair => pair.Key).Select(item => (Id: item.Key, Count: item.Sum(pair => pair.Value))).Where(item => item.Count > 0).ToList();
+        var today = DateOnly.FromDateTime(Local(_time.GetUtcNow()).Date);
+        var known = held.Select(item => (item.Id, item.Count, Days: (_prices?.AveragesOf(item.Id, _server) ?? []).Where(day => day.Price > 0).ToList()))
+            .Where(item => item.Days.Count >= LeastDays && item.Days[^1].Day >= today.AddDays(-1)).ToList();
+
+        Moves =
+        [
+            .. known.Select(item => (item.Id, item.Count, Now: item.Days[^1].Price, Usual: Median([.. item.Days.SkipLast(1).TakeLast(UsualDays).Select(day => day.Price)]), Days: Math.Min(UsualDays, item.Days.Count - 1)))
+                .Where(item => Math.Abs(item.Now - item.Usual) * 100 >= item.Usual * Watch.Percent)
+                .OrderByDescending(item => Math.Abs(item.Now - item.Usual) * item.Count).ThenBy(item => item.Id)
+                .Take(MostMoves)
+                .Select(item => new PriceMoveViewModel(Lot(item.Count, item.Id), _localizer.Format("SalesMoved", Number(item.Usual), Number(item.Now), item.Days), ((item.Now / (double)item.Usual) - 1).ToString("+0%;-0%;0%", _localizer.Culture), item.Now > item.Usual)),
+        ];
+        MovesNote = Moves.Count > 0 ? "" : known.Count > 0 ? _localizer["SalesMovedNone"] : _localizer.Format("SalesMovedUnknown", LeastDays);
+    }
+
+    private static long Median(long[] prices)
+    {
+        Array.Sort(prices);
+
+        return prices[prices.Length / 2];
     }
 
     private void ReadSold()
@@ -221,6 +291,29 @@ internal sealed partial class SalesViewModel : ObservableObject
     private string Number(long number)
     {
         return number.ToString("N0", _localizer.Culture);
+    }
+
+    private void Keep(MarketWatch watch)
+    {
+        if (watch == Watch)
+            return;
+
+        _watch = watch;
+        _preferences?.RememberMarket(watch);
+        _read = null;
+        Refresh(null, _server);
+    }
+
+    partial void OnLeastMoveChanged(decimal? value)
+    {
+        if (value is { } percent)
+            Keep(Watch with { Percent = (int)percent });
+    }
+
+    partial void OnLeastWaitChanged(decimal? value)
+    {
+        if (value is { } days)
+            Keep(Watch with { Days = (int)days });
     }
 
     [RelayCommand]

@@ -1532,3 +1532,14 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D775](decisions/d774-dungeons-measured.md#d775-a-simple-way-is-one-that-was-gone-through) A simple way is one that was gone through (2027-01-01)
 - [D776](decisions/d774-dungeons-measured.md#d776-a-dungeons-net-is-told-or-what-is-missing-to-tell-it) A dungeon's net is told, or what is missing to tell it (2027-01-01)
 - [D777](decisions/d774-dungeons-measured.md#d777-what-an-activity-uses-up-is-counted-and-said-as-it-runs-out) What an activity uses up is counted, and said as it runs out (2027-01-01)
+
+## Where to play, and how far to believe it (D778 to D785)
+
+- [D778](decisions/d778-where-to-play.md#d778-a-session-keeps-what-its-time-went-to-and-the-settings-it-began-with) A session keeps what its time went to, and the settings it began with (2027-01-01)
+- [D779](decisions/d778-where-to-play.md#d779-a-places-figure-is-net-and-by-the-hour) A place's figure is net, and by the hour (2027-01-01)
+- [D780](decisions/d778-where-to-play.md#d780-the-trust-in-a-figure-is-said-and-a-fragile-one-never-ranks-as-it-reads) The trust in a figure is said, and a fragile one never ranks as it reads (2027-01-01)
+- [D781](decisions/d778-where-to-play.md#d781-the-estimates-are-corrected-by-what-was-observed) The estimates are corrected by what was observed (2027-01-01)
+- [D782](decisions/d778-where-to-play.md#d782-the-player-says-what-comes-first-two-aims-at-most) The player says what comes first: two aims at most (2027-01-01)
+- [D783](decisions/d778-where-to-play.md#d783-two-sessions-stand-side-by-side-with-the-settings-they-do-not-share) Two sessions stand side by side, with the settings they do not share (2027-01-01)
+- [D784](decisions/d778-where-to-play.md#d784-a-chart-sets-a-period-beside-as-many-days-before) A chart sets a period beside as many days before (2027-01-01)
+- [D785](decisions/d778-where-to-play.md#d785-a-price-that-moves-and-a-lot-that-waits-are-told-never-acted-on) A price that moves and a lot that waits are told, never acted on (2027-01-01)

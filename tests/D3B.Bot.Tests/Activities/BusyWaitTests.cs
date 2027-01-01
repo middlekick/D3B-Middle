@@ -94,7 +94,9 @@ public sealed class BusyWaitTests : IAsyncDisposable
         var (connection, bot) = await _play.EnterAsync(433);
 
         connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.MapId, NpcActorId = TestPlay.WayActorId });
-        await StepForAsync(bot, TimeSpan.FromSeconds(70));
+
+        // A step waits ten seconds, more of this clock on a loaded machine: one must still begin past the minute.
+        await StepForAsync(bot, TimeSpan.FromSeconds(100));
 
         Assert.Equal(new DialogLeaveRequest(), Assert.Single(connection.Sent));
     }

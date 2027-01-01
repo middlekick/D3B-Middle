@@ -74,6 +74,11 @@ public sealed partial class FarmEstimator
         return (Turn * Math.Max(1, odds.TurnsToWin)) + Between;
     }
 
+    private static Dictionary<int, double> CountsOf(Dictionary<int, double> worth, FrozenDictionary<int, long> prices)
+    {
+        return worth.Where(pair => pair.Value > 0).ToDictionary(pair => pair.Key, pair => pair.Value / prices[pair.Key]);
+    }
+
     private static IReadOnlyList<(int ItemId, double Worth)> BestOf(Dictionary<int, double> worth)
     {
         return [.. worth.OrderByDescending(pair => pair.Value).Take(3).Select(pair => (pair.Key, pair.Value))];
@@ -201,7 +206,7 @@ public sealed partial class FarmEstimator
         if (worth.Count is 0 || OddsOf(state, met, maps, tactics) is not { TurnsToWin: < 100 } odds || GroupJudge.Share(odds) < 1)
             return null;
 
-        return new FarmEstimate(facts.SubAreaId!.Value, worth.Values.Sum(), TimeOf(odds), GroupJudge.Share(odds), BestOf(worth));
+        return new FarmEstimate(facts.SubAreaId!.Value, worth.Values.Sum(), TimeOf(odds), GroupJudge.Share(odds), BestOf(worth)) { Items = CountsOf(worth, prices) };
     }
 
     // A fight a room, as measured on the Royal Gobball's 100 fights in 20 runs: its bosses in the last, among the dungeon's own monsters.
@@ -233,6 +238,7 @@ public sealed partial class FarmEstimator
         return new FarmEstimate(facts.SubAreaId!.Value, worth.Values.Sum() - keys, (TimeOf(odds) * (rooms.Length - 1)) + TimeOf(end), Math.Min(GroupJudge.Share(odds), GroupJudge.Share(end)), BestOf(worth))
         {
             DungeonId = dungeon.Id,
+            Items = CountsOf(worth, prices),
         };
     }
 

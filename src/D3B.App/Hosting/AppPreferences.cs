@@ -68,6 +68,9 @@ internal sealed class AppPreferences
     /// <summary>Gets what kept the file from being read as the app started, if anything did.</summary>
     public PreferencesTrouble Trouble { get; private init; }
 
+    /// <summary>Gets from when a price that moves, or a lot that waits, is told (D785).</summary>
+    public MarketWatch Market { get; private set; } = new();
+
     private AppPreferences(string path, string? language, StudioLayoutState? layout, IReadOnlyDictionary<string, string>? host, IReadOnlyList<string>? folded = null, bool capturesNoticeSeen = false, bool libraryByFolder = false)
     {
         LibraryByFolder = libraryByFolder;
@@ -119,6 +122,7 @@ internal sealed class AppPreferences
             Breeding = before?.Breeding,
             MutedAlerts = before?.MutedAlerts,
             Favorites = before?.Favorites ?? [],
+            Market = before?.Market ?? new(),
             Trouble = !isUnreadable ? PreferencesTrouble.None : before is null ? PreferencesTrouble.Lost : PreferencesTrouble.Previous,
         };
     }
@@ -129,7 +133,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [] };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, AchievementMonsters = stored?.AchievementMonsters, Breeding = stored?.Breeding is { Options: not null } breeding ? breeding : null, MutedAlerts = stored?.MutedAlerts, Favorites = stored?.Favorites ?? [], Market = stored?.Market ?? new() };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -243,6 +247,17 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Remembers from when a price that moves, or a lot that waits, is told.</summary>
+    /// <param name="market">The thresholds.</param>
+    public void RememberMarket(MarketWatch market)
+    {
+        if (Market == market)
+            return;
+
+        Market = market;
+        Save();
+    }
+
     private void Save()
     {
         try
@@ -251,7 +266,7 @@ internal sealed class AppPreferences
 
             var written = Path + ".tmp";
 
-            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null), _json));
+            File.WriteAllText(written, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, AchievementMonsters, Breeding, MutedAlerts, Favorites.Count > 0 ? Favorites : null, Market == new MarketWatch() ? null : Market), _json));
 
             // Put whole in place of the last, which is kept: a machine that stops here never leaves half a file.
             if (File.Exists(Path))
@@ -265,5 +280,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, int? AchievementMonsters = null, BreedingChoice? Breeding = null, IReadOnlyList<string>? MutedAlerts = null, IReadOnlyList<string>? Favorites = null, MarketWatch? Market = null);
 }

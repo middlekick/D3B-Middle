@@ -14,6 +14,9 @@ public sealed record FarmEstimate(int SubAreaId, double PerFight, TimeSpan Fight
     /// <summary>Gets whether the sub-area opens a few weeks a year only.</summary>
     public bool IsSeasonal { get; init; }
 
+    /// <summary>Gets how many of each item a fight, or a run of a dungeon, gives on average (D782).</summary>
+    public IReadOnlyDictionary<int, double> Items { get; init; } = new Dictionary<int, double>();
+
     /// <summary>Gets the kamas an hour.</summary>
     public double PerHour => PerFight / Fight.TotalHours;
 }

@@ -101,4 +101,18 @@ public sealed class RunRecord
 
     /// <summary>Gets or sets who led the group it was played in, itself for the leader; <see langword="null"/> alone (D743).</summary>
     public long? LeaderId { get; set; }
+
+    /// <summary>Gets or sets the seconds each <see cref="RunPhase"/> took, by its number: none for a run kept before D778.</summary>
+    public Dictionary<int, long> Times { get; set; } = [];
+
+    /// <summary>Gets the settings the run began with, as JSON: none for a run kept before D778, or for an activity without settings.</summary>
+    public string? Settings { get; init; }
+
+    /// <summary>Gets a phase's share of the run's time, from 0 to 1.</summary>
+    /// <param name="phase">The phase.</param>
+    /// <returns>The share, or <see langword="null"/> when the run did not count its time.</returns>
+    public double? ShareOf(RunPhase phase)
+    {
+        return Times.Values.Sum() is > 0 and var total ? Times.GetValueOrDefault((int)phase) / (double)total : null;
+    }
 }

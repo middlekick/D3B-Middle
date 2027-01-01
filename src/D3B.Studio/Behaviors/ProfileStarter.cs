@@ -81,11 +81,12 @@ public sealed class ProfileStarter
             return new ProfileStart(null, failure, compilation.Problems, null);
         }
 
+        var settings = ProfileForms.SettingsOf(_assets.Find<BehaviorAsset>(profile.Behavior)!, profile.Values);
         var name = profile.Title?.In(CultureInfo.CurrentUICulture) ?? profile.Name;
 
         try
         {
-            return new ProfileStart(bot.StartActivity(new BehaviorActivity(behavior, name, _services, _characters, _shared), name), null, [], null);
+            return new ProfileStart(bot.StartActivity(new BehaviorActivity(behavior, name, _services, _characters, _shared), name, settings), null, [], null);
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {

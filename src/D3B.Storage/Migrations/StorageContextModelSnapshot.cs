@@ -798,11 +798,20 @@ namespace D3B.Storage.Migrations
                     b.Property<int?>("ServerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Settings")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("SubAreaId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Times")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValueSql("'{}'");
 
                     b.Property<string>("Title")
                         .HasColumnType("TEXT");

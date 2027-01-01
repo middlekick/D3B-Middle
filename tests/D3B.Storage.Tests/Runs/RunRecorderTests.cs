@@ -137,6 +137,41 @@ public sealed class RunRecorderTests : IDisposable
     }
 
     [Fact]
+    public async Task ARunTellsWhatItsTimeWentToAndTheSettingsItBeganWith()
+    {
+        var path = _directory.Combine("d3b.db");
+        var cancellation = TestContext.Current.CancellationToken;
+
+        await using (var storage = await new TestStorage(path).StartedAsync())
+        {
+            var (connection, bot) = await storage.Play.EnterAsync(300);
+            var recorder = storage.Services.GetRequiredService<RunRecorder>();
+            var run = bot.StartActivity(new CountingActivity(), "Bouftous", """{"MostMonsters":4}""");
+
+            await recorder.PollAsync(cancellation);
+            connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+            await bot.ProcessedAsync();
+            storage.Time.Advance(TimeSpan.FromSeconds(30));
+            await recorder.PollAsync(cancellation);
+
+            // The computer slept: an hour of fight nobody fought.
+            storage.Time.Advance(TimeSpan.FromHours(1));
+            await recorder.PollAsync(cancellation);
+
+            run.Stop();
+            await run.Completion;
+            await recorder.PollAsync(cancellation);
+        }
+
+        await using var next = await new TestStorage(path).StartedAsync();
+        var kept = Assert.Single(next.Services.GetRequiredService<RunBook>().Runs);
+
+        Assert.Equal((30L, 3_600L), (kept.Times[(int)RunPhase.Fight], kept.Times[(int)RunPhase.Wait]));
+        Assert.Equal(30.0 / 3_630, kept.ShareOf(RunPhase.Fight)!.Value, 6);
+        Assert.Equal("""{"MostMonsters":4}""", kept.Settings);
+    }
+
+    [Fact]
     public async Task ARunKeepsTheFightsItsCharacterWonAndLostItsDeathsAndTheExperienceAndKamasTheyGave()
     {
         var path = _directory.Combine("d3b.db");

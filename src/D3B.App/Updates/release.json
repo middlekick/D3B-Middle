@@ -1,25 +1,25 @@
 {
-  "test": 37,
+  "test": 38,
   "news": [
     {
-      "en": "A Dungeons tab in Prices and farm: each dungeon's tries, defeats, time, loot, keys, stones and captures.",
-      "fr": "Un onglet Donjons dans Prix et farm : essais, défaites, durée, butin, clés, pierres et captures de chaque donjon.",
-      "es": "Una pestaña Mazmorras en Precios y farm: intentos, derrotas, duración, botín, llaves, piedras y capturas de cada mazmorra."
+      "en": "Prices and farm, Zones: say what you want first (kamas, experience, a resource, a job, achievements, archmonsters) and read the advice.",
+      "fr": "Prix et farm, Zones : dis ce que tu veux d'abord (kamas, expérience, une ressource, un métier, des succès, des archimonstres) et lis le conseil.",
+      "es": "Precios y farm, Zonas: di lo que quieres primero (kamas, experiencia, un recurso, un oficio, logros, archimonstruos) y lee el consejo."
     },
     {
-      "en": "The net of a try, or « unknown » with what is missing to tell it.",
-      "fr": "Le net par essai, ou « inconnu » avec ce qui manque pour le dire.",
-      "es": "El neto por intento, o «desconocido» con lo que falta para decirlo."
+      "en": "Each measured zone says how far its figure can be believed, costs deducted.",
+      "fr": "Chaque zone mesurée dit quelle confiance donner à son chiffre, coûts déduits.",
+      "es": "Cada zona medida dice qué confianza dar a su cifra, costes deducidos."
     },
     {
-      "en": "A filter for the simple ways: the dungeons gone through without a detour.",
-      "fr": "Un filtre « Parcours simple » : les donjons traversés sans détour.",
-      "es": "Un filtro «Recorrido simple»: las mazmorras completadas sin desvíos."
+      "en": "Statistics: where the time goes, charts against the period before, and two sessions side by side.",
+      "fr": "Statistiques : où part le temps, des graphiques face à la période d'avant, et deux sessions côte à côte.",
+      "es": "Estadísticas: adónde va el tiempo, gráficos frente al periodo anterior y dos sesiones lado a lado."
     },
     {
-      "en": "Food, keys, soul stones and nets: what is left shows on the character, with an alert as it runs out.",
-      "fr": "Nourriture, clés, pierres d'âme et filets : ce qui reste s'affiche sur le personnage, avec une alerte avant d'être à court.",
-      "es": "Comida, llaves, piedras de alma y redes: lo que queda se muestra en el personaje, con una alerta antes de agotarse."
+      "en": "My sales: the prices that move on what you hold, and the lots that wait for long.",
+      "fr": "Mes ventes : les prix qui bougent sur ce que tu possèdes, et les lots en vente depuis longtemps.",
+      "es": "Mis ventas: los precios que se mueven en lo que tienes y los lotes en venta desde hace mucho."
     }
   ],
   "known": [
@@ -35,6 +35,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "The split of the time and the settings kept begin with this version: play an hour in two zones to compare them.",
+      "fr": "Le partage du temps et les réglages gardés commencent avec cette version : joue une heure dans deux zones pour les comparer.",
+      "es": "El reparto del tiempo y los ajustes guardados empiezan con esta versión: juega una hora en dos zonas para compararlas."
+    },
     {
       "en": "The sale of a captured boss was not seen in game yet: its price stays unknown until then.",
       "fr": "La vente d'un boss capturé n'a pas encore été vue en jeu : son prix reste inconnu d'ici là.",

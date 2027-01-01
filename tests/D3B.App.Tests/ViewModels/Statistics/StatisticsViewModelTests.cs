@@ -74,6 +74,28 @@ public sealed class StatisticsViewModelTests : IDisposable
         };
     }
 
+    private static RunRecord Timed(RunRecord run, string settings, long fight, long travel)
+    {
+        return new RunRecord
+        {
+            AccountId = run.AccountId,
+            CharacterId = run.CharacterId,
+            CharacterName = run.CharacterName,
+            Title = run.Title,
+            Activity = run.Activity,
+            ServerId = run.ServerId,
+            StartedAt = run.StartedAt,
+            LastAt = run.LastAt,
+            EndedAt = run.EndedAt,
+            Outcome = run.Outcome,
+            Kamas = run.Kamas,
+            FightsWon = run.FightsWon,
+            Items = run.Items,
+            Settings = settings,
+            Times = new() { [(int)RunPhase.Fight] = fight, [(int)RunPhase.Travel] = travel },
+        };
+    }
+
     // In French, its spaces plain; the page read of all that was kept.
     private async Task<StatisticsViewModel> PageAsync(params RunRecord[] runs)
     {
@@ -305,6 +327,75 @@ public sealed class StatisticsViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task TwoSessionsStandSideBySideWithTheSettingsTheyDidNotShare()
+    {
+        var left = Timed(Run(Paris(12, 30, 9), 2, 190_000, ashes: 100, won: 20), """{"MostMonsters":4,"UseZaaps":true}""", fight: 1_200, travel: 400);
+        var right = Timed(Run(Paris(12, 30, 14), 0.25, 40_000, ashes: 100, won: 5), """{"MostMonsters":6,"UseZaaps":true}""", fight: 900, travel: 0);
+        var page = await PageAsync(left, right, Run(Paris(12, 30, 18), 1, 10));
+
+        // The phases of all three: the last counted none.
+        Assert.Equal(["combat 84 % 35 min", "trajet 16 % 6 min"], page.Phases.Select(phase => Plain($"{phase.Name} {phase.Rate} {phase.Detail}")));
+
+        Click(page, 0);
+        Assert.Equal((true, null), (page.IsComparing, page.Comparison));
+        Click(page, 1);
+
+        var comparison = page.Comparison!;
+
+        Assert.Equal("Cloaque · 30/12/2026 09:00", Plain(comparison.Left));
+        Assert.Contains("Par heure | 100 000 | 200 000", comparison.Rows.Select(row => Plain($"{row.Name} | {row.Left} | {row.Right}")).Select(row => row.Replace("Bénéfice estimé par heure", "Par heure", StringComparison.Ordinal)));
+        Assert.Contains(comparison.Rows, row => Plain(row.Left) == "combat 75 % · trajet 25 %" && Plain(row.Right) == "combat 100 %");
+        Assert.Equal(("MostMonsters", "4", "6"), (comparison.Settings.Single().Name, comparison.Settings.Single().Left, comparison.Settings.Single().Right));
+        Assert.Equal("Moins d’une demi-heure : trop court pour conclure.", comparison.Warning);
+
+        // A third takes the place of the first, and a session of before kept no settings.
+        Click(page, 2);
+        Assert.Equal([false, true, true], page.Runs.OrderBy(run => run.Pick!.RunId).Select(run => run.Pick!.IsOn));
+        Assert.StartsWith("L’une des deux n’a pas gardé ses réglages", page.Comparison!.SettingsNote, StringComparison.Ordinal);
+        page.StopComparingCommand.Execute(null);
+        Assert.Null(page.Comparison);
+        Assert.DoesNotContain(page.Runs, run => run.Pick!.IsOn);
+
+        static void Click(StatisticsViewModel page, int index)
+        {
+            page.Runs.OrderBy(run => run.Pick!.RunId).ElementAt(index).Pick!.ToggleCommand.Execute(null);
+        }
+    }
+
+    [Fact]
+    public async Task TheChartsSetAPeriodBesideAsManyDaysBefore()
+    {
+        Moved(Paris(12, 30, 10), KamasNature.Fight, 600, 1_000);
+        Moved(Paris(12, 30, 11), KamasNature.Purchase, -100, 900);
+        Moved(Paris(12, 29, 10), KamasNature.Fight, 400, 400);
+        Moved(Paris(12, 20, 10), KamasNature.Fight, 500, 500);
+
+        var page = await PageAsync(Run(Paris(12, 29, 23), 2, 1_000, ashes: 100));
+
+        page.ShowWeekCommand.Execute(null);
+        page.ShowGrowthCommand.Execute(null);
+
+        var rows = page.Growth.Rows.ToDictionary(row => row.Kind, row => Plain($"{row.Now} | {row.Before} | {row.Change}"));
+
+        Assert.Equal("1 000 | 500 | +100%", rows[GrowthKind.Received]);
+        Assert.Equal("100 | – | ", rows[GrowthKind.Spent]);
+
+        // Nothing was ever counted of what is owned: unknown, not nothing.
+        Assert.Equal("– | – | ", rows[GrowthKind.Wealth]);
+        // The days before the first word was kept are not drawn as nothing earned.
+        Assert.Equal((7, 4), (page.Growth.Points.Count, page.Growth.Before.Count));
+        Assert.Equal((1, 1), (page.Growth.Points[^1].X, page.Growth.Points[^1].Y));
+        Assert.Equal("600", page.Growth.Most);
+
+        // The session over midnight gives each day its half.
+        page.Growth.Rows.Single(row => row.Kind is GrowthKind.Loot).ChooseCommand.Execute(null);
+        Assert.Equal([1, 1], page.Growth.Points.TakeLast(2).Select(point => point.Y));
+        Assert.True(page is { IsSessions: false, IsLedger: false, ShowsSessions: false });
+        page.ShowLedgerCommand.Execute(null);
+        Assert.True(page is { IsGrowth: false, IsLedger: true });
+    }
+
+    [Fact]
     public async Task TheExportHoldsWhatThePageCountsAndRunsNoFormula()
     {
         var run = Run(Paris(12, 30, 10), 1, 1_000, 10, title: "=1+1;\"x\"");
@@ -337,7 +428,7 @@ public sealed class StatisticsViewModelTests : IDisposable
         foreach (var (nature, index) in Enum.GetValues<KamasNature>().Select((nature, index) => (nature, index)))
             Moved(from.AddMinutes(index), nature, (index % 2 is 0 ? 1 : -1) * 123_456_789L, 987_654_321, item: nature is KamasNature.Sale or KamasNature.Purchase ? Ash : null, quantity: 1_000, character: 1 + (index % 4));
 
-        var page = await PageAsync([known, Run(from, 5, 9_000, character: 5, server: null, won: 90), .. Enumerable.Range(1, 4).Select(character => Run(from, 2, 11_300_000, 123_000, character, prices: new() { [Ash] = 80 }))]);
+        var page = await PageAsync([known, Timed(Run(from, 5, 9_000, character: 5, server: null, won: 90), """{"MostMonsters":4}""", 9_000, 4_000), .. Enumerable.Range(1, 4).Select(character => Run(from, 2, 11_300_000, 123_000, character, prices: new() { [Ash] = 80 }))]);
 
         page.ShowAllCommand.Execute(null);
 
@@ -359,7 +450,16 @@ public sealed class StatisticsViewModelTests : IDisposable
                     page.Refresh(null);
                     page.ShowLedgerCommand.Execute(null);
                     cut.AddRange(Layouts.Cut(window, view, $"ledger-{culture.TwoLetterISOLanguageName}"));
+                    page.ShowGrowthCommand.Execute(null);
+                    cut.AddRange(Layouts.Cut(window, view, $"growth-{culture.TwoLetterISOLanguageName}"));
                     page.ShowSessionsCommand.Execute(null);
+
+                    if (page.Comparison is null)
+                    {
+                        page.Runs[0].Pick!.ToggleCommand.Execute(null);
+                        page.Runs[1].Pick!.ToggleCommand.Execute(null);
+                    }
+
                     cut.AddRange(Layouts.Cut(window, view, $"statistics-{culture.TwoLetterISOLanguageName}"));
                     window.Width = 960;
                     Dispatcher.UIThread.RunJobs();
