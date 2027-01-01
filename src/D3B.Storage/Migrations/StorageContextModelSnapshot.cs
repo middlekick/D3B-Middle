@@ -385,6 +385,26 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Events", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Fights.KeptFight", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsLost")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Report")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Fights", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Fights.LearnedPlacement", b =>
                 {
                     b.Property<long>("FromMapId")

@@ -1358,6 +1358,7 @@ internal sealed partial class MainViewModel : ObservableObject
             {
                 Character = new CharacterPropertiesViewModel(_localizer, _characterAccounts, BotOf, Characters.LineOf, OpenProfile, OpenCharacter),
                 Run = RunBlock,
+                Fights = new FightSettingsViewModel(_localizer, key, Profiles, _preferences),
             };
 
         return tab;

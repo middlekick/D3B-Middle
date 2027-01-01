@@ -17,8 +17,9 @@ internal static class SpellChoices
     /// <param name="tables">The pack's game tables.</param>
     /// <param name="texts">The pack's texts, or <see langword="null"/> when the host has none.</param>
     /// <param name="localizer">The app's texts, whose language names them.</param>
+    /// <param name="breedId">The one breed whose spells are given, or null for all.</param>
     /// <returns>One choice a spell, its value the spell's id.</returns>
-    public static IReadOnlyList<OptionViewModel> Of(GameTables tables, GameTexts? texts, Localizer localizer)
+    public static IReadOnlyList<OptionViewModel> Of(GameTables tables, GameTexts? texts, Localizer localizer, int? breedId = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ArgumentNullException.ThrowIfNull(localizer);
@@ -29,6 +30,9 @@ internal static class SpellChoices
 
         foreach (var breed in breeds.Breeds.Span)
         {
+            if (breedId is { } only && breed.Id != only)
+                continue;
+
             var breedName = Text(texts, localizer, breed.NameId) ?? localizer.Format("BreedNamed", breed.Id);
             var own = new List<int>();
 
@@ -63,7 +67,7 @@ internal static class SpellChoices
             .. named
                 .OrderBy(pair => pair.Value.Breed, compare)
                 .ThenBy(pair => pair.Value.Spell, compare)
-                .Select(pair => new OptionViewModel(pair.Key, localizer.Format("SpellOfBreed", pair.Value.Spell, pair.Value.Breed))),
+                .Select(pair => new OptionViewModel(pair.Key, breedId is null ? localizer.Format("SpellOfBreed", pair.Value.Spell, pair.Value.Breed) : pair.Value.Spell)),
         ];
     }
 

@@ -67,6 +67,9 @@ internal static partial class StorageLog
     [LoggerMessage(Level = LogLevel.Error, Message = "A craft could not be recorded")]
     public static partial void CraftsFailed(ILogger logger, Exception exception);
 
+    [LoggerMessage(Level = LogLevel.Error, Message = "A fight's report could not be recorded")]
+    public static partial void FightsFailed(ILogger logger, Exception exception);
+
     [LoggerMessage(Level = LogLevel.Error, Message = "The tries at the dungeons could not be recorded")]
     public static partial void DungeonPassesFailed(ILogger logger, Exception exception);
 

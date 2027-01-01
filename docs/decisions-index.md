@@ -1569,3 +1569,9 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D800](decisions/d799-teams.md#d800-every-member-is-looked-at-before-the-team-leaves) Every member is looked at before the team leaves (2027-01-01)
 - [D801](decisions/d799-teams.md#d801-a-missing-member-has-one-rule-and-the-wait-says-who-why-and-since-when) A missing member has one rule, and the wait says who, why and since when (2027-01-01)
 - [D802](decisions/d799-teams.md#d802-a-compositions-results-are-its-leaders-sessions-with-what-each-follower-brought-meanwhile) A composition's results are its leader's sessions with what each follower brought meanwhile (2027-01-01)
+
+## Defeats told, and whose each fight setting is (D803 to D805)
+
+- [D803](decisions/d803-defeats.md#d803-the-detail-of-a-fight-is-kept-of-the-defeats-and-of-the-dungeons-fights) The detail of a fight is kept of the defeats, and of the dungeons' fights (2027-01-01)
+- [D804](decisions/d803-defeats.md#d804-what-may-explain-a-defeat-is-a-supposition-and-says-so) What may explain a defeat is a supposition, and says so (2027-01-01)
+- [D805](decisions/d803-defeats.md#d805-a-characters-own-fight-settings-stand-between-the-hosts-and-the-profiles) A character's own fight settings stand between the host's and the profile's (2027-01-01)

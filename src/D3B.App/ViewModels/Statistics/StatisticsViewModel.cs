@@ -74,6 +74,9 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     /// <summary>Gets the charts of the period, beside the days before (D784).</summary>
     public GrowthViewModel Growth { get; }
 
+    /// <summary>Gets the defeats, and what may explain them (D804).</summary>
+    public DefeatsViewModel Defeats { get; }
+
     /// <summary>Gets the filters beside the character and the period (D743).</summary>
     public IReadOnlyList<StatisticsFilterViewModel> Filters { get; }
 
@@ -143,8 +146,13 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession), nameof(IsSessions))]
     public partial bool IsGrowth { get; private set; }
 
+    /// <summary>Gets a value indicating whether the defeats show, in place of the sessions (D804).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSessions), nameof(ShowsNoSession), nameof(IsSessions))]
+    public partial bool IsDefeats { get; private set; }
+
     /// <summary>Gets a value indicating whether the sessions are what is looked at.</summary>
-    public bool IsSessions => !IsLedger && !IsGrowth;
+    public bool IsSessions => !IsLedger && !IsGrowth && !IsDefeats;
 
     /// <summary>Gets what the period's time went to, the longest first (D778).</summary>
     [ObservableProperty]
@@ -263,6 +271,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     {
         Localizer = localizer;
         Ledger = new LedgerViewModel(localizer);
+        Defeats = new DefeatsViewModel(localizer);
         Growth = new GrowthViewModel(localizer);
         Filters =
         [
@@ -281,6 +290,8 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     public void Refresh(IServiceProvider? services)
     {
         Attach(services);
+        Defeats.Refresh(services);
+
         if (_book is null || (!_changed && (_book.Version, _operations?.Version) == _version && _prices?.Version == _priced && Localizer.Culture.Equals(_culture)))
             return;
 
@@ -427,6 +438,7 @@ internal sealed partial class StatisticsViewModel : ObservableObject
             .. PhaseText.Shares(parts.Select(part => part.Slice.Run)).Select(phase => new StatisticsProfileViewModel(Localizer[$"Phase{phase.Phase}"], phase.Share.ToString("P0", culture), DurationText(phase.Time), 100 * phase.Share)),
         ];
         RebuildGrowth(own, firstDay, lastDay);
+        Defeats.Show(_character, from, to);
         Compare();
         RebuildFights(parts);
         RebuildOverview(parts, own, Period is StatisticsPeriod.Today or StatisticsPeriod.Yesterday ? null : (firstDay, lastDay), from, time);
@@ -936,20 +948,26 @@ internal sealed partial class StatisticsViewModel : ObservableObject
     [RelayCommand]
     private void ShowSessions()
     {
-        (IsLedger, IsGrowth) = (false, false);
+        (IsLedger, IsGrowth, IsDefeats) = (false, false, false);
     }
 
     [RelayCommand]
     private void ShowLedger()
     {
-        (IsLedger, IsGrowth) = (true, false);
+        (IsLedger, IsGrowth, IsDefeats) = (true, false, false);
     }
 
     [RelayCommand]
     private void ShowGrowth()
     {
-        (IsLedger, IsGrowth) = (false, true);
+        (IsLedger, IsGrowth, IsDefeats) = (false, true, false);
         Recount();
+    }
+
+    [RelayCommand]
+    private void ShowDefeats()
+    {
+        (IsLedger, IsGrowth, IsDefeats) = (false, false, true);
     }
 
     [RelayCommand]

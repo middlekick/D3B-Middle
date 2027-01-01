@@ -58,6 +58,7 @@ public sealed class BotsModule : IModule
         // Read as the module is built, so that a delay below its measured value stops the host before it starts (D151).
         var delays = BotDelays.Read(bot.Configuration);
         var conduct = FightConduct.Read(bot.Configuration);
+        var choices = FightChoice.Read(bot.Configuration);
         var restarts = ActivityRestarts.Read(bot.Configuration);
 
         // Read as the module is built too: a share out of its bounds stops the host before it starts (D405).
@@ -69,6 +70,7 @@ public sealed class BotsModule : IModule
         bot.Services.TryAddSingleton(services => new StockGuard(services.GetRequiredService<StockBook>(), item => services.GetRequiredService<GameTables>().Items.TryGetItem(item, out var found) ? found.TypeId : 0, services.GetRequiredService<TimeProvider>()));
         bot.Services.TryAddSingleton<BankLedger>();
         bot.Services.TryAddSingleton<DungeonPasses>();
+        bot.Services.TryAddSingleton<FightReports>();
         bot.Services.TryAddSingleton(services => new UnusualBook(services.GetRequiredService<TimeProvider>()));
         bot.Services.AddSingleton(services => new Bots(
             services.GetRequiredService<GameMaps>(),
@@ -82,6 +84,7 @@ public sealed class BotsModule : IModule
 
             // Read as the module is built too: a value that is not true or false stops the host before it starts (D590).
             Conduct = conduct,
+            FightChoices = choices,
 
             // Measuring the AI on fights the player starts, through D3B.Host, which has no card to switch it on (D198, D244).
             FightsAlone = bot.Configuration.GetValue<bool>("Fights:Alone"),
@@ -89,6 +92,7 @@ public sealed class BotsModule : IModule
             // One per host, which the storage keeps from one run to the next (D623).
             Ledger = services.GetRequiredService<BankLedger>(),
             Passes = services.GetRequiredService<DungeonPasses>(),
+            Reports = services.GetRequiredService<FightReports>(),
             Guard = services.GetRequiredService<StockGuard>(),
             Spending = services.GetRequiredService<SpendingGate>(),
             Unusual = services.GetRequiredService<UnusualBook>(),

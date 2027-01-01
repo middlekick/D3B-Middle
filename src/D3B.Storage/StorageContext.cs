@@ -107,6 +107,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the tries at the dungeons (D774).</summary>
     public DbSet<KeptDungeonPass> DungeonPasses => Set<KeptDungeonPass>();
 
+    /// <summary>Gets the fights told in detail (D803).</summary>
+    public DbSet<KeptFight> Fights => Set<KeptFight>();
+
     /// <summary>Gets the maps the treasure hunts' clues were found on (D660).</summary>
     public DbSet<KeptClue> Clues => Set<KeptClue>();
 
@@ -238,6 +241,12 @@ public sealed class StorageContext : DbContext
             happened.Property(kept => kept.Id).ValueGeneratedNever();
             happened.Property(kept => kept.Doing).HasConversion(doing => RunJson.Write(doing), json => RunJson.ReadReason(json));
             happened.Property(kept => kept.Reason).HasConversion(reason => RunJson.Write(reason), json => RunJson.ReadReason(json));
+        });
+
+        modelBuilder.Entity<KeptFight>(fight =>
+        {
+            fight.ToTable("Fights");
+            fight.Property(kept => kept.Id).ValueGeneratedNever();
         });
 
         modelBuilder.Entity<KeptDungeonPass>(pass =>

@@ -1,25 +1,20 @@
 {
-  "test": 41,
+  "test": 42,
   "news": [
     {
-      "en": "New Teams page: a leader, its followers and a profile, launched, paused and stopped together.",
-      "fr": "Nouvelle page Équipes : un chef, ses suiveurs et un profil, lancés, mis en pause et arrêtés ensemble.",
-      "es": "Nueva página Equipos: un líder, sus seguidores y un perfil, lanzados, pausados y detenidos juntos."
+      "en": "Statistics › Defeats: the turn, the damage taken, the deaths, the enemies left and the spells not back.",
+      "fr": "Statistiques › Défaites : le tour, les dégâts reçus, les morts, les ennemis restants et les sorts indisponibles.",
+      "es": "Estadísticas › Derrotas: el turno, el daño recibido, las muertes, los enemigos restantes y los hechizos no disponibles."
     },
     {
-      "en": "Before leaving: life, bags, keys, stones and food of each member.",
-      "fr": "Avant de partir : vie, sacs, clefs, pierres et nourriture de chacun.",
-      "es": "Antes de salir: vida, bolsas, llaves, piedras y comida de cada uno."
+      "en": "Possible causes, shown apart from the facts.",
+      "fr": "Des causes possibles, montrées à part des faits.",
+      "es": "Causas posibles, mostradas aparte de los hechos."
     },
     {
-      "en": "Who holds the team back, why and since when, and what to do without a member.",
-      "fr": "Qui bloque l'équipe, pourquoi et depuis quand, et que faire sans un membre.",
-      "es": "Quién retiene al equipo, por qué y desde cuándo, y qué hacer sin un miembro."
-    },
-    {
-      "en": "The results of each composition, past sessions included.",
-      "fr": "Les résultats de chaque composition, anciennes sessions comprises.",
-      "es": "Los resultados de cada composición, incluidas las sesiones pasadas."
+      "en": "Each character has its own fight settings, and each value says where it comes from.",
+      "fr": "Chaque personnage a ses propres réglages de combat, et chaque valeur dit d'où elle vient.",
+      "es": "Cada personaje tiene sus propios ajustes de combate, y cada valor dice de dónde viene."
     }
   ],
   "known": [
@@ -35,6 +30,11 @@
     }
   ],
   "trial": [
+    {
+      "en": "After a defeat, compare Statistics › Defeats with what you saw.",
+      "fr": "Après une défaite, compare Statistiques › Défaites avec ce que tu as vu.",
+      "es": "Tras una derrota, compara Estadísticas › Derrotas con lo que viste."
+    },
     {
       "en": "Play two hours with a team, and see who it waits for.",
       "fr": "Joue deux heures en équipe, et regarde qui elle attend.",

@@ -6,6 +6,7 @@
     xmlns:c="clr-namespace:D3B.App.Controls"
     xmlns:ch="clr-namespace:D3B.App.ViewModels.Characters"
     xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:tm="clr-namespace:D3B.App.ViewModels.Teams"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
         <LinearGradientBrush EndPoint="100%,0%" StartPoint="0%,0%" x:Key="NowFill">
@@ -174,6 +175,9 @@
             <Setter Property="Margin" Value="0,0,6,6" />
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+        </Style>
+        <Style Selector="TextBlock.Own">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextColor}" />
         </Style>
         <Style Selector="Border.Event">
             <Setter Property="Width" Value="11" />
@@ -878,6 +882,79 @@
                                                 Text="{Binding}"
                                                 VerticalAlignment="Center" />
                                         </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel DataContext="{Binding Fights}" IsVisible="{Binding HasRows, FallbackValue=False}" Margin="4,16,4,0" x:DataType="ch:FightSettingsViewModel">
+                            <TextBlock Classes="SectionTitle" Margin="2,0,2,4" Text="{l:Tr FightSettings}" />
+                            <TextBlock
+                                Classes="Dim"
+                                FontSize="11"
+                                Margin="2,0,2,8"
+                                Text="{l:Tr FightSettingsHelp}"
+                                TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ch:FightSettingRowViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="2,5">
+                                            <StackPanel>
+                                                <TextBlock
+                                                    Classes="Muted"
+                                                    FontSize="11.5"
+                                                    Text="{Binding Name}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    FontSize="12.5"
+                                                    Text="{Binding Value}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    Classes.Own="{Binding IsOwn}"
+                                                    FontSize="11"
+                                                    Text="{Binding Origin}"
+                                                    TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Button
+                                                AutomationProperties.Name="{Binding Name}"
+                                                Classes="Tool Small"
+                                                Grid.Column="1"
+                                                IsVisible="{Binding CanChoose}"
+                                                ToolTip.Tip="{l:Tr FightSettingChange}"
+                                                VerticalAlignment="Center">
+                                                <c:Icon Drawing="{StaticResource General.ChevronDown}" Height="12" Width="12" />
+                                                <Button.Flyout>
+                                                    <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedRight">
+                                                        <Border Classes="MenuPopup" MaxHeight="360" Width="260">
+                                                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                                                <ItemsControl ItemsSource="{Binding Choices}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate x:DataType="tm:TeamPickViewModel">
+                                                                            <Button
+                                                                                AutomationProperties.Name="{Binding Name}"
+                                                                                Classes="MenuRow"
+                                                                                Classes.On="{Binding IsOn}"
+                                                                                Click="OnMenuRowClick"
+                                                                                Command="{Binding Command}">
+                                                                                <StackPanel>
+                                                                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                                                    <TextBlock
+                                                                                        Classes="Dim"
+                                                                                        FontSize="11"
+                                                                                        IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                                                        Text="{Binding Detail}"
+                                                                                        TextWrapping="Wrap" />
+                                                                                </StackPanel>
+                                                                            </Button>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </ScrollViewer>
+                                                        </Border>
+                                                    </Flyout>
+                                                </Button.Flyout>
+                                            </Button>
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>

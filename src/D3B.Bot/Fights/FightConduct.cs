@@ -64,7 +64,7 @@ public sealed record FightConduct
         {
             AllowsSpectators = ReadFlag(configuration, SpectatorsKey),
             ReadiesAtOnce = ReadFlag(configuration, ReadyAtOnceKey),
-            Placement = ReadPlacement(configuration),
+            Placement = ReadPlacement(configuration, PlacementKey),
             ExcludedSpells = ReadSpells(configuration, ExcludedSpellsKey),
         };
     }
@@ -96,7 +96,7 @@ public sealed record FightConduct
         return HashCode.Combine(AllowsSpectators, ReadiesAtOnce, Placement, ExcludedSpells.Count);
     }
 
-    private static bool ReadFlag(IConfiguration configuration, string key)
+    internal static bool ReadFlag(IConfiguration configuration, string key)
     {
         if (configuration[key] is not { Length: > 0 } text)
             return false;
@@ -105,18 +105,18 @@ public sealed record FightConduct
         return bool.TryParse(text, out var value) ? value : throw new InvalidOperationException($"{key} is '{text}', which is not true or false.");
     }
 
-    private static PlacementRule ReadPlacement(IConfiguration configuration)
+    internal static PlacementRule ReadPlacement(IConfiguration configuration, string key)
     {
-        if (configuration[PlacementKey] is not { Length: > 0 } text)
+        if (configuration[key] is not { Length: > 0 } text)
             return PlacementRule.Judged;
 
         // Names only: a number would read any value as a rule.
         return !text.Any(char.IsDigit) && Enum.TryParse<PlacementRule>(text, ignoreCase: true, out var rule) && Enum.IsDefined(rule)
             ? rule
-            : throw new InvalidOperationException($"{PlacementKey} is '{text}', which is not {string.Join(", ", Enum.GetNames<PlacementRule>())}.");
+            : throw new InvalidOperationException($"{key} is '{text}', which is not {string.Join(", ", Enum.GetNames<PlacementRule>())}.");
     }
 
-    private static ImmutableSortedSet<int> ReadSpells(IConfiguration configuration, string key)
+    internal static ImmutableSortedSet<int> ReadSpells(IConfiguration configuration, string key)
     {
         if (configuration[key] is not { Length: > 0 } text)
             return [];

@@ -8092,4 +8092,154 @@ Brise avec D3B ouvert, à la main : il retient tout seul le pourcentage, les run
   <data name="TeamExperience" xml:space="preserve">
     <value>{0} XP/h</value>
   </data>
+  <data name="StatisticsDefeats" xml:space="preserve">
+    <value>Défaites</value>
+  </data>
+  <data name="DefeatsAll" xml:space="preserve">
+    <value>Toutes les défaites</value>
+  </data>
+  <data name="DefeatsDungeons" xml:space="preserve">
+    <value>Combats de donjon</value>
+  </data>
+  <data name="DefeatsHelp" xml:space="preserve">
+    <value>D3B garde le détail de chaque défaite et, pendant 30 jours, celui des combats de donjon gagnés. Les combats d'avant le Test 42 n'en ont pas.</value>
+  </data>
+  <data name="DefeatsNone" xml:space="preserve">
+    <value>Aucun combat gardé pour ce personnage et cette période.</value>
+  </data>
+  <data name="DefeatsMore" xml:space="preserve">
+    <value>{0} affichés sur {1}</value>
+  </data>
+  <data name="DefeatsFacts" xml:space="preserve">
+    <value>Ce qui s'est passé</value>
+  </data>
+  <data name="DefeatsGuesses" xml:space="preserve">
+    <value>Causes possibles (suppositions)</value>
+  </data>
+  <data name="DefeatsNowhere" xml:space="preserve">
+    <value>Lieu inconnu</value>
+  </data>
+  <data name="DefeatsLost" xml:space="preserve">
+    <value>perdu au tour {0}</value>
+  </data>
+  <data name="DefeatsWon" xml:space="preserve">
+    <value>gagné au tour {0}</value>
+  </data>
+  <data name="DefeatsByHand" xml:space="preserve">
+    <value>Joué à la main, pas par D3B.</value>
+  </data>
+  <data name="DefeatsBegan" xml:space="preserve">
+    <value>Parti avec {0} PV sur {1}.</value>
+  </data>
+  <data name="DefeatsTaken" xml:space="preserve">
+    <value>{0} dégâts reçus, dont {1} au tour {2}.</value>
+  </data>
+  <data name="DefeatsTakenNone" xml:space="preserve">
+    <value>Aucun dégât reçu vu par D3B.</value>
+  </data>
+  <data name="DefeatsStrikers" xml:space="preserve">
+    <value>Surtout de : {0}.</value>
+  </data>
+  <data name="DefeatsDeath" xml:space="preserve">
+    <value>{0} : mort au tour {1}.</value>
+  </data>
+  <data name="DefeatsDeathBy" xml:space="preserve">
+    <value>{0} : mort au tour {1}, dernier coup de {2}.</value>
+  </data>
+  <data name="DefeatsStanding" xml:space="preserve">
+    <value>Ennemis encore debout : {0} sur {1} ({2}).</value>
+  </data>
+  <data name="DefeatsNoneStanding" xml:space="preserve">
+    <value>Aucun ennemi vu debout à la fin.</value>
+  </data>
+  <data name="DefeatsWaiting" xml:space="preserve">
+    <value>Sorts pas encore revenus, avec leurs tours restants : {0}.</value>
+  </data>
+  <data name="DefeatsUsually" xml:space="preserve">
+    <value>Combats gagnés dans cette salle : {0}, au tour {1} en moyenne, avec {2} dégâts reçus.</value>
+  </data>
+  <data name="DefeatsCharacter" xml:space="preserve">
+    <value>Le personnage</value>
+  </data>
+  <data name="DefeatsAlly" xml:space="preserve">
+    <value>Un coéquipier</value>
+  </data>
+  <data name="DefeatsOther" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="DefeatGuessBeganHurt" xml:space="preserve">
+    <value>Il est peut-être parti trop blessé : vérifie la nourriture et le repos de son profil.</value>
+  </data>
+  <data name="DefeatGuessBurst" xml:space="preserve">
+    <value>La moitié de sa vie ou plus est partie au tour {0} : plus de distance ou une protection juste avant pourrait aider.</value>
+  </data>
+  <data name="DefeatGuessOneStriker" xml:space="preserve">
+    <value>{0} a fait l'essentiel des dégâts : le tuer d'abord, ou le tenir loin, pourrait suffire.</value>
+  </data>
+  <data name="DefeatGuessTooStrong" xml:space="preserve">
+    <value>Il restait la plus grande partie de leur vie : ces monstres sont peut-être trop forts pour le moment.</value>
+  </data>
+  <data name="DefeatGuessClose" xml:space="preserve">
+    <value>C'était presque gagné : la malchance peut suffire à l'expliquer.</value>
+  </data>
+  <data name="DefeatGuessLong" xml:space="preserve">
+    <value>Il a duré bien plus que les combats gagnés ici : ses dégâts étaient peut-être trop faibles.</value>
+  </data>
+  <data name="FightSettings" xml:space="preserve">
+    <value>En combat</value>
+  </data>
+  <data name="FightSettingsHelp" xml:space="preserve">
+    <value>D'où vient chaque réglage. Un profil passe avant le personnage, qui passe avant les Paramètres.</value>
+  </data>
+  <data name="FightSettingReady" xml:space="preserve">
+    <value>Prêt dès son placement fait</value>
+  </data>
+  <data name="FightSettingSpectators" xml:space="preserve">
+    <value>Laisse entrer les spectateurs</value>
+  </data>
+  <data name="FightSettingChallenges" xml:space="preserve">
+    <value>Challenges</value>
+  </data>
+  <data name="FightSettingInherit" xml:space="preserve">
+    <value>Comme les Paramètres</value>
+  </data>
+  <data name="FightSettingGeneral" xml:space="preserve">
+    <value>Vient des Paramètres</value>
+  </data>
+  <data name="FightSettingOwn" xml:space="preserve">
+    <value>Propre à ce personnage</value>
+  </data>
+  <data name="FightSettingProfile" xml:space="preserve">
+    <value>Vient du profil « {0} »</value>
+  </data>
+  <data name="FightSettingActivity" xml:space="preserve">
+    <value>Vient de l'activité en cours</value>
+  </data>
+  <data name="FightSettingNoSpell" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="FightSettingYes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="FightSettingNo" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="FightSettingChange" xml:space="preserve">
+    <value>Changer pour ce personnage</value>
+  </data>
+  <data name="ChallengePlayNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="ChallengePlayEasy" xml:space="preserve">
+    <value>Faciles</value>
+  </data>
+  <data name="ChallengePlayMedium" xml:space="preserve">
+    <value>Intermédiaires</value>
+  </data>
+  <data name="ChallengePlayHard" xml:space="preserve">
+    <value>Difficiles</value>
+  </data>
+  <data name="ChallengePlayChosen" xml:space="preserve">
+    <value>Ceux de sa liste</value>
+  </data>
 </root>

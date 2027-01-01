@@ -195,6 +195,25 @@ public sealed class BotJournalTests
         Assert.False(bot.IsPaused);
     }
 
+    [Theory]
+    [InlineData(TestPlay.MapId, FightOutcome.Lost, 1, null)]
+    [InlineData(TestPlay.MapId, FightOutcome.Won, 0, null)]
+    [InlineData(TestPlay.NorthMapId, FightOutcome.Won, 1, TestPlay.DungeonId)]
+    public async Task OnlyADefeatOrADungeonsFightIsToldInDetail(long mapId, FightOutcome outcome, int told, int? dungeonId)
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(300, mapId);
+
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+        connection.Server(new FightEndEvent { Results = { new FightResult { Outcome = outcome, Fighter = new FightResultFighter { FighterId = TestPlay.CharacterId } } } });
+        await bot.ProcessedAsync();
+
+        var reports = play.Bots.Reports.All.Values.ToList();
+
+        Assert.Equal(told, reports.Count);
+        Assert.All(reports, report => Assert.Equal((mapId, dungeonId, false), (report.MapId, report.DungeonId, report.IsPlayed)));
+    }
+
     [Fact]
     public async Task AFightsEndIsWrittenOnceWithItsOutcomeAndGains()
     {

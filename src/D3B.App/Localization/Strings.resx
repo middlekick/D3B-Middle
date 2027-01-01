@@ -8092,4 +8092,154 @@ Crush with D3B open, by hand: it keeps the percentage, the runes and the gain of
   <data name="TeamExperience" xml:space="preserve">
     <value>{0} XP/h</value>
   </data>
+  <data name="StatisticsDefeats" xml:space="preserve">
+    <value>Defeats</value>
+  </data>
+  <data name="DefeatsAll" xml:space="preserve">
+    <value>Every defeat</value>
+  </data>
+  <data name="DefeatsDungeons" xml:space="preserve">
+    <value>Dungeons' fights</value>
+  </data>
+  <data name="DefeatsHelp" xml:space="preserve">
+    <value>D3B keeps the detail of every defeat and, for 30 days, of the dungeons' fights won. Fights of before Test 42 have none.</value>
+  </data>
+  <data name="DefeatsNone" xml:space="preserve">
+    <value>No fight kept for this character and this period.</value>
+  </data>
+  <data name="DefeatsMore" xml:space="preserve">
+    <value>{0} shown of {1}</value>
+  </data>
+  <data name="DefeatsFacts" xml:space="preserve">
+    <value>What happened</value>
+  </data>
+  <data name="DefeatsGuesses" xml:space="preserve">
+    <value>Possible causes (suppositions)</value>
+  </data>
+  <data name="DefeatsNowhere" xml:space="preserve">
+    <value>Unknown place</value>
+  </data>
+  <data name="DefeatsLost" xml:space="preserve">
+    <value>lost at turn {0}</value>
+  </data>
+  <data name="DefeatsWon" xml:space="preserve">
+    <value>won at turn {0}</value>
+  </data>
+  <data name="DefeatsByHand" xml:space="preserve">
+    <value>Played by hand, not by D3B.</value>
+  </data>
+  <data name="DefeatsBegan" xml:space="preserve">
+    <value>Began with {0} life of {1}.</value>
+  </data>
+  <data name="DefeatsTaken" xml:space="preserve">
+    <value>Took {0} damage, {1} of it at turn {2}.</value>
+  </data>
+  <data name="DefeatsTakenNone" xml:space="preserve">
+    <value>Took no damage D3B saw.</value>
+  </data>
+  <data name="DefeatsStrikers" xml:space="preserve">
+    <value>Mostly from: {0}.</value>
+  </data>
+  <data name="DefeatsDeath" xml:space="preserve">
+    <value>{0} died at turn {1}.</value>
+  </data>
+  <data name="DefeatsDeathBy" xml:space="preserve">
+    <value>{0} died at turn {1}, last struck by {2}.</value>
+  </data>
+  <data name="DefeatsStanding" xml:space="preserve">
+    <value>{0} of {1} enemies still stood: {2}.</value>
+  </data>
+  <data name="DefeatsNoneStanding" xml:space="preserve">
+    <value>No enemy was seen standing at the end.</value>
+  </data>
+  <data name="DefeatsWaiting" xml:space="preserve">
+    <value>Spells not back yet, with their turns left: {0}.</value>
+  </data>
+  <data name="DefeatsUsually" xml:space="preserve">
+    <value>Fights won in this room: {0}, at turn {1} on average, with {2} damage taken.</value>
+  </data>
+  <data name="DefeatsCharacter" xml:space="preserve">
+    <value>The character</value>
+  </data>
+  <data name="DefeatsAlly" xml:space="preserve">
+    <value>A teammate</value>
+  </data>
+  <data name="DefeatsOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="DefeatGuessBeganHurt" xml:space="preserve">
+    <value>It may have begun too hurt: check the food and the rest of its profile.</value>
+  </data>
+  <data name="DefeatGuessBurst" xml:space="preserve">
+    <value>Half of its life or more went at turn {0}: a safer distance or a shield before it could help.</value>
+  </data>
+  <data name="DefeatGuessOneStriker" xml:space="preserve">
+    <value>{0} did most of the damage: killing it first, or keeping it away, could be enough.</value>
+  </data>
+  <data name="DefeatGuessTooStrong" xml:space="preserve">
+    <value>Most of their life was left: these monsters may be too strong for now.</value>
+  </data>
+  <data name="DefeatGuessClose" xml:space="preserve">
+    <value>It was almost won: bad luck may be enough to explain it.</value>
+  </data>
+  <data name="DefeatGuessLong" xml:space="preserve">
+    <value>It lasted far longer than the fights won here: its damage may have been too low.</value>
+  </data>
+  <data name="FightSettings" xml:space="preserve">
+    <value>In fights</value>
+  </data>
+  <data name="FightSettingsHelp" xml:space="preserve">
+    <value>Where each setting comes from. A profile goes before the character, which goes before the settings.</value>
+  </data>
+  <data name="FightSettingReady" xml:space="preserve">
+    <value>Ready as soon as placed</value>
+  </data>
+  <data name="FightSettingSpectators" xml:space="preserve">
+    <value>Lets spectators watch</value>
+  </data>
+  <data name="FightSettingChallenges" xml:space="preserve">
+    <value>Challenges</value>
+  </data>
+  <data name="FightSettingInherit" xml:space="preserve">
+    <value>As the settings say</value>
+  </data>
+  <data name="FightSettingGeneral" xml:space="preserve">
+    <value>From: the settings</value>
+  </data>
+  <data name="FightSettingOwn" xml:space="preserve">
+    <value>From: this character</value>
+  </data>
+  <data name="FightSettingProfile" xml:space="preserve">
+    <value>From: the profile "{0}"</value>
+  </data>
+  <data name="FightSettingActivity" xml:space="preserve">
+    <value>From: what it plays</value>
+  </data>
+  <data name="FightSettingNoSpell" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="FightSettingYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="FightSettingNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="FightSettingChange" xml:space="preserve">
+    <value>Change for this character</value>
+  </data>
+  <data name="ChallengePlayNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ChallengePlayEasy" xml:space="preserve">
+    <value>Easy</value>
+  </data>
+  <data name="ChallengePlayMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="ChallengePlayHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="ChallengePlayChosen" xml:space="preserve">
+    <value>Those of its list</value>
+  </data>
 </root>

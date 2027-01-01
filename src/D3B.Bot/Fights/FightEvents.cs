@@ -57,7 +57,7 @@ public static class FightEvents
             FightFighterShowEvent { Fighter: { } shown } => Shown(fight, self, shown),
             FightFighterShowEvent => fight,
             FightSynchronizeEvent synchronized => Synchronized(fight, self, synchronized),
-            FightStartEvent => fight with { Phase = FightPhase.Fighting, IsReady = false },
+            FightStartEvent => fight with { Phase = FightPhase.Fighting, IsReady = false, LifeAtStart = fight.Fighters.GetValueOrDefault(self)?.Life, MaxLifeAtStart = fight.Fighters.GetValueOrDefault(self)?.MaxLife },
             FightTurnListEvent order => Ordered(fight, order),
             FightNewRoundEvent round => fight with { Round = round.Round },
             FightTurnEvent turn => Turned(fight, turn),
@@ -280,6 +280,9 @@ public static class FightEvents
             MaxLife = Math.Max(0, fighter.MaxLife - lost.PermanentLoss),
         });
 
+        if (IsOwn(fight, lost.TargetId) && lost.Loss > 0)
+            struck = struck with { Blows = struck.Blows.Add(new TeamBlow(fight.Round, sourceId, lost.TargetId, lost.Loss)) };
+
         // What Élémentaire and Focus ask of the fight so far (D497): a blow of one team on the other, a push's binding no element.
         if (!fight.Fighters.TryGetValue(sourceId, out var source) || !fight.Fighters.TryGetValue(lost.TargetId, out var target) || source.Team == target.Team || lost.Loss + lost.ShieldLoss <= 0)
             return struck;
@@ -298,12 +301,21 @@ public static class FightEvents
         };
     }
 
+    // A player, or its companion: no one's summon.
+    private static bool IsOwn(FightState fight, long fighterId)
+    {
+        return fight.Fighters.TryGetValue(fighterId, out var fighter) && fighter.Team == fight.Team && fighter.SummonerId is null;
+    }
+
     private static FightState Killed(FightState fight, long fighterId)
     {
         // The cell is read before the death takes it (D633): Conquérant's turn ends on it.
         var counted = fight.Fighters.TryGetValue(fighterId, out var fighter) && fighter is { IsAlive: true, SummonerId: null, Cell: { } cell } && fighter.Team != fight.Team
             ? fight with { TurnKills = fight.TurnKills.Add(cell) }
             : fight;
+
+        if (IsOwn(fight, fighterId) && fight.Fighters[fighterId].IsAlive)
+            counted = counted with { Deaths = counted.Deaths.Add(new TeamDeath(fight.Round, fighterId)) };
 
         return Changed(counted, fighterId, Died);
     }

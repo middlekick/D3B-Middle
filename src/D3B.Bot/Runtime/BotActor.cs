@@ -218,6 +218,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Gets the tries at the dungeons, of every character (D774).</summary>
     internal DungeonPasses Passes { get; init; } = new();
 
+    /// <summary>Gets the fights told in detail, of every character (D803).</summary>
+    internal FightReports Reports { get; init; } = new();
+
     /// <summary>Gets what tells how many of an item may leave (D750).</summary>
     internal StockGuard Guard { get; init; } = new(new StockBook(), _ => 0, TimeProvider.System);
 
@@ -601,6 +604,17 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         }
     }
 
+    // Kept of the defeats and of the dungeons' fights alone (D803).
+    private void Tell(CharacterState state, FightState fight, TimeSpan? lasted)
+    {
+        var dungeon = fight.FromMapId is { } map && Tables?.Dungeons.TryGetDungeonOfRoom(map, out var found) is true ? found.Id : (int?)null;
+
+        if ((dungeon is null && fight.End?.Outcome is not FightOutcome.Lost) || FightReport.Of(Key, state.ServerId, fight, Time.GetUtcNow()) is not { } report)
+            return;
+
+        Reports.Note(report with { DungeonId = dungeon, Lasted = lasted, IsPlayed = FightsAlone || Activity is { IsOver: false, Activity.FightsItsFights: true } });
+    }
+
     private void OnSeen(GameSession session, RelayDirection side, IMessage message)
     {
         if (session != _session)
@@ -627,6 +641,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
             _lastFightEnd = end;
             Volatile.Write(ref _lastEndedFight, Volatile.Read(ref _fightsBegun));
             Journal.Add(new FightEndEntry(Time.GetUtcNow(), end.Outcome, end.Experience, end.Kamas, end.Items.Values.Sum()));
+            Tell(state, state.Fight, lasted);
             _activity?.Count(end, state.Fight.Fighters.GetValueOrDefault(Key.CharacterId) is { IsAlive: false }, lasted);
         }
 

@@ -62,11 +62,12 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly ClueRecorder _clues;
     private readonly ArchmonsterRecorder _archmonsters;
     private readonly DungeonPassRecorder _dungeons;
+    private readonly FightRecorder _fights;
     private readonly QuestRecorder _quests;
     private readonly EventBook _events;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, StockRuleBook rules, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, CraftRecorder crafts, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, DungeonPassRecorder dungeons, EventBook events, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, BackupStore backups, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, RunBook runs, OperationRecorder operations, VariableRecorder variables, BankRecorder banks, StockRecorder stocks, StockRuleBook rules, PriceRecorder prices, ShareFolder shared, CrushRecorder crushes, CraftRecorder crafts, BreedingRecorder mounts, ClueRecorder clues, ArchmonsterRecorder archmonsters, QuestRecorder quests, DungeonPassRecorder dungeons, FightRecorder fights, EventBook events, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _backups = backups;
@@ -91,6 +92,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _clues = clues;
         _archmonsters = archmonsters;
         _dungeons = dungeons;
+        _fights = fights;
         _quests = quests;
         _events = events;
         _log = log;
@@ -151,6 +153,7 @@ internal sealed class StoragePreparation : IHostPreparation
             await _clues.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _archmonsters.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _dungeons.LoadAsync(cancellationToken).ConfigureAwait(false);
+            await _fights.LoadAsync(cancellationToken).ConfigureAwait(false);
             await _quests.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             var cut = await _runs.CloseAsync(cancellationToken).ConfigureAwait(false);

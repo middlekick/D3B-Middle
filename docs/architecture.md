@@ -1305,6 +1305,8 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
+- **Fights told** (D803, D804): `FightState` holds the blows and deaths of the character's team; `BotActor` makes a `FightReport` of a defeat or a dungeon's fight, `FightReports` tells it, `FightRecorder` keeps it; `DefeatGuesses` draws the suppositions, in the app alone.
+- **A character's fights** (D805): `FightChoice`, over the host's `FightConduct` and under the profile's choice; `Bots.ConductOf` gives what the next fight reads.
 - **Teams** (D799 to D802): `TeamChoice` in the app's preferences, `TeamsViewModel` launches the leader's profile and the others' `FollowActivity`; `AbsenceRule`, kept by `GroupDirectory`, tells `GroupGate` what to do of a missing member; `Departure.CheckFollowers` looks at the followers; `TeamRunFigures` links the sessions by their leader.
 - **Plannings** (D792 to D798): `StateVisit` plays a step's profile with its time and its end, `PlanProgress` keeps the place among the `CharacterVariables`, `PlanSpan` places the steps on the day's line, `ScheduledStopViewModel` stops who was chosen, `WindowsNotice` calls the shell.
 - **Professions and crafts** (D786 to D791): `CraftPlanner` gives the tree, `CraftReckoner` its cost by strategy, `JobLearning` the experience, `CraftLearner` keeps the crafts seen in `CraftBook` and `CraftRecorder` in the database; `PaidPrices` tells what an item really cost from the ledger.

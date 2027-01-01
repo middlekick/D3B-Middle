@@ -31,6 +31,7 @@ internal sealed partial class TeamsViewModel : ObservableObject
     private readonly Toasts _toasts;
     private readonly AppPreferences? _preferences;
     private readonly List<TeamChoice> _teams;
+    private readonly PlayedProfile _played;
     private IServiceProvider? _services;
     private AccountBook? _accounts;
     private RunBook? _runs;
@@ -43,7 +44,6 @@ internal sealed partial class TeamsViewModel : ObservableObject
     private bool _isReading;
     private object? _pickedFrom;
     private object? _resultsFrom;
-    private (string? Profile, int Version, BotActivity? Activity, object? Settings) _played;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer { get; }
@@ -133,6 +133,7 @@ internal sealed partial class TeamsViewModel : ObservableObject
         Localizer = localizer;
         _bots = bots;
         _profiles = profiles;
+        _played = new PlayedProfile(profiles);
         _toasts = toasts;
         _preferences = preferences;
         _teams = [.. preferences?.Teams ?? []];
@@ -219,7 +220,7 @@ internal sealed partial class TeamsViewModel : ObservableObject
 
     private void ReadMembers(TeamChoice team)
     {
-        var (activity, settings) = PlayedBy(team);
+        var (activity, settings) = _played.Of(team.Profile, _services);
         var leader = BotOf(team.Leader);
         var followers = team.Followers.Select(BotOf).OfType<BotViewModel>().Where(bot => bot.IsConnected).ToList();
         var notes = new Dictionary<CharacterKey, IReadOnlyList<DepartureNote>>();
@@ -315,33 +316,6 @@ internal sealed partial class TeamsViewModel : ObservableObject
         var supplies = activity is null ? [] : activity.SuppliesOf(bot.Bot.State).Select(supply => ItemName(supply.ItemId) + " × " + supply.Count.ToString("N0", Localizer.Culture));
 
         return new TeamMemberViewModel(id, bot.Name, role, Localizer[state], tone, body, string.Join(" · ", supplies.Concat(given)), string.Join("\n", problems), isLeader, bot.Initials, bot.PortraitColor, bot.Head);
-    }
-
-    // The leader's activity with its settings, made to ask it what it uses up, and never started.
-    private (BotActivity? Activity, object? Settings) PlayedBy(TeamChoice team)
-    {
-        var version = _profiles.Assets?.Version ?? 0;
-
-        if (_played.Profile == team.Profile && _played.Version == version)
-            return (_played.Activity, _played.Settings);
-
-        var (definition, json) = team.Profile is { } id ? _profiles.FormOf(_profiles.Assets?.Find<ProfileAsset>(id)) : default;
-        var settings = definition is null || json is null ? null : definition.Settings.Read(json).Settings;
-        BotActivity? made = null;
-
-        try
-        {
-            made = definition is null || _services is null ? null : definition.Create(_services, settings);
-        }
-        catch (Exception exception) when (exception is ActivityException or InvalidOperationException or ArgumentException)
-        {
-            // Settings that do not hold are said as it starts.
-        }
-
-        (_played.Activity as IDisposable)?.Dispose();
-        _played = (team.Profile, version, made, settings);
-
-        return (made, settings);
     }
 
     private void ReadResults()

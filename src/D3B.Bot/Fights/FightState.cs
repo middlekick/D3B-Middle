@@ -113,6 +113,18 @@ public sealed record FightState
     /// <summary>Gets the cells the enemies dead since the turn began stood on, their summons left out: what Conquérant, Doume and Deux pour le prix d'un ask (D633).</summary>
     public ImmutableArray<int> TurnKills { get; init; } = [];
 
+    /// <summary>Gets the blows the character's team took, in their order, its summons' left out (D803).</summary>
+    public ImmutableList<TeamBlow> Blows { get; init; } = [];
+
+    /// <summary>Gets the deaths of the character's team, in their order, its summons' left out (D803).</summary>
+    public ImmutableArray<TeamDeath> Deaths { get; init; } = [];
+
+    /// <summary>Gets the life the character began the fight with, or null when the bot did not see it begin.</summary>
+    public int? LifeAtStart { get; init; }
+
+    /// <summary>Gets the whole life the character began the fight with, which erosion takes from, or null when the bot did not see it begin.</summary>
+    public int? MaxLifeAtStart { get; init; }
+
     /// <summary>Gets how the fight ended for the character, once the server sent the results.</summary>
     public FightEnd? End { get; init; }
 }

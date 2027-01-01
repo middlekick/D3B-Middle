@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
@@ -55,6 +56,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     private volatile ActivityRestarts _restarts = ActivityRestarts.Default;
     private volatile FightConduct _conduct = FightConduct.Default;
     private volatile bool _fightsAlone;
+    private ImmutableDictionary<CharacterKey, FightChoice> _choices = ImmutableDictionary<CharacterKey, FightChoice>.Empty;
 
     /// <summary>Gets every bot, those whose game connection closed included.</summary>
     public IReadOnlyCollection<BotActor> All => [.. _bots.Values];
@@ -67,6 +69,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
 
     /// <summary>Gets the tries at the dungeons (D774).</summary>
     public DungeonPasses Passes { get; init; } = new();
+
+    /// <summary>Gets the fights told in detail: the defeats and the dungeons' (D803).</summary>
+    public FightReports Reports { get; init; } = new();
 
     /// <summary>Gets what tells how many of an item may leave (D750): one without rules unless the host gives its own.</summary>
     public StockGuard Guard { get; init; } = new(new StockBook(), _ => 0, TimeProvider.System);
@@ -96,6 +101,13 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     {
         get => _conduct;
         set => _conduct = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    /// <summary>Gets what each character sets of its conduct in its own fights (D805).</summary>
+    public ImmutableDictionary<CharacterKey, FightChoice> FightChoices
+    {
+        get => Volatile.Read(ref _choices);
+        init => _choices = value;
     }
 
     /// <summary>Gets or sets whether the AI plays every fight of the bots made from now on, whatever their activity says: the host's <c>Fights:Alone</c> (D198, D235, D244).</summary>
@@ -198,6 +210,23 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
             Bind(session, binding, character);
     }
 
+    /// <summary>Gives how the AI sets up a character's fights: its own choice, else the host's (D805).</summary>
+    /// <param name="character">The character.</param>
+    /// <returns>The conduct its next fight reads.</returns>
+    public FightConduct ConductOf(CharacterKey character)
+    {
+        return FightChoices.GetValueOrDefault(character, FightChoice.Inherited).Over(_conduct);
+    }
+
+    /// <summary>Sets what a character decides of its fights: its next fight reads it (D805).</summary>
+    /// <param name="character">The character.</param>
+    /// <param name="choice">Its choice, which the host's conduct completes.</param>
+    public void Choose(CharacterKey character, FightChoice choice)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ImmutableInterlocked.AddOrUpdate(ref _choices, character, choice, (_, _) => choice);
+    }
+
     private void Bind(GameSession session, Binding binding, Character character)
     {
         if (session.Account is not { } account)
@@ -217,7 +246,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { Tables = _tables, FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct, Ledger = Ledger, Passes = Passes, Guard = Guard, Spending = Spending, Unusual = Unusual };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { Tables = _tables, FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => ConductOf(key), Ledger = Ledger, Passes = Passes, Reports = Reports, Guard = Guard, Spending = Spending, Unusual = Unusual };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);

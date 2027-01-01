@@ -234,3 +234,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Professions and crafts at their real cost (D786 to D791)](d786-crafts-at-their-real-cost.md): 6 decisions, 3 KB.
 - [A planning of profiles (D792 to D798)](d792-a-planning-of-profiles.md): 7 decisions, 3 KB.
 - [Teams (D799 to D802)](d799-teams.md): 4 decisions, 2 KB.
+- [Defeats told, and whose each fight setting is (D803 to D805)](d803-defeats.md): 3 decisions, 2 KB.

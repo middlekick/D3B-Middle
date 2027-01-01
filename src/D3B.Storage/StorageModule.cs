@@ -114,6 +114,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<DungeonPasses>();
         services.AddSingleton<DungeonPassRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<DungeonPassRecorder>());
+        services.TryAddSingleton<FightReports>();
+        services.AddSingleton<FightRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<FightRecorder>());
         services.TryAddSingleton<ArchmonsterSightings>();
         services.AddSingleton<ArchmonsterRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<ArchmonsterRecorder>());

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using D3B.App.ViewModels.Characters;
 
 namespace D3B.App.Views;
@@ -11,5 +12,10 @@ internal sealed partial class CharacterView : UserControl
     {
         InitializeComponent();
         ProfileMenu.Attach(ProfileField, () => (DataContext as CharacterTabViewModel)?.Character);
+    }
+
+    private void OnMenuRowClick(object? sender, RoutedEventArgs e)
+    {
+        FlyoutRows.Close(sender);
     }
 }

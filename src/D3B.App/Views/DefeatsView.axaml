@@ -1,0 +1,95 @@
+<UserControl
+    x:Class="D3B.App.Views.DefeatsView"
+    x:ClassModifier="internal"
+    x:DataType="vm:DefeatsViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Statistics"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+        <Style Selector="TextBlock.Lost">
+            <Setter Property="Foreground" Value="{DynamicResource WarningColor}" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel Margin="10" Spacing="10">
+            <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <Border Classes="Segs">
+                    <StackPanel>
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding !IsDungeons}"
+                            Command="{Binding ShowDefeatsCommand}"
+                            Content="{l:Tr DefeatsAll}" />
+                        <Button
+                            Classes="Seg"
+                            Classes.On="{Binding IsDungeons}"
+                            Command="{Binding ShowDungeonsCommand}"
+                            Content="{l:Tr DefeatsDungeons}" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Classes="Dim" FontSize="12" Text="{Binding More}" VerticalAlignment="Center" />
+            </WrapPanel>
+            <TextBlock
+                Classes="Dim"
+                FontSize="11"
+                Text="{l:Tr DefeatsHelp}"
+                TextWrapping="Wrap" />
+            <TextBlock
+                Classes="Dim"
+                IsVisible="{Binding HasNone}"
+                Text="{l:Tr DefeatsNone}"
+                TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FightReportViewModel">
+                        <Border Classes="Tile" Margin="0,0,0,8">
+                            <StackPanel Spacing="4">
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    Classes.Lost="{Binding IsLost}"
+                                    FontSize="12"
+                                    Text="{Binding When}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="Muted"
+                                    FontSize="11"
+                                    Margin="0,6,0,0"
+                                    Text="{l:Tr DefeatsFacts}" />
+                                <ItemsControl ItemsSource="{Binding Facts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock
+                                                FontSize="12.5"
+                                                Margin="0,1"
+                                                Text="{Binding}"
+                                                TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel IsVisible="{Binding HasGuesses}" Margin="0,6,0,0" Spacing="4">
+                                    <TextBlock Classes="Muted" FontSize="11" Text="{l:Tr DefeatsGuesses}" />
+                                    <ItemsControl ItemsSource="{Binding Guesses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="12.5"
+                                                    FontStyle="Italic"
+                                                    Margin="0,1"
+                                                    Text="{Binding}"
+                                                    TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

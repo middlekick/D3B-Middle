@@ -65,6 +65,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets the run block, which the header's play, pause and stop drive once it chose the character (D514).</summary>
     public RunBlockViewModel? Run { get; init; }
 
+    /// <summary>Gets how the character fights, and where each setting comes from (D805).</summary>
+    public FightSettingsViewModel? Fights { get; init; }
+
     /// <summary>Gets where the character's run stands, which the header's buttons follow.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsPlay), nameof(ShowsPause), nameof(ShowsStop))]
@@ -273,6 +276,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             character.Refresh(services);
         }
 
+        Fights?.Refresh(services);
         ReadRun(bot);
 
         Name = bot?.Name ?? known?.Name ?? _localizer.Format("CharacterNamed", Key.CharacterId);

@@ -92,7 +92,7 @@
     <DockPanel>
         <Border Classes="Toolbar" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="*">
-                <StackPanel IsEnabled="{Binding IsAvailable}">
+                <WrapPanel IsEnabled="{Binding IsAvailable}" ItemSpacing="6" LineSpacing="6">
                     <Button AutomationProperties.Name="{l:Tr Characters}" Classes="Dd">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <TextBlock
@@ -272,9 +272,14 @@
                                 Classes.On="{Binding IsLedger}"
                                 Command="{Binding ShowLedgerCommand}"
                                 Content="{l:Tr StatisticsLedger}" />
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding IsDefeats}"
+                                Command="{Binding ShowDefeatsCommand}"
+                                Content="{l:Tr StatisticsDefeats}" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
+                </WrapPanel>
             </Grid>
         </Border>
         <Panel>
@@ -676,6 +681,7 @@
                 </Grid>
             </ScrollViewer>
             <local:GrowthView DataContext="{Binding Growth}" IsVisible="{Binding $parent[local:StatisticsView].((vm:StatisticsViewModel)DataContext).IsGrowth}" />
+            <local:DefeatsView DataContext="{Binding Defeats}" IsVisible="{Binding $parent[local:StatisticsView].((vm:StatisticsViewModel)DataContext).IsDefeats}" />
             <local:LedgerView DataContext="{Binding Ledger}" IsVisible="{Binding $parent[local:StatisticsView].((vm:StatisticsViewModel)DataContext).IsLedger}" />
         </Panel>
     </DockPanel>

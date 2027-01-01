@@ -405,6 +405,34 @@ public sealed class FightEventsTests
     }
 
     [Fact]
+    public void ADefeatIsToldWithItsRoundItsDeathsWhatWasLostWhatStoodAndTheSpellsNotBack()
+    {
+        var ended = Apply(
+            Playing(),
+            new FightSpellsContextEvent { FighterId = Self, Spells = { new SpellItem { SpellId = 50, Grade = 1 }, new SpellItem { SpellId = 51, Grade = 1 } } },
+            new GameActionFightEvent { ActionId = 99, SourceId = Monster, LifeLost = new FightLifeLost { TargetId = Self, Loss = 9 } },
+            new GameActionFightEvent { ActionId = 99, SourceId = Self, LifeLost = new FightLifeLost { TargetId = Monster, Loss = 6 } },
+            new FightNewRoundEvent { Round = 2 },
+            new GameActionFightEvent { ActionId = 99, SourceId = Monster, LifeLost = new FightLifeLost { TargetId = Self, Loss = 20 } },
+            new GameActionFightEvent { ActionId = 99, SourceId = Monster, LifeLost = new FightLifeLost { TargetId = Self, Loss = 21 } },
+            new RefreshCooldownEvent { FighterId = Self, Cooldowns = { new FightSpellCooldown { SpellId = 50, Rounds = 3 }, new FightSpellCooldown { SpellId = 51, Rounds = 0 } } },
+            new GameActionFightEvent { ActionId = 103, SourceId = Monster, Death = new FightDeath { TargetId = Self } },
+            new FightEndEvent { Results = { new FightResult { Outcome = FightOutcome.Lost, Fighter = new FightResultFighter { FighterId = Self } } } });
+        var report = FightReport.Of(TestPlay.Key, 1, ended.Fight!, DateTimeOffset.UnixEpoch)!;
+
+        Assert.True(report.IsLost);
+        Assert.Equal((2, 50), (report.Rounds, report.Taken));
+        Assert.Equal((Self, (int?)2, (int?)3_271), (report.Allies.Single().FighterId, report.Allies.Single().DiedOn, report.Allies.Single().KilledBy));
+        Assert.Equal([new FightReportLoss(1, 3_271, Self, 9), new FightReportLoss(2, 3_271, Self, 41)], report.Losses);
+        Assert.Equal([new FightReportFoe(3_271, true, 15, 21)], report.Foes);
+        Assert.Equal([KeyValuePair.Create(50, 3)], report.Waiting);
+        Assert.Equal(Playing().Fight!.Fighters[Self].Life, report.LifeAtStart);
+
+        // Said to have ended with no result for the character, it is no defeat of its own.
+        Assert.Null(FightReport.Of(TestPlay.Key, 1, Playing().Fight!, DateTimeOffset.UnixEpoch));
+    }
+
+    [Fact]
     public void AnEndWithoutTheCharactersResultEndsTheFightWithNoGains()
     {
         var ended = Apply(Playing(), new FightEndEvent { Results = { new FightResult { Fighter = new FightResultFighter { FighterId = Monster } } } });
